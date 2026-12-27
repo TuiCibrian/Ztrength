@@ -6,6 +6,16 @@
     "subtitle": "Acompanhe seu progresso e histórico.",
     "currentGoals": "Metas atuais",
     "history": "Histórico de metas",
+    "trainingDays": {
+      "title": "Mais carboidratos nos dias de treino",
+      "description": "Escolha os dias em que você treina. Nesses dias você terá mais carboidratos e um pouco menos nos dias de descanso, então o total da semana não muda.",
+      "training": "Dia de treino",
+      "rest": "Dia de descanso",
+      "targets": "{{calories}} · {{carbs}} g de carboidratos",
+      "unchanged": "Com esses dias não há margem para mover carboidratos, então todos os dias mantêm a mesma meta.",
+      "todayTraining": "Dia de treino: sua meta de carboidratos é maior.",
+      "todayRest": "Dia de descanso: sua meta de carboidratos é menor."
+    },
     "newGoal": "Nova Meta",
     "createGoalDesc": "Defina novos objetivos de nutrição e macros",
     "createCheckin": "Criar Check-in",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Nova Meta",
       "subtitle": "Como você gostaria de configurar sua nova meta?",
-      "needsBodyData": "O Musclog precisa do seu peso e altura para calcular suas metas. Você ainda pode defini-las manualmente.",
+      "needsBodyData": "O Ztrength precisa do seu peso e altura para calcular suas metas. Você ainda pode defini-las manualmente.",
       "guidedTitle": "Responder Algumas Perguntas",
       "guidedDescription": "Vamos guiá-lo passo a passo para os alvos certos de calorias e macros.",
       "manualTitle": "Configurar Manualmente",

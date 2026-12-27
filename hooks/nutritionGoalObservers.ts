@@ -1,5 +1,9 @@
 import { Q } from '@nozbe/watermelondb';
 
+import {
+  DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
+  TRAINING_CARB_DAYS_SETTING_TYPE,
+} from '@/constants/settings';
 import { database } from '@/database';
 import {
   localDayClosedRangeMaxMs,
@@ -70,6 +74,22 @@ export function subscribeToTargetPeriods(onChange: () => void): Unsubscribe {
       'fats',
       'fiber',
     ])
+    .subscribe({ next: onChange });
+
+  return () => subscription.unsubscribe();
+}
+
+export function subscribeToTrainingDayInputs(onChange: () => void): Unsubscribe {
+  const subscription = database
+    .get('settings')
+    .query(
+      Q.where(
+        'type',
+        Q.oneOf([TRAINING_CARB_DAYS_SETTING_TYPE, DISABLE_MINIMUM_CALORIES_SETTING_TYPE])
+      ),
+      Q.where('deleted_at', Q.eq(null))
+    )
+    .observeWithColumns(['value'])
     .subscribe({ next: onChange });
 
   return () => subscription.unsubscribe();

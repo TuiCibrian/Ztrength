@@ -141,12 +141,12 @@
     "dynamicInfo": "Dagelijkse doelen worden elke dag automatisch berekend op basis van je huidige gegevens en je doelplanning. Je huidige caloriedoel is {{kcal}}.",
     "dynamicBadge": "Dynamisch",
     "dynamicRequiredFields": "Doelgewicht en doeldatum zijn verplicht voor dynamische doelen.",
-    "dynamicNeedsBodyData": "Musclog heeft je gewicht en lengte nodig om je doelen elke dag aan te passen.",
+    "dynamicNeedsBodyData": "Ztrength heeft je gewicht en lengte nodig om je doelen elke dag aan te passen.",
     "keepCurrentTargets": "Mijn huidige doelen behouden",
     "perGram": "{{energy}}/g",
     "safety": {
-      "belowMinimum": "Dit ligt onder het minimum dat Musclog voor jou aanbeveelt. Vraag een arts of diëtist voordat je zo weinig eet.",
-      "underweightCut": "Je huidige gewicht valt in het ondergewichtbereik (BMI onder 18,5). Musclog raadt af om gewicht te verliezen. Praat met een arts.",
+      "belowMinimum": "Dit ligt onder het minimum dat Ztrength voor jou aanbeveelt. Vraag een arts of diëtist voordat je zo weinig eet.",
+      "underweightCut": "Je huidige gewicht valt in het ondergewichtbereik (BMI onder 18,5). Ztrength raadt af om gewicht te verliezen. Praat met een arts.",
       "goalUnderweight": "Dit streefgewicht valt in het ondergewichtbereik (BMI onder 18,5). Kies een hoger streefgewicht of praat met een arts."
     }
   }

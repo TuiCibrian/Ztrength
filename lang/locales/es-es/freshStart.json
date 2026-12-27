@@ -46,7 +46,7 @@
       "remindHint": "Una notificación breve esos días. Se queda en silencio cuando ya has entrenado.",
       "remindTime": "Hora del recordatorio",
       "remindNeedsDays": "Elige al menos un día para recibir recordatorios.",
-      "permissionDenied": "Las notificaciones de Musclog están desactivadas, así que aún no hay recordatorio. Actívalas en los ajustes del teléfono para recibirlo.",
+      "permissionDenied": "Las notificaciones de Ztrength están desactivadas, así que aún no hay recordatorio. Actívalas en los ajustes del teléfono para recibirlo.",
       "saveFailed": "No se pudo guardar tu plan. Inténtalo de nuevo."
     },
     "notification": {

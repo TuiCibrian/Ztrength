@@ -7,7 +7,7 @@
 	<key>CFBundleVersion</key>
 	<string>431</string>
 	<key>ExpoWidgetsAppGroupIdentifier</key>
-	<string>group.com.werules.logger</string>
+	<string>group.com.ztrength.app</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

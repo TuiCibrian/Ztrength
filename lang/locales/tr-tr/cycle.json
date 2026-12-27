@@ -145,9 +145,9 @@
     "insufficient": "Tahmini görmek için bir adet kaydet",
     "periodNotLogged": "Adet henüz kaydedilmedi",
     "lock": {
-      "prompt": "Musclog'un kilidini aç",
+      "prompt": "Ztrength'in kilidini aç",
       "unlock": "Kilidi aç",
-      "appTitle": "Musclog kilitli",
+      "appTitle": "Ztrength kilitli",
       "appDescription": "Devam etmek için kimliğini doğrula."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Döngü özeti",
       "range": "{{from}} – {{to}} (son {{months}} ay)",
-      "disclaimer": "Musclog uygulamasından kendi kaydettiğin veriler. Bir tanı değildir ve tıbbi tavsiyenin yerini tutmaz.",
+      "disclaimer": "Ztrength uygulamasından kendi kaydettiğin veriler. Bir tanı değildir ve tıbbi tavsiyenin yerini tutmaz.",
       "sectionOverview": "Genel bakış",
       "sectionPeriods": "Adetler",
       "sectionBleeding": "Kanama günleri düzeye göre",
@@ -451,7 +451,7 @@
       "exportJson": "Okunabilir döngü JSON'u dışa aktar",
       "exportContexts": "Bağlam geçmişi CSV'sini dışa aktar",
       "importTitle": "Döngü geçmişini getir",
-      "importHint": "Musclog'un bir döngü JSON yedeğini ya da Musclog'un dışa aktardığı adet, günlük kayıt ya da bağlam CSV'sini seç. Tarihler YYYY-AA-GG biçimindedir. Bu işlem döngü kayıtlarını ve paylaşılan ruh hallerini birleştirir; uygulamanın diğer verileri olduğu gibi kalır.",
+      "importHint": "Ztrength'in bir döngü JSON yedeğini ya da Ztrength'in dışa aktardığı adet, günlük kayıt ya da bağlam CSV'sini seç. Tarihler YYYY-AA-GG biçimindedir. Bu işlem döngü kayıtlarını ve paylaşılan ruh hallerini birleştirir; uygulamanın diğer verileri olduğu gibi kalır.",
       "importPassword": "Şifreli dosyanın şifresi (değilse boş bırak)",
       "chooseFile": "Dosya seç ve önizle",
       "conflictHint": "Zaten bir kaydı olan bir tarih için, kendi kaydını mı tutmak yoksa tüm kaydı içe aktarılanla mı değiştirmek istediğini seç.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Bu, seçtiğin aralıktaki elle girdiğin kanama ve bazal sıcaklık kayıtlarını cihazının sağlık deposuna yazar. İzni olan diğer uygulamalar bunları okuyabilir. İçe aktarılan gözlemler, belirtiler, ruh hali, ilaç, cinsel aktivite ve notlar dışarıda bırakılır. Çok yoğun akış yoğun olarak dışa aktarılır.",
       "healthDone": "İçe aktarılan gözlemler kaydedildi.",
       "healthWritten": "{{count}} sağlık kaydı yazıldı.",
-      "healthError": "Sağlık erişimi başarısız oldu ya da izin reddedildi. Cihazın sağlık izinlerini kontrol edip tekrar dene. Başarısız bir dışa aktarma bazı kayıtları yazmış olabilir; yeniden denemek Musclog'un kendi kayıtlarını günceller.",
+      "healthError": "Sağlık erişimi başarısız oldu ya da izin reddedildi. Cihazın sağlık izinlerini kontrol edip tekrar dene. Başarısız bir dışa aktarma bazı kayıtları yazmış olabilir; yeniden denemek Ztrength'in kendi kayıtlarını günceller.",
       "importedValue": "{{source}} kaynağından içe aktarıldı: {{value}}",
       "sharing": "Seçilen kayıtları paylaş",
       "sharingHint": "Tam olarak neyi paylaşacağını seç. Bu, seçtiğin aralık için okunabilir bir JSON dosyası oluşturur. Alıcı dosyayı saklayabilir ya da iletebilir; bu canlı bir erişim değildir ve geri alınamaz. Varsayılan olarak hiçbir şey seçili değildir.",
@@ -644,7 +644,7 @@
         "title": "Döngü yedeği",
         "body": "Kayıtlarının şifreli bir yedeğini kaydetmeyi düşün."
       },
-      "renewReminders": "Bu hatırlatıcıların gelmeye devam etmesi için Musclog'u aç."
+      "renewReminders": "Bu hatırlatıcıların gelmeye devam etmesi için Ztrength'i aç."
     },
     "reminders": {
       "time": "Hatırlatıcı saati",
@@ -694,7 +694,7 @@
         "pattern24": "24 gün + 4 gün ara",
         "continuous": "Her gün",
         "packStart": "Mevcut paketin ilk hapı",
-        "hint": "Hapsiz günlerde hatırlatıcı gelmez. Bu bir hatırlatıcıdır, tıbbi tavsiye değildir: bir dozu kaçırırsan hapın talimatlarını izle. Telefonlar bildirimleri geciktirebilir ya da sessize alabilir, bu yüzden bunu tek hatırlatıcın olarak görme. Hapsiz günleri olan paketler için Musclog'u en az dört haftada bir aç ki hatırlatıcılar gelmeye devam etsin.",
+        "hint": "Hapsiz günlerde hatırlatıcı gelmez. Bu bir hatırlatıcıdır, tıbbi tavsiye değildir: bir dozu kaçırırsan hapın talimatlarını izle. Telefonlar bildirimleri geciktirebilir ya da sessize alabilir, bu yüzden bunu tek hatırlatıcın olarak görme. Hapsiz günleri olan paketler için Ztrength'i en az dört haftada bir aç ki hatırlatıcılar gelmeye devam etsin.",
         "notPaused": "duraklatma sırasında da devam eder"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Hastalık, yas, seyahat ya da bir ara için. Hap hatırlatıcıları devam eder."
       },
       "status": {
-        "web": "Hatırlatıcılar Musclog telefon uygulaması tarafından iletilir. Burada yapılan ayarlar orada da geçerlidir.",
-        "noPermission": "Musclog için bildirimlere izin verilmiyor, bu yüzden hiçbir hatırlatıcı gelemez.",
+        "web": "Hatırlatıcılar Ztrength telefon uygulaması tarafından iletilir. Burada yapılan ayarlar orada da geçerlidir.",
+        "noPermission": "Ztrength için bildirimlere izin verilmiyor, bu yüzden hiçbir hatırlatıcı gelemez.",
         "switchedOff": "Döngü bildirimleri kapalı, bu yüzden hiçbir hatırlatıcı gelmeyecek.",
         "pausedUntil": "Hatırlatıcılar {{date}} tarihine kadar duraklatıldı.",
         "paused": "Hatırlatıcılar, sen devam ettirene kadar duraklatıldı.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "Tarihi, girdiğin olağan döngü süresinden gelir; çünkü henüz yeterli kayıtlı geçmiş yok. Adet kaydettikçe daha iyi olur.",
         "routine": "Döngü verin ne olursa olsun, seçtiğin saatte çalar.",
         "pillBreak": "Paketinin hapsiz günlerini atlar.",
-        "late": "Uzun bir döngünün birçok olası nedeni vardır. Musclog hiçbirini varsaymaz.",
+        "late": "Uzun bir döngünün birçok olası nedeni vardır. Ztrength hiçbirini varsaymaz.",
         "change": "Hatırlatıcıları değiştir ya da kapat",
         "estimateFromSteadyCycles": "Tarihi, kaydettiğin döngülerden ({{cycles}} kullanıldı) yapılmış bir tahmindir. Hepsi yaklaşık {{low}} gün sürdü. Döngüler yine de değişebilir, bu yüzden yaklaşık kabul et."
       }

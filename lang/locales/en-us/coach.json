@@ -117,10 +117,10 @@
       "deleteDesc": "Remove this message from the conversation",
       "copied": "Message copied to clipboard",
       "report": "Report a problem",
-      "reportDesc": "Send this reply to Musclog so we can look at it",
-      "reportSubject": "Problem with a Musclog AI reply",
+      "reportDesc": "Send this reply to Ztrength so we can look at it",
+      "reportSubject": "Problem with a Ztrength AI reply",
       "reportIntro": "What was wrong with this reply? (You can edit or delete the text below before sending.)",
-      "reportConfirm": "This sends the reply, the app version, your platform and language to Musclog, through Sentry, our error-tracking service. Nothing else from the chat is sent.",
+      "reportConfirm": "This sends the reply, the app version, your platform and language to Ztrength, through Sentry, our error-tracking service. Nothing else from the chat is sent.",
       "reportSend": "Send report",
       "reportSent": "Report sent. Thank you."
     },
@@ -212,10 +212,10 @@
         "body": "Your latest body readings, such as your weight and its trend",
         "goals": "Your nutrition and training goals",
         "weeklyReview": "Where you are in your training week and Weekly Review",
-        "appHelp_one": "{{count}} help article about how Musclog works",
-        "appHelp_other": "{{count}} help articles about how Musclog works",
-        "appHelp_few": "{{count}} help articles about how Musclog works",
-        "appHelp_many": "{{count}} help articles about how Musclog works",
+        "appHelp_one": "{{count}} help article about how Ztrength works",
+        "appHelp_other": "{{count}} help articles about how Ztrength works",
+        "appHelp_few": "{{count}} help articles about how Ztrength works",
+        "appHelp_many": "{{count}} help articles about how Ztrength works",
         "meal": "The meal you asked about",
         "workout": "The workout you asked about"
       }

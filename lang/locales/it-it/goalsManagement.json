@@ -6,6 +6,16 @@
     "subtitle": "Monitora i tuoi progressi e lo storico.",
     "currentGoals": "Obiettivi attuali",
     "history": "Storico degli obiettivi",
+    "trainingDays": {
+      "title": "Più carboidrati nei giorni di allenamento",
+      "description": "Scegli i giorni in cui ti alleni. In quei giorni avrai più carboidrati e un po' meno in quelli di riposo, così il totale settimanale non cambia.",
+      "training": "Giorno di allenamento",
+      "rest": "Giorno di riposo",
+      "targets": "{{calories}} · {{carbs}} g di carboidrati",
+      "unchanged": "Con questi giorni non c'è margine per spostare i carboidrati, quindi l'obiettivo resta uguale ogni giorno.",
+      "todayTraining": "Giorno di allenamento: il tuo obiettivo di carboidrati è più alto.",
+      "todayRest": "Giorno di riposo: il tuo obiettivo di carboidrati è più basso."
+    },
     "newGoal": "Nuovo obiettivo",
     "createGoalDesc": "Imposta nuovi target nutrizionali e macronutrienti",
     "createCheckin": "Crea controllo",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Nuovo obiettivo",
       "subtitle": "Come vuoi impostare il tuo nuovo obiettivo?",
-      "needsBodyData": "Musclog ha bisogno di peso e altezza per calcolare gli obiettivi. Puoi anche impostarli a mano.",
+      "needsBodyData": "Ztrength ha bisogno di peso e altezza per calcolare gli obiettivi. Puoi anche impostarli a mano.",
       "guidedTitle": "Rispondi a qualche domanda",
       "guidedDescription": "Ti guideremo passo dopo passo verso i giusti target di calorie e macronutrienti.",
       "manualTitle": "Imposta manualmente",

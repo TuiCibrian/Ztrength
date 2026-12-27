@@ -49,6 +49,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - The Devices row is shown only when `areSensorsSupportedHere()` is true, so it is absent on web (AGENTS.md documents this; the check itself is in the screen).
 - The AI rows are always listed. AI features behave differently without a provider; see [ai-providers](ai-providers.md).
 - No permission or subscription is needed to open the list.
+- The personal build (`isPersonalBuild()`, `utils/personalBuild.ts`) leaves out the rating and Supporter rows in Help & feedback.
 
 ## Sub-features
 

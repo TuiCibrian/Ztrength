@@ -30,7 +30,7 @@
     "missingDataDescription": "Mevcut egzersiz yüklenemedi. Genel bakışa bak ya da seansı bitir.",
     "viewOverview": "Genel bakışı gör",
     "trackingSaved": "Takip kaydedildi ({{count}} örnek)",
-    "sensorLostWhileRecording": "Sensörün bağlantısı kesildi. Musclog kaydettiklerini sakladı; bu sette hareket grafiği olmayacak.",
+    "sensorLostWhileRecording": "Sensörün bağlantısı kesildi. Ztrength kaydettiklerini sakladı; bu sette hareket grafiği olmayacak.",
     "adjustment": {
       "carryOver": "Ağırlık, planlanan {{from}} {{unit}} yerine son setini izliyor ({{to}} {{unit}}).",
       "targetRirWeight": "Ağırlık {{from}} iken {{to}} {{unit}} oldu. Son setin tahmini 1RM değerini {{oneRepMax}} {{unit}} yapıyor; bu da {{rir}} tekrar yedekte kalmanı sağlıyor.",
@@ -150,7 +150,7 @@
     "editGymHint": "Yuvarlama için kullanılan plakalar, bar ve artışlar",
     "editPlanHint": "Set, tekrar ve ilerleme kurallarında kalıcı değişiklikler",
     "descriptions": {
-      "automatic": "Musclog her seansı bir öncekinin nasıl geçtiğine göre önerir. Bunu istediğin zaman geri alabilirsin.",
+      "automatic": "Ztrength her seansı bir öncekinin nasıl geçtiğine göre önerir. Bunu istediğin zaman geri alabilirsin.",
       "double_progression": "Bir tekrar aralığında çalış. Her set üst sınıra ulaştığında ağırlık ekle ve alttan yeniden başla.",
       "linear": "Her seferinde aynı tekrar. Hepsini tamamladığın seansın ardından ağırlık ekle; tekrarlanan başarısızlıklardan sonra yük azalt.",
       "top_set_backoff": "Bir tekrar aralığında çalışılan tek bir ağır üst set, ardından bunun bir kısmıyla daha hafif düşen setler.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "Kayıtlarına göre günde yaklaşık {{expenditure}} yakıyorsun. Bu hedefler seni hedefine doğru ilerletir.",
     "reasonBaseline": "Kayıtların yerine profilinden tahmin edildi: günde yaklaşık {{expenditure}}. Kişiselleştirmek için yemek ve kilo kaydetmeye devam et.",
     "largeChangeTitle": "Bu büyük bir değişiklik",
-    "largeChangeBody": "Tek bir haftada kaloriyi %{{percent}} değiştirmek agresif olur ve Musclog bunu önermez. Büyük dalgalanmalar genellikle kaydedilmeyen öğünlerden ya da birkaç olağandışı tartılmadan gelir; bu haftanın yemek kaydını kontrol et ya da mevcut hedeflerini koru.",
+    "largeChangeBody": "Tek bir haftada kaloriyi %{{percent}} değiştirmek agresif olur ve Ztrength bunu önermez. Büyük dalgalanmalar genellikle kaydedilmeyen öğünlerden ya da birkaç olağandışı tartılmadan gelir; bu haftanın yemek kaydını kontrol et ya da mevcut hedeflerini koru.",
     "reviewFoodLog": "Yemek kaydını gözden geçir",
     "welcome": {
       "title": "Haftalık değerlendirmene hoş geldin",

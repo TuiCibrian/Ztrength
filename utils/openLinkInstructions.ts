@@ -12,11 +12,11 @@ export function buildOpenLinkSteps({
   const steps = [
     'Minify the JSON: no spaces and no line breaks outside of strings.',
     "Percent-encode the minified JSON: every character except A-Z a-z 0-9 - _ . ~ becomes %XX (UTF-8 bytes). That includes spaces, quotes, braces, commas, colons and also ( ) ! ' *, because an unescaped \")\" ends a link early. If you can run code, use Python: urllib.parse.quote(minified, safe=''), then decode the link back and check it equals the JSON.",
-    `Write one markdown link, exactly: [Open in Musclog](${OPEN_LINK_BASE_URL}#${kind}=<encoded JSON>). The fragment is "${kind}=" followed by the encoded JSON: no query string, and nothing else in the URL.`,
+    `Write one markdown link, exactly: [Open in Ztrength](${OPEN_LINK_BASE_URL}#${kind}=<encoded JSON>). The fragment is "${kind}=" followed by the encoded JSON: no query string, and nothing else in the URL.`,
     `If you cannot encode it reliably, or the link would be longer than ${OPEN_LINK_SUGGESTED_MAX_CHARS} characters, skip the link and say so.`,
-    'Always put the same JSON right after the link in one single JSON code block and nothing else inside the block, introduced as the fallback: "If the link does not open Musclog, copy this block (or the link) and use Paste JSON in Musclog." If you could not validate the JSON, say so explicitly.',
+    'Always put the same JSON right after the link in one single JSON code block and nothing else inside the block, introduced as the fallback: "If the link does not open Ztrength, copy this block (or the link) and use Paste JSON in Ztrength." If you could not validate the JSON, say so explicitly.',
     `If you can create files, you may also attach the JSON as a downloadable file named ${fileName}.`,
-    'Finish by telling the person to open the link on the phone that has Musclog installed. Their chat app may ask them to confirm opening an external link; that is expected.',
+    'Finish by telling the person to open the link on the phone that has Ztrength installed. Their chat app may ask them to confirm opening an external link; that is expected.',
   ];
 
   return steps.map((step, index) => `${firstStep + index}. ${step}`);

@@ -46,7 +46,7 @@
       "remindHint": "O günlerde kısa bir bildirim. Antrenman yaptıysan sessiz kalır.",
       "remindTime": "Hatırlatma saati",
       "remindNeedsDays": "Hatırlatma için en az bir gün seç.",
-      "permissionDenied": "Musclog için bildirimler kapalı, bu yüzden henüz hatırlatma yok. Almak için telefonunun ayarlarından aç.",
+      "permissionDenied": "Ztrength için bildirimler kapalı, bu yüzden henüz hatırlatma yok. Almak için telefonunun ayarlarından aç.",
       "saveFailed": "Planın kaydedilemedi. Tekrar dene."
     },
     "notification": {

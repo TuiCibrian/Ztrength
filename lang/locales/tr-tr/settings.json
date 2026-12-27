@@ -72,8 +72,8 @@
         "lastSynced": "Son eşitleme {{time}}",
         "neverSynced": "Henüz eşitlenmedi",
         "staleHint": "Son eşitleme bir günden uzun süre önce yapıldı. Yetişmek için Şimdi eşitle’ye dokunun.",
-        "batteryTip": "Uygulama kapalıyken eşitleme duruyorsa, telefon ayarlarında Musclog ve Health Connect için pil kullanımını “Kısıtlanmamış” yapın.",
-        "scopesHint": "İçe aktarma verileri Musclog’a getirir; dışa aktarma Musclog’da kaydettiklerinizi {{app}} uygulamasına gönderir. Bir tartı veya saat uygulaması bir türü zaten {{app}} içine yazıyorsa, çift kaydedilmemesi için onun dışa aktarmasını burada kapalı bırakın.",
+        "batteryTip": "Uygulama kapalıyken eşitleme duruyorsa, telefon ayarlarında Ztrength ve Health Connect için pil kullanımını “Kısıtlanmamış” yapın.",
+        "scopesHint": "İçe aktarma verileri Ztrength’e getirir; dışa aktarma Ztrength’te kaydettiklerinizi {{app}} uygulamasına gönderir. Bir tartı veya saat uygulaması bir türü zaten {{app}} içine yazıyorsa, çift kaydedilmemesi için onun dışa aktarmasını burada kapalı bırakın.",
         "readBodyMetrics": "Vücut ölçülerini içe aktar",
         "readBodyMetricsSubtitle": "Kilo, boy, vücut yağı ve yağsız kütle",
         "writeBodyMetrics": "Vücut ölçülerini dışa aktar",
@@ -85,22 +85,22 @@
         "writeWorkouts": "Antrenmanları dışa aktar",
         "writeWorkoutsSubtitle": "Kaydettiğiniz yürüyüşler ve koşular. Her kardiyo kaydının kendi anahtarı da vardır ve her antrenman kendi menüsünden kaydedilebilir.",
         "manageAccess": "Erişimi yönet",
-        "manageAccessSubtitleIos": "Musclog’un Apple Health’te neyi okuyabileceğini nasıl değiştirirsiniz",
-        "manageAccessSubtitleAndroid": "Musclog’un neyi kullanabileceğini değiştirmek için Health Connect’i açın",
+        "manageAccessSubtitleIos": "Ztrength’in Apple Health’te neyi okuyabileceğini nasıl değiştirirsiniz",
+        "manageAccessSubtitleAndroid": "Ztrength’in neyi kullanabileceğini değiştirmek için Health Connect’i açın",
         "doubleCounting": "Çift saymayı düzelt",
         "doubleCountingSubtitle": "İki kaynaktan gelen adımlar veya kaloriler iki kez toplanabilir",
-        "pauseVsRevokeIos": "Eşitlemeyi kapatmak yalnızca Musclog’u duraklatır. Siz oradaki kategorilerini kapatana kadar {{app}} Musclog’u izinli olarak listelemeye devam eder ve daha önce yazılanlar siz silene kadar {{app}} içinde kalır (Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog > Musclog Verilerinin Tümünü Sil).",
-        "pauseVsRevokeAndroid": "Eşitlemeyi kapatmak yalnızca Musclog’u duraklatır. Siz erişimini orada kaldırana kadar Musclog {{app}} içinde izinli kalır ve daha önce yazılanlar siz silene kadar durur (erişimi kaldırırken “Musclog verilerini de sil” seçeneğini seçin).",
-        "missingAccess": "Bazı veri türleri Musclog ile paylaşılmıyor. Değiştirmek için Erişimi yönet’i açın.",
+        "pauseVsRevokeIos": "Eşitlemeyi kapatmak yalnızca Ztrength’i duraklatır. Siz oradaki kategorilerini kapatana kadar {{app}} Ztrength’i izinli olarak listelemeye devam eder ve daha önce yazılanlar siz silene kadar {{app}} içinde kalır (Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Ztrength > Ztrength Verilerinin Tümünü Sil).",
+        "pauseVsRevokeAndroid": "Eşitlemeyi kapatmak yalnızca Ztrength’i duraklatır. Siz erişimini orada kaldırana kadar Ztrength {{app}} içinde izinli kalır ve daha önce yazılanlar siz silene kadar durur (erişimi kaldırırken “Ztrength verilerini de sil” seçeneğini seçin).",
+        "missingAccess": "Bazı veri türleri Ztrength ile paylaşılmıyor. Değiştirmek için Erişimi yönet’i açın.",
         "promptLocked": "Android, izin ekranı iki kez kapatıldıktan sonra onu göstermeyi bıraktı. Health Connect’te erişime izin vermek için Erişimi yönet’i açın.",
         "installHealthConnect": "Health Connect’i yükle",
         "installBody": "Health Connect bu telefonda yüklü değil veya güncellenmesi gerekiyor.",
-        "iosEmptyHint": "Apple Health, Musclog’a hangi verilere izin verdiğinizi bildirmez; bu yüzden boş bir sonuç hiçbir şeyin kaydedilmediği veya erişimin kapalı olduğu anlamına gelebilir. Kontrol etmek için Ayarlar > Gizlilik ve Güvenlik > Sağlık > Musclog’u veya Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog’u açın.",
-        "limitedHistory": "Apple Health geçmişinizin yalnızca bir kısmını Musclog ile paylaşıyor ({{date}} tarihinden itibaren), bu yüzden eski grafikler boş görünür. Daha fazlasını paylaşmak için Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Musclog’u açın.",
+        "iosEmptyHint": "Apple Health, Ztrength’e hangi verilere izin verdiğinizi bildirmez; bu yüzden boş bir sonuç hiçbir şeyin kaydedilmediği veya erişimin kapalı olduğu anlamına gelebilir. Kontrol etmek için Ayarlar > Gizlilik ve Güvenlik > Sağlık > Ztrength’i veya Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Ztrength’i açın.",
+        "limitedHistory": "Apple Health geçmişinizin yalnızca bir kısmını Ztrength ile paylaşıyor ({{date}} tarihinden itibaren), bu yüzden eski grafikler boş görünür. Daha fazlasını paylaşmak için Sağlık uygulaması > Profil > Gizlilik > Uygulamalar > Ztrength’i açın.",
         "help": {
           "manage": {
             "title": "Apple Health’te erişimi değiştir",
-            "bodyIos": "Apple, uygulamaların Sağlık izin ekranını açmasına izin vermez; oraya kendiniz gidin.\n\nSağlık uygulamasını açın, profil resminize dokunun, ardından Gizlilik > Uygulamalar > Musclog’a gidin. Ya da Ayarlar > Gizlilik ve Güvenlik > Sağlık > Musclog’u açın.\n\nVeri türlerini orada açıp kapatın ya da erişimi kaldırmak için Tümünü Kapat’ı seçin. Musclog’un yazdıklarını silmek için aynı ekrandaki Musclog Verilerinin Tümünü Sil’i kullanın."
+            "bodyIos": "Apple, uygulamaların Sağlık izin ekranını açmasına izin vermez; oraya kendiniz gidin.\n\nSağlık uygulamasını açın, profil resminize dokunun, ardından Gizlilik > Uygulamalar > Ztrength’e gidin. Ya da Ayarlar > Gizlilik ve Güvenlik > Sağlık > Ztrength’i açın.\n\nVeri türlerini orada açıp kapatın ya da erişimi kaldırmak için Tümünü Kapat’ı seçin. Ztrength’in yazdıklarını silmek için aynı ekrandaki Ztrength Verilerinin Tümünü Sil’i kullanın."
           },
           "doubleCounting": {
             "title": "Çift saymayı düzelt",
@@ -198,7 +198,7 @@
       "importSuccessMessage": "Veriler başarıyla içe aktarıldı",
       "privacyDiagnostics": "Gizlilik ve tanılama",
       "anonymousBugReport": "Anonim hata raporu",
-      "anonymousBugReportSubtitle": "Çökme günlükleri göndererek Musclog'u geliştirmeye yardımcı ol",
+      "anonymousBugReportSubtitle": "Çökme günlükleri göndererek Ztrength'i geliştirmeye yardımcı ol",
       "reminders": "Hatırlatıcılar",
       "dailyMoodPrompt": "Günlük ruh hali istemi",
       "dailyMoodPromptSubtitle": "Bugün henüz kaydedilmediyse ana ekranda bir ruh hali seçici göster",
@@ -235,8 +235,8 @@
       "enableFastedDay": "Oruç günleri",
       "enableFastedDaySubtitle": "Hiç yemediğin günleri oruç günü olarak işaretlemeni sağlar. Oruç günü TDEE, ortalamalar ve serilerde gerçek bir 0 kalorili gün sayılır. İşaretlemediğin boş günler atlanır, böylece unutulan bir kayıt istatistiklerini düşürmez.",
       "disableMinimumCaloriesConfirmTitle": "Minimum kalori tabanı kapatılsın mı?",
-      "disableMinimumCaloriesConfirmMessage": "Bu, Musclog'un varsayılan minimum kalori güvencelerini kaldırır ve hedeflerin 0 kcal'ye kadar düşmesine izin verir.",
-      "disableMinimumCaloriesWarning": "Minimum kalori ihtiyacının altına inmek önerilmez ve güvensiz olabilir. Bunu açarak, kendi sorumluluğunda hareket ettiğini, Musclog'un bu minimumların altına inilmesini önermediğini ve devam etmeden önce riskleri anladığını onaylamış olursun.",
+      "disableMinimumCaloriesConfirmMessage": "Bu, Ztrength'in varsayılan minimum kalori güvencelerini kaldırır ve hedeflerin 0 kcal'ye kadar düşmesine izin verir.",
+      "disableMinimumCaloriesWarning": "Minimum kalori ihtiyacının altına inmek önerilmez ve güvensiz olabilir. Bunu açarak, kendi sorumluluğunda hareket ettiğini, Ztrength'in bu minimumların altına inilmesini önermediğini ve devam etmeden önce riskleri anladığını onaylamış olursun.",
       "disableMinimumCaloriesConfirmButton": "Anlıyorum",
       "charts": "Grafikler",
       "chartTooltipLeft": "İpucu solda",
@@ -283,7 +283,7 @@
       "opticalTransferSubtitle": "Verilerini ışıkla başka bir telefona taşı",
       "storage": {
         "title": "Depolama",
-        "total": "Musclog'un kullandığı",
+        "total": "Ztrength'in kullandığı",
         "units": {
           "b": "B",
           "kb": "KB",
@@ -333,8 +333,8 @@
         "unavailable": "Depolama şu an okunamıyor.",
         "retry": "Tekrar dene"
       },
-      "storageSubtitle": "Musclog'un bu cihazda neleri sakladığını gör ve yer aç",
-      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Musclog'u kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar."
+      "storageSubtitle": "Ztrength'in bu cihazda neleri sakladığını gör ve yer aç",
+      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Ztrength'i kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar."
     },
     "chatMessages": {
       "title": "Sohbet mesajları",
@@ -377,7 +377,7 @@
       "selectGeminiModelSubtitle": "Tüm yapay zekâ özelliklerinin kullanacağı modeli seç",
       "selectOpenAiModel": "OpenAI modelini seç",
       "selectOpenAiModelSubtitle": "Tüm yapay zekâ özelliklerinin kullanacağı modeli seç",
-      "subtitle": "Hangi yapay zekâ yanıtlıyor: Musclog, kendi anahtarlarınız ya da telefonunuz",
+      "subtitle": "Hangi yapay zekâ yanıtlıyor: kendi anahtarlarınız ya da telefonunuz",
       "imageProcessing": "Görsel işleme",
       "useOcrBeforeAi": "Yapay zekâya göndermeden önce OCR kullan",
       "useOcrBeforeAiSubtitle": "Görselleri yerelde OCR ile işle ve bunun yerine metin gönder",
@@ -773,7 +773,7 @@
     },
     "theme": {
       "sectionTitle": "Görünüm",
-      "sectionSubtitle": "Musclog'un nasıl görüneceğini seç. Sistem, cihazının ayarını takip eder.",
+      "sectionSubtitle": "Ztrength'in nasıl görüneceğini seç. Sistem, cihazının ayarını takip eder.",
       "popupTitle": "Görünüm",
       "popupSubtitle": "Bir tema seç",
       "picker": {

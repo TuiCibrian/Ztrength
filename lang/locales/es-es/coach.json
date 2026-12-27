@@ -117,10 +117,10 @@
       "deleteDesc": "Eliminar este mensaje de la conversación",
       "copied": "Mensaje copiado al portapapeles",
       "report": "Informar de un problema",
-      "reportDesc": "Enviar esta respuesta a Musclog para que la revisemos",
-      "reportSubject": "Problema con una respuesta de la IA de Musclog",
+      "reportDesc": "Enviar esta respuesta a Ztrength para que la revisemos",
+      "reportSubject": "Problema con una respuesta de la IA de Ztrength",
       "reportIntro": "¿Qué estaba mal en esta respuesta? (Puedes editar o borrar el texto de abajo antes de enviar.)",
-      "reportConfirm": "Esto envía la respuesta, la versión de la app, tu plataforma e idioma a Musclog, a través de Sentry, nuestro servicio de seguimiento de errores. No se envía nada más del chat.",
+      "reportConfirm": "Esto envía la respuesta, la versión de la app, tu plataforma e idioma a Ztrength, a través de Sentry, nuestro servicio de seguimiento de errores. No se envía nada más del chat.",
       "reportSend": "Enviar informe",
       "reportSent": "Informe enviado. Gracias."
     },
@@ -212,10 +212,10 @@
         "body": "Tus últimas medidas corporales, como tu peso y su tendencia",
         "goals": "Tus objetivos de nutrición y entrenamiento",
         "weeklyReview": "En qué punto estás de tu semana de entrenamiento y de la Revisión semanal",
-        "appHelp_one": "{{count}} artículo de ayuda sobre cómo funciona Musclog",
-        "appHelp_other": "{{count}} artículos de ayuda sobre cómo funciona Musclog",
-        "appHelp_few": "{{count}} artículos de ayuda sobre cómo funciona Musclog",
-        "appHelp_many": "{{count}} artículos de ayuda sobre cómo funciona Musclog",
+        "appHelp_one": "{{count}} artículo de ayuda sobre cómo funciona Ztrength",
+        "appHelp_other": "{{count}} artículos de ayuda sobre cómo funciona Ztrength",
+        "appHelp_few": "{{count}} artículos de ayuda sobre cómo funciona Ztrength",
+        "appHelp_many": "{{count}} artículos de ayuda sobre cómo funciona Ztrength",
         "meal": "La comida por la que preguntaste",
         "workout": "El entrenamiento por el que preguntaste"
       }

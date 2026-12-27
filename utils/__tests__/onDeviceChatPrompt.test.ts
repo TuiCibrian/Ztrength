@@ -84,7 +84,7 @@ describe('on-device chat prompt', () => {
 
     // "Loggy" does not read as a name to a small model, so it is said as one before anything else.
     expect(prompt.split('\n')[0]).toBe(
-      'Your name is Loggy. You are the coach inside the Musclog fitness app, an AI running on this phone.'
+      'Your name is Loggy. You are the coach inside the Ztrength fitness app, an AI running on this phone.'
     );
     expect(prompt).not.toContain('Dracula');
   });

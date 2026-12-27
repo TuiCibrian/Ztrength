@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{done}} de {{target}} treinos registrados",
       "loggedShortfall": "Foram registradas menos atividades do que o planejado. Se isso reflete sua semana, a etapa atual se repete. Não há necessidade de compensar sessões perdidas.",
-      "externalMet": "Cumpri minha meta de treino fora do Musclog",
+      "externalMet": "Cumpri minha meta de treino fora do Ztrength",
       "externalConfirmed": "Meta de presença confirmada ({{done}} treinos registrados)",
       "lighter": "Deixe os próximos treinos mais leves",
       "reduceGoal_one": "Mudar a meta da retomada para {{count}} treino por semana",

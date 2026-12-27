@@ -1,7 +1,7 @@
 {
   "aiOnboarding": {
     "chat": {
-      "greeting": "Hi! I'll ask a few short questions to set up Musclog for you. You can skip anything optional, and you'll review every answer before anything is saved. Say hi, or just tell me a bit about yourself.",
+      "greeting": "Hi! I'll ask a few short questions to set up Ztrength for you. You can skip anything optional, and you'll review every answer before anything is saved. Say hi, or just tell me a bit about yourself.",
       "notSent": "Not sent",
       "placeholder": "Type your answer",
       "review": "Review my answers",
@@ -17,13 +17,13 @@
     "external": {
       "backSection": "Step 2: come back with your setup",
       "errors": {
-        "newerVersion": "This setup was made for a newer version of Musclog. Update the app, then import it again.",
+        "newerVersion": "This setup was made for a newer version of Ztrength. Update the app, then import it again.",
         "notJson": "That doesn't look like a setup file. Pick the musclog-onboarding.json file the assistant gave you, or paste its JSON.",
         "tooLarge": "That file is too large to be a setup file.",
-        "wrongSchema": "That isn't a Musclog setup file. Check that you picked the file the assistant made."
+        "wrongSchema": "That isn't a Ztrength setup file. Check that you picked the file the assistant made."
       },
       "importFile": "Import a setup file",
-      "intro": "ChatGPT or Claude can ask the questions for you, then give you a file to bring back. You leave Musclog for a moment; nothing is applied until you review it here.",
+      "intro": "ChatGPT or Claude can ask the questions for you, then give you a file to bring back. You leave Ztrength for a moment; nothing is applied until you review it here.",
       "noFile": "No file? Paste the JSON instead, or go back to the setup forms.",
       "paste": {
         "fromClipboard": "Paste from clipboard",
@@ -34,7 +34,7 @@
       },
       "steps": {
         "one": "Open ChatGPT or Claude. The instructions are copied for you: paste them into the chat.",
-        "three": "Come back to Musclog and import that file, or paste its text.",
+        "three": "Come back to Ztrength and import that file, or paste its text.",
         "two": "Answer its questions. It will end with a file called musclog-onboarding.json."
       },
       "title": "Use ChatGPT or Claude"
@@ -57,7 +57,7 @@
       "weightGoal": "Weight goal"
     },
     "hub": {
-      "chatSubtitle": "Answer a few questions in a chat inside Musclog.",
+      "chatSubtitle": "Answer a few questions in a chat inside Ztrength.",
       "chatTitle": "Chat with AI here",
       "externalSubtitle": "Chat there, then bring your setup back as a file.",
       "externalTitle": "Use ChatGPT or Claude",
@@ -75,13 +75,13 @@
     "provider": {
       "checkKey": "Check key and continue",
       "gatewayHint": "No account or key. The daily limit is shared by all users.",
-      "intro": "Pick the AI that will ask you the questions. Your own key keeps working in Musclog afterwards.",
+      "intro": "Pick the AI that will ask you the questions. Your own key keeps working in Ztrength afterwards.",
       "keyLabel": "API key",
       "keyNetwork": "Couldn't reach {{provider}} to check the key. Check your connection and try again.",
       "keyPlaceholder": "Paste your key",
       "keyRejected": "{{provider}} didn't accept that key. Check that you copied all of it.",
       "keySaved": "A key is saved. Tap to use it or replace it.",
-      "keyStorage": "The key is stored encrypted on this device and used for Musclog's AI features. Musclog uses {{model}} by default; you can change it, or remove the key, in Settings, AI.",
+      "keyStorage": "The key is stored encrypted on this device and used for Ztrength's AI features. Ztrength uses {{model}} by default; you can change it, or remove the key, in Settings, AI.",
       "keyTitle": "Your {{provider}} key",
       "names": {
         "claude": "Claude",
@@ -149,7 +149,7 @@
         "title": "The key was rejected"
       },
       "malformed": {
-        "description": "This model isn't giving answers Musclog can use. Choose another AI or another way.",
+        "description": "This model isn't giving answers Ztrength can use. Choose another AI or another way.",
         "title": "That AI's answer couldn't be read"
       },
       "offline": {
@@ -197,7 +197,7 @@
         "invalid": "That value isn't valid.",
         "outOfRange": "That value is outside the allowed range."
       },
-      "ignored": "Ignored because Musclog doesn't use them: {{keys}}",
+      "ignored": "Ignored because Ztrength doesn't use them: {{keys}}",
       "intro": "Check your answers. Tap one to change it. Nothing is saved until you continue.",
       "missing": "Still needed: {{fields}}",
       "needed": "Needed",

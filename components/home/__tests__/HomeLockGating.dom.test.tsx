@@ -297,7 +297,7 @@ describe('Home lock gating and camera deep links', () => {
     // Case 1: redirectSystemPath set __PENDING_WIDGET_ACTION, Linking fires first, then AppState active
     global.__PENDING_WIDGET_ACTION = 'open-camera';
     act(() => {
-      mockUrlListener?.({ url: 'com.werules.logger://?action=open-camera' });
+      mockUrlListener?.({ url: 'com.ztrength.app://?action=open-camera' });
       mockAppStateListener?.('active');
     });
     expect(mockOpenCamera).toHaveBeenCalledTimes(1);
@@ -308,7 +308,7 @@ describe('Home lock gating and camera deep links', () => {
     global.__PENDING_WIDGET_ACTION = 'open-camera';
     act(() => {
       mockAppStateListener?.('active');
-      mockUrlListener?.({ url: 'com.werules.logger://?action=open-camera' });
+      mockUrlListener?.({ url: 'com.ztrength.app://?action=open-camera' });
     });
     expect(mockOpenCamera).toHaveBeenCalledTimes(1);
   });

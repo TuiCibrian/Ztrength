@@ -1,6 +1,6 @@
 {
   "yearInReview": {
-    "title": "Musclog'daki yılın",
+    "title": "Ztrength'teki yılın",
     "empty": "Bu yıl için henüz bir şey kaydedilmedi. Antrenman yaptıkça ve takip ettikçe değerlendirme dolar.",
     "back": "Geri",
     "next": "İleri",
@@ -164,17 +164,17 @@
       "weight": "Kilo değişimi"
     },
     "homeCard": {
-      "title": "{{year}} · Musclog'daki yılın",
+      "title": "{{year}} · Ztrength'teki yılın",
       "body": "Antrenmanının nasıl göründüğüne bak.",
       "open": "Yılını aç",
       "dismiss": "Kapat"
     },
     "settingsRow": {
-      "title": "Musclog'daki yılın",
+      "title": "Ztrength'teki yılın",
       "subtitle": "Antrenman ve takibine geriye bakış"
     },
     "notification": {
-      "title": "{{year}}: Musclog'daki yılın hazır",
+      "title": "{{year}}: Ztrength'teki yılın hazır",
       "body": "Bu yıl antrenmanının nasıl göründüğüne bak."
     },
     "loadFailed": "Yılın yüklenemedi.",

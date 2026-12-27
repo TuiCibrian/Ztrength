@@ -42,7 +42,7 @@ async function atLeastMinimumCalories(
 export async function resolveMealPlanMacroTargets(): Promise<MealPlanMacroTargets | undefined> {
   const currentGoal = await NutritionGoalService.getCurrent();
   if (currentGoal) {
-    const resolved = await NutritionTargetService.resolve(currentGoal, new Date());
+    const resolved = await NutritionTargetService.resolveForDay(currentGoal, new Date());
 
     return atLeastMinimumCalories({
       calories: resolved?.totalCalories ?? currentGoal.totalCalories,

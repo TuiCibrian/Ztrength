@@ -179,7 +179,7 @@
         "failed": "Impossibile salvare. Riprova.",
         "repCeilingLabel": "Limite di ripetizioni (senza peso aggiunto)",
         "repCeilingOption": "{{reps}} ripetizioni",
-        "repCeilingHint": "Musclog aggiunge una ripetizione a sessione fino a questo numero. Oltre, progredisci con un giubbotto o una cintura zavorrati, una variante più difficile o un tempo più lento."
+        "repCeilingHint": "Ztrength aggiunge una ripetizione a sessione fino a questo numero. Oltre, progredisci con un giubbotto o una cintura zavorrati, una variante più difficile o un tempo più lento."
       }
     },
     "manageExerciseData": {

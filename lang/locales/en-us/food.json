@@ -209,8 +209,8 @@
       "sendFoodToPhoneDesc": "Transfer this food with animated QR codes",
       "sendMealToPhoneDesc": "Transfer this meal with animated QR codes",
       "shareLink": "Share link",
-      "shareFoodLinkDesc": "Send a link that adds this food to someone's Musclog",
-      "shareMealLinkDesc": "Send a link that adds this meal to someone's Musclog",
+      "shareFoodLinkDesc": "Send a link that adds this food to someone's Ztrength",
+      "shareMealLinkDesc": "Send a link that adds this meal to someone's Ztrength",
       "mergeDuplicates": "Merge duplicate foods",
       "mergeDuplicatesDesc": "Combine entries of the same food into one",
       "mergeDuplicatesNone": "No duplicate foods found in this meal",
@@ -249,7 +249,7 @@
         "editMeal": "Edit meal",
         "editMealDesc": "Modify meal name and ingredients",
         "shareMealAsRecipe": "Share meal as text",
-        "shareMealAsRecipeDesc": "Send the ingredients as text, with a link that opens the meal in Musclog",
+        "shareMealAsRecipeDesc": "Send the ingredients as text, with a link that opens the meal in Ztrength",
         "sendToPhone": "Send to another phone",
         "sendToPhoneDesc": "Transfer this meal with animated QR codes",
         "shareRecipeIngredientLine": "{{amount}} of {{name}}",
@@ -748,23 +748,23 @@
       "deleteSuccess_other": "{{count}} items deleted"
     },
     "shareLink": {
-      "openIn": "Open it in Musclog:",
+      "openIn": "Open it in Ztrength:",
       "mealHeadline": "{{name}}, {{energy}}",
       "foodWithBrand": "{{name}} ({{brand}})",
       "tooLarge": "This is too big to share as a link. Use Send to another phone instead.",
       "receiveTitle": "Shared with you",
       "reading": "Opening the link…",
       "damaged": "This link is damaged or incomplete. Ask for a new one. Nothing was saved.",
-      "tooNew": "This link was made by a newer version of Musclog. Update the app, then open the link again.",
+      "tooNew": "This link was made by a newer version of Ztrength. Update the app, then open the link again.",
       "dayByLink": "A day of the food diary can't be opened from a link. Ask for it to be sent with Send to another phone."
     },
     "externalLog": {
       "title": "Track with ChatGPT or Claude",
-      "intro": "ChatGPT or Claude can work out what you ate from a description or a photo, then give you a link that opens it here. You leave Musclog for a moment; nothing is saved until you review it.",
+      "intro": "ChatGPT or Claude can work out what you ate from a description or a photo, then give you a link that opens it here. You leave Ztrength for a moment; nothing is saved until you review it.",
       "steps": {
         "one": "Open ChatGPT or Claude. The instructions are copied for you: paste them into the chat.",
-        "two": "Tell it what you ate. It will end with an \"Open in Musclog\" link and the log as JSON.",
-        "three": "Tap the link on this phone. If it doesn't open Musclog, paste the JSON (or the link) or import the file."
+        "two": "Tell it what you ate. It will end with an \"Open in Ztrength\" link and the log as JSON.",
+        "three": "Tap the link on this phone. If it doesn't open Ztrength, paste the JSON (or the link) or import the file."
       },
       "backSection": "Step 2: bring your food back",
       "importFile": "Import a food file",
@@ -775,10 +775,10 @@
         "placeholder": "Paste the JSON here"
       },
       "errors": {
-        "newerVersion": "This file was made for a newer version of Musclog. Update the app, then import it again.",
+        "newerVersion": "This file was made for a newer version of Ztrength. Update the app, then import it again.",
         "notJson": "That doesn't look like a food file. Pick the musclog-food-log.json file the assistant gave you, or paste its JSON.",
         "tooLarge": "That file is too large to be a food file.",
-        "wrongSchema": "That isn't a Musclog food file. Check that you picked the file the assistant made.",
+        "wrongSchema": "That isn't a Ztrength food file. Check that you picked the file the assistant made.",
         "invalidLog": "This file has no usable foods. Ask the assistant to write it again.",
         "noFoods": "None of the foods in this file could be read. Ask the assistant to write it again.",
         "lookup": "Couldn't check this file against your foods. Try again."
@@ -816,18 +816,18 @@
     },
     "externalMealPlan": {
       "title": "Build a meal plan with ChatGPT or Claude",
-      "intro": "Use an external assistant to draft meals and a plan. Musclog checks food data where available and saves nothing until you confirm.",
+      "intro": "Use an external assistant to draft meals and a plan. Ztrength checks food data where available and saves nothing until you confirm.",
       "steps": {
         "one": "Open ChatGPT or Claude and paste the copied instructions.",
-        "two": "Answer its questions about your goals, favorite foods, cooking and schedule. Ask for the Musclog meal plan when the draft looks right.",
-        "three": "Tap the Open in Musclog link, or import the JSON file or paste its contents here."
+        "two": "Answer its questions about your goals, favorite foods, cooking and schedule. Ask for the Ztrength meal plan when the draft looks right.",
+        "three": "Tap the Open in Ztrength link, or import the JSON file or paste its contents here."
       },
       "backSection": "Step 2: bring your meal plan back",
       "importFile": "Import a meal plan file",
       "noFile": "No link? Pick the JSON file or paste the plan here.",
       "tooLarge": "This meal plan file is too large.",
       "linkError": "The meal plan link could not be read. {{reason}} Paste the JSON from the chat instead.",
-      "invalid": "That is not a valid Musclog meal plan. Ask the assistant to export it again.",
+      "invalid": "That is not a valid Ztrength meal plan. Ask the assistant to export it again.",
       "couldNotCheck": "Couldn't prepare the meal plan for review. Try again.",
       "checking": "Checking ingredients against their food databases…",
       "checkingFoods": "Foods checked",
@@ -850,7 +850,7 @@
       "changeHint": "Tap an ingredient to edit its portion, nutrition or replace it.",
       "unsupportedFood": "That food can't be used in a meal plan. Pick another.",
       "pasteTitle": "Paste a meal plan",
-      "pasteHint": "Paste the JSON or the Open in Musclog link the assistant gave you.",
+      "pasteHint": "Paste the JSON or the Open in Ztrength link the assistant gave you.",
       "tryAnother": "Use a different plan",
       "save": "Save meal plan",
       "saveError": "Couldn't save the meal plan. Nothing was added. Try again.",

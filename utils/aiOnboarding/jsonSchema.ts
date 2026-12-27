@@ -19,7 +19,7 @@ export function buildContractJsonSchema(): Record<string, unknown> {
     ...generated,
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: `https://musclog.app/schemas/onboarding/v${CONTRACT_MAJOR}.json`,
-    title: 'Musclog onboarding',
+    title: 'Ztrength onboarding',
     properties,
   };
 }

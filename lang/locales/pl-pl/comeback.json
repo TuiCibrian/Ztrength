@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "Zapisane treningi: {{done}} z {{target}}",
       "loggedShortfall": "Zapisano mniej aktywności, niż planowano. Jeśli tak wyglądał twój tydzień, obecny etap się powtórzy. Nie ma potrzeby nadrabiania opuszczonych sesji.",
-      "externalMet": "Osiągnąłem cel treningowy poza Musclog",
+      "externalMet": "Osiągnąłem cel treningowy poza Ztrength",
       "externalConfirmed": "Potwierdzono cel obecności (zapisane treningi: {{done}})",
       "lighter": "Ułatw kolejne treningi",
       "reduceGoal_one": "Zmień cel powrotu na {{count}} trening tygodniowo",

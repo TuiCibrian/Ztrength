@@ -209,8 +209,8 @@
       "sendFoodToPhoneDesc": "Trasferisci questo alimento con codici QR animati",
       "sendMealToPhoneDesc": "Trasferisci questo pasto con codici QR animati",
       "shareLink": "Condividi link",
-      "shareFoodLinkDesc": "Invia un link che aggiunge questo alimento al Musclog di qualcuno",
-      "shareMealLinkDesc": "Invia un link che aggiunge questo pasto al Musclog di qualcuno",
+      "shareFoodLinkDesc": "Invia un link che aggiunge questo alimento al Ztrength di qualcuno",
+      "shareMealLinkDesc": "Invia un link che aggiunge questo pasto al Ztrength di qualcuno",
       "mergeDuplicates": "Unisci alimenti duplicati",
       "mergeDuplicatesDesc": "Unisci le voci dello stesso alimento in una sola",
       "mergeDuplicatesNone": "Nessun alimento duplicato in questo pasto",
@@ -249,7 +249,7 @@
         "editMeal": "Modifica pasto",
         "editMealDesc": "Modifica nome e ingredienti del pasto",
         "shareMealAsRecipe": "Condividi il pasto come testo",
-        "shareMealAsRecipeDesc": "Invia gli ingredienti come testo, con un link che apre il pasto in Musclog",
+        "shareMealAsRecipeDesc": "Invia gli ingredienti come testo, con un link che apre il pasto in Ztrength",
         "sendToPhone": "Invia a un altro telefono",
         "sendToPhoneDesc": "Trasferisci questo pasto con codici QR animati",
         "shareRecipeIngredientLine": "{{amount}} di {{name}}",
@@ -748,23 +748,23 @@
       "deleteSuccess_other": "{{count}} elementi eliminati"
     },
     "shareLink": {
-      "openIn": "Aprilo in Musclog:",
+      "openIn": "Aprilo in Ztrength:",
       "mealHeadline": "{{name}}, {{energy}}",
       "foodWithBrand": "{{name}} ({{brand}})",
       "tooLarge": "È troppo grande per essere condiviso come link. Usa Invia a un altro telefono.",
       "receiveTitle": "Condiviso con te",
       "reading": "Apertura del link…",
       "damaged": "Questo link è danneggiato o incompleto. Chiedine uno nuovo. Non è stato salvato nulla.",
-      "tooNew": "Questo link è stato creato da una versione più recente di Musclog. Aggiorna l’app, poi apri di nuovo il link.",
+      "tooNew": "Questo link è stato creato da una versione più recente di Ztrength. Aggiorna l’app, poi apri di nuovo il link.",
       "dayByLink": "Una giornata del diario alimentare non può essere aperta da un link. Chiedi di inviarla con Invia a un altro telefono."
     },
     "externalLog": {
       "title": "Registra con ChatGPT o Claude",
-      "intro": "ChatGPT o Claude possono capire cosa hai mangiato da una descrizione o da una foto, poi ti danno un link che lo apre qui. Esci da Musclog per un momento; non salviamo nulla finché non lo controlli.",
+      "intro": "ChatGPT o Claude possono capire cosa hai mangiato da una descrizione o da una foto, poi ti danno un link che lo apre qui. Esci da Ztrength per un momento; non salviamo nulla finché non lo controlli.",
       "steps": {
         "one": "Apri ChatGPT o Claude. Le istruzioni sono copiate per te: incollale nella chat.",
-        "two": "Descrivi cosa hai mangiato. Alla fine ti darà un link \"Apri in Musclog\" e il registro in JSON.",
-        "three": "Tocca il link su questo telefono. Se non apre Musclog, incolla il JSON (o il link) oppure importa il file."
+        "two": "Descrivi cosa hai mangiato. Alla fine ti darà un link \"Apri in Ztrength\" e il registro in JSON.",
+        "three": "Tocca il link su questo telefono. Se non apre Ztrength, incolla il JSON (o il link) oppure importa il file."
       },
       "backSection": "Passaggio 2: riporta qui i tuoi alimenti",
       "importFile": "Importa un file alimentare",
@@ -775,10 +775,10 @@
         "placeholder": "Incolla qui il JSON"
       },
       "errors": {
-        "newerVersion": "Questo file è stato creato per una versione più recente di Musclog. Aggiorna l'app, poi importalo di nuovo.",
+        "newerVersion": "Questo file è stato creato per una versione più recente di Ztrength. Aggiorna l'app, poi importalo di nuovo.",
         "notJson": "Non sembra un file alimentare. Scegli il file musclog-food-log.json che ti ha dato l'assistente, oppure incolla il suo JSON.",
         "tooLarge": "Questo file è troppo grande per essere un file alimentare.",
-        "wrongSchema": "Questo non è un file alimentare di Musclog. Controlla di aver scelto il file creato dall'assistente.",
+        "wrongSchema": "Questo non è un file alimentare di Ztrength. Controlla di aver scelto il file creato dall'assistente.",
         "invalidLog": "Questo file non contiene alimenti utilizzabili. Chiedi all'assistente di scriverlo di nuovo.",
         "noFoods": "Non è stato possibile leggere nessuno degli alimenti in questo file. Chiedi all'assistente di scriverlo di nuovo.",
         "lookup": "Impossibile verificare questo file con i tuoi alimenti. Riprova."
@@ -816,18 +816,18 @@
     },
     "externalMealPlan": {
       "title": "Crea un piano pasti con ChatGPT o Claude",
-      "intro": "Usa un assistente esterno per preparare pasti e un piano. Musclog verifica i dati disponibili e non salva nulla senza conferma.",
+      "intro": "Usa un assistente esterno per preparare pasti e un piano. Ztrength verifica i dati disponibili e non salva nulla senza conferma.",
       "steps": {
         "one": "Apri ChatGPT o Claude e incolla le istruzioni copiate.",
-        "two": "Rispondi alle domande su obiettivi, cibi preferiti, cucina e orari. Chiedi il piano Musclog quando la bozza ti convince.",
-        "three": "Tocca Apri in Musclog, importa il file JSON o incollane qui il contenuto."
+        "two": "Rispondi alle domande su obiettivi, cibi preferiti, cucina e orari. Chiedi il piano Ztrength quando la bozza ti convince.",
+        "three": "Tocca Apri in Ztrength, importa il file JSON o incollane qui il contenuto."
       },
       "backSection": "Passaggio 2: recupera il piano pasti",
       "importFile": "Importa un file di piano pasti",
       "noFile": "Nessun link? Scegli il file JSON o incolla qui il piano.",
       "tooLarge": "Il file del piano pasti è troppo grande.",
       "linkError": "Non è stato possibile leggere il link. {{reason}} Incolla invece il JSON della chat.",
-      "invalid": "Questo non è un piano pasti Musclog valido. Chiedi all’assistente di esportarlo di nuovo.",
+      "invalid": "Questo non è un piano pasti Ztrength valido. Chiedi all’assistente di esportarlo di nuovo.",
       "couldNotCheck": "Impossibile preparare il piano per la revisione. Riprova.",
       "checking": "Verifica degli ingredienti nelle banche dati alimentari…",
       "checkingFoods": "Alimenti verificati",
@@ -850,7 +850,7 @@
       "changeHint": "Tocca un ingrediente per modificare porzione, nutrienti o sostituirlo.",
       "unsupportedFood": "Questo alimento non può essere usato in un piano pasti. Scegline un altro.",
       "pasteTitle": "Incolla un piano pasti",
-      "pasteHint": "Incolla il JSON o il link Apri in Musclog fornito dall’assistente.",
+      "pasteHint": "Incolla il JSON o il link Apri in Ztrength fornito dall’assistente.",
       "tryAnother": "Usa un altro piano",
       "save": "Salva piano pasti",
       "saveError": "Impossibile salvare il piano. Non è stato aggiunto nulla. Riprova.",

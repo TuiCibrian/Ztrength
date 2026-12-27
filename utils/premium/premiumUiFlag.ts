@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { isPersonalBuild } from '@/utils/personalBuild';
+
 export function isPremiumUiEnabledFor(input: {
   platform: string;
   hide: string | undefined;
@@ -9,6 +11,10 @@ export function isPremiumUiEnabledFor(input: {
 }
 
 export function isPremiumUiEnabled(): boolean {
+  if (isPersonalBuild()) {
+    return false;
+  }
+
   return isPremiumUiEnabledFor({
     platform: Platform.OS,
     hide: process.env.EXPO_PUBLIC_HIDE_PREMIUM_UI,

@@ -3,7 +3,7 @@
     "title": "Novità",
     "intro": {
       "inside": "Cosa c'è in questo giro",
-      "title": "Novità di Musclog",
+      "title": "Novità di Ztrength",
       "description": "Ecco cosa è cambiato dall'ultima volta che hai aperto l'app. Dai un'occhiata; puoi rivedere questo giro quando vuoi nelle Impostazioni.",
       "truncated": "Abbiamo limitato questo giro alle novità più importanti."
     },
@@ -51,7 +51,7 @@
         },
         "targets": {
           "title": "Obiettivi adatti a te e alla tua palestra",
-          "description": "Musclog suggerisce obiettivi di partenza dalla tua cronologia e segna i numeri che ha modificato, così puoi sempre cambiarli. Aggiungi bilanciere e dischi della tua palestra per ottenere carichi che puoi davvero caricare sul bilanciere."
+          "description": "Ztrength suggerisce obiettivi di partenza dalla tua cronologia e segna i numeri che ha modificato, così puoi sempre cambiarli. Aggiungi bilanciere e dischi della tua palestra per ottenere carichi che puoi davvero caricare sul bilanciere."
         },
         "workoutAutonomy": {
           "title": "Obiettivi di partenza",
@@ -127,7 +127,7 @@
           },
           "widgets": {
             "label": "Widget su iOS e Android",
-            "description": "Progressi nutrizionali e Fotocamera intelligente ora funzionano anche su iOS. Su Android, rimuovi i vecchi widget di Musclog e aggiungili di nuovo dal selettore dei widget."
+            "description": "Progressi nutrizionali e Fotocamera intelligente ora funzionano anche su iOS. Su Android, rimuovi i vecchi widget di Ztrength e aggiungili di nuovo dal selettore dei widget."
           },
           "lock": {
             "label": "Blocca parti dell'app",
@@ -142,7 +142,7 @@
       "v2_16_0": {
         "loggy": {
           "title": "Conosci Loggy",
-          "description": "Loggy è la mascotte di Musclog. Ti dà il benvenuto, tiene compagnia alle schermate vuote e compare quando raggiungi un primo traguardo. Puoi cambiare come appare qui sotto, o più tardi in Impostazioni → Aspetto e home.",
+          "description": "Loggy è la mascotte di Ztrength. Ti dà il benvenuto, tiene compagnia alle schermate vuote e compare quando raggiungi un primo traguardo. Puoi cambiare come appare qui sotto, o più tardi in Impostazioni → Aspetto e home.",
           "show": {
             "title": "Mostra Loggy",
             "description": "Disattiva per nasconderlo ovunque. Il tuo coach AI mantiene la sua immagine."
@@ -175,7 +175,7 @@
           }
         },
         "yearInReview": {
-          "title": "Il tuo anno in Musclog",
+          "title": "Il tuo anno in Ztrength",
           "description": "Ogni dicembre, guarda indietro a tutto quello che hai fatto nell'anno.",
           "items": {
             "look": {
@@ -274,7 +274,7 @@
       "v2_18_0": {
         "onDeviceAi": {
           "title": "IA che gira sul tuo telefono",
-          "description": "Il coach di Musclog ora può funzionare interamente su questo telefono. Quello che scrivi e le foto che scatti non vengono inviate da nessuna parte. Continua a funzionare in modalità aereo e non costa nulla.",
+          "description": "Il coach di Ztrength ora può funzionare interamente su questo telefono. Quello che scrivi e le foto che scatti non vengono inviate da nessuna parte. Continua a funzionare in modalità aereo e non costa nulla.",
           "action": {
             "label": "Configura l'IA su questo telefono",
             "description": "Scegli Apple Intelligence o un piccolo modello che scarichi una volta."
@@ -300,7 +300,7 @@
           "items": {
             "realNumbers": {
               "label": "Prima i tuoi dati alimentari",
-              "description": "Al modello non vengono chieste le calorie. Quando un alimento che nomina è già in Musclog, si usano quei numeri. Tutto il resto viene stimato dal nome, quindi controlla prima quelli."
+              "description": "Al modello non vengono chieste le calorie. Quando un alimento che nomina è già in Ztrength, si usano quei numeri. Tutto il resto viene stimato dal nome, quindi controlla prima quelli."
             },
             "review": {
               "label": "Non salvi nulla finché non confermi",
@@ -332,7 +332,7 @@
         },
         "mealCamera": {
           "title": "Aggiungi altro alla foto del pasto",
-          "description": "Dopo aver scattato una foto, ora puoi aggiungere fino a 5 foto dello stesso pasto e raccontare a Musclog qualcosa in più prima che stimi. Tutto ciò che aggiungi è facoltativo.",
+          "description": "Dopo aver scattato una foto, ora puoi aggiungere fino a 5 foto dello stesso pasto e raccontare a Ztrength qualcosa in più prima che stimi. Tutto ciò che aggiungi è facoltativo.",
           "flow": {
             "title": "Come funziona la fotocamera IA per i pasti",
             "description": "Puoi cambiarlo in qualsiasi momento in Impostazioni → Comportamento AI.",
@@ -382,7 +382,7 @@
       "v2_18_15": {
         "intro": {
           "title": "I comandi vocali sono arrivati!",
-          "description": "Imposta il pulsante centrale sulla voce, poi tienilo premuto per parlare. Con l’IA configurata, Musclog può trasformare le tue parole in un’azione."
+          "description": "Imposta il pulsante centrale sulla voce, poi tienilo premuto per parlare. Con l’IA configurata, Ztrength può trasformare le tue parole in un’azione."
         },
         "phrases": {
           "title": "Basta dirlo",
@@ -391,7 +391,7 @@
             "logMeal": {
               "say": "Ho mangiato due uova e pane tostato",
               "label": "Registra un pasto",
-              "description": "Musclog lo stima e lo apre perché tu lo controlli prima che venga salvato."
+              "description": "Ztrength lo stima e lo apre perché tu lo controlli prima che venga salvato."
             },
             "copyMeal": {
               "say": "Ho fatto la stessa colazione di ieri",
@@ -411,7 +411,7 @@
             "startWorkout": {
               "say": "Inizia il mio allenamento gambe",
               "label": "Inizia un allenamento",
-              "description": "Musclog riprende un allenamento in corso o apre quello salvato per iniziarlo."
+              "description": "Ztrength riprende un allenamento in corso o apre quello salvato per iniziarlo."
             },
             "logCardio": {
               "say": "Ho corso 5 km in 30 minuti",
@@ -431,7 +431,7 @@
             "goTo": {
               "say": "Mostrami la mia revisione settimanale",
               "label": "Apri una schermata",
-              "description": "Musclog ti porta subito lì."
+              "description": "Ztrength ti porta subito lì."
             },
             "askCoach": {
               "say": "Quante proteine mi servono?",
@@ -553,7 +553,7 @@
             },
             "shopping": {
               "label": "Fai la spesa dai tuoi piani di preparazione",
-              "description": "Metti in programma una preparazione e Musclog somma gli ingredienti. Spunta gli articoli o invia la lista come messaggio di testo."
+              "description": "Metti in programma una preparazione e Ztrength somma gli ingredienti. Spunta gli articoli o invia la lista come messaggio di testo."
             }
           }
         },

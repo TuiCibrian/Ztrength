@@ -111,7 +111,7 @@
     "healthConnect": {
       "connectYour": "Połącz swoje",
       "health": "dane zdrowotne",
-      "description": "Synchronizuj dane o aktywności z Musclog, żeby śledzić postępy i dostawać spersonalizowane wskazówki zdrowotne.",
+      "description": "Synchronizuj dane o aktywności z Ztrength, żeby śledzić postępy i dostawać spersonalizowane wskazówki zdrowotne.",
       "categories": {
         "nutrition": "Odżywianie",
         "weight": "Waga",
@@ -137,13 +137,13 @@
         "distance": "Dystans"
       },
       "maybeLater": "Może później",
-      "privacyStatement": "Musclog ceni twoją prywatność. Twoje dane są szyfrowane i służą wyłącznie do analiz osobistych.",
+      "privacyStatement": "Ztrength ceni twoją prywatność. Twoje dane są szyfrowane i służą wyłącznie do analiz osobistych.",
       "initializing": "Konfigurowanie Health Connect...",
       "syncing": "Synchronizowanie danych zdrowotnych...",
       "processing": "Przetwarzanie...",
       "continue": "Dalej",
       "primingIos": "Apple Health zapyta, jakie dane udostępnić. Gdy zapyta, jak daleko wstecz, wybierz całą historię, aby starsze trendy nie były puste.",
-      "primingAndroid": "Health Connect zapyta, jakie dane udostępnić. Musclog używa ich do wagi, jedzenia, kroków i treningów, a możesz to zmienić w dowolnej chwili.",
+      "primingAndroid": "Health Connect zapyta, jakie dane udostępnić. Ztrength używa ich do wagi, jedzenia, kroków i treningów, a możesz to zmienić w dowolnej chwili.",
       "installHealthConnect": "Zainstaluj Health Connect",
       "openHealthConnectSettings": "Otwórz ustawienia Health Connect",
       "promptLocked": "Android przestał pokazywać ekran uprawnień po dwukrotnym odrzuceniu. Otwórz ustawienia Health Connect, aby zezwolić na dostęp."
@@ -151,14 +151,14 @@
     "landing": {
       "getStarted": "Zacznij",
       "termsAndPrivacy": "Kontynuując, potwierdzasz, że masz 16 lat lub więcej, i akceptujesz nasz Regulamin. Nasza Polityka prywatności wyjaśnia, jak przetwarzamy Twoje dane.",
-      "appName": "Musclog",
+      "appName": "Ztrength",
       "tagline": "Za darmo, 100% twoje",
       "description": "Śledź treningi i odżywianie. Nie potrzebujesz konta. Każda funkcja jest za darmo, poza opcjonalnym pakietem Musclog Iron.",
       "storedLocally": "Twoje dane są zapisywane na urządzeniu",
       "crashReports": "Anonimowe raporty o awariach są włączone. Możesz je wyłączyć w {{settings}} → {{section}}.",
       "viewTerms": "Zobacz regulamin",
       "preparingApp": "Przygotowywanie aplikacji...",
-      "setupFailed": "Konfiguracja nie została ukończona. Załaduj Musclog ponownie i spróbuj jeszcze raz.",
+      "setupFailed": "Konfiguracja nie została ukończona. Załaduj Ztrength ponownie i spróbuj jeszcze raz.",
       "migratingPreamble": "Aktualizacja z poprzedniej wersji Musclog. Przenosimy twoje dane.",
       "migratingData": "Przenoszenie danych...",
       "migratingStep": "Przenoszenie: {{step}}...",
@@ -193,7 +193,7 @@
       "focusNutrition": "Odżywianie",
       "focusNutritionSubtitle": "Kalorie, makroskładniki, dziennik posiłków i skaner kodów",
       "focusBoth": "Treningi i odżywianie",
-      "focusBothSubtitle": "Pełne możliwości Musclog",
+      "focusBothSubtitle": "Pełne możliwości Ztrength",
       "focusNote": "Możesz to zmienić w dowolnej chwili w Ustawieniach. Twoja historia pozostanie zapisana.",
       "skipSetup": "Pomiń konfigurację na razie"
     },
@@ -284,7 +284,7 @@
     },
     "musclogApi": {
       "heading": "Szybciej zapisywać z AI?",
-      "intro": "Musclog działa w pełni bez AI. Z AI możesz zapisać posiłek, opisując go, porozmawiać z trenerem i otrzymać plan treningowy napisany dla Ciebie.",
+      "intro": "Ztrength działa w pełni bez AI. Z AI możesz zapisać posiłek, opisując go, porozmawiać z trenerem i otrzymać plan treningowy napisany dla Ciebie.",
       "choicesLabel": "Opcje AI",
       "options": {
         "premium": {
@@ -419,11 +419,11 @@
     "setupNudge": {
       "food": {
         "title": "Chcesz dzienne cele?",
-        "message": "Posiłek został zapisany. Dodaj wagę, wzrost i cel, a Musclog obliczy dzienne kalorie i makroskładniki."
+        "message": "Posiłek został zapisany. Dodaj wagę, wzrost i cel, a Ztrength obliczy dzienne kalorie i makroskładniki."
       },
       "workout": {
         "title": "Ciężary dopasowane do Ciebie?",
-        "message": "Trening został zapisany. Dodaj wagę i wzrost, aby Musclog zaproponował ciężary startowe i oszacował spalone kalorie."
+        "message": "Trening został zapisany. Dodaj wagę i wzrost, aby Ztrength zaproponował ciężary startowe i oszacował spalone kalorie."
       },
       "notNow": "Nie teraz"
     },

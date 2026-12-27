@@ -41,26 +41,26 @@
     "failure": {
       "permission": {
         "title": "L'accesso al microfono è disattivato",
-        "message": "Musclog ha bisogno del microfono per trasformare quello che dici in testo. Puoi consentirlo nelle impostazioni del telefono.",
-        "messageWeb": "Musclog ha bisogno del microfono per trasformare in testo quello che dici. Consentilo per questo sito nelle impostazioni del browser."
+        "message": "Ztrength ha bisogno del microfono per trasformare quello che dici in testo. Puoi consentirlo nelle impostazioni del telefono.",
+        "messageWeb": "Ztrength ha bisogno del microfono per trasformare in testo quello che dici. Consentilo per questo sito nelle impostazioni del browser."
       },
       "languageMissing": {
         "title": "Lingua non scaricata",
-        "messageAndroid": "Il riconoscimento vocale per la lingua impostata in Musclog non è ancora su questo telefono. Scaricalo una volta: da allora funzionerà offline.",
-        "messageIos": "Il riconoscimento vocale per la lingua impostata in Musclog non è ancora su questo dispositivo. Attiva la dettatura per quella lingua in Impostazioni, Generali, Tastiera, poi riprova.",
+        "messageAndroid": "Il riconoscimento vocale per la lingua impostata in Ztrength non è ancora su questo telefono. Scaricalo una volta: da allora funzionerà offline.",
+        "messageIos": "Il riconoscimento vocale per la lingua impostata in Ztrength non è ancora su questo dispositivo. Attiva la dettatura per quella lingua in Impostazioni, Generali, Tastiera, poi riprova.",
         "titleWeb": "Lingua non supportata",
-        "messageWeb": "Il tuo browser non può riconoscere la voce nella lingua impostata in Musclog."
+        "messageWeb": "Il tuo browser non può riconoscere la voce nella lingua impostata in Ztrength."
       },
       "unavailable": {
         "title": "Il riconoscimento vocale offline non è disponibile",
-        "message": "Questo telefono non può trasformare la voce in testo senza internet. Musclog usa solo il riconoscimento vocale che funziona sul tuo telefono.",
+        "message": "Questo telefono non può trasformare la voce in testo senza internet. Ztrength usa solo il riconoscimento vocale che funziona sul tuo telefono.",
         "titleWeb": "Riconoscimento vocale non disponibile",
         "messageWeb": "Il tuo browser non è riuscito a trasformare la voce in testo. Controlla la connessione a internet o prova Chrome, Edge o Safari."
       },
       "nothingHeard": {
         "title": "Nessuna parola sentita",
-        "message": "Musclog non ha captato nulla. Tieni premuto il pulsante, parla e rilascia.",
-        "messageCamera": "Musclog non ha sentito nulla. Tieni premuto il pulsante della fotocamera, scorri in alto, parla, poi tocca invia."
+        "message": "Ztrength non ha captato nulla. Tieni premuto il pulsante, parla e rilascia.",
+        "messageCamera": "Ztrength non ha sentito nulla. Tieni premuto il pulsante della fotocamera, scorri in alto, parla, poi tocca invia."
       },
       "failed": {
         "title": "Ascolto interrotto",
@@ -68,13 +68,13 @@
       },
       "browserNotice": {
         "title": "Il tuo browser trasforma la voce in testo",
-        "message": "Nella versione web è il tuo browser a riconoscere quello che dici. Per farlo può inviare l’audio ai server del suo produttore (Chrome lo invia a Google). Musclog non riceve né conserva mai l’audio. Se le funzioni di IA sono configurate, il testo viene inviato all’IA che hai scelto, per capire cosa fare."
+        "message": "Nella versione web è il tuo browser a riconoscere quello che dici. Per farlo può inviare l’audio ai server del suo produttore (Chrome lo invia a Google). Ztrength non riceve né conserva mai l’audio. Se le funzioni di IA sono configurate, il testo viene inviato all’IA che hai scelto, per capire cosa fare."
       }
     },
     "command": {
       "workingTitle": "Sto capendo cosa fare…",
       "pickTitle": "Cosa intendevi?",
-      "pickHint": "Scegli un'opzione e Musclog riprova.",
+      "pickHint": "Scegli un'opzione e Ztrength riprova.",
       "tool": {
         "copyMeal": "Copia un pasto o un giorno",
         "searchFood": "Cerca un alimento",

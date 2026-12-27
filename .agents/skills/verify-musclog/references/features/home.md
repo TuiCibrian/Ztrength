@@ -68,7 +68,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - The daily summary card is replaced by the weekly streak card when `home_summary_card` is `weekly_streak` (on `both` focus).
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
-- The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)).
+- The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)). The update banner only checks for releases when the app id is the published Musclog one, so Ztrength never shows it.
 - Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 
 ## Sub-features

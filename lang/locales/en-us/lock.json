@@ -11,7 +11,7 @@
     "areas": {
       "app": {
         "label": "Whole app",
-        "hint": "Ask before anything in Musclog is shown"
+        "hint": "Ask before anything in Ztrength is shown"
       },
       "cycle": {
         "label": "Cycle tracking",

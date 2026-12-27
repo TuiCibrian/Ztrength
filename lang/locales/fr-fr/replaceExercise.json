@@ -4,6 +4,7 @@
     "replace": "Remplacer",
     "searchPlaceholder": "Rechercher des exercices...",
     "selectExercise": "Choisir un exercice",
+    "selectedExercise": "Exercice sélectionné",
     "loadMore": "Charger plus",
     "loadingMore": "Chargement…",
     "noExercisesMatch": "Aucun exercice ne correspond",

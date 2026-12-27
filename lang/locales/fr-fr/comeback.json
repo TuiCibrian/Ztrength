@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{done}} séances sur {{target}} enregistrées",
       "loggedShortfall": "Moins d'activités ont été enregistrées que prévu. Si cela reflète ta semaine, l'étape en cours se répète. Inutile de rattraper les séances manquées.",
-      "externalMet": "J'ai atteint mon objectif d'entraînement en dehors de Musclog",
+      "externalMet": "J'ai atteint mon objectif d'entraînement en dehors de Ztrength",
       "externalConfirmed": "Objectif de présence confirmé ({{done}} séances enregistrées)",
       "lighter": "Rendre les prochaines séances plus faciles",
       "reduceGoal_one": "Passer l'objectif de reprise à {{count}} séance par semaine",

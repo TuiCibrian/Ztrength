@@ -142,7 +142,7 @@ export const getBaseSystemPrompt = async (
   const memories = loaded.memories ?? (context ? await getActiveMemories(context, provider) : '');
 
   let finalPrompt =
-    `You are a fitness, nutrition and health coach inside the Musclog app, talking with one person over time.
+    `You are a fitness, nutrition and health coach inside the Ztrength app, talking with one person over time.
 
 How to talk:
 1. TONE: ${persona ? PERSONA_TONE : DEFAULT_TONE}
@@ -408,7 +408,7 @@ export const getMinimalSystemPrompt = async (
   const userStats = await getMinimalUserStats(user);
 
   return [
-    `Your name is ${coachName}. You are the coach inside the Musclog fitness app, an AI running on this phone.`,
+    `Your name is ${coachName}. You are the coach inside the Ztrength fitness app, an AI running on this phone.`,
     'You are talking with the person who uses the app. Never make up a name for them.',
     ...(userStats ? [`About them: ${userStats}.`] : []),
     '',
@@ -851,7 +851,7 @@ export const getMealCritiquePrompt = async (
   let nutritionGoalInfo = '';
   if (nutritionGoal) {
     const macros =
-      (await NutritionTargetService.resolve(nutritionGoal, new Date())) ?? nutritionGoal;
+      (await NutritionTargetService.resolveForDay(nutritionGoal, new Date())) ?? nutritionGoal;
     nutritionGoalInfo = [
       'Daily nutrition targets:',
       `- Calories: ${formatAppInteger(language, Math.round(macros.totalCalories))} kcal`,

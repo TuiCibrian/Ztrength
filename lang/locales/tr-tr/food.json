@@ -209,8 +209,8 @@
       "sendFoodToPhoneDesc": "Bu besini animasyonlu QR kodlarla aktar",
       "sendMealToPhoneDesc": "Bu öğünü animasyonlu QR kodlarla aktar",
       "shareLink": "Bağlantıyı paylaş",
-      "shareFoodLinkDesc": "Bu besini birinin Musclog uygulamasına ekleyen bir bağlantı gönder",
-      "shareMealLinkDesc": "Bu öğünü birinin Musclog uygulamasına ekleyen bir bağlantı gönder",
+      "shareFoodLinkDesc": "Bu besini birinin Ztrength uygulamasına ekleyen bir bağlantı gönder",
+      "shareMealLinkDesc": "Bu öğünü birinin Ztrength uygulamasına ekleyen bir bağlantı gönder",
       "mergeDuplicates": "Yinelenen besinleri birleştir",
       "mergeDuplicatesDesc": "Aynı besinin kayıtlarını tek kayda topla",
       "mergeDuplicatesNone": "Bu öğünde yinelenen besin bulunamadı",
@@ -249,7 +249,7 @@
         "editMeal": "Öğünü düzenle",
         "editMealDesc": "Öğün adını ve malzemelerini değiştir",
         "shareMealAsRecipe": "Öğünü metin olarak paylaş",
-        "shareMealAsRecipeDesc": "Malzemeleri metin olarak gönder; öğünü Musclog’da açan bir bağlantıyla birlikte",
+        "shareMealAsRecipeDesc": "Malzemeleri metin olarak gönder; öğünü Ztrength’te açan bir bağlantıyla birlikte",
         "sendToPhone": "Başka bir telefona gönder",
         "sendToPhoneDesc": "Bu öğünü animasyonlu QR kodlarla aktar",
         "shareRecipeIngredientLine": "{{amount}} {{name}}",
@@ -748,23 +748,23 @@
       "deleteSuccess_other": "{{count}} öğe silindi"
     },
     "shareLink": {
-      "openIn": "Musclog’da aç:",
+      "openIn": "Ztrength’te aç:",
       "mealHeadline": "{{name}}, {{energy}}",
       "foodWithBrand": "{{name}} ({{brand}})",
       "tooLarge": "Bağlantı olarak paylaşmak için çok büyük. Bunun yerine Başka bir telefona gönder seçeneğini kullan.",
       "receiveTitle": "Seninle paylaşıldı",
       "reading": "Bağlantı açılıyor…",
       "damaged": "Bu bağlantı bozuk veya eksik. Yeni bir tane iste. Hiçbir şey kaydedilmedi.",
-      "tooNew": "Bu bağlantı Musclog’un daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelle, sonra bağlantıyı yeniden aç.",
+      "tooNew": "Bu bağlantı Ztrength’in daha yeni bir sürümüyle oluşturuldu. Uygulamayı güncelle, sonra bağlantıyı yeniden aç.",
       "dayByLink": "Besin günlüğünün bir günü bağlantıdan açılamaz. Başka bir telefona gönder seçeneğiyle gönderilmesini iste."
     },
     "externalLog": {
       "title": "ChatGPT ya da Claude ile kaydet",
-      "intro": "ChatGPT ya da Claude, bir açıklamadan ya da fotoğraftan ne yediğini çıkarabilir ve burada açılacak bir bağlantı verebilir. Bir an Musclog'dan çıkarsın; sen incelemeden hiçbir şey kaydedilmez.",
+      "intro": "ChatGPT ya da Claude, bir açıklamadan ya da fotoğraftan ne yediğini çıkarabilir ve burada açılacak bir bağlantı verebilir. Bir an Ztrength'ten çıkarsın; sen incelemeden hiçbir şey kaydedilmez.",
       "steps": {
         "one": "ChatGPT ya da Claude'u aç. Talimatlar senin için kopyalandı: sohbete yapıştır.",
-        "two": "Ne yediğini anlat. Sonunda \"Musclog'da aç\" bağlantısı ve kayıt JSON olarak gelecek.",
-        "three": "Bu telefonda bağlantıya dokun. Musclog açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
+        "two": "Ne yediğini anlat. Sonunda \"Ztrength'te aç\" bağlantısı ve kayıt JSON olarak gelecek.",
+        "three": "Bu telefonda bağlantıya dokun. Ztrength açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
       },
       "backSection": "2. adım: Besinlerini geri getir",
       "importFile": "Besin dosyasını içe aktar",
@@ -775,10 +775,10 @@
         "placeholder": "JSON'u buraya yapıştır"
       },
       "errors": {
-        "newerVersion": "Bu dosya Musclog'un daha yeni bir sürümü için hazırlanmış. Uygulamayı güncelle, sonra dosyayı yeniden içe aktar.",
+        "newerVersion": "Bu dosya Ztrength'in daha yeni bir sürümü için hazırlanmış. Uygulamayı güncelle, sonra dosyayı yeniden içe aktar.",
         "notJson": "Bu bir besin dosyasına benzemiyor. Asistanın verdiği musclog-food-log.json dosyasını seç ya da JSON'unu yapıştır.",
         "tooLarge": "Bu dosya bir besin dosyası için çok büyük.",
-        "wrongSchema": "Bu bir Musclog besin dosyası değil. Asistanın hazırladığı dosyayı seçtiğinden emin ol.",
+        "wrongSchema": "Bu bir Ztrength besin dosyası değil. Asistanın hazırladığı dosyayı seçtiğinden emin ol.",
         "invalidLog": "Bu dosyada kullanılabilir bir besin yok. Asistandan dosyayı yeniden yazmasını iste.",
         "noFoods": "Bu dosyadaki besinlerin hiçbiri okunamadı. Asistandan dosyayı yeniden yazmasını iste.",
         "lookup": "Bu dosya besinlerinle karşılaştırılamadı. Tekrar dene."
@@ -816,18 +816,18 @@
     },
     "externalMealPlan": {
       "title": "ChatGPT veya Claude ile öğün planı oluştur",
-      "intro": "Harici bir asistandan öğün ve plan taslağı iste. Musclog mevcut verileri kontrol eder ve onaylayana kadar hiçbir şey kaydetmez.",
+      "intro": "Harici bir asistandan öğün ve plan taslağı iste. Ztrength mevcut verileri kontrol eder ve onaylayana kadar hiçbir şey kaydetmez.",
       "steps": {
         "one": "ChatGPT veya Claude’u aç ve kopyalanan talimatları yapıştır.",
-        "two": "Hedeflerin, sevdiğin yiyecekler, yemek hazırlama ve programınla ilgili soruları yanıtla. Taslak hazır olunca Musclog planını iste.",
-        "three": "Musclog’da aç bağlantısına dokun, JSON dosyasını içe aktar veya içeriğini buraya yapıştır."
+        "two": "Hedeflerin, sevdiğin yiyecekler, yemek hazırlama ve programınla ilgili soruları yanıtla. Taslak hazır olunca Ztrength planını iste.",
+        "three": "Ztrength’te aç bağlantısına dokun, JSON dosyasını içe aktar veya içeriğini buraya yapıştır."
       },
       "backSection": "2. adım: öğün planını uygulamaya getir",
       "importFile": "Öğün planı dosyasını içe aktar",
       "noFile": "Bağlantı yok mu? JSON dosyasını seç veya planı buraya yapıştır.",
       "tooLarge": "Öğün planı dosyası çok büyük.",
       "linkError": "Öğün planı bağlantısı okunamadı. {{reason}} Bunun yerine sohbetteki JSON’u yapıştır.",
-      "invalid": "Bu, geçerli bir Musclog öğün planı değil. Asistandan yeniden dışa aktarmasını iste.",
+      "invalid": "Bu, geçerli bir Ztrength öğün planı değil. Asistandan yeniden dışa aktarmasını iste.",
       "couldNotCheck": "Plan inceleme için hazırlanamadı. Tekrar dene.",
       "checking": "Malzemeler besin veri tabanlarında kontrol ediliyor…",
       "checkingFoods": "Kontrol edilen besinler",
@@ -850,7 +850,7 @@
       "changeHint": "Porsiyonu veya besin değerlerini düzenlemek ya da değiştirmek için malzemeye dokun.",
       "unsupportedFood": "Bu besin öğün planında kullanılamaz. Başka birini seç.",
       "pasteTitle": "Öğün planını yapıştır",
-      "pasteHint": "Asistanın verdiği JSON’u veya Musclog’da aç bağlantısını yapıştır.",
+      "pasteHint": "Asistanın verdiği JSON’u veya Ztrength’te aç bağlantısını yapıştır.",
       "tryAnother": "Başka bir plan kullan",
       "save": "Öğün planını kaydet",
       "saveError": "Öğün planı kaydedilemedi. Hiçbir şey eklenmedi. Tekrar dene.",

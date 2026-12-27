@@ -48,7 +48,7 @@
       "import": {
         "button": "Import from files",
         "title": "Import model files",
-        "body": "Already have the model file? Download it from Hugging Face on this or another device, then pick it here. No download happens in Musclog.",
+        "body": "Already have the model file? Download it from Hugging Face on this or another device, then pick it here. No download happens in Ztrength.",
         "filesLabel": "Files to pick",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "Optional: needed to read photos",
@@ -58,7 +58,7 @@
           "noModelFile": "The main model file is missing. Pick the file listed above.",
           "unknownFile": "One of these files is not part of this model. Pick only the files listed above.",
           "duplicate": "The same file was picked twice. Pick each file once.",
-          "wrongSize": "One of these files is not the size Musclog expects, so it is not the right version. Download it again from the page above.",
+          "wrongSize": "One of these files is not the size Ztrength expects, so it is not the right version. Download it again from the page above.",
           "busy": "Another download or import is running. Try again when it finishes.",
           "noSpace": "Not enough free space to import these files.",
           "storage": "The files could not be copied. Check your free space and try again.",
@@ -111,7 +111,7 @@
     "onboarding": {
       "ask": {
         "heading": "AI on your phone",
-        "intro": "Musclog's coach can run entirely on this phone. Nothing you type leaves the device and it works offline.",
+        "intro": "Ztrength's coach can run entirely on this phone. Nothing you type leaves the device and it works offline.",
         "choicesLabel": "Use AI that runs on this phone",
         "yes": {
           "title": "Yes, run AI on this phone",
@@ -124,7 +124,7 @@
         "no": {
           "title": "No, show me other options",
           "points": {
-            "other": "Musclog Iron, the free tier or your own key",
+            "other": "Your own AI key",
             "later": "You can switch on local AI later in Settings"
           }
         },
@@ -175,7 +175,7 @@
         "apple": "Apple Intelligence",
         "model": "Downloaded model"
       },
-      "priorityNote": "Musclog Iron and the free tier take priority while they are on. Turn them off to use AI on this phone.",
+      "priorityNote": "The free tier takes priority while it is on. Turn it off to use AI on this phone.",
       "privacyNote": "Your data stays on this phone and is never sent to a server."
     },
     "notReady": {
@@ -196,7 +196,7 @@
     },
     "notices": {
       "title": "Third-party notices",
-      "intro": "Musclog is built on open source software, open data and open models. These are the licenses that apply.",
+      "intro": "Ztrength is a modified version of Musclog (GPL-3.0 licence). Ztrength is built on open source software, open data and open models. These are the licenses that apply.",
       "link": "Third-party notices",
       "linkSubtitle": "Open source software and the on-device model",
       "openLink": "Open the full text",

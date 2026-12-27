@@ -11,7 +11,7 @@
     "areas": {
       "app": {
         "label": "Hele app",
-        "hint": "Vraag om verificatie voordat iets in Musclog wordt getoond"
+        "hint": "Vraag om verificatie voordat iets in Ztrength wordt getoond"
       },
       "cycle": {
         "label": "Cyclusregistratie",

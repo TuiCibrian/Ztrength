@@ -6,7 +6,7 @@
     },
     "row": {
       "setupTitle": "Configurar el reconocimiento de voz",
-      "setupDescription": "Descarga un modelo sin conexión o elige cómo Musclog convierte la voz en texto."
+      "setupDescription": "Descarga un modelo sin conexión o elige cómo Ztrength convierte la voz en texto."
     },
     "settings": {
       "title": "Reconocimiento de voz",
@@ -14,16 +14,16 @@
     },
     "setup": {
       "title": "Configurar el reconocimiento de voz",
-      "downloadMessage": "La entrada de voz necesita un reconocedor de voz, y este teléfono no tiene ninguno que Musclog pueda usar. Puedes descargar un modelo pequeño sin conexión ({{name}}, {{size}}). Es opcional, funciona sin internet y tu audio nunca sale del teléfono.",
-      "languageMessage": "El idioma de Musclog todavía no está en el reconocedor de voz de este teléfono. Descárgalo una vez y funcionará sin conexión a partir de entonces.",
+      "downloadMessage": "La entrada de voz necesita un reconocedor de voz, y este teléfono no tiene ninguno que Ztrength pueda usar. Puedes descargar un modelo pequeño sin conexión ({{name}}, {{size}}). Es opcional, funciona sin internet y tu audio nunca sale del teléfono.",
+      "languageMessage": "El idioma de Ztrength todavía no está en el reconocedor de voz de este teléfono. Descárgalo una vez y funcionará sin conexión a partir de entonces.",
       "notNow": "Ahora no",
       "settings": "Ajustes de voz",
       "ready": "El reconocimiento de voz está listo. Mantén pulsado el botón del micrófono para hablar."
     },
     "unavailable": {
       "platform": "La entrada de voz no está disponible aquí.",
-      "systemNoService": "Este teléfono no tiene un servicio de reconocimiento de voz que Musclog pueda usar.",
-      "systemNotOnDevice": "El reconocimiento de voz de este teléfono necesita internet, y Musclog solo usa reconocimiento que funciona en el teléfono.",
+      "systemNoService": "Este teléfono no tiene un servicio de reconocimiento de voz que Ztrength pueda usar.",
+      "systemNotOnDevice": "El reconocimiento de voz de este teléfono necesita internet, y Ztrength solo usa reconocimiento que funciona en el teléfono.",
       "localUnsupported": "Este teléfono no tiene suficiente memoria para ejecutar un modelo de voz sin conexión.",
       "localNotInstalled": "Todavía no hay ningún modelo de voz sin conexión instalado."
     },
@@ -35,7 +35,7 @@
         "local": "Usando el modelo {{name}} de este teléfono. Funciona sin conexión."
       },
       "needsDownload": "No hay ningún reconocedor de voz listo en este teléfono. Descarga un modelo sin conexión para usar la entrada de voz.",
-      "needsSystemLanguage": "El reconocedor de voz de tu teléfono todavía no tiene el idioma de Musclog.",
+      "needsSystemLanguage": "El reconocedor de voz de tu teléfono todavía no tiene el idioma de Ztrength.",
       "unavailable": "La entrada de voz no está disponible en este teléfono."
     },
     "engine": {
@@ -49,7 +49,7 @@
     },
     "systemLanguage": {
       "heading": "Idioma del teléfono",
-      "description": "Instala en el reconocedor de tu teléfono el idioma de voz que tiene configurado Musclog."
+      "description": "Instala en el reconocedor de tu teléfono el idioma de voz que tiene configurado Ztrength."
     },
     "models": {
       "heading": "Modelos sin conexión",
@@ -69,7 +69,7 @@
       }
     },
     "model": {
-      "description": "Convierte lo que dices en texto en este teléfono, en todos los idiomas de Musclog.",
+      "description": "Convierte lo que dices en texto en este teléfono, en todos los idiomas de Ztrength.",
       "actions": {
         "delete": "Eliminar el modelo"
       },

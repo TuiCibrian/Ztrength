@@ -54,6 +54,10 @@ const nutritionRulesSchema = z.strictObject({
     maxCalorieShare: z.number().min(0.3).max(0.9),
     minFatCalorieShare: z.number().min(0.1).max(0.4),
   }),
+  trainingDayCarbs: z.strictObject({
+    maxTrainingDayRaiseShare: z.number().gt(0).max(0.6),
+    maxRestDayCutShare: z.number().gt(0).max(0.4),
+  }),
   savedItems: z.strictObject({
     maxItems: z.number().int().min(1).max(20),
     maxCandidates: z.number().int().min(1).max(500),

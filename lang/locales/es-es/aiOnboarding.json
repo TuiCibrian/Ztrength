@@ -1,7 +1,7 @@
 {
   "aiOnboarding": {
     "chat": {
-      "greeting": "¡Hola! Te haré unas preguntas breves para configurar Musclog. Puedes saltarte lo opcional y revisarás cada respuesta antes de guardar nada. Salúdame o cuéntame algo sobre ti.",
+      "greeting": "¡Hola! Te haré unas preguntas breves para configurar Ztrength. Puedes saltarte lo opcional y revisarás cada respuesta antes de guardar nada. Salúdame o cuéntame algo sobre ti.",
       "notSent": "No enviado",
       "placeholder": "Escribe tu respuesta",
       "review": "Revisar mis respuestas",
@@ -17,13 +17,13 @@
     "external": {
       "backSection": "Paso 2: vuelve con tu configuración",
       "errors": {
-        "newerVersion": "Esta configuración es de una versión más reciente de Musclog. Actualiza la app y vuelve a importarla.",
+        "newerVersion": "Esta configuración es de una versión más reciente de Ztrength. Actualiza la app y vuelve a importarla.",
         "notJson": "Eso no parece un archivo de configuración. Elige el archivo musclog-onboarding.json que te dio el asistente o pega su JSON.",
         "tooLarge": "Ese archivo es demasiado grande para ser de configuración.",
-        "wrongSchema": "Ese no es un archivo de configuración de Musclog. Comprueba que elegiste el que creó el asistente."
+        "wrongSchema": "Ese no es un archivo de configuración de Ztrength. Comprueba que elegiste el que creó el asistente."
       },
       "importFile": "Importar un archivo de configuración",
-      "intro": "ChatGPT o Claude pueden hacerte las preguntas y darte un archivo para traer de vuelta. Sales de Musclog un momento; no se aplica nada hasta que lo revises aquí.",
+      "intro": "ChatGPT o Claude pueden hacerte las preguntas y darte un archivo para traer de vuelta. Sales de Ztrength un momento; no se aplica nada hasta que lo revises aquí.",
       "noFile": "¿Sin archivo? Pega el JSON o vuelve a los formularios.",
       "paste": {
         "fromClipboard": "Pegar del portapapeles",
@@ -34,7 +34,7 @@
       },
       "steps": {
         "one": "Abre ChatGPT o Claude. Las instrucciones se copian por ti: pégalas en el chat.",
-        "three": "Vuelve a Musclog e importa ese archivo o pega su texto.",
+        "three": "Vuelve a Ztrength e importa ese archivo o pega su texto.",
         "two": "Responde a sus preguntas. Al final te dará un archivo llamado musclog-onboarding.json."
       },
       "title": "Usar ChatGPT o Claude"
@@ -57,7 +57,7 @@
       "weightGoal": "Objetivo de peso"
     },
     "hub": {
-      "chatSubtitle": "Responde unas preguntas en un chat dentro de Musclog.",
+      "chatSubtitle": "Responde unas preguntas en un chat dentro de Ztrength.",
       "chatTitle": "Chatear con IA aquí",
       "externalSubtitle": "Chatea allí y trae tu configuración de vuelta como archivo.",
       "externalTitle": "Usar ChatGPT o Claude",
@@ -75,13 +75,13 @@
     "provider": {
       "checkKey": "Comprobar clave y continuar",
       "gatewayHint": "Sin cuenta ni clave. El límite diario lo comparten todos los usuarios.",
-      "intro": "Elige la IA que te hará las preguntas. Tu propia clave seguirá funcionando en Musclog después.",
+      "intro": "Elige la IA que te hará las preguntas. Tu propia clave seguirá funcionando en Ztrength después.",
       "keyLabel": "Clave de API",
       "keyNetwork": "No se pudo contactar con {{provider}} para comprobar la clave. Revisa tu conexión e inténtalo de nuevo.",
       "keyPlaceholder": "Pega tu clave",
       "keyRejected": "{{provider}} no aceptó esa clave. Comprueba que la copiaste completa.",
       "keySaved": "Hay una clave guardada. Toca para usarla o reemplazarla.",
-      "keyStorage": "La clave se guarda cifrada en este dispositivo y se usa para las funciones de IA de Musclog. Por defecto usa {{model}}; puedes cambiarlo o quitar la clave en Ajustes, IA.",
+      "keyStorage": "La clave se guarda cifrada en este dispositivo y se usa para las funciones de IA de Ztrength. Por defecto usa {{model}}; puedes cambiarlo o quitar la clave en Ajustes, IA.",
       "keyTitle": "Tu clave de {{provider}}",
       "names": {
         "claude": "Claude",
@@ -149,7 +149,7 @@
         "title": "Se rechazó la clave"
       },
       "malformed": {
-        "description": "Este modelo no da respuestas que Musclog pueda usar. Elige otra IA u otra forma.",
+        "description": "Este modelo no da respuestas que Ztrength pueda usar. Elige otra IA u otra forma.",
         "title": "No se pudo leer la respuesta de esa IA"
       },
       "offline": {
@@ -197,7 +197,7 @@
         "invalid": "Ese valor no es válido.",
         "outOfRange": "Ese valor está fuera del rango permitido."
       },
-      "ignored": "Ignorado porque Musclog no lo usa: {{keys}}",
+      "ignored": "Ignorado porque Ztrength no lo usa: {{keys}}",
       "intro": "Revisa tus respuestas. Toca una para cambiarla. No se guarda nada hasta que continúes.",
       "missing": "Aún falta: {{fields}}",
       "needed": "Necesario",

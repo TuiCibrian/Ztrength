@@ -18,7 +18,7 @@ jest.mock('@/database/services/NutritionService', () => ({
 }));
 
 jest.mock('@/database/services/NutritionTargetService', () => ({
-  NutritionTargetService: { resolve: jest.fn() },
+  NutritionTargetService: { resolveForDay: jest.fn() },
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
@@ -42,7 +42,7 @@ const NOW = new Date(2026, 10, 22, 12, 0, 0);
 
 const getCurrent = NutritionGoalService.getCurrent as jest.Mock;
 const getDailyNutrients = NutritionService.getDailyNutrients as jest.Mock;
-const resolve = NutritionTargetService.resolve as jest.Mock;
+const resolve = NutritionTargetService.resolveForDay as jest.Mock;
 const getIntuitiveEatingMode = SettingsService.getIntuitiveEatingMode as jest.Mock;
 const getUnits = SettingsService.getUnits as jest.Mock;
 const getLatest = UserMetricService.getLatest as jest.Mock;

@@ -25,7 +25,7 @@ class ${name}Provider : ExpoWidgetsAppWidgetProvider("${name}") {
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "${name}" &&
         intent.getStringExtra("expo.modules.widgets.extra.TARGET") == "__expo_widgets_target_0") {
       context.startActivity(Intent(Intent.ACTION_VIEW,
-        Uri.parse("com.werules.logger://?action=${action}"))
+        Uri.parse("com.ztrength.app://?action=${action}"))
         .setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       return
     }

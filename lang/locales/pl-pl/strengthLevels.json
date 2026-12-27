@@ -11,7 +11,7 @@
     "rangeLabel": "{{lower}} do {{upper}}",
     "otherNote": "Pokazane na skali męskiej i żeńskiej, bo żadna pojedyncza tabela nie pasuje.",
     "addWeighIn": "Dodaj pomiar wagi, aby zobaczyć poziomy siły.",
-    "sourceNote": "Poziomy porównują szacowane 1RM z masą ciała. To reguła kciuka Musclog, sprawdzona na publicznych wynikach trójboju z OpenPowerlifting.",
+    "sourceNote": "Poziomy porównują szacowane 1RM z masą ciała. To reguła kciuka Ztrength, sprawdzona na publicznych wynikach trójboju z OpenPowerlifting.",
     "sourceLink": "Strona OpenPowerlifting",
     "estimated1rm": "Szacowane 1RM",
     "toReach": "Aby osiągnąć: {{level}}",

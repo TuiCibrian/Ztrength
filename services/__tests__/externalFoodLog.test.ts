@@ -46,7 +46,7 @@ describe('loadFoodLogInstructions', () => {
     const instructions = await loadFoodLogInstructions('en-US');
 
     expect(mockGetFoundationFoods).toHaveBeenCalledWith(200);
-    expect(instructions).toContain('Foods Musclog already knows');
+    expect(instructions).toContain('Foods Ztrength already knows');
     expect(instructions).toContain('"id":"food-1","name":"Banana, raw"');
   });
 
@@ -56,7 +56,7 @@ describe('loadFoodLogInstructions', () => {
     const instructions = await loadFoodLogInstructions('en-US');
 
     expect(mockGetFoundationFoods).not.toHaveBeenCalled();
-    expect(instructions).not.toContain('Foods Musclog already knows');
+    expect(instructions).not.toContain('Foods Ztrength already knows');
     expect(instructions).not.toContain('foodId');
   });
 
@@ -65,8 +65,8 @@ describe('loadFoodLogInstructions', () => {
 
     const instructions = await loadFoodLogInstructions('en-US');
 
-    expect(instructions).toContain('Musclog food tracking assistant');
-    expect(instructions).not.toContain('Foods Musclog already knows');
+    expect(instructions).toContain('Ztrength food tracking assistant');
+    expect(instructions).not.toContain('Foods Ztrength already knows');
     expect(mockHandleError).toHaveBeenCalledWith(
       expect.any(Error),
       'externalFoodLog.loadFoundationFoods'
@@ -87,7 +87,7 @@ describe('readExternalFoodLog', () => {
     });
   });
 
-  it('takes the macros of a matched foundation food from Musclog', async () => {
+  it('takes the macros of a matched foundation food from Ztrength', async () => {
     mockNormalize.mockImplementation(async (ingredients: { kcal: number }[]) =>
       ingredients.map((ingredient) => ({ ...ingredient, kcal: 105, protein: 1.3, carbs: 27 }))
     );

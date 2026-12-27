@@ -24,8 +24,8 @@ beforeEach(() => setPendingOpenLink(null));
 describe('parseOpenLink', () => {
   it.each([
     ['https', 'https://musclog.app/open'],
-    ['scheme', 'com.werules.logger://open'],
-    ['scheme with an empty authority', 'com.werules.logger:///open'],
+    ['scheme', 'com.ztrength.app://open'],
+    ['scheme with an empty authority', 'com.ztrength.app:///open'],
   ])('reads a %s workout link', (_name, base) => {
     expect(parseOpenLink(`${base}#workout=${encodeURIComponent(PLAN)}`)).toEqual({
       matches: true,
@@ -90,8 +90,8 @@ describe('parseOpenLink', () => {
     'https://musclog.app.evil.example/open#workout=1',
     'https://evil.example/open#workout=1',
     'https://evil.example/?next=https://musclog.app/open#workout=1',
-    'com.werules.logger://?action=open-nutrition',
-    'com.werules.logger://openfoo#workout=1',
+    'com.ztrength.app://?action=open-nutrition',
+    'com.ztrength.app://openfoo#workout=1',
     '/app/progress',
   ])('does not claim %s', (url) => {
     expect(parseOpenLink(url)).toEqual({ matches: false });
@@ -115,7 +115,7 @@ describe('buildOpenSchemeUrl', () => {
     const link = { kind: 'food', payload: `${PLAN} ñ ✓ 🥦` } as const;
     const url = buildOpenSchemeUrl(link);
 
-    expect(url.startsWith('com.werules.logger://open#food=')).toBe(true);
+    expect(url.startsWith('com.ztrength.app://open#food=')).toBe(true);
     expect(parseOpenLink(url)).toEqual({ matches: true, link });
   });
 });

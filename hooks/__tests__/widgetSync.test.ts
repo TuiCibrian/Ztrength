@@ -62,7 +62,12 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
 }));
 jest.mock('@/database/services/NutritionTargetService', () => ({
   NutritionTargetService: {
-    resolve: jest.fn(async () => ({ totalCalories: 2000, protein: 80, carbs: 200, fats: 40 })),
+    resolveForDay: jest.fn(async () => ({
+      totalCalories: 2000,
+      protein: 80,
+      carbs: 200,
+      fats: 40,
+    })),
   },
 }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => {}) }));

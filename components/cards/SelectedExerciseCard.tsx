@@ -56,7 +56,7 @@ export function SelectedExerciseCard({
               color: theme.colors.accent.primary,
             }}
           >
-            Selected Exercise
+            {t('replaceExercise.selectedExercise')}
           </Text>
           <Text
             className="font-bold leading-tight"

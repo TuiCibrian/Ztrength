@@ -135,31 +135,31 @@
     "componentStack": "Stos komponentów",
     "userAgent": "User agent",
     "app": {
-      "title": "Musclog - Fitness i odżywianie"
+      "title": "Ztrength - Fitness i odżywianie"
     },
     "nutrition": {
-      "title": "Musclog - Odżywianie",
+      "title": "Ztrength - Odżywianie",
       "food": {
-        "title": "Musclog - Dziennik jedzenia"
+        "title": "Ztrength - Dziennik jedzenia"
       }
     },
     "workout": {
-      "title": "Musclog - Trening",
+      "title": "Ztrength - Trening",
       "workouts": {
-        "title": "Musclog - Treningi"
+        "title": "Ztrength - Treningi"
       }
     },
     "progress": {
-      "title": "Musclog - Postępy"
+      "title": "Ztrength - Postępy"
     },
     "profile": {
-      "title": "Musclog - Profil"
+      "title": "Ztrength - Profil"
     },
     "settings": {
-      "title": "Musclog - Ustawienia"
+      "title": "Ztrength - Ustawienia"
     },
     "cycle": {
-      "title": "Musclog - Cykl"
+      "title": "Ztrength - Cykl"
     },
     "relativeTime": {
       "now": "przed chwilą",
@@ -231,7 +231,7 @@
       "otariTerms": "Warunki Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog jest dla osób w wieku {{age}} lat i więcej.",
+      "minimumApp": "Ztrength jest dla osób w wieku {{age}} lat i więcej.",
       "cloudAi": "Musclog Iron i darmowa opcja AI są dla osób w wieku {{age}} lat i więcej."
     },
     "healthDisclaimer": "Cele kaloryczne, wagi i plany są szacunkami, a nie poradą medyczną. Jeśli jesteś w ciąży lub karmisz piersią, masz lub miałeś/miałaś zaburzenie odżywiania, kontuzję lub schorzenie, porozmawiaj z lekarzem lub innym specjalistą, zanim zaczniesz się do nich stosować.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "AI"
       },
       "exerciseSource": {

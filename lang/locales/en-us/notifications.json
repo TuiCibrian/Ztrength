@@ -71,10 +71,10 @@
       },
       "workoutDurationWarning": {
         "title": "Still working out?",
-        "body": "Your session has been running for 5 hours. Remember to finish it in Musclog."
+        "body": "Your session has been running for 5 hours. Remember to finish it in Ztrength."
       },
       "cycleDiscreet": {
-        "title": "Musclog",
+        "title": "Ztrength",
         "body": "You have an update."
       },
       "unfinishedWorkout": {

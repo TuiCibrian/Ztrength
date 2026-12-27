@@ -117,10 +117,10 @@
       "deleteDesc": "Diese Nachricht aus dem Gespräch entfernen",
       "copied": "Nachricht in die Zwischenablage kopiert",
       "report": "Problem melden",
-      "reportDesc": "Diese Antwort an Musclog senden, damit wir sie prüfen können",
-      "reportSubject": "Problem mit einer KI-Antwort von Musclog",
+      "reportDesc": "Diese Antwort an Ztrength senden, damit wir sie prüfen können",
+      "reportSubject": "Problem mit einer KI-Antwort von Ztrength",
       "reportIntro": "Was war an dieser Antwort falsch? (Du kannst den Text unten vor dem Senden ändern oder löschen.)",
-      "reportConfirm": "Dabei werden die Antwort, die App-Version, deine Plattform und Sprache über Sentry, unseren Dienst zur Fehlerverfolgung, an Musclog gesendet. Nichts anderes aus dem Chat wird gesendet.",
+      "reportConfirm": "Dabei werden die Antwort, die App-Version, deine Plattform und Sprache über Sentry, unseren Dienst zur Fehlerverfolgung, an Ztrength gesendet. Nichts anderes aus dem Chat wird gesendet.",
       "reportSend": "Bericht senden",
       "reportSent": "Bericht gesendet. Danke."
     },
@@ -212,10 +212,10 @@
         "body": "Deine neuesten Körperwerte, etwa dein Gewicht und dessen Trend",
         "goals": "Deine Ernährungs- und Trainingsziele",
         "weeklyReview": "Wo du in deiner Trainingswoche und im Weekly Review stehst",
-        "appHelp_one": "{{count}} Hilfeartikel darüber, wie Musclog funktioniert",
-        "appHelp_other": "{{count}} Hilfeartikel darüber, wie Musclog funktioniert",
-        "appHelp_few": "{{count}} Hilfeartikel darüber, wie Musclog funktioniert",
-        "appHelp_many": "{{count}} Hilfeartikel darüber, wie Musclog funktioniert",
+        "appHelp_one": "{{count}} Hilfeartikel darüber, wie Ztrength funktioniert",
+        "appHelp_other": "{{count}} Hilfeartikel darüber, wie Ztrength funktioniert",
+        "appHelp_few": "{{count}} Hilfeartikel darüber, wie Ztrength funktioniert",
+        "appHelp_many": "{{count}} Hilfeartikel darüber, wie Ztrength funktioniert",
         "meal": "Die Mahlzeit, nach der du gefragt hast",
         "workout": "Das Training, nach dem du gefragt hast"
       }

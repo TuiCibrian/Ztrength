@@ -19,7 +19,7 @@
     "intelligence": "Inteligencia",
     "workoutInsight": {
       "title": "Información del entrenamiento",
-      "description": "Elige cómo prepara Musclog la información para tu próxima sesión. La IA se adapta según los datos de recuperación cuando está habilitada.",
+      "description": "Elige cómo prepara Ztrength la información para tu próxima sesión. La IA se adapta según los datos de recuperación cuando está habilitada.",
       "none": "Ninguna",
       "algorithm": "Algoritmo",
       "ai": "IA"

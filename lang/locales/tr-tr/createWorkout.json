@@ -19,7 +19,7 @@
     "intelligence": "Zekâ",
     "workoutInsight": {
       "title": "Antrenman içgörüleri",
-      "description": "Musclog'un bir sonraki seansın için içgörüleri nasıl hazırlayacağını seç. Etkinleştirildiğinde yapay zeka toparlanma verisine göre uyarlanır.",
+      "description": "Ztrength'in bir sonraki seansın için içgörüleri nasıl hazırlayacağını seç. Etkinleştirildiğinde yapay zeka toparlanma verisine göre uyarlanır.",
       "none": "Yok",
       "algorithm": "Algoritma",
       "ai": "Yapay zeka"

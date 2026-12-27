@@ -33,7 +33,7 @@ describe('open links', () => {
 
   it.each([
     ['https://musclog.app/open', true],
-    ['com.werules.logger://open', false],
+    ['com.ztrength.app://open', false],
   ] as const)('routes meal plans from %s to a separate inbox', async (base, initial) => {
     const path = link('meal-plan', base);
     await expect(redirectSystemPath({ path, initial })).resolves.toBe('/app/nutrition/food');
@@ -43,7 +43,7 @@ describe('open links', () => {
 
   it('treats the custom-scheme twin the same way', async () => {
     await expect(
-      redirectSystemPath({ path: link('food', 'com.werules.logger://open'), initial: true })
+      redirectSystemPath({ path: link('food', 'com.ztrength.app://open'), initial: true })
     ).resolves.toBe('/app/nutrition/food');
   });
 

@@ -1,7 +1,7 @@
 {
   "aiOnboarding": {
     "chat": {
-      "greeting": "Hoi! Ik stel een paar korte vragen om Musclog voor je in te stellen. Optionele vragen kun je overslaan en je controleert elk antwoord voordat er iets wordt opgeslagen. Zeg hallo, of vertel iets over jezelf.",
+      "greeting": "Hoi! Ik stel een paar korte vragen om Ztrength voor je in te stellen. Optionele vragen kun je overslaan en je controleert elk antwoord voordat er iets wordt opgeslagen. Zeg hallo, of vertel iets over jezelf.",
       "notSent": "Niet verzonden",
       "placeholder": "Typ je antwoord",
       "review": "Mijn antwoorden bekijken",
@@ -17,13 +17,13 @@
     "external": {
       "backSection": "Stap 2: kom terug met je setup",
       "errors": {
-        "newerVersion": "Deze setup is gemaakt voor een nieuwere versie van Musclog. Werk de app bij en importeer opnieuw.",
+        "newerVersion": "Deze setup is gemaakt voor een nieuwere versie van Ztrength. Werk de app bij en importeer opnieuw.",
         "notJson": "Dit lijkt geen setup-bestand. Kies het bestand musclog-onboarding.json van de assistent of plak de JSON.",
         "tooLarge": "Dat bestand is te groot voor een setup-bestand.",
-        "wrongSchema": "Dit is geen Musclog-setupbestand. Controleer of je het bestand van de assistent hebt gekozen."
+        "wrongSchema": "Dit is geen Ztrength-setupbestand. Controleer of je het bestand van de assistent hebt gekozen."
       },
       "importFile": "Een setup-bestand importeren",
-      "intro": "ChatGPT of Claude kan de vragen voor je stellen en geeft je daarna een bestand om terug te brengen. Je verlaat Musclog even; er wordt niets toegepast tot je het hier controleert.",
+      "intro": "ChatGPT of Claude kan de vragen voor je stellen en geeft je daarna een bestand om terug te brengen. Je verlaat Ztrength even; er wordt niets toegepast tot je het hier controleert.",
       "noFile": "Geen bestand? Plak de JSON, of ga terug naar de formulieren.",
       "paste": {
         "fromClipboard": "Plakken van klembord",
@@ -34,7 +34,7 @@
       },
       "steps": {
         "one": "Open ChatGPT of Claude. De instructies worden voor je gekopieerd: plak ze in de chat.",
-        "three": "Kom terug naar Musclog en importeer dat bestand, of plak de tekst.",
+        "three": "Kom terug naar Ztrength en importeer dat bestand, of plak de tekst.",
         "two": "Beantwoord de vragen. Aan het eind krijg je een bestand musclog-onboarding.json."
       },
       "title": "ChatGPT of Claude gebruiken"
@@ -57,7 +57,7 @@
       "weightGoal": "Gewichtsdoel"
     },
     "hub": {
-      "chatSubtitle": "Beantwoord een paar vragen in een chat binnen Musclog.",
+      "chatSubtitle": "Beantwoord een paar vragen in een chat binnen Ztrength.",
       "chatTitle": "Hier met AI chatten",
       "externalSubtitle": "Chat daar en breng je setup terug als bestand.",
       "externalTitle": "ChatGPT of Claude gebruiken",
@@ -75,13 +75,13 @@
     "provider": {
       "checkKey": "Sleutel controleren en doorgaan",
       "gatewayHint": "Geen account of sleutel. De daglimiet wordt door alle gebruikers gedeeld.",
-      "intro": "Kies de AI die je de vragen stelt. Je eigen sleutel blijft daarna in Musclog werken.",
+      "intro": "Kies de AI die je de vragen stelt. Je eigen sleutel blijft daarna in Ztrength werken.",
       "keyLabel": "API-sleutel",
       "keyNetwork": "Kon {{provider}} niet bereiken om de sleutel te controleren. Controleer je verbinding en probeer opnieuw.",
       "keyPlaceholder": "Plak je sleutel",
       "keyRejected": "{{provider}} accepteerde die sleutel niet. Controleer of je hem helemaal hebt gekopieerd.",
       "keySaved": "Er is een sleutel opgeslagen. Tik om hem te gebruiken of te vervangen.",
-      "keyStorage": "De sleutel wordt versleuteld op dit apparaat opgeslagen en gebruikt voor de AI-functies van Musclog. Standaard wordt {{model}} gebruikt; je kunt dat wijzigen of de sleutel verwijderen in Instellingen, AI.",
+      "keyStorage": "De sleutel wordt versleuteld op dit apparaat opgeslagen en gebruikt voor de AI-functies van Ztrength. Standaard wordt {{model}} gebruikt; je kunt dat wijzigen of de sleutel verwijderen in Instellingen, AI.",
       "keyTitle": "Je {{provider}}-sleutel",
       "names": {
         "claude": "Claude",
@@ -149,7 +149,7 @@
         "title": "De sleutel is geweigerd"
       },
       "malformed": {
-        "description": "Dit model geeft geen antwoorden die Musclog kan gebruiken. Kies een andere AI of een andere manier.",
+        "description": "Dit model geeft geen antwoorden die Ztrength kan gebruiken. Kies een andere AI of een andere manier.",
         "title": "Het antwoord van die AI was onleesbaar"
       },
       "offline": {
@@ -197,7 +197,7 @@
         "invalid": "Die waarde is ongeldig.",
         "outOfRange": "Die waarde valt buiten het toegestane bereik."
       },
-      "ignored": "Genegeerd omdat Musclog ze niet gebruikt: {{keys}}",
+      "ignored": "Genegeerd omdat Ztrength ze niet gebruikt: {{keys}}",
       "intro": "Controleer je antwoorden. Tik op een antwoord om het te wijzigen. Er wordt niets opgeslagen tot je doorgaat.",
       "missing": "Nog nodig: {{fields}}",
       "needed": "Vereist",

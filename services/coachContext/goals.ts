@@ -22,7 +22,7 @@ async function readNutritionTargets(now: Date): Promise<NutritionPart> {
 
   const resolved = await attempt(
     'goals.resolveNutritionTargets',
-    () => NutritionTargetService.resolve(goal, now),
+    () => NutritionTargetService.resolveForDay(goal, now),
     null
   );
   const weightKg = normalizeNutritionGoalTargetWeight(goal.targetWeight);

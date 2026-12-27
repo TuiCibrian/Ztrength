@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{done}} van {{target}} trainingen gelogd",
       "loggedShortfall": "Er zijn minder activiteiten gelogd dan gepland. Als dat je week weergeeft, herhaalt de huidige fase zich. Gemiste sessies hoef je niet in te halen.",
-      "externalMet": "Ik heb mijn trainingsdoel buiten Musclog gehaald",
+      "externalMet": "Ik heb mijn trainingsdoel buiten Ztrength gehaald",
       "externalConfirmed": "Aanwezigheidsdoel bevestigd ({{done}} trainingen gelogd)",
       "lighter": "Maak de volgende trainingen lichter",
       "reduceGoal_one": "Terugkeerdoel wijzigen naar {{count}} training per week",

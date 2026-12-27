@@ -28,15 +28,15 @@ export type ActivityWidgetSnapshot = {
 
 export const ACTIVITY_WIDGET_DAYS = 30;
 
-export const ACTIVITY_WIDGET_URL = 'com.werules.logger://?action=open-home';
+export const ACTIVITY_WIDGET_URL = 'com.ztrength.app://?action=open-home';
 
 export const INITIAL_ACTIVITY_SNAPSHOT: ActivityWidgetSnapshot = {
   state: 'stale',
-  title: 'Musclog',
+  title: 'Ztrength',
   rows: [],
   levelColors: [],
   palette: INITIAL_WIDGET_PALETTE,
-  refreshMessage: 'Open Musclog to refresh',
+  refreshMessage: 'Open Ztrength to refresh',
   url: ACTIVITY_WIDGET_URL,
 };
 

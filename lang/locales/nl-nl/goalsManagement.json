@@ -6,6 +6,16 @@
     "subtitle": "Houd je voortgang en geschiedenis bij.",
     "currentGoals": "Huidige doelen",
     "history": "Doelengeschiedenis",
+    "trainingDays": {
+      "title": "Meer koolhydraten op trainingsdagen",
+      "description": "Kies de dagen waarop je traint. Op die dagen krijg je meer koolhydraten en op rustdagen iets minder, zodat je weektotaal gelijk blijft.",
+      "training": "Trainingsdag",
+      "rest": "Rustdag",
+      "targets": "{{calories}} · {{carbs}} g koolhydraten",
+      "unchanged": "Met deze dagen is er geen ruimte om koolhydraten te verschuiven, dus elke dag houdt hetzelfde doel.",
+      "todayTraining": "Trainingsdag: je koolhydraatdoel is hoger.",
+      "todayRest": "Rustdag: je koolhydraatdoel is lager."
+    },
     "newGoal": "Nieuw doel",
     "createGoalDesc": "Stel nieuwe voedingsdoelen en macro's in",
     "createCheckin": "Controle maken",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Nieuw doel",
       "subtitle": "Hoe wil je je nieuwe doel instellen?",
-      "needsBodyData": "Musclog heeft je gewicht en lengte nodig om doelen te berekenen. Je kunt ze ook zelf instellen.",
+      "needsBodyData": "Ztrength heeft je gewicht en lengte nodig om doelen te berekenen. Je kunt ze ook zelf instellen.",
       "guidedTitle": "Beantwoord een paar vragen",
       "guidedDescription": "We begeleiden je stap-voor-stap naar de juiste calorie- en macrodoelen.",
       "manualTitle": "Handmatig instellen",

@@ -1,12 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
 
 import { getAppVersion } from '@/utils/appVersion';
 import { compareVersions, parseVersion } from '@/utils/whatsNew/version';
 
 const LATEST_RELEASE_URL = 'https://api.github.com/repos/blopa/musclog-app/releases/latest';
+const PUBLISHED_APP_ID = 'com.werules.logger';
 const DISMISSED_VERSION_KEY = 'app_update_dismissed_version';
 
 export async function checkAppUpdate(signal: AbortSignal): Promise<string | null> {
+  if (Application.applicationId !== PUBLISHED_APP_ID) {
+    return null;
+  }
+
   const response = await fetch(LATEST_RELEASE_URL, { signal });
   if (!response.ok) {
     throw new Error(`Release lookup failed: ${response.status}`);

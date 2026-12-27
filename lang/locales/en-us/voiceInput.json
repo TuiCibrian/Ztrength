@@ -41,26 +41,26 @@
     "failure": {
       "permission": {
         "title": "Microphone access is off",
-        "message": "Musclog needs the microphone to turn what you say into text. You can allow it in your phone's settings.",
-        "messageWeb": "Musclog needs the microphone to turn what you say into text. Allow it for this site in your browser's settings."
+        "message": "Ztrength needs the microphone to turn what you say into text. You can allow it in your phone's settings.",
+        "messageWeb": "Ztrength needs the microphone to turn what you say into text. Allow it for this site in your browser's settings."
       },
       "languageMissing": {
         "title": "Language not downloaded",
-        "messageAndroid": "Speech recognition for the language Musclog is set to is not on this phone yet. Download it once and it works offline from then on.",
-        "messageIos": "Speech recognition for the language Musclog is set to is not on this device yet. Turn on dictation for that language in Settings, General, Keyboard, then try again.",
+        "messageAndroid": "Speech recognition for the language Ztrength is set to is not on this phone yet. Download it once and it works offline from then on.",
+        "messageIos": "Speech recognition for the language Ztrength is set to is not on this device yet. Turn on dictation for that language in Settings, General, Keyboard, then try again.",
         "titleWeb": "Language not supported",
-        "messageWeb": "Your browser cannot recognize speech in the language Musclog is set to."
+        "messageWeb": "Your browser cannot recognize speech in the language Ztrength is set to."
       },
       "unavailable": {
         "title": "Offline speech recognition is unavailable",
-        "message": "This phone cannot turn speech into text without the internet. Musclog only uses speech recognition that runs on your phone.",
+        "message": "This phone cannot turn speech into text without the internet. Ztrength only uses speech recognition that runs on your phone.",
         "titleWeb": "Speech recognition is unavailable",
         "messageWeb": "Your browser could not turn speech into text. Check your internet connection, or try Chrome, Edge or Safari."
       },
       "nothingHeard": {
         "title": "No words heard",
-        "message": "Musclog did not catch anything. Hold the button, speak, then let go.",
-        "messageCamera": "Musclog did not catch anything. Hold the camera button, swipe up, speak, then tap send."
+        "message": "Ztrength did not catch anything. Hold the button, speak, then let go.",
+        "messageCamera": "Ztrength did not catch anything. Hold the camera button, swipe up, speak, then tap send."
       },
       "failed": {
         "title": "Listening stopped",
@@ -68,13 +68,13 @@
       },
       "browserNotice": {
         "title": "Your browser turns speech into text",
-        "message": "In the web version, your browser recognizes what you say. It may send the audio to its maker's servers to do that (Chrome sends it to Google). Musclog never receives or stores the audio. If AI features are set up, the text goes to the AI you chose, to work out what to do."
+        "message": "In the web version, your browser recognizes what you say. It may send the audio to its maker's servers to do that (Chrome sends it to Google). Ztrength never receives or stores the audio. If AI features are set up, the text goes to the AI you chose, to work out what to do."
       }
     },
     "command": {
       "workingTitle": "Working out what to do…",
       "pickTitle": "What did you mean?",
-      "pickHint": "Pick one and Musclog tries again.",
+      "pickHint": "Pick one and Ztrength tries again.",
       "tool": {
         "copyMeal": "Copy a meal or a day",
         "searchFood": "Search for a food",

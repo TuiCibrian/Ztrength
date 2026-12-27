@@ -3,7 +3,7 @@
     "title": "Wat is er nieuw?",
     "intro": {
       "inside": "Wat zit er in deze rondleiding",
-      "title": "Nieuw in Musclog",
+      "title": "Nieuw in Ztrength",
       "description": "Dit is er veranderd sinds je de app voor het laatst opende. Bekijk het even; je kunt deze rondleiding altijd opnieuw openen in Instellingen.",
       "truncated": "Deze rondleiding bevat alleen de nieuwste hoogtepunten."
     },
@@ -51,7 +51,7 @@
         },
         "targets": {
           "title": "Doelen die bij jou en je sportschool passen",
-          "description": "Musclog stelt startdoelen voor op basis van je geschiedenis en markeert de getallen die het wijzigt, dus je kunt ze altijd aanpassen. Voeg de stang en schijven van je sportschool toe voor gewichten die je echt kunt laden."
+          "description": "Ztrength stelt startdoelen voor op basis van je geschiedenis en markeert de getallen die het wijzigt, dus je kunt ze altijd aanpassen. Voeg de stang en schijven van je sportschool toe voor gewichten die je echt kunt laden."
         },
         "workoutAutonomy": {
           "title": "Startdoelen",
@@ -127,7 +127,7 @@
           },
           "widgets": {
             "label": "Widgets op iOS en Android",
-            "description": "Voedingsvoortgang en Slimme camera werken nu ook op iOS. Verwijder op Android je oude Musclog-widgets en voeg ze opnieuw toe via de widgetkiezer."
+            "description": "Voedingsvoortgang en Slimme camera werken nu ook op iOS. Verwijder op Android je oude Ztrength-widgets en voeg ze opnieuw toe via de widgetkiezer."
           },
           "lock": {
             "label": "Vergrendel delen van de app",
@@ -142,7 +142,7 @@
       "v2_16_0": {
         "loggy": {
           "title": "Maak kennis met Loggy",
-          "description": "Loggy is de mascotte van Musclog. Hij heet je welkom, houdt lege schermen gezelschap en verschijnt als je iets voor het eerst bereikt. Je kunt hieronder kiezen hoe hij verschijnt, of later via Instellingen → Uiterlijk en start.",
+          "description": "Loggy is de mascotte van Ztrength. Hij heet je welkom, houdt lege schermen gezelschap en verschijnt als je iets voor het eerst bereikt. Je kunt hieronder kiezen hoe hij verschijnt, of later via Instellingen → Uiterlijk en start.",
           "show": {
             "title": "Loggy tonen",
             "description": "Zet uit om hem overal te verbergen. Je AI-coach houdt zijn afbeelding."
@@ -175,7 +175,7 @@
           }
         },
         "yearInReview": {
-          "title": "Jouw jaar in Musclog",
+          "title": "Jouw jaar in Ztrength",
           "description": "Kijk elke december terug op alles wat je dit jaar deed.",
           "items": {
             "look": {
@@ -273,8 +273,8 @@
       },
       "v2_18_0": {
         "onDeviceAi": {
-          "title": "De AI van Musclog draait nu op je telefoon",
-          "description": "Dit is de grootste verandering aan de AI van Musclog tot nu toe. De coach kan nu volledig op deze telefoon draaien: wat je typt en de foto's die je maakt, worden nergens naartoe gestuurd. Hij blijft werken in de vliegtuigmodus en hij kost niets.",
+          "title": "De AI van Ztrength draait nu op je telefoon",
+          "description": "Dit is de grootste verandering aan de AI van Ztrength tot nu toe. De coach kan nu volledig op deze telefoon draaien: wat je typt en de foto's die je maakt, worden nergens naartoe gestuurd. Hij blijft werken in de vliegtuigmodus en hij kost niets.",
           "action": {
             "label": "AI op deze telefoon instellen",
             "description": "Kies Apple Intelligence of een klein model dat je één keer downloadt."
@@ -300,7 +300,7 @@
           "items": {
             "realNumbers": {
               "label": "Eerst je voedingsdata",
-              "description": "Het model wordt niet om calorieën gevraagd. Als een voedingsmiddel dat het noemt al in Musclog staat, worden die cijfers gebruikt. Al het andere wordt geschat op basis van de naam, dus controleer die eerst."
+              "description": "Het model wordt niet om calorieën gevraagd. Als een voedingsmiddel dat het noemt al in Ztrength staat, worden die cijfers gebruikt. Al het andere wordt geschat op basis van de naam, dus controleer die eerst."
             },
             "review": {
               "label": "Niets wordt opgeslagen voordat je bevestigt",
@@ -332,7 +332,7 @@
         },
         "mealCamera": {
           "title": "Voeg meer toe aan je maaltijdfoto",
-          "description": "Na het maken van een foto kun je nu tot 5 foto's van dezelfde maaltijd toevoegen en Musclog iets meer vertellen voordat het schat. Alles wat je toevoegt is optioneel.",
+          "description": "Na het maken van een foto kun je nu tot 5 foto's van dezelfde maaltijd toevoegen en Ztrength iets meer vertellen voordat het schat. Alles wat je toevoegt is optioneel.",
           "flow": {
             "title": "Zo werkt de AI-maaltijdcamera",
             "description": "Je kunt dit altijd wijzigen via Instellingen → AI-gedrag.",
@@ -382,7 +382,7 @@
       "v2_18_15": {
         "intro": {
           "title": "Spraakopdrachten zijn er!",
-          "description": "Zet de middelste knop op spraak en houd hem ingedrukt om te spreken. Met AI ingesteld kan Musclog je woorden omzetten in een actie."
+          "description": "Zet de middelste knop op spraak en houd hem ingedrukt om te spreken. Met AI ingesteld kan Ztrength je woorden omzetten in een actie."
         },
         "phrases": {
           "title": "Zeg het gewoon",
@@ -391,7 +391,7 @@
             "logMeal": {
               "say": "Ik had twee eieren en toast",
               "label": "Een maaltijd noteren",
-              "description": "Musclog schat de maaltijd in en opent die zodat je hem controleert voordat hij wordt opgeslagen."
+              "description": "Ztrength schat de maaltijd in en opent die zodat je hem controleert voordat hij wordt opgeslagen."
             },
             "copyMeal": {
               "say": "Ik had hetzelfde ontbijt als gisteren",
@@ -411,7 +411,7 @@
             "startWorkout": {
               "say": "Start mijn beentraining",
               "label": "Een training starten",
-              "description": "Musclog hervat een training die bezig is, of opent je opgeslagen training om te starten."
+              "description": "Ztrength hervat een training die bezig is, of opent je opgeslagen training om te starten."
             },
             "logCardio": {
               "say": "Ik heb 5 km in 30 minuten gerend",
@@ -431,7 +431,7 @@
             "goTo": {
               "say": "Toon mijn weekoverzicht",
               "label": "Een scherm openen",
-              "description": "Musclog brengt je er meteen heen."
+              "description": "Ztrength brengt je er meteen heen."
             },
             "askCoach": {
               "say": "Hoeveel eiwit heb ik nodig?",
@@ -553,7 +553,7 @@
             },
             "shopping": {
               "label": "Boodschappen op basis van je kookplannen",
-              "description": "Plan een kookmoment en Musclog telt de ingrediënten op. Vink items af of stuur de lijst als sms."
+              "description": "Plan een kookmoment en Ztrength telt de ingrediënten op. Vink items af of stuur de lijst als sms."
             }
           }
         },

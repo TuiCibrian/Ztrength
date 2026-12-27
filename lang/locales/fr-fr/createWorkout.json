@@ -19,7 +19,7 @@
     "intelligence": "Intelligence",
     "workoutInsight": {
       "title": "Conseils sur la séance",
-      "description": "Choisis comment Musclog prépare les conseils pour ta prochaine séance. L'IA s'adapte aux données de récupération lorsqu'elle est activée.",
+      "description": "Choisis comment Ztrength prépare les conseils pour ta prochaine séance. L'IA s'adapte aux données de récupération lorsqu'elle est activée.",
       "none": "Aucun",
       "algorithm": "Algorithme",
       "ai": "IA"

@@ -11,7 +11,7 @@
     "rangeLabel": "{{lower}} a {{upper}}",
     "otherNote": "Mostrado nas escalas masculina e feminina, porque nenhuma tabela única se encaixa.",
     "addWeighIn": "Registre seu peso para ver os níveis de força.",
-    "sourceNote": "Os níveis comparam seu 1RM estimado com o seu peso corporal. São uma regra prática do Musclog, conferida com resultados públicos de powerlifting do OpenPowerlifting.",
+    "sourceNote": "Os níveis comparam seu 1RM estimado com o seu peso corporal. São uma regra prática do Ztrength, conferida com resultados públicos de powerlifting do OpenPowerlifting.",
     "sourceLink": "Site do OpenPowerlifting",
     "estimated1rm": "1RM estimado",
     "toReach": "Para {{level}}",

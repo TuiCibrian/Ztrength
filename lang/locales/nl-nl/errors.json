@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Verbinding Time-out",
-      "description": "We konden de Musclog-servers niet bereiken. Controleer je internetverbinding.",
+      "description": "We konden de Ztrength-servers niet bereiken. Controleer je internetverbinding.",
       "tryAgain": "Opnieuw proberen"
     },
     "somethingWentWrong": "Er is iets misgegaan",

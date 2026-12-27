@@ -135,31 +135,31 @@
     "componentStack": "Pile des composants",
     "userAgent": "Agent utilisateur",
     "app": {
-      "title": "Musclog - Suivi fitness et nutrition"
+      "title": "Ztrength - Suivi fitness et nutrition"
     },
     "nutrition": {
-      "title": "Musclog - Nutrition",
+      "title": "Ztrength - Nutrition",
       "food": {
-        "title": "Musclog - Journal alimentaire"
+        "title": "Ztrength - Journal alimentaire"
       }
     },
     "workout": {
-      "title": "Musclog - Séance",
+      "title": "Ztrength - Séance",
       "workouts": {
-        "title": "Musclog - Séances"
+        "title": "Ztrength - Séances"
       }
     },
     "progress": {
-      "title": "Musclog - Progression"
+      "title": "Ztrength - Progression"
     },
     "profile": {
-      "title": "Musclog - Profil"
+      "title": "Ztrength - Profil"
     },
     "settings": {
-      "title": "Musclog - Réglages"
+      "title": "Ztrength - Réglages"
     },
     "cycle": {
-      "title": "Musclog - Cycle"
+      "title": "Ztrength - Cycle"
     },
     "relativeTime": {
       "now": "à l'instant",
@@ -231,7 +231,7 @@
       "otariTerms": "Conditions d'Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog est réservé aux personnes âgées de {{age}} ans et plus.",
+      "minimumApp": "Ztrength est réservé aux personnes âgées de {{age}} ans et plus.",
       "cloudAi": "Musclog Iron et l'option d'IA gratuite sont réservés aux personnes âgées de {{age}} ans et plus."
     },
     "healthDisclaimer": "Les objectifs caloriques, les poids et les programmes sont des estimations, pas des avis médicaux. Si tu es enceinte ou allaites, si tu as ou as eu un trouble du comportement alimentaire, ou si tu as une blessure ou un problème de santé, parle à un médecin ou à un autre professionnel avant de les suivre.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Fichier canadien sur les éléments nutritifs",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "IA"
       },
       "exerciseSource": {

@@ -141,12 +141,12 @@
     "dynamicInfo": "As metas diárias são calculadas automaticamente a cada dia com base nos seus dados atuais e no prazo da sua meta. Sua meta atual de calorias é {{kcal}}.",
     "dynamicBadge": "Dinâmico",
     "dynamicRequiredFields": "O peso alvo e a data alvo são obrigatórios para metas dinâmicas.",
-    "dynamicNeedsBodyData": "O Musclog precisa do seu peso e altura para ajustar as metas diariamente.",
+    "dynamicNeedsBodyData": "O Ztrength precisa do seu peso e altura para ajustar as metas diariamente.",
     "keepCurrentTargets": "Manter minhas metas atuais",
     "perGram": "{{energy}}/g",
     "safety": {
-      "belowMinimum": "Isto está abaixo do mínimo que o Musclog recomenda para você. Consulte um médico ou nutricionista antes de comer tão pouco.",
-      "underweightCut": "Seu peso atual está na faixa de baixo peso (IMC abaixo de 18,5). O Musclog não recomenda perder peso. Converse com um médico.",
+      "belowMinimum": "Isto está abaixo do mínimo que o Ztrength recomenda para você. Consulte um médico ou nutricionista antes de comer tão pouco.",
+      "underweightCut": "Seu peso atual está na faixa de baixo peso (IMC abaixo de 18,5). O Ztrength não recomenda perder peso. Converse com um médico.",
       "goalUnderweight": "Este peso-meta está na faixa de baixo peso (IMC abaixo de 18,5). Escolha uma meta mais alta ou converse com um médico."
     }
   }

@@ -21,17 +21,17 @@ export type CycleWidgetInputs = {
   elapsedDay: number | null;
 };
 
-export const CYCLE_WIDGET_URL = 'com.werules.logger://?action=open-cycle';
+export const CYCLE_WIDGET_URL = 'com.ztrength.app://?action=open-cycle';
 
-const NEUTRAL_TITLE = 'Musclog';
+const NEUTRAL_TITLE = 'Ztrength';
 
 export const INITIAL_CYCLE_SNAPSHOT: CycleWidgetSnapshot = {
   state: 'stale',
   title: NEUTRAL_TITLE,
   value: '',
-  caption: 'Open Musclog to refresh',
+  caption: 'Open Ztrength to refresh',
   palette: INITIAL_WIDGET_PALETTE,
-  refreshMessage: 'Open Musclog to refresh',
+  refreshMessage: 'Open Ztrength to refresh',
   url: CYCLE_WIDGET_URL,
 };
 

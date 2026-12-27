@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Przekroczono czas połączenia",
-      "description": "Nie udało się połączyć z serwerami Musclog. Sprawdź połączenie z internetem.",
+      "description": "Nie udało się połączyć z serwerami Ztrength. Sprawdź połączenie z internetem.",
       "tryAgain": "Spróbuj ponownie"
     },
     "somethingWentWrong": "Coś poszło nie tak",

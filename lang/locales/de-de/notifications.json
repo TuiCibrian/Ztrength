@@ -71,10 +71,10 @@
       },
       "workoutDurationWarning": {
         "title": "Noch am Trainieren?",
-        "body": "Deine Einheit läuft seit 5 Stunden. Denk daran, sie in Musclog zu beenden."
+        "body": "Deine Einheit läuft seit 5 Stunden. Denk daran, sie in Ztrength zu beenden."
       },
       "cycleDiscreet": {
-        "title": "Musclog",
+        "title": "Ztrength",
         "body": "Du hast eine Neuigkeit."
       },
       "unfinishedWorkout": {

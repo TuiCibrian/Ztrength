@@ -1,7 +1,7 @@
 {
   "aiOnboarding": {
     "chat": {
-      "greeting": "Merhaba! Musclog'u senin için kurmak adına birkaç kısa soru soracağım. İsteğe bağlı olan her şeyi atlayabilirsin ve kaydedilmeden önce her cevabı gözden geçireceksin. Selam ver ya da bana kendinden biraz bahset.",
+      "greeting": "Merhaba! Ztrength'i senin için kurmak adına birkaç kısa soru soracağım. İsteğe bağlı olan her şeyi atlayabilirsin ve kaydedilmeden önce her cevabı gözden geçireceksin. Selam ver ya da bana kendinden biraz bahset.",
       "notSent": "Gönderilmedi",
       "placeholder": "Cevabını yaz",
       "review": "Cevaplarımı gözden geçir",
@@ -17,13 +17,13 @@
     "external": {
       "backSection": "2. adım: kurulumunla geri dön",
       "errors": {
-        "newerVersion": "Bu kurulum Musclog'un daha yeni bir sürümü için hazırlanmış. Uygulamayı güncelle, sonra tekrar içe aktar.",
+        "newerVersion": "Bu kurulum Ztrength'in daha yeni bir sürümü için hazırlanmış. Uygulamayı güncelle, sonra tekrar içe aktar.",
         "notJson": "Bu bir kurulum dosyasına benzemiyor. Asistanın verdiği musclog-onboarding.json dosyasını seç ya da JSON'unu yapıştır.",
         "tooLarge": "Bu dosya bir kurulum dosyası olamayacak kadar büyük.",
-        "wrongSchema": "Bu bir Musclog kurulum dosyası değil. Asistanın oluşturduğu dosyayı seçtiğinden emin ol."
+        "wrongSchema": "Bu bir Ztrength kurulum dosyası değil. Asistanın oluşturduğu dosyayı seçtiğinden emin ol."
       },
       "importFile": "Kurulum dosyasını içe aktar",
-      "intro": "ChatGPT veya Claude senin için soruları sorabilir, sonra geri getirmen için bir dosya verir. Bir an için Musclog'dan çıkarsın; burada gözden geçirene kadar hiçbir şey uygulanmaz.",
+      "intro": "ChatGPT veya Claude senin için soruları sorabilir, sonra geri getirmen için bir dosya verir. Bir an için Ztrength'ten çıkarsın; burada gözden geçirene kadar hiçbir şey uygulanmaz.",
       "noFile": "Dosyan yok mu? Bunun yerine JSON'u yapıştır ya da kurulum formlarına dön.",
       "paste": {
         "fromClipboard": "Panodan yapıştır",
@@ -34,7 +34,7 @@
       },
       "steps": {
         "one": "ChatGPT veya Claude'u aç. Talimatlar senin için kopyalanır: onları sohbete yapıştır.",
-        "three": "Musclog'a dön ve o dosyayı içe aktar ya da metnini yapıştır.",
+        "three": "Ztrength'e dön ve o dosyayı içe aktar ya da metnini yapıştır.",
         "two": "Sorularını cevapla. Sonunda musclog-onboarding.json adlı bir dosya verecek."
       },
       "title": "ChatGPT veya Claude'u kullan"
@@ -57,7 +57,7 @@
       "weightGoal": "Kilo hedefi"
     },
     "hub": {
-      "chatSubtitle": "Musclog içindeki bir sohbette birkaç soruyu cevapla.",
+      "chatSubtitle": "Ztrength içindeki bir sohbette birkaç soruyu cevapla.",
       "chatTitle": "Yapay zekayla burada sohbet et",
       "externalSubtitle": "Orada sohbet et, sonra kurulumunu bir dosya olarak geri getir.",
       "externalTitle": "ChatGPT veya Claude'u kullan",
@@ -75,13 +75,13 @@
     "provider": {
       "checkKey": "Anahtarı kontrol et ve devam et",
       "gatewayHint": "Hesap ya da anahtar gerekmez. Günlük limit tüm kullanıcılar arasında paylaşılır.",
-      "intro": "Sana soruları soracak yapay zekayı seç. Kendi anahtarın sonrasında da Musclog'da çalışmaya devam eder.",
+      "intro": "Sana soruları soracak yapay zekayı seç. Kendi anahtarın sonrasında da Ztrength'te çalışmaya devam eder.",
       "keyLabel": "API anahtarı",
       "keyNetwork": "Anahtarı kontrol etmek için {{provider}} ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
       "keyPlaceholder": "Anahtarını yapıştır",
       "keyRejected": "{{provider}} bu anahtarı kabul etmedi. Tamamını kopyalayıp kopyalamadığını kontrol et.",
       "keySaved": "Bir anahtar kayıtlı. Kullanmak ya da değiştirmek için dokun.",
-      "keyStorage": "Anahtar bu cihazda şifreli olarak saklanır ve Musclog'un yapay zeka özelliklerinde kullanılır. Musclog varsayılan olarak {{model}} kullanır; bunu Ayarlar'da, Yapay zeka bölümünden değiştirebilir ya da anahtarı kaldırabilirsin.",
+      "keyStorage": "Anahtar bu cihazda şifreli olarak saklanır ve Ztrength'in yapay zeka özelliklerinde kullanılır. Ztrength varsayılan olarak {{model}} kullanır; bunu Ayarlar'da, Yapay zeka bölümünden değiştirebilir ya da anahtarı kaldırabilirsin.",
       "keyTitle": "{{provider}} anahtarın",
       "names": {
         "claude": "Claude",
@@ -149,7 +149,7 @@
         "title": "Anahtar reddedildi"
       },
       "malformed": {
-        "description": "Bu model Musclog'un kullanabileceği cevaplar vermiyor. Başka bir yapay zeka ya da başka bir yol seç.",
+        "description": "Bu model Ztrength'in kullanabileceği cevaplar vermiyor. Başka bir yapay zeka ya da başka bir yol seç.",
         "title": "Bu yapay zekanın cevabı okunamadı"
       },
       "offline": {
@@ -197,7 +197,7 @@
         "invalid": "Bu değer geçerli değil.",
         "outOfRange": "Bu değer izin verilen aralığın dışında."
       },
-      "ignored": "Musclog bunları kullanmadığı için yok sayıldı: {{keys}}",
+      "ignored": "Ztrength bunları kullanmadığı için yok sayıldı: {{keys}}",
       "intro": "Cevaplarını kontrol et. Değiştirmek için birine dokun. Devam edene kadar hiçbir şey kaydedilmez.",
       "missing": "Hâlâ gerekli: {{fields}}",
       "needed": "Gerekli",

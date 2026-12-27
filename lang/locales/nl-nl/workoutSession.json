@@ -30,7 +30,7 @@
     "missingDataDescription": "Kon de huidige oefening niet laden. Controleer het overzicht of beëindig de sessie.",
     "viewOverview": "Overzicht bekijken",
     "trackingSaved": "Tracking opgeslagen ({{count}} samples)",
-    "sensorLostWhileRecording": "De sensor is losgekoppeld. Musclog heeft opgeslagen wat er was opgenomen; deze set krijgt geen bewegingsgrafiek.",
+    "sensorLostWhileRecording": "De sensor is losgekoppeld. Ztrength heeft opgeslagen wat er was opgenomen; deze set krijgt geen bewegingsgrafiek.",
     "adjustment": {
       "carryOver": "Het gewicht volgt je vorige set ({{to}} {{unit}}) in plaats van de geplande {{from}} {{unit}}.",
       "targetRirWeight": "Gewicht gewijzigd van {{from}} naar {{to}} {{unit}}. Je vorige set schat je 1RM op {{oneRepMax}} {{unit}}, dus zo houd je {{rir}} herhalingen in reserve.",
@@ -150,7 +150,7 @@
     "editGymHint": "Schijven, stang en stappen die worden gebruikt om af te ronden",
     "editPlanHint": "Blijvende wijzigingen in sets, herhalingen en progressieregels",
     "descriptions": {
-      "automatic": "Musclog stelt elke training voor op basis van de vorige. Je kunt het altijd ongedaan maken.",
+      "automatic": "Ztrength stelt elke training voor op basis van de vorige. Je kunt het altijd ongedaan maken.",
       "double_progression": "Train binnen een herhalingsbereik. Halen alle sets de bovengrens, dan gaat het gewicht omhoog en begin je weer onderaan.",
       "linear": "Elke keer dezelfde herhalingen. Meer gewicht na een training waarin je ze allemaal haalde; deload na herhaalde missers.",
       "top_set_backoff": "Eén zware topset binnen een herhalingsbereik, daarna lichtere back-off-sets op een percentage daarvan.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "Volgens je logboek verbruik je ongeveer {{expenditure}} per dag. Met deze doelen blijf je op schema voor je doel.",
     "reasonBaseline": "Geschat op basis van je profiel, nog niet van je logboek: ongeveer {{expenditure}} per dag. Blijf voeding en gewicht loggen om het persoonlijk te maken.",
     "largeChangeTitle": "Dat is een grote verandering",
-    "largeChangeBody": "Je calorieën in één week met {{percent}}% aanpassen is ingrijpend en Musclog raadt het niet aan. Grote schommelingen komen meestal door maaltijden die niet gelogd zijn of een paar ongebruikelijke wegingen, dus controleer het voedingslogboek van deze week of houd je huidige doelen aan.",
+    "largeChangeBody": "Je calorieën in één week met {{percent}}% aanpassen is ingrijpend en Ztrength raadt het niet aan. Grote schommelingen komen meestal door maaltijden die niet gelogd zijn of een paar ongebruikelijke wegingen, dus controleer het voedingslogboek van deze week of houd je huidige doelen aan.",
     "reviewFoodLog": "Voedingslogboek bekijken",
     "welcome": {
       "title": "Welkom bij je weekoverzicht",

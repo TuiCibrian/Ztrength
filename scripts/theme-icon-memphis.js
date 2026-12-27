@@ -31,9 +31,9 @@ const SLAB = [
   [250, 366],
 ];
 
-const WORDMARK = Object.freeze({ text: 'Musclog', width: 468, baseline: 516, centre: 510 });
+const WORDMARK = Object.freeze({ text: 'Ztrength', width: 468, baseline: 516, centre: 510 });
 const TAGLINE = Object.freeze({
-  text: 'LIFT, LOG, REPEAT',
+  text: 'ENTRENA, COME, REPITE',
   width: 392,
   baseline: 607,
   centre: 506,

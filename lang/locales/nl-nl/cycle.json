@@ -145,9 +145,9 @@
     "insufficient": "Registreer een menstruatie om een voorspelling te zien",
     "periodNotLogged": "Menstruatie nog niet geregistreerd",
     "lock": {
-      "prompt": "Musclog ontgrendelen",
+      "prompt": "Ztrength ontgrendelen",
       "unlock": "Ontgrendelen",
-      "appTitle": "Musclog is vergrendeld",
+      "appTitle": "Ztrength is vergrendeld",
       "appDescription": "Verifieer je identiteit om door te gaan."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Cyclussamenvatting",
       "range": "{{from}} – {{to}} (laatste {{months}} maanden)",
-      "disclaimer": "Zelf geregistreerde gegevens uit de Musclog-app. Het is geen diagnose en vervangt geen medisch advies.",
+      "disclaimer": "Zelf geregistreerde gegevens uit de Ztrength-app. Het is geen diagnose en vervangt geen medisch advies.",
       "sectionOverview": "Overzicht",
       "sectionPeriods": "Menstruaties",
       "sectionBleeding": "Bloedingsdagen per niveau",
@@ -451,7 +451,7 @@
       "exportJson": "Leesbare cyclus-JSON exporteren",
       "exportContexts": "Contextgeschiedenis als CSV exporteren",
       "importTitle": "Je cyclusgeschiedenis importeren",
-      "importHint": "Kies een Musclog cyclus-JSON of een Musclog-CSV met menstruaties, dagelijkse logs of context. Datums gebruiken YYYY-MM-DD. Cyclusgegevens en gedeelde stemmingen worden samengevoegd; andere appgegevens blijven behouden.",
+      "importHint": "Kies een Ztrength cyclus-JSON of een Ztrength-CSV met menstruaties, dagelijkse logs of context. Datums gebruiken YYYY-MM-DD. Cyclusgegevens en gedeelde stemmingen worden samengevoegd; andere appgegevens blijven behouden.",
       "importPassword": "Wachtwoord voor versleuteld bestand (anders leeg laten)",
       "chooseFile": "Bestand kiezen en bekijken",
       "conflictHint": "Kies bij bestaande datums of je jouw gegevens behoudt of het hele record vervangt door de import.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Dit schrijft handmatig bloedverlies en basale temperatuur in het gekozen bereik naar je gezondheidsopslag. Andere apps met toestemming kunnen dit lezen. Imports, symptomen, stemming, medicatie, seks en notities zijn uitgesloten. Zeer hevig wordt als hevig geëxporteerd.",
       "healthDone": "Geïmporteerde waarnemingen opgeslagen.",
       "healthWritten": "{{count}} gezondheidsgegevens geschreven.",
-      "healthError": "Toegang mislukt of toestemming geweigerd. Controleer de gezondheidsrechten en probeer opnieuw. Een mislukte export kan enkele records hebben geschreven; opnieuw proberen werkt Musclogs eigen records bij.",
+      "healthError": "Toegang mislukt of toestemming geweigerd. Controleer de gezondheidsrechten en probeer opnieuw. Een mislukte export kan enkele records hebben geschreven; opnieuw proberen werkt Ztrengths eigen records bij.",
       "importedValue": "Geïmporteerd uit {{source}}: {{value}}",
       "sharing": "Geselecteerde gegevens delen",
       "sharingHint": "Kies precies wat je wilt delen. Dit maakt een leesbaar JSON-bestand voor het gekozen bereik. De ontvanger kan het bewaren of doorsturen; dit is geen live toegang en kan niet worden ingetrokken. Niets is standaard geselecteerd.",
@@ -644,7 +644,7 @@
         "title": "Cyclusback-up",
         "body": "Overweeg een versleutelde back-up van je gegevens te maken."
       },
-      "renewReminders": "Open Musclog om deze herinneringen te blijven ontvangen."
+      "renewReminders": "Open Ztrength om deze herinneringen te blijven ontvangen."
     },
     "reminders": {
       "time": "Tijdstip van herinneringen",
@@ -694,7 +694,7 @@
         "pattern24": "24 dagen + 4 stop",
         "continuous": "Elke dag",
         "packStart": "Eerste pil van de huidige strip",
-        "hint": "Dagen zonder pil krijgen geen herinnering. Dit is een herinnering, geen medisch advies: volg de instructies van je pil als je er een vergeet. Telefoons kunnen meldingen vertragen of stilzetten, vertrouw er dus niet alleen op. Open voor verpakkingen met pilvrije dagen Musclog minstens elke vier weken om de herinneringen te blijven ontvangen.",
+        "hint": "Dagen zonder pil krijgen geen herinnering. Dit is een herinnering, geen medisch advies: volg de instructies van je pil als je er een vergeet. Telefoons kunnen meldingen vertragen of stilzetten, vertrouw er dus niet alleen op. Open voor verpakkingen met pilvrije dagen Ztrength minstens elke vier weken om de herinneringen te blijven ontvangen.",
         "notPaused": "gaat door tijdens een pauze"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Bij ziekte, rouw, reizen of een pauze. Pilherinneringen gaan door."
       },
       "status": {
-        "web": "Herinneringen worden verstuurd door de Musclog-app op je telefoon. Instellingen die je hier maakt, gelden daar ook.",
-        "noPermission": "Musclog mag geen meldingen sturen, dus er komt geen herinnering aan.",
+        "web": "Herinneringen worden verstuurd door de Ztrength-app op je telefoon. Instellingen die je hier maakt, gelden daar ook.",
+        "noPermission": "Ztrength mag geen meldingen sturen, dus er komt geen herinnering aan.",
         "switchedOff": "Cyclusmeldingen staan uit, dus er komt geen herinnering aan.",
         "pausedUntil": "Herinneringen zijn gepauzeerd tot {{date}}.",
         "paused": "Herinneringen zijn gepauzeerd tot je ze hervat.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "De datum komt van de gebruikelijke cyclusduur die je opgaf, omdat er nog niet genoeg geschiedenis is. Hij wordt beter naarmate je menstruaties vastlegt.",
         "routine": "Hij gaat af op het tijdstip dat je koos, wat je cyclusgegevens ook zeggen.",
         "pillBreak": "Hij slaat de pilvrije dagen van je strip over.",
-        "late": "Een langere cyclus heeft veel mogelijke redenen. Musclog gaat nooit van één uit.",
+        "late": "Een langere cyclus heeft veel mogelijke redenen. Ztrength gaat nooit van één uit.",
         "change": "Herinneringen wijzigen of uitzetten",
         "estimateFromSteadyCycles": "De datum is een schatting op basis van je vastgelegde cycli ({{cycles}} gebruikt), die allemaal ongeveer {{low}} dagen duurden. Cycli kunnen toch variëren, dus zie het als een benadering."
       }

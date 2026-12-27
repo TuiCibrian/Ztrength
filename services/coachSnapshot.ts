@@ -30,7 +30,7 @@ export async function readNutrition(
     NutritionGoalService.getCurrent(),
     NutritionService.getDailyNutrients(now),
   ]);
-  const resolved = goal ? await NutritionTargetService.resolve(goal, now) : null;
+  const resolved = goal ? await NutritionTargetService.resolveForDay(goal, now) : null;
   const targets: SnapshotMacros | null = resolved
     ? {
         calories: resolved.totalCalories,

@@ -135,31 +135,31 @@
     "componentStack": "Bileşen yığını",
     "userAgent": "Kullanıcı aracısı",
     "app": {
-      "title": "Musclog - Fitness ve beslenme takipçisi"
+      "title": "Ztrength - Fitness ve beslenme takipçisi"
     },
     "nutrition": {
-      "title": "Musclog - Beslenme",
+      "title": "Ztrength - Beslenme",
       "food": {
-        "title": "Musclog - Yiyecek günlüğü"
+        "title": "Ztrength - Yiyecek günlüğü"
       }
     },
     "workout": {
-      "title": "Musclog - Antrenman",
+      "title": "Ztrength - Antrenman",
       "workouts": {
-        "title": "Musclog - Antrenmanlar"
+        "title": "Ztrength - Antrenmanlar"
       }
     },
     "progress": {
-      "title": "Musclog - İlerleme"
+      "title": "Ztrength - İlerleme"
     },
     "profile": {
-      "title": "Musclog - Profil"
+      "title": "Ztrength - Profil"
     },
     "settings": {
-      "title": "Musclog - Ayarlar"
+      "title": "Ztrength - Ayarlar"
     },
     "cycle": {
-      "title": "Musclog - Döngü"
+      "title": "Ztrength - Döngü"
     },
     "relativeTime": {
       "now": "az önce",
@@ -231,7 +231,7 @@
       "otariTerms": "Otari şartları"
     },
     "ageGate": {
-      "minimumApp": "Musclog, {{age}} yaş ve üzeri insanlar içindir.",
+      "minimumApp": "Ztrength, {{age}} yaş ve üzeri insanlar içindir.",
       "cloudAi": "Musclog Iron ve ücretsiz yapay zekâ seçeneği {{age}} yaş ve üzeri insanlar içindir."
     },
     "healthDisclaimer": "Kalori hedefleri, kilolar ve planlar tahmindir, tıbbi tavsiye değildir. Hamileysen veya emziriyorsan, yeme bozukluğun varsa veya geçmişte olduysa, bir yaralanman ya da tıbbi bir durumun varsa, bunları takip etmeden önce bir doktora veya başka bir uzmana danış.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "YZ"
       },
       "exerciseSource": {

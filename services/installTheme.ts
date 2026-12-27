@@ -15,6 +15,12 @@ const NO_THEME = 'none';
 let installTheme: ThemeId | null = null;
 let isAwaitingSetup = false;
 
+const APP_INSTALL_LOOK = {
+  preference: NEW_INSTALL_LOOK.themeId,
+  plated: false,
+  background: false,
+} as const;
+
 export type InstallLook = {
   theme?: ThemeOption;
   themePlated?: boolean;
@@ -31,9 +37,9 @@ export function getInstallLook(): InstallLook {
   }
 
   return {
-    theme: NEW_INSTALL_LOOK.themeId,
-    themePlated: NEW_INSTALL_LOOK.isPlated,
-    themeBackground: NEW_INSTALL_LOOK.hasBackground,
+    theme: APP_INSTALL_LOOK.preference,
+    themePlated: APP_INSTALL_LOOK.plated,
+    themeBackground: APP_INSTALL_LOOK.background,
   };
 }
 
@@ -83,13 +89,7 @@ export async function persistInstallTheme({
   }
 
   try {
-    await setInitialAppearance(
-      installTheme ?? {
-        preference: NEW_INSTALL_LOOK.themeId,
-        plated: NEW_INSTALL_LOOK.isPlated,
-        background: NEW_INSTALL_LOOK.hasBackground,
-      }
-    );
+    await setInitialAppearance(installTheme ?? APP_INSTALL_LOOK);
   } catch (error) {
     handleError(error, 'installTheme.persist', { showSnackbar: false });
   }

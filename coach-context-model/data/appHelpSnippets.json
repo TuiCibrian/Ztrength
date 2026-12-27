@@ -707,7 +707,7 @@
     },
     {
       "id": "whatsnew-releases-v2-15-2-appwide-widgets-description",
-      "text": "Nutrition Progress and Smart Camera now work on iOS too. On Android, remove your old Musclog widgets and add them again from the widget picker.",
+      "text": "Nutrition Progress and Smart Camera now work on iOS too. On Android, remove your old Ztrength widgets and add them again from the widget picker.",
       "source": "whatsNew.releases.v2_15_2.appWide.widgets.description"
     },
     {
@@ -727,7 +727,7 @@
     },
     {
       "id": "whatsnew-releases-v2-15-2-targets-description",
-      "text": "Musclog suggests starting targets from your history and marks the numbers it changed, so you can always edit them. Add your gym’s bar and plates to get loads you can actually put on the bar.",
+      "text": "Ztrength suggests starting targets from your history and marks the numbers it changed, so you can always edit them. Add your gym’s bar and plates to get loads you can actually put on the bar.",
       "source": "whatsNew.releases.v2_15_2.targets.description"
     },
     {
@@ -817,7 +817,7 @@
     },
     {
       "id": "whatsnew-releases-v2-16-0-loggy-description",
-      "text": "Loggy is Musclog's mascot. He welcomes you, keeps empty screens company and turns up when you reach a first. You can change how he appears below, or later in Settings → Appearance and home.",
+      "text": "Loggy is Ztrength's mascot. He welcomes you, keeps empty screens company and turns up when you reach a first. You can change how he appears below, or later in Settings → Appearance and home.",
       "source": "whatsNew.releases.v2_16_0.loggy.description"
     },
     {
@@ -872,7 +872,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-0-mealcamera-description",
-      "text": "After you take a photo, you can now add up to 5 photos of the same meal and tell Musclog a little more about it before it estimates. Everything you add is optional.",
+      "text": "After you take a photo, you can now add up to 5 photos of the same meal and tell Ztrength a little more about it before it estimates. Everything you add is optional.",
       "source": "whatsNew.releases.v2_18_0.mealCamera.description"
     },
     {
@@ -892,7 +892,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-0-ondeviceai-description",
-      "text": "This is the biggest change to Musclog's AI so far. The coach can now run entirely on this phone: what you type and the photos you take are never sent anywhere, it keeps working in airplane mode, and it costs nothing.",
+      "text": "This is the biggest change to Ztrength's AI so far. The coach can now run entirely on this phone: what you type and the photos you take are never sent anywhere, it keeps working in airplane mode, and it costs nothing.",
       "source": "whatsNew.releases.v2_18_0.onDeviceAi.description"
     },
     {
@@ -932,7 +932,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-15-intro-description",
-      "text": "Switch the center button to voice, then hold it to speak. With AI set up, Musclog can turn your words into an action.",
+      "text": "Switch the center button to voice, then hold it to speak. With AI set up, Ztrength can turn your words into an action.",
       "source": "whatsNew.releases.v2_18_15.intro.description"
     },
     {
@@ -972,7 +972,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-15-phrases-items-goto-description",
-      "text": "Musclog takes you straight there.",
+      "text": "Ztrength takes you straight there.",
       "source": "whatsNew.releases.v2_18_15.phrases.items.goTo.description"
     },
     {
@@ -982,7 +982,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-15-phrases-items-logmeal-description",
-      "text": "Musclog estimates it and opens the meal for you to check before it is saved.",
+      "text": "Ztrength estimates it and opens the meal for you to check before it is saved.",
       "source": "whatsNew.releases.v2_18_15.phrases.items.logMeal.description"
     },
     {
@@ -1002,7 +1002,7 @@
     },
     {
       "id": "whatsnew-releases-v2-18-15-phrases-items-startworkout-description",
-      "text": "Musclog picks up a workout in progress, or opens your saved one to start.",
+      "text": "Ztrength picks up a workout in progress, or opens your saved one to start.",
       "source": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.description"
     },
     {

@@ -690,7 +690,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.werules.logger;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ztrength.app;
 				PRODUCT_NAME = MusclogLiftLogRepeat;
 				SWIFT_OBJC_BRIDGING_HEADER = "MusclogLiftLogRepeat/MusclogLiftLogRepeat-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -733,7 +733,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.werules.logger;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ztrength.app;
 				PRODUCT_NAME = MusclogLiftLogRepeat;
 				SWIFT_OBJC_BRIDGING_HEADER = "MusclogLiftLogRepeat/MusclogLiftLogRepeat-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -765,7 +765,7 @@
 					"-std=gnu++20",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.werules.logger.ExpoWidgetsTarget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ztrength.app.ExpoWidgetsTarget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -932,7 +932,7 @@
 					"-std=gnu++20",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.werules.logger.ExpoWidgetsTarget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ztrength.app.ExpoWidgetsTarget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;

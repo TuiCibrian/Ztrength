@@ -145,9 +145,9 @@
     "insufficient": "Note des règles pour voir une prévision",
     "periodNotLogged": "Règles pas encore notées",
     "lock": {
-      "prompt": "Déverrouille Musclog",
+      "prompt": "Déverrouille Ztrength",
       "unlock": "Déverrouiller",
-      "appTitle": "Musclog est verrouillé",
+      "appTitle": "Ztrength est verrouillé",
       "appDescription": "Authentifie-toi pour continuer."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Résumé du cycle",
       "range": "{{from}} – {{to}} (les {{months}} derniers mois)",
-      "disclaimer": "Données auto-saisies depuis l'app Musclog. Ce n'est pas un diagnostic et cela ne remplace pas un avis médical.",
+      "disclaimer": "Données auto-saisies depuis l'app Ztrength. Ce n'est pas un diagnostic et cela ne remplace pas un avis médical.",
       "sectionOverview": "Vue d'ensemble",
       "sectionPeriods": "Règles",
       "sectionBleeding": "Jours de saignement par niveau",
@@ -451,7 +451,7 @@
       "exportJson": "Exporter le JSON du cycle lisible",
       "exportContexts": "Exporter l'historique des situations (CSV)",
       "importTitle": "Importer ton historique de cycle",
-      "importHint": "Choisis une sauvegarde JSON de cycle Musclog, ou un CSV de règles, de journaux quotidiens ou de situations exporté par Musclog. Les dates utilisent AAAA-MM-JJ. Cela fusionne les données du cycle et les humeurs partagées ; tes autres données de l'app restent intactes.",
+      "importHint": "Choisis une sauvegarde JSON de cycle Ztrength, ou un CSV de règles, de journaux quotidiens ou de situations exporté par Ztrength. Les dates utilisent AAAA-MM-JJ. Cela fusionne les données du cycle et les humeurs partagées ; tes autres données de l'app restent intactes.",
       "importPassword": "Mot de passe d'un fichier chiffré (sinon laisse vide)",
       "chooseFile": "Choisir un fichier et prévisualiser",
       "conflictHint": "Pour une date qui a déjà un relevé, choisis si tu gardes le tien ou si tu remplaces tout le relevé par celui importé.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Cela écrit tes saignements et tes températures basales saisis manuellement sur la période choisie dans l'espace santé de ton appareil. D'autres apps autorisées peuvent les lire. Les observations importées, les symptômes, l'humeur, les médicaments, l'activité sexuelle et les notes sont exclus. Les règles très fortes sont exportées comme fortes.",
       "healthDone": "Observations importées enregistrées.",
       "healthWritten": "{{count}} relevés de santé écrits.",
-      "healthError": "L'accès à la santé a échoué ou l'autorisation a été refusée. Vérifie les autorisations santé de l'appareil et réessaie. Un export échoué a pu écrire certains relevés ; réessayer met à jour les relevés propres à Musclog.",
+      "healthError": "L'accès à la santé a échoué ou l'autorisation a été refusée. Vérifie les autorisations santé de l'appareil et réessaie. Un export échoué a pu écrire certains relevés ; réessayer met à jour les relevés propres à Ztrength.",
       "importedValue": "Importé depuis {{source}} : {{value}}",
       "sharing": "Partager les relevés choisis",
       "sharingHint": "Choisis exactement ce que tu partages. Cela crée un fichier JSON lisible pour la période choisie. Le destinataire peut garder ou transmettre le fichier ; ce n'est pas un accès en direct et il ne peut pas être révoqué. Rien n'est sélectionné par défaut.",
@@ -644,7 +644,7 @@
         "title": "Sauvegarde du cycle",
         "body": "Pense à enregistrer une sauvegarde chiffrée de tes relevés."
       },
-      "renewReminders": "Ouvre Musclog pour que ces rappels continuent d'arriver."
+      "renewReminders": "Ouvre Ztrength pour que ces rappels continuent d'arriver."
     },
     "reminders": {
       "time": "Heure du rappel",
@@ -694,7 +694,7 @@
         "pattern24": "24 jours + 4 sans",
         "continuous": "Tous les jours",
         "packStart": "Première pilule de la plaquette en cours",
-        "hint": "Les jours sans pilule ne donnent pas de rappel. C'est un rappel, pas un conseil médical : suis les consignes de ta pilule si tu en oublies une. Les téléphones peuvent retarder ou couper les notifications, ne compte donc pas uniquement sur celui-ci. Pour les plaquettes avec des jours sans pilule, ouvre Musclog au moins toutes les quatre semaines pour que les rappels continuent d'arriver.",
+        "hint": "Les jours sans pilule ne donnent pas de rappel. C'est un rappel, pas un conseil médical : suis les consignes de ta pilule si tu en oublies une. Les téléphones peuvent retarder ou couper les notifications, ne compte donc pas uniquement sur celui-ci. Pour les plaquettes avec des jours sans pilule, ouvre Ztrength au moins toutes les quatre semaines pour que les rappels continuent d'arriver.",
         "notPaused": "continue pendant une pause"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Pour une maladie, un deuil, un voyage ou une pause. Les rappels de pilule continuent."
       },
       "status": {
-        "web": "Les rappels sont envoyés par l'app Musclog sur téléphone. Les réglages faits ici s'y appliquent aussi.",
-        "noPermission": "Les notifications ne sont pas autorisées pour Musclog, donc aucun rappel ne peut arriver.",
+        "web": "Les rappels sont envoyés par l'app Ztrength sur téléphone. Les réglages faits ici s'y appliquent aussi.",
+        "noPermission": "Les notifications ne sont pas autorisées pour Ztrength, donc aucun rappel ne peut arriver.",
         "switchedOff": "Les notifications du cycle sont désactivées, donc aucun rappel n'arrivera.",
         "pausedUntil": "Les rappels sont en pause jusqu'au {{date}}.",
         "paused": "Les rappels sont en pause jusqu'à ce que tu les reprennes.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "Sa date vient de la durée de cycle habituelle que tu as saisie, car il n'y a pas encore assez d'historique noté. Elle s'améliore au fil des règles notées.",
         "routine": "Il sonne à l'heure que tu as choisie, quoi que disent tes données de cycle.",
         "pillBreak": "Il ignore les jours sans pilule de ta plaquette.",
-        "late": "Un cycle plus long peut avoir de nombreuses raisons. Musclog n'en suppose jamais une.",
+        "late": "Un cycle plus long peut avoir de nombreuses raisons. Ztrength n'en suppose jamais une.",
         "change": "Modifier ou désactiver les rappels",
         "estimateFromSteadyCycles": "Sa date est une estimation à partir de tes cycles notés ({{cycles}} utilisés), qui ont tous duré environ {{low}} jours. Les cycles peuvent quand même varier, donc prends-la comme approximative."
       }

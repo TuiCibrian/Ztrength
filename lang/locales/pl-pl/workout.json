@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Nie udało się uzyskać opinii. Spróbuj ponownie.",
       "healthPrompt": {
         "title": "Połączyć dane zdrowotne?",
-        "message": "Skoro ukończyłeś trening, Musclog może odczytywać i zapisywać dane zdrowotne, takie jak kroki, masa ciała i treningi.",
+        "message": "Skoro ukończyłeś trening, Ztrength może odczytywać i zapisywać dane zdrowotne, takie jak kroki, masa ciała i treningi.",
         "confirm": "Połącz",
         "later": "Może później"
       }

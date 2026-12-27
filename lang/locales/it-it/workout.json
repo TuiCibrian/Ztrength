@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Impossibile ottenere un parere. Riprova.",
       "healthPrompt": {
         "title": "Collegare i tuoi dati sanitari?",
-        "message": "Ora che hai finito un allenamento, Musclog può leggere e scrivere dati sulla salute come passi, peso e allenamenti.",
+        "message": "Ora che hai finito un allenamento, Ztrength può leggere e scrivere dati sulla salute come passi, peso e allenamenti.",
         "confirm": "Collega",
         "later": "Forse più tardi"
       }

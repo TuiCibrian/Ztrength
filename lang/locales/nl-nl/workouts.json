@@ -78,7 +78,7 @@
     "unarchiveSuccess": "Training uit archief gehaald",
     "unarchiveError": "Dearchiveren van workout mislukt",
     "duplicateError": "Dupliceren van workout mislukt",
-    "shareOpenLink": "Openen in Musclog:",
+    "shareOpenLink": "Openen in Ztrength:",
     "deleteError": "Verwijderen van workout mislukt",
     "deleteSuccess": "Training verwijderd",
     "searchPlaceholder": "Workouts zoeken...",
@@ -158,13 +158,13 @@
     },
     "createWorkoutOptions": {
       "generateWithAi": "Genereren met AI",
-      "generateWithAiSubtitle": "Laat Musclog een gepersonaliseerde routine maken op basis van je doelen en apparatuur.",
+      "generateWithAiSubtitle": "Laat Ztrength een gepersonaliseerde routine maken op basis van je doelen en apparatuur.",
       "createFromEmptyTemplate": "Legen sjabloon maken",
       "createFromEmptyTemplateSubtitle": "Ontwerp je eigen routine vanaf nul, oefening voor oefening.",
       "browseTemplates": "Bladeren door sjablonen",
       "browseTemplatesSubtitle": "Verken door experts gemaakte programma's en favorieten van de community.",
       "externalAi": "Maken met ChatGPT of Claude",
-      "externalAiSubtitle": "Ontwerp een plan, of laat je bestaande routine overzetten met een assistent buiten Musclog."
+      "externalAiSubtitle": "Ontwerp een plan, of laat je bestaande routine overzetten met een assistent buiten Ztrength."
     },
     "browseTemplatesModal": {
       "title": "Sjablonen bladeren",
@@ -225,11 +225,11 @@
     },
     "externalPlan": {
       "title": "Maken met ChatGPT of Claude",
-      "intro": "ChatGPT of Claude kan samen met jou een nieuw plan ontwerpen, of een routine die je al hebt (notities, een spreadsheet, een foto, een andere app) omzetten in een plan voor Musclog. Er wordt niets opgeslagen tot je het hier hebt nagekeken.",
+      "intro": "ChatGPT of Claude kan samen met jou een nieuw plan ontwerpen, of een routine die je al hebt (notities, een spreadsheet, een foto, een andere app) omzetten in een plan voor Ztrength. Er wordt niets opgeslagen tot je het hier hebt nagekeken.",
       "steps": {
         "one": "Open ChatGPT of Claude. De instructies worden voor je gekopieerd: plak ze als het berichtveld leeg is.",
-        "two": "Zeg wat je wilt, of plak of voeg je routine toe. Het eindigt met een link \"Openen in Musclog\" en het plan als JSON.",
-        "three": "Tik op de link op deze telefoon. Opent die Musclog niet, plak dan de JSON (of de link) of importeer het bestand."
+        "two": "Zeg wat je wilt, of plak of voeg je routine toe. Het eindigt met een link \"Openen in Ztrength\" en het plan als JSON.",
+        "three": "Tik op de link op deze telefoon. Opent die Ztrength niet, plak dan de JSON (of de link) of importeer het bestand."
       },
       "backSection": "Stap 2: breng het plan terug",
       "importFile": "Een planbestand importeren",
@@ -240,10 +240,10 @@
         "placeholder": "Plak de JSON hier"
       },
       "errors": {
-        "newerVersion": "Dit plan is gemaakt voor een nieuwere versie van Musclog. Werk de app bij en importeer opnieuw.",
+        "newerVersion": "Dit plan is gemaakt voor een nieuwere versie van Ztrength. Werk de app bij en importeer opnieuw.",
         "notJson": "Dit lijkt geen planbestand. Kies het bestand musclog-workout-plan.json van de assistent of plak de JSON.",
         "tooLarge": "Dat bestand is te groot voor een planbestand.",
-        "wrongSchema": "Dit is geen Musclog-planbestand. Controleer of je het bestand van de assistent hebt gekozen.",
+        "wrongSchema": "Dit is geen Ztrength-planbestand. Controleer of je het bestand van de assistent hebt gekozen.",
         "invalidPlan": "Dit bestand bevat geen bruikbaar plan. Vraag de assistent het opnieuw te schrijven.",
         "noExercises": "Geen enkele oefening in dit bestand kon worden gelezen. Vraag de assistent het opnieuw te schrijven."
       },
@@ -253,10 +253,10 @@
         "rotating": "Wisselt tussen de workouts, zonder vaste dagen",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
-        "unmatched_one": "{{count}} oefening staat niet in Musclog en wordt weggelaten: {{names}}",
-        "unmatched_few": "{{count}} oefeningen staan niet in Musclog en worden weggelaten: {{names}}",
-        "unmatched_many": "{{count}} oefeningen staan niet in Musclog en worden weggelaten: {{names}}",
-        "unmatched_other": "{{count}} oefeningen staan niet in Musclog en worden weggelaten: {{names}}",
+        "unmatched_one": "{{count}} oefening staat niet in Ztrength en wordt weggelaten: {{names}}",
+        "unmatched_few": "{{count}} oefeningen staan niet in Ztrength en worden weggelaten: {{names}}",
+        "unmatched_many": "{{count}} oefeningen staan niet in Ztrength en worden weggelaten: {{names}}",
+        "unmatched_other": "{{count}} oefeningen staan niet in Ztrength en worden weggelaten: {{names}}",
         "skipped_one": "{{count}} oefening in het bestand kon niet worden gelezen en is weggelaten",
         "skipped_few": "{{count}} oefeningen in het bestand konden niet worden gelezen en zijn weggelaten",
         "skipped_many": "{{count}} oefeningen in het bestand konden niet worden gelezen en zijn weggelaten",
@@ -270,7 +270,7 @@
         "title": "Bestanden voor de assistent",
         "subtitle": "Voeg beide toe aan de chat als hij geen weblinks kan openen.",
         "exercises": "Oefeningenlijst delen",
-        "exercisesDescription": "Elke Musclog-oefening en de code die een plan ervoor gebruikt",
+        "exercisesDescription": "Elke Ztrength-oefening en de code die een plan ervoor gebruikt",
         "schema": "Planformaat delen",
         "schemaDescription": "Het JSON-schema waaraan een plan moet voldoen",
         "copySchema": "Planformaat kopiëren",
@@ -310,7 +310,7 @@
     "shareSheet": {
       "title": "Delen",
       "message": "Verstuur als bericht",
-      "messageWithLink": "De oefeningen en een link die ze in Musclog opent",
+      "messageWithLink": "De oefeningen en een link die ze in Ztrength opent",
       "messageWithoutLink": "De lijst met oefeningen, als tekst",
       "copyJson": "Kopiëren als JSON",
       "copyJsonDescription": "Plak het in ChatGPT of Claude om het aan te passen",

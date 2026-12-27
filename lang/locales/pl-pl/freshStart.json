@@ -46,7 +46,7 @@
       "remindHint": "Krótkie powiadomienie w te dni. Nie odezwie się, gdy już potrenujesz.",
       "remindTime": "Godzina przypomnienia",
       "remindNeedsDays": "Wybierz co najmniej jeden dzień, aby dostawać przypomnienia.",
-      "permissionDenied": "Powiadomienia dla Musclog są wyłączone, więc przypomnienia jeszcze nie ma. Włącz je w ustawieniach telefonu.",
+      "permissionDenied": "Powiadomienia dla Ztrength są wyłączone, więc przypomnienia jeszcze nie ma. Włącz je w ustawieniach telefonu.",
       "saveFailed": "Nie udało się zapisać planu. Spróbuj ponownie."
     },
     "notification": {

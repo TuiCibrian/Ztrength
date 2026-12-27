@@ -41,26 +41,26 @@
     "failure": {
       "permission": {
         "title": "Microfoontoegang staat uit",
-        "message": "Musclog heeft de microfoon nodig om wat je zegt in tekst om te zetten. Je kunt dat toestaan in de instellingen van je telefoon.",
-        "messageWeb": "Musclog heeft de microfoon nodig om wat je zegt om te zetten in tekst. Sta hem voor deze site toe in de instellingen van je browser."
+        "message": "Ztrength heeft de microfoon nodig om wat je zegt in tekst om te zetten. Je kunt dat toestaan in de instellingen van je telefoon.",
+        "messageWeb": "Ztrength heeft de microfoon nodig om wat je zegt om te zetten in tekst. Sta hem voor deze site toe in de instellingen van je browser."
       },
       "languageMissing": {
         "title": "Taal niet gedownload",
-        "messageAndroid": "Spraakherkenning voor de taal waarop Musclog staat, is nog niet op deze telefoon. Download haar één keer; daarna werkt ze offline.",
-        "messageIos": "Spraakherkenning voor de taal waarop Musclog staat, is nog niet op dit apparaat. Zet dicteren voor die taal aan via Instellingen, Algemeen, Toetsenbord en probeer het opnieuw.",
+        "messageAndroid": "Spraakherkenning voor de taal waarop Ztrength staat, is nog niet op deze telefoon. Download haar één keer; daarna werkt ze offline.",
+        "messageIos": "Spraakherkenning voor de taal waarop Ztrength staat, is nog niet op dit apparaat. Zet dicteren voor die taal aan via Instellingen, Algemeen, Toetsenbord en probeer het opnieuw.",
         "titleWeb": "Taal niet ondersteund",
-        "messageWeb": "Je browser kan geen spraak herkennen in de taal waarop Musclog is ingesteld."
+        "messageWeb": "Je browser kan geen spraak herkennen in de taal waarop Ztrength is ingesteld."
       },
       "unavailable": {
         "title": "Offline spraakherkenning is niet beschikbaar",
-        "message": "Deze telefoon kan spraak zonder internet niet in tekst omzetten. Musclog gebruikt alleen spraakherkenning die op je telefoon zelf draait.",
+        "message": "Deze telefoon kan spraak zonder internet niet in tekst omzetten. Ztrength gebruikt alleen spraakherkenning die op je telefoon zelf draait.",
         "titleWeb": "Spraakherkenning is niet beschikbaar",
         "messageWeb": "Je browser kon de spraak niet omzetten in tekst. Controleer je internetverbinding of probeer Chrome, Edge of Safari."
       },
       "nothingHeard": {
         "title": "Geen woorden gehoord",
-        "message": "Musclog heeft niets opgevangen. Houd de knop ingedrukt, spreek en laat los.",
-        "messageCamera": "Musclog heeft niets opgevangen. Houd de cameraknop ingedrukt, veeg omhoog, spreek en tik dan op verzenden."
+        "message": "Ztrength heeft niets opgevangen. Houd de knop ingedrukt, spreek en laat los.",
+        "messageCamera": "Ztrength heeft niets opgevangen. Houd de cameraknop ingedrukt, veeg omhoog, spreek en tik dan op verzenden."
       },
       "failed": {
         "title": "Luisteren gestopt",
@@ -68,13 +68,13 @@
       },
       "browserNotice": {
         "title": "Je browser zet spraak om in tekst",
-        "message": "In de webversie herkent je browser wat je zegt. Daarvoor kan hij het geluid naar de servers van de maker sturen (Chrome stuurt het naar Google). Musclog ontvangt en bewaart het geluid nooit. Als AI-functies zijn ingesteld, gaat de tekst naar de AI die je hebt gekozen, om uit te zoeken wat er moet gebeuren."
+        "message": "In de webversie herkent je browser wat je zegt. Daarvoor kan hij het geluid naar de servers van de maker sturen (Chrome stuurt het naar Google). Ztrength ontvangt en bewaart het geluid nooit. Als AI-functies zijn ingesteld, gaat de tekst naar de AI die je hebt gekozen, om uit te zoeken wat er moet gebeuren."
       }
     },
     "command": {
       "workingTitle": "Ik kijk wat er moet gebeuren…",
       "pickTitle": "Wat bedoelde je?",
-      "pickHint": "Kies er een en Musclog probeert het opnieuw.",
+      "pickHint": "Kies er een en Ztrength probeert het opnieuw.",
       "tool": {
         "copyMeal": "Een maaltijd of dag kopiëren",
         "searchFood": "Een voedingsmiddel zoeken",

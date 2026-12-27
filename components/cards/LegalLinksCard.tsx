@@ -55,7 +55,7 @@ export function LegalLinksCard({ containerStyle }: LegalLinksCardProps) {
     <View style={{ width: '100%', ...containerStyle }}>
       <ListGroup
         footer={t('common.joinDot', {
-          first: `Musclog v${formatAppVersion(buildInfo)}`,
+          first: `Ztrength v${formatAppVersion(buildInfo)}`,
           second: `© ${copyrightYears(new Date().getFullYear())}`,
         })}
       >

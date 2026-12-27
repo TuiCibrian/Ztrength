@@ -78,7 +78,7 @@
     "unarchiveSuccess": "Trening przywrócony",
     "unarchiveError": "Nie udało się przywrócić treningu",
     "duplicateError": "Nie udało się zduplikować treningu",
-    "shareOpenLink": "Otwórz w Musclog:",
+    "shareOpenLink": "Otwórz w Ztrength:",
     "deleteError": "Nie udało się usunąć treningu",
     "deleteSuccess": "Trening usunięty",
     "searchPlaceholder": "Szukaj treningów...",
@@ -158,13 +158,13 @@
     },
     "createWorkoutOptions": {
       "generateWithAi": "Generuj z AI",
-      "generateWithAiSubtitle": "Pozwól Musclog ułożyć spersonalizowany plan na podstawie celów i sprzętu.",
+      "generateWithAiSubtitle": "Pozwól Ztrength ułożyć spersonalizowany plan na podstawie celów i sprzętu.",
       "createFromEmptyTemplate": "Utwórz z pustego szablonu",
       "createFromEmptyTemplateSubtitle": "Ułóż własny plan od podstaw, ćwiczenie po ćwiczeniu.",
       "browseTemplates": "Przeglądaj szablony",
       "browseTemplatesSubtitle": "Poznaj programy stworzone przez ekspertów i ulubione społeczności.",
       "externalAi": "Zbuduj w ChatGPT lub Claude",
-      "externalAiSubtitle": "Zaprojektuj plan albo przenieś istniejący rozkład z pomocą asystenta spoza Musclog."
+      "externalAiSubtitle": "Zaprojektuj plan albo przenieś istniejący rozkład z pomocą asystenta spoza Ztrength."
     },
     "browseTemplatesModal": {
       "title": "Przeglądaj szablony",
@@ -225,11 +225,11 @@
     },
     "externalPlan": {
       "title": "Zbuduj w ChatGPT lub Claude",
-      "intro": "ChatGPT lub Claude mogą razem z tobą zaprojektować nowy plan albo zamienić już istniejący rozkład (notatki, arkusz, zdjęcie, inną aplikację) w plan dla Musclog. Nic nie zostanie zapisane, dopóki go tu nie sprawdzisz.",
+      "intro": "ChatGPT lub Claude mogą razem z tobą zaprojektować nowy plan albo zamienić już istniejący rozkład (notatki, arkusz, zdjęcie, inną aplikację) w plan dla Ztrength. Nic nie zostanie zapisane, dopóki go tu nie sprawdzisz.",
       "steps": {
         "one": "Otwórz ChatGPT lub Claude. Instrukcje są skopiowane: jeśli pole wiadomości jest puste, wklej je.",
-        "two": "Napisz, czego chcesz, albo wklej lub dołącz swój rozkład. Na końcu pojawi się link „Otwórz w Musclog” i plan w formacie JSON.",
-        "three": "Stuknij link na tym telefonie. Jeśli Musclog się nie otworzy, wklej JSON (albo link) lub zaimportuj plik."
+        "two": "Napisz, czego chcesz, albo wklej lub dołącz swój rozkład. Na końcu pojawi się link „Otwórz w Ztrength” i plan w formacie JSON.",
+        "three": "Stuknij link na tym telefonie. Jeśli Ztrength się nie otworzy, wklej JSON (albo link) lub zaimportuj plik."
       },
       "backSection": "Krok 2: przenieś plan z powrotem",
       "importFile": "Zaimportuj plik planu",
@@ -240,10 +240,10 @@
         "placeholder": "Wklej tutaj JSON"
       },
       "errors": {
-        "newerVersion": "Ten plan powstał dla nowszej wersji Musclog. Zaktualizuj aplikację i zaimportuj go ponownie.",
+        "newerVersion": "Ten plan powstał dla nowszej wersji Ztrength. Zaktualizuj aplikację i zaimportuj go ponownie.",
         "notJson": "To nie wygląda na plik planu. Wybierz plik musclog-workout-plan.json, który dał asystent, albo wklej jego JSON.",
         "tooLarge": "Ten plik jest za duży na plik planu.",
-        "wrongSchema": "To nie jest plik planu Musclog. Sprawdź, czy wybrano plik wygenerowany przez asystenta.",
+        "wrongSchema": "To nie jest plik planu Ztrength. Sprawdź, czy wybrano plik wygenerowany przez asystenta.",
         "invalidPlan": "Ten plik nie zawiera użytecznego planu. Poproś asystenta, aby napisał go ponownie.",
         "noExercises": "Nie udało się odczytać żadnego ćwiczenia z tego pliku. Poproś asystenta, aby napisał go ponownie."
       },
@@ -253,10 +253,10 @@
         "rotating": "Rotuje między treningami, bez stałych dni",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
-        "unmatched_one": "{{count}} ćwiczenie nie ma w Musclog i zostanie pominięte: {{names}}",
-        "unmatched_few": "{{count}} ćwiczenia nie są w Musclog i zostaną pominięte: {{names}}",
-        "unmatched_many": "{{count}} ćwiczeń nie jest w Musclog i zostanie pominięte: {{names}}",
-        "unmatched_other": "{{count}} ćwiczenia nie są w Musclog i zostaną pominięte: {{names}}",
+        "unmatched_one": "{{count}} ćwiczenie nie ma w Ztrength i zostanie pominięte: {{names}}",
+        "unmatched_few": "{{count}} ćwiczenia nie są w Ztrength i zostaną pominięte: {{names}}",
+        "unmatched_many": "{{count}} ćwiczeń nie jest w Ztrength i zostanie pominięte: {{names}}",
+        "unmatched_other": "{{count}} ćwiczenia nie są w Ztrength i zostaną pominięte: {{names}}",
         "skipped_one": "{{count}} ćwiczenie z pliku nie dało się odczytać i zostało pominięte",
         "skipped_few": "{{count}} ćwiczenia z pliku nie dało się odczytać i zostały pominięte",
         "skipped_many": "{{count}} ćwiczeń z pliku nie dało się odczytać i zostało pominięte",
@@ -270,7 +270,7 @@
         "title": "Pliki dla asystenta",
         "subtitle": "Dołącz oba do czatu, jeśli asystent nie może otwierać linków.",
         "exercises": "Udostępnij listę ćwiczeń",
-        "exercisesDescription": "Wszystkie ćwiczenia Musclog i kod, którego plan używa dla każdego",
+        "exercisesDescription": "Wszystkie ćwiczenia Ztrength i kod, którego plan używa dla każdego",
         "schema": "Udostępnij format planu",
         "schemaDescription": "Schemat JSON, do którego musi pasować plan",
         "copySchema": "Kopiuj format planu",
@@ -310,7 +310,7 @@
     "shareSheet": {
       "title": "Udostępnij",
       "message": "Wyślij jako wiadomość",
-      "messageWithLink": "Ćwiczenia i link, który otwiera je w Musclog",
+      "messageWithLink": "Ćwiczenia i link, który otwiera je w Ztrength",
       "messageWithoutLink": "Lista ćwiczeń jako tekst",
       "copyJson": "Kopiuj jako JSON",
       "copyJsonDescription": "Wklej w ChatGPT lub Claude, aby zmienić",

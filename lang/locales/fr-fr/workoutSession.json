@@ -30,7 +30,7 @@
     "missingDataDescription": "Impossible de charger l’exercice en cours. Consulte le récapitulatif ou termine la séance.",
     "viewOverview": "Voir le récapitulatif",
     "trackingSaved": "Suivi enregistré ({{count}} mesures)",
-    "sensorLostWhileRecording": "Le capteur s’est déconnecté. Musclog a conservé ce qu’il a enregistré ; cette série n’aura pas de graphique de mouvement.",
+    "sensorLostWhileRecording": "Le capteur s’est déconnecté. Ztrength a conservé ce qu’il a enregistré ; cette série n’aura pas de graphique de mouvement.",
     "adjustment": {
       "carryOver": "Le poids suit ta dernière série ({{to}} {{unit}}) au lieu des {{from}} {{unit}} prévus.",
       "targetRirWeight": "Poids passé de {{from}} à {{to}} {{unit}}. Ta dernière série donne un 1RM estimé de {{oneRepMax}} {{unit}}, donc cela garde {{rir}} rép. en réserve.",
@@ -150,7 +150,7 @@
     "editGymHint": "Disques, barre et incréments utilisés pour les arrondis",
     "editPlanHint": "Changements durables des séries, des rép. et des règles de progression",
     "descriptions": {
-      "automatic": "Musclog suggère chaque séance selon le déroulement de la précédente. Tu peux toujours annuler.",
+      "automatic": "Ztrength suggère chaque séance selon le déroulement de la précédente. Tu peux toujours annuler.",
       "double_progression": "Travaille dans une plage de rép. Quand chaque série atteint le haut, ajoute du poids et reprends en bas de la plage.",
       "linear": "Mêmes rép. à chaque fois. Ajoute du poids après une séance où tu les as toutes faites ; décharge après des échecs répétés.",
       "top_set_backoff": "Une série lourde menée dans une plage de rép., suivie de séries dégressives plus légères à une part de celle-ci.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "D’après tes journaux, tu brûles environ {{expenditure}} par jour. Ces objectifs te gardent sur la voie de ton but.",
     "reasonBaseline": "Estimé à partir de ton profil, pas encore de tes journaux : environ {{expenditure}} par jour. Continue de noter tes repas et ton poids pour l’affiner.",
     "largeChangeTitle": "C’est un gros changement",
-    "largeChangeBody": "Modifier les calories de {{percent}} % en une seule semaine est agressif, et Musclog ne le recommande pas. Les grands écarts viennent généralement de repas non notés ou de quelques pesées inhabituelles. Vérifie le journal alimentaire de cette semaine, ou garde tes objectifs actuels.",
+    "largeChangeBody": "Modifier les calories de {{percent}} % en une seule semaine est agressif, et Ztrength ne le recommande pas. Les grands écarts viennent généralement de repas non notés ou de quelques pesées inhabituelles. Vérifie le journal alimentaire de cette semaine, ou garde tes objectifs actuels.",
     "reviewFoodLog": "Vérifier le journal alimentaire",
     "welcome": {
       "title": "Bienvenue dans ton bilan hebdomadaire",

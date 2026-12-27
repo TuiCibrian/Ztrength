@@ -6,6 +6,16 @@
     "subtitle": "Śledź postępy i historię.",
     "currentGoals": "Bieżące cele",
     "history": "Historia celów",
+    "trainingDays": {
+      "title": "Więcej węglowodanów w dni treningowe",
+      "description": "Wybierz dni, w które trenujesz. W te dni węglowodanów będzie więcej, a w dni odpoczynku trochę mniej, więc suma tygodniowa się nie zmieni.",
+      "training": "Dzień treningowy",
+      "rest": "Dzień odpoczynku",
+      "targets": "{{calories}} · {{carbs}} g węglowodanów",
+      "unchanged": "Przy tych dniach nie ma miejsca na przesunięcie węglowodanów, więc cel jest taki sam każdego dnia.",
+      "todayTraining": "Dzień treningowy: cel węglowodanów jest wyższy.",
+      "todayRest": "Dzień odpoczynku: cel węglowodanów jest niższy."
+    },
     "newGoal": "Nowy cel",
     "createGoalDesc": "Ustaw nowe cele żywieniowe i makroskładniki",
     "createCheckin": "Utwórz kontrolę",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Nowy cel",
       "subtitle": "Jak chcesz ustawić nowy cel?",
-      "needsBodyData": "Musclog potrzebuje twojej wagi i wzrostu, aby obliczyć cele. Możesz też ustawić je ręcznie.",
+      "needsBodyData": "Ztrength potrzebuje twojej wagi i wzrostu, aby obliczyć cele. Możesz też ustawić je ręcznie.",
       "guidedTitle": "Odpowiedz na kilka pytań",
       "guidedDescription": "Krok po kroku dobierzemy odpowiednie cele kaloryczne i makroskładniki.",
       "manualTitle": "Ustaw ręcznie",

@@ -195,7 +195,7 @@ export async function writeWorkoutToHealthConnect(
       exerciseType: mapWorkoutTypeToHealthConnect(payload.workoutType, payload.activity),
       startTime,
       endTime,
-      title: `Musclog - ${payload.workoutName}`,
+      title: `Ztrength - ${payload.workoutName}`,
       notes,
       segments,
       metadata: {

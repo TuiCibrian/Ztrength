@@ -35,6 +35,7 @@ import { MuscleService } from '@/database/services/MuscleService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n, { AVAILABLE_LANGUAGES, EN_US } from '@/lang/lang';
 import { persistInstallTheme } from '@/services/installTheme';
+import { pickDeviceLanguage } from '@/utils/deviceLanguage';
 import { getEncryptionKey } from '@/utils/encryption';
 import { foundationFoodDensity } from '@/utils/foodDensity';
 import { parseFoundationFoodSeed } from '@/utils/foundationFoodSeed';
@@ -240,10 +241,7 @@ export async function seedDatabaseContents(
     console.log('Old database not present, skip migration...');
   }
 
-  const systemLocales = Localization.getLocales();
-  const deviceLanguage =
-    systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as any))
-      ?.languageTag || EN_US;
+  const deviceLanguage = pickDeviceLanguage(Localization.getLocales(), AVAILABLE_LANGUAGES, EN_US);
 
   await SettingsService.setLanguage(deviceLanguage);
   console.log(`Set language to: ${deviceLanguage}`);

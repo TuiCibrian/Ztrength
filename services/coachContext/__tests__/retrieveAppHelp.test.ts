@@ -56,9 +56,9 @@ describe('retrieveAppHelp', () => {
 
     expect(block).toEqual({
       short:
-        'How the Musclog app works (help text from the app):\n- The food diary logs meals by type.',
+        'How the Ztrength app works (help text from the app):\n- The food diary logs meals by type.',
       long: [
-        'How the Musclog app works (help text from the app):',
+        'How the Ztrength app works (help text from the app):',
         '- The food diary logs meals by type.',
         '- Rest timers start when a set is completed.',
       ].join('\n'),

@@ -6,7 +6,7 @@
     },
     "row": {
       "setupTitle": "Configurar o reconhecimento de voz",
-      "setupDescription": "Baixe um modelo offline ou escolha como o Musclog transforma fala em texto."
+      "setupDescription": "Baixe um modelo offline ou escolha como o Ztrength transforma fala em texto."
     },
     "settings": {
       "title": "Reconhecimento de voz",
@@ -14,16 +14,16 @@
     },
     "setup": {
       "title": "Configurar o reconhecimento de voz",
-      "downloadMessage": "A entrada de voz precisa de um reconhecedor de voz, e este celular não tem nenhum que o Musclog possa usar. Você pode baixar um modelo offline pequeno ({{name}}, {{size}}). É opcional, funciona sem internet e seu áudio nunca sai do celular.",
-      "languageMessage": "O idioma configurado no Musclog ainda não está no reconhecedor de voz deste celular. Baixe-o uma vez e ele funcionará offline a partir daí.",
+      "downloadMessage": "A entrada de voz precisa de um reconhecedor de voz, e este celular não tem nenhum que o Ztrength possa usar. Você pode baixar um modelo offline pequeno ({{name}}, {{size}}). É opcional, funciona sem internet e seu áudio nunca sai do celular.",
+      "languageMessage": "O idioma configurado no Ztrength ainda não está no reconhecedor de voz deste celular. Baixe-o uma vez e ele funcionará offline a partir daí.",
       "notNow": "Agora não",
       "settings": "Ajustes de voz",
       "ready": "O reconhecimento de voz está pronto. Segure o botão do microfone para falar."
     },
     "unavailable": {
       "platform": "A entrada de voz não está disponível aqui.",
-      "systemNoService": "Este celular não tem um serviço de reconhecimento de voz que o Musclog possa usar.",
-      "systemNotOnDevice": "O reconhecimento de voz deste celular precisa de internet, e o Musclog só usa reconhecimento que roda no celular.",
+      "systemNoService": "Este celular não tem um serviço de reconhecimento de voz que o Ztrength possa usar.",
+      "systemNotOnDevice": "O reconhecimento de voz deste celular precisa de internet, e o Ztrength só usa reconhecimento que roda no celular.",
       "localUnsupported": "Este celular não tem memória suficiente para rodar um modelo de voz offline.",
       "localNotInstalled": "Nenhum modelo de voz offline está instalado ainda."
     },
@@ -35,7 +35,7 @@
         "local": "Usando o modelo {{name}} neste celular. Funciona offline."
       },
       "needsDownload": "Nenhum reconhecedor de voz está pronto neste celular. Baixe um modelo offline para usar a entrada de voz.",
-      "needsSystemLanguage": "O reconhecedor de voz do seu celular ainda não tem o idioma configurado no Musclog.",
+      "needsSystemLanguage": "O reconhecedor de voz do seu celular ainda não tem o idioma configurado no Ztrength.",
       "unavailable": "A entrada de voz não está disponível neste celular."
     },
     "engine": {
@@ -49,7 +49,7 @@
     },
     "systemLanguage": {
       "heading": "Idioma do celular",
-      "description": "Instale no reconhecedor do celular o idioma de voz configurado no Musclog."
+      "description": "Instale no reconhecedor do celular o idioma de voz configurado no Ztrength."
     },
     "models": {
       "heading": "Modelos offline",
@@ -69,7 +69,7 @@
       }
     },
     "model": {
-      "description": "Transforma o que você fala em texto neste celular, em todos os idiomas do Musclog.",
+      "description": "Transforma o que você fala em texto neste celular, em todos os idiomas do Ztrength.",
       "actions": {
         "delete": "Excluir o modelo"
       },

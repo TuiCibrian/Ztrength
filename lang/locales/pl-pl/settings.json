@@ -72,8 +72,8 @@
         "lastSynced": "Ostatnia synchronizacja {{time}}",
         "neverSynced": "Jeszcze nie zsynchronizowano",
         "staleHint": "Ostatnia synchronizacja była ponad dobę temu. Stuknij Synchronizuj teraz, aby nadrobić.",
-        "batteryTip": "Jeśli synchronizacja zatrzymuje się, gdy aplikacja jest zamknięta, ustaw w ustawieniach telefonu użycie baterii dla Musclog i Health Connect na „Bez ograniczeń”.",
-        "scopesHint": "Import sprowadza dane do Musclog; eksport wysyła to, co zapisujesz w Musclog, do {{app}}. Jeśli aplikacja wagi lub zegarka już zapisuje dany typ w {{app}}, zostaw tu jego eksport wyłączony, aby nie został zapisany dwa razy.",
+        "batteryTip": "Jeśli synchronizacja zatrzymuje się, gdy aplikacja jest zamknięta, ustaw w ustawieniach telefonu użycie baterii dla Ztrength i Health Connect na „Bez ograniczeń”.",
+        "scopesHint": "Import sprowadza dane do Ztrength; eksport wysyła to, co zapisujesz w Ztrength, do {{app}}. Jeśli aplikacja wagi lub zegarka już zapisuje dany typ w {{app}}, zostaw tu jego eksport wyłączony, aby nie został zapisany dwa razy.",
         "readBodyMetrics": "Importuj pomiary ciała",
         "readBodyMetricsSubtitle": "Waga, wzrost, tkanka tłuszczowa i masa beztłuszczowa",
         "writeBodyMetrics": "Eksportuj pomiary ciała",
@@ -85,22 +85,22 @@
         "writeWorkouts": "Eksportuj treningi",
         "writeWorkoutsSubtitle": "Spacery i biegi, które zapisujesz. Każdy zapis cardio ma też własny przełącznik, a każdy trening można zapisać z jego menu.",
         "manageAccess": "Zarządzaj dostępem",
-        "manageAccessSubtitleIos": "Jak zmienić, co Musclog może czytać w Apple Health",
-        "manageAccessSubtitleAndroid": "Otwórz Health Connect, aby zmienić, z czego może korzystać Musclog",
+        "manageAccessSubtitleIos": "Jak zmienić, co Ztrength może czytać w Apple Health",
+        "manageAccessSubtitleAndroid": "Otwórz Health Connect, aby zmienić, z czego może korzystać Ztrength",
         "doubleCounting": "Napraw podwójne liczenie",
         "doubleCountingSubtitle": "Kroki lub kalorie z dwóch źródeł mogą się zsumować podwójnie",
-        "pauseVsRevokeIos": "Wyłączenie synchronizacji tylko wstrzymuje Musclog. {{app}} nadal pokazuje Musclog jako dozwolony, dopóki nie wyłączysz tam jego kategorii, a to, co już zapisano, zostaje w {{app}}, dopóki tego nie usuniesz (aplikacja Zdrowie > Profil > Prywatność > Aplikacje > Musclog > Usuń wszystkie dane z Musclog).",
-        "pauseVsRevokeAndroid": "Wyłączenie synchronizacji tylko wstrzymuje Musclog. Musclog pozostaje dozwolony w {{app}}, dopóki nie usuniesz tam jego dostępu, a to, co już zapisano, zostaje, dopóki tego nie usuniesz (przy usuwaniu dostępu wybierz „Usuń także dane Musclog”).",
-        "missingAccess": "Niektóre typy danych nie są udostępniane Musclog. Otwórz Zarządzaj dostępem, aby to zmienić.",
+        "pauseVsRevokeIos": "Wyłączenie synchronizacji tylko wstrzymuje Ztrength. {{app}} nadal pokazuje Ztrength jako dozwolony, dopóki nie wyłączysz tam jego kategorii, a to, co już zapisano, zostaje w {{app}}, dopóki tego nie usuniesz (aplikacja Zdrowie > Profil > Prywatność > Aplikacje > Ztrength > Usuń wszystkie dane z Ztrength).",
+        "pauseVsRevokeAndroid": "Wyłączenie synchronizacji tylko wstrzymuje Ztrength. Ztrength pozostaje dozwolony w {{app}}, dopóki nie usuniesz tam jego dostępu, a to, co już zapisano, zostaje, dopóki tego nie usuniesz (przy usuwaniu dostępu wybierz „Usuń także dane Ztrength”).",
+        "missingAccess": "Niektóre typy danych nie są udostępniane Ztrength. Otwórz Zarządzaj dostępem, aby to zmienić.",
         "promptLocked": "Android przestał pokazywać ekran uprawnień po dwukrotnym odrzuceniu. Otwórz Zarządzaj dostępem, aby zezwolić na dostęp w Health Connect.",
         "installHealthConnect": "Zainstaluj Health Connect",
         "installBody": "Health Connect nie jest zainstalowany lub wymaga aktualizacji na tym telefonie.",
-        "iosEmptyHint": "Apple Health nie informuje Musclog, na jakie dane zezwoliłeś, więc pusty wynik może oznaczać, że nic nie zapisano albo dostęp jest wyłączony. Sprawdź w Ustawienia > Prywatność i bezpieczeństwo > Zdrowie > Musclog lub w aplikacji Zdrowie > Profil > Prywatność > Aplikacje > Musclog.",
-        "limitedHistory": "Apple Health udostępnia Musclog tylko część Twojej historii (od {{date}}), więc starsze wykresy wyglądają na puste. Aby udostępnić więcej, otwórz aplikację Zdrowie > Profil > Prywatność > Aplikacje > Musclog.",
+        "iosEmptyHint": "Apple Health nie informuje Ztrength, na jakie dane zezwoliłeś, więc pusty wynik może oznaczać, że nic nie zapisano albo dostęp jest wyłączony. Sprawdź w Ustawienia > Prywatność i bezpieczeństwo > Zdrowie > Ztrength lub w aplikacji Zdrowie > Profil > Prywatność > Aplikacje > Ztrength.",
+        "limitedHistory": "Apple Health udostępnia Ztrength tylko część Twojej historii (od {{date}}), więc starsze wykresy wyglądają na puste. Aby udostępnić więcej, otwórz aplikację Zdrowie > Profil > Prywatność > Aplikacje > Ztrength.",
         "help": {
           "manage": {
             "title": "Zmień dostęp w Apple Health",
-            "bodyIos": "Apple nie pozwala aplikacjom otwierać ekranu uprawnień Zdrowia, więc przejdź tam samodzielnie.\n\nOtwórz aplikację Zdrowie, stuknij zdjęcie profilowe, potem Prywatność > Aplikacje > Musclog. Albo otwórz Ustawienia > Prywatność i bezpieczeństwo > Zdrowie > Musclog.\n\nWłączaj lub wyłączaj tam typy danych albo wybierz Wyłącz wszystko, aby usunąć dostęp. Aby usunąć to, co zapisał Musclog, użyj na tym samym ekranie opcji Usuń wszystkie dane z Musclog."
+            "bodyIos": "Apple nie pozwala aplikacjom otwierać ekranu uprawnień Zdrowia, więc przejdź tam samodzielnie.\n\nOtwórz aplikację Zdrowie, stuknij zdjęcie profilowe, potem Prywatność > Aplikacje > Ztrength. Albo otwórz Ustawienia > Prywatność i bezpieczeństwo > Zdrowie > Ztrength.\n\nWłączaj lub wyłączaj tam typy danych albo wybierz Wyłącz wszystko, aby usunąć dostęp. Aby usunąć to, co zapisał Ztrength, użyj na tym samym ekranie opcji Usuń wszystkie dane z Ztrength."
           },
           "doubleCounting": {
             "title": "Napraw podwójne liczenie",
@@ -198,7 +198,7 @@
       "importSuccessMessage": "Dane zostały zaimportowane",
       "privacyDiagnostics": "Prywatność i diagnostyka",
       "anonymousBugReport": "Anonimowe zgłoszenia błędów",
-      "anonymousBugReportSubtitle": "Pomóż ulepszyć Musclog, wysyłając raporty o awariach",
+      "anonymousBugReportSubtitle": "Pomóż ulepszyć Ztrength, wysyłając raporty o awariach",
       "reminders": "Przypomnienia",
       "dailyMoodPrompt": "Dzienne pytanie o nastrój",
       "dailyMoodPromptSubtitle": "Pokaż na ekranie głównym wybór nastroju, jeśli nie zapisano go dzisiaj",
@@ -235,8 +235,8 @@
       "enableFastedDay": "Dni postu",
       "enableFastedDaySubtitle": "Pozwala oznaczać dni, w których nic nie jadłeś, jako dni postu. Dzień postu liczy się jako prawdziwy dzień 0 kcal w TDEE, średnich i passach, a niezaznaczone puste dni są pomijane, więc zapomniany wpis nie obniża statystyk.",
       "disableMinimumCaloriesConfirmTitle": "Wyłączyć minimalny próg kalorii?",
-      "disableMinimumCaloriesConfirmMessage": "To usuwa domyślne zabezpieczenia Musclog dotyczące minimalnej liczby kalorii i pozwala ustawiać cele nawet na 0 kcal.",
-      "disableMinimumCaloriesWarning": "Schodzenie poniżej minimalnego zapotrzebowania kalorycznego nie jest zalecane i może być niebezpieczne. Włączając tę opcję, potwierdzasz, że działasz na własną odpowiedzialność, że Musclog nie zaleca schodzenia poniżej tych minimów i że znasz ryzyko przed kontynuowaniem.",
+      "disableMinimumCaloriesConfirmMessage": "To usuwa domyślne zabezpieczenia Ztrength dotyczące minimalnej liczby kalorii i pozwala ustawiać cele nawet na 0 kcal.",
+      "disableMinimumCaloriesWarning": "Schodzenie poniżej minimalnego zapotrzebowania kalorycznego nie jest zalecane i może być niebezpieczne. Włączając tę opcję, potwierdzasz, że działasz na własną odpowiedzialność, że Ztrength nie zaleca schodzenia poniżej tych minimów i że znasz ryzyko przed kontynuowaniem.",
       "disableMinimumCaloriesConfirmButton": "Rozumiem",
       "charts": "Wykresy",
       "chartTooltipLeft": "Dymek po lewej",
@@ -283,7 +283,7 @@
       "opticalTransferSubtitle": "Przenieś dane do innego telefonu za pomocą światła",
       "storage": {
         "title": "Pamięć",
-        "total": "Zajęte przez Musclog",
+        "total": "Zajęte przez Ztrength",
         "units": {
           "b": "B",
           "kb": "KB",
@@ -333,8 +333,8 @@
         "unavailable": "Nie można teraz odczytać stanu pamięci.",
         "retry": "Spróbuj ponownie"
       },
-      "storageSubtitle": "Zobacz, co Musclog przechowuje na tym urządzeniu, i zwolnij miejsce",
-      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Musclog, znikną. Od czasu do czasu eksportuj kopię zapasową."
+      "storageSubtitle": "Zobacz, co Ztrength przechowuje na tym urządzeniu, i zwolnij miejsce",
+      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Ztrength, znikną. Od czasu do czasu eksportuj kopię zapasową."
     },
     "chatMessages": {
       "title": "Wiadomości czatu",
@@ -377,7 +377,7 @@
       "selectGeminiModelSubtitle": "Wybierz model, którego będą używać wszystkie funkcje AI",
       "selectOpenAiModel": "Wybierz model OpenAI",
       "selectOpenAiModelSubtitle": "Wybierz model, którego będą używać wszystkie funkcje AI",
-      "subtitle": "Które AI odpowiada: Musclog, twoje własne klucze czy telefon",
+      "subtitle": "Które AI odpowiada: twoje własne klucze czy telefon",
       "imageProcessing": "Przetwarzanie obrazów",
       "useOcrBeforeAi": "Użyj OCR przed wysłaniem do AI",
       "useOcrBeforeAiSubtitle": "Przetwarzaj obrazy lokalnie za pomocą OCR i wysyłaj tekst",
@@ -773,7 +773,7 @@
     },
     "theme": {
       "sectionTitle": "Wygląd",
-      "sectionSubtitle": "Wybierz wygląd Musclog. System dopasowuje się do ustawień urządzenia.",
+      "sectionSubtitle": "Wybierz wygląd Ztrength. System dopasowuje się do ustawień urządzenia.",
       "popupTitle": "Wygląd",
       "popupSubtitle": "Wybierz motyw",
       "picker": {

@@ -1,4 +1,4 @@
-package com.werules.logger
+package com.ztrength.app
 
 import android.content.Context
 import android.content.Intent
@@ -11,7 +11,7 @@ class SmartCameraProvider : ExpoWidgetsAppWidgetProvider("SmartCamera") {
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "SmartCamera" &&
         intent.getStringExtra("expo.modules.widgets.extra.TARGET") == "__expo_widgets_target_0") {
       context.startActivity(Intent(Intent.ACTION_VIEW,
-        Uri.parse("com.werules.logger://?action=open-camera"))
+        Uri.parse("com.ztrength.app://?action=open-camera"))
         .setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       return
     }

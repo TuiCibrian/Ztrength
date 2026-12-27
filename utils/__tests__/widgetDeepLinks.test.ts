@@ -13,7 +13,7 @@ it.each([true, false])(
   'routes nutrition for initial=%s through the protected app layout',
   async (initial) => {
     await expect(
-      redirectSystemPath({ path: 'com.werules.logger://?action=open-nutrition', initial })
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-nutrition', initial })
     ).resolves.toBe('/app/nutrition/food');
     expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
@@ -23,7 +23,7 @@ it.each([true, false])(
   'routes the cycle widget for initial=%s to the cycle screen, whose own lock gates it',
   async (initial) => {
     await expect(
-      redirectSystemPath({ path: 'com.werules.logger://?action=open-cycle', initial })
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-cycle', initial })
     ).resolves.toBe('/app/cycle');
     expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }
@@ -33,7 +33,7 @@ it.each([true, false])(
   'routes the activity heatmap widget for initial=%s to Home',
   async (initial) => {
     await expect(
-      redirectSystemPath({ path: 'com.werules.logger://?action=open-home', initial })
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-home', initial })
     ).resolves.toBe('/app');
     expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
   }

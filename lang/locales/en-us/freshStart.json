@@ -46,7 +46,7 @@
       "remindHint": "A short notification on those days. It stays quiet once you've trained.",
       "remindTime": "Reminder time",
       "remindNeedsDays": "Pick at least one day to get reminders.",
-      "permissionDenied": "Notifications are off for Musclog, so there's no reminder yet. Turn them on in your phone's settings to get one.",
+      "permissionDenied": "Notifications are off for Ztrength, so there's no reminder yet. Turn them on in your phone's settings to get one.",
       "saveFailed": "Couldn't save your plan. Try again."
     },
     "notification": {

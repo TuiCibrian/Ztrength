@@ -104,7 +104,7 @@ describe('activity widget snapshot', () => {
     expect(INITIAL_ACTIVITY_SNAPSHOT).toMatchObject({
       state: 'stale',
       rows: [],
-      url: 'com.werules.logger://?action=open-home',
+      url: 'com.ztrength.app://?action=open-home',
     });
   });
 });

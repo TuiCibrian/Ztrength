@@ -9,11 +9,11 @@
  * Two spellings reach the app, and they mean the same thing:
  * - `https://musclog.app/open` is claimed by the OS (Android App Links, iOS Universal Links);
  *   only that exact path is claimed (see `app.json` and `public/.well-known/`).
- * - `com.werules.logger://open` is what the bridge page's "Open in Musclog" button uses, because
+ * - `com.ztrength.app://open` is what the bridge page's "Open in Musclog" button uses, because
  *   a tap is what lets a browser launch a custom scheme when the OS did not open the https link.
  */
 
-export const OPEN_LINK_SCHEME = 'com.werules.logger';
+export const OPEN_LINK_SCHEME = 'com.ztrength.app';
 export const OPEN_LINK_PATH = '/open';
 
 export const OPEN_LINK_BASE_URL = 'https://musclog.app/open';
@@ -45,7 +45,7 @@ export const OPEN_LINK_ROUTES: Record<OpenLinkKind, string> = {
 export const MAX_OPEN_LINK_PAYLOAD_CHARS = 64 * 1024;
 
 const HTTPS_OPEN_URL = /^https:\/\/musclog\.app\/open\/?(?:\?[^#]*)?$/i;
-const SCHEME_OPEN_URL = /^com\.werules\.logger:\/\/\/?open\/?(?:\?[^#]*)?$/i;
+const SCHEME_OPEN_URL = /^com\.ztrength\.app:\/\/\/?open\/?(?:\?[^#]*)?$/i;
 
 function isOpenLinkKind(value: string): value is OpenLinkKind {
   return (OPEN_LINK_KINDS as readonly string[]).includes(value);
@@ -117,7 +117,7 @@ export function buildOpenSchemeUrl(link: OpenLink): string {
 }
 
 const OPEN_URL_IN_TEXT =
-  /(?:https:\/\/musclog\.app\/open|com\.werules\.logger:\/\/\/?open)[^\s)\]>"<]*/gi;
+  /(?:https:\/\/musclog\.app\/open|com\.ztrength\.app:\/\/\/?open)[^\s)\]>"<]*/gi;
 
 export function findOpenLinkInText(text: string): OpenLink | null {
   for (const match of text.matchAll(OPEN_URL_IN_TEXT)) {

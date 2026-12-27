@@ -19,7 +19,7 @@
     "intelligence": "Intelligenz",
     "workoutInsight": {
       "title": "Trainingseinblicke",
-      "description": "Wähle, wie Musclog Einblicke für dein nächstes Training vorbereitet. Wenn aktiviert, passt die KI sich anhand der Erholungsdaten an.",
+      "description": "Wähle, wie Ztrength Einblicke für dein nächstes Training vorbereitet. Wenn aktiviert, passt die KI sich anhand der Erholungsdaten an.",
       "none": "Keine",
       "algorithm": "Algorithmus",
       "ai": "KI"

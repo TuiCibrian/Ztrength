@@ -1,6 +1,6 @@
 {
   "yearInReview": {
-    "title": "Your year in Musclog",
+    "title": "Your year in Ztrength",
     "empty": "Nothing is logged for this year yet. The review fills in as you train and track.",
     "back": "Back",
     "next": "Next",
@@ -164,17 +164,17 @@
       "weight": "Weight change"
     },
     "homeCard": {
-      "title": "Your {{year}} in Musclog",
+      "title": "Your {{year}} in Ztrength",
       "body": "See what your training looked like.",
       "open": "Open your year",
       "dismiss": "Dismiss"
     },
     "settingsRow": {
-      "title": "Your year in Musclog",
+      "title": "Your year in Ztrength",
       "subtitle": "A look back at your training and tracking"
     },
     "notification": {
-      "title": "Your {{year}} in Musclog is ready",
+      "title": "Your {{year}} in Ztrength is ready",
       "body": "See what your training looked like this year."
     },
     "loadFailed": "Your year couldn't be loaded.",

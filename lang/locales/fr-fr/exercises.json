@@ -179,7 +179,7 @@
         "failed": "Impossible d'enregistrer cela. Réessaie.",
         "repCeilingLabel": "Plafond de répétitions (sans charge ajoutée)",
         "repCeilingOption": "{{reps}} répétitions",
-        "repCeilingHint": "Musclog ajoute une répétition à chaque séance jusqu'à ce nombre. Au-delà, progresse avec un gilet lesté ou une ceinture, une variante plus difficile ou un tempo plus lent."
+        "repCeilingHint": "Ztrength ajoute une répétition à chaque séance jusqu'à ce nombre. Au-delà, progresse avec un gilet lesté ou une ceinture, une variante plus difficile ou un tempo plus lent."
       }
     },
     "manageExerciseData": {

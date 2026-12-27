@@ -6,6 +6,16 @@
     "subtitle": "Track your progress and history.",
     "currentGoals": "Current goals",
     "history": "Goals history",
+    "trainingDays": {
+      "title": "More carbs on training days",
+      "description": "Pick the days you train. Those days get more carbs and your rest days a little less, so your weekly total stays the same.",
+      "training": "Training day",
+      "rest": "Rest day",
+      "targets": "{{calories}} · {{carbs}} g carbs",
+      "unchanged": "These days leave no room to move carbs, so every day keeps the same target.",
+      "todayTraining": "Training day: your carb target is higher.",
+      "todayRest": "Rest day: your carb target is lower."
+    },
     "newGoal": "New goal",
     "createGoalDesc": "Set new nutrition targets and macros",
     "createCheckin": "Create check-in",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "New goal",
       "subtitle": "How would you like to set up your new goal?",
-      "needsBodyData": "Musclog needs your weight and height to calculate goals. You can still set them by hand.",
+      "needsBodyData": "Ztrength needs your weight and height to calculate goals. You can still set them by hand.",
       "guidedTitle": "Answer a few questions",
       "guidedDescription": "We'll guide you step-by-step to the right calorie and macro targets.",
       "manualTitle": "Set manually",

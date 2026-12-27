@@ -141,12 +141,12 @@
     "dynamicInfo": "I target giornalieri vengono calcolati automaticamente ogni giorno in base alle tue statistiche attuali e alla tempistica dell'obiettivo. Il tuo target calorico attuale è {{kcal}}.",
     "dynamicBadge": "Dinamico",
     "dynamicRequiredFields": "Peso obiettivo e data obiettivo sono obbligatori per gli obiettivi dinamici.",
-    "dynamicNeedsBodyData": "Musclog ha bisogno di peso e altezza per adattare gli obiettivi ogni giorno.",
+    "dynamicNeedsBodyData": "Ztrength ha bisogno di peso e altezza per adattare gli obiettivi ogni giorno.",
     "keepCurrentTargets": "Mantieni i miei target attuali",
     "perGram": "{{energy}}/g",
     "safety": {
-      "belowMinimum": "Questo valore è sotto il minimo che Musclog consiglia per te. Chiedi a un medico o a un dietista prima di mangiare così poco.",
-      "underweightCut": "Il tuo peso attuale rientra nella fascia di sottopeso (IMC sotto 18,5). Musclog non consiglia di perdere peso. Parla con un medico.",
+      "belowMinimum": "Questo valore è sotto il minimo che Ztrength consiglia per te. Chiedi a un medico o a un dietista prima di mangiare così poco.",
+      "underweightCut": "Il tuo peso attuale rientra nella fascia di sottopeso (IMC sotto 18,5). Ztrength non consiglia di perdere peso. Parla con un medico.",
       "goalUnderweight": "Questo peso obiettivo rientra nella fascia di sottopeso (IMC sotto 18,5). Scegli un obiettivo più alto o parla con un medico."
     }
   }

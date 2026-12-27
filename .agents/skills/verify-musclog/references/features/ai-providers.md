@@ -55,6 +55,7 @@ Two screens decide how every AI feature in Musclog answers: AI providers (which 
 - Age: the free tier and Musclog Iron are for adults (18+). The consent gate refuses them to anyone under 18 (`useAiConsentGate`, `utils/ageGate.ts`), and they are hidden in the premium modal for such people.
 - Keys are stored encrypted and never shown back in the UI after saving. Do not record key values in notes or tests.
 - No provider configured makes `isAiConfigured` false; then AI buttons are hidden and the coach shows its setup sheet.
+- The personal build (`isPersonalBuild()`, `utils/personalBuild.ts`) offers no Musclog Iron and no Musclog free tier, so AI needs the person's own key, a local server or on-device AI.
 
 ## Sub-features
 

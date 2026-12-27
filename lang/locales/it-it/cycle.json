@@ -145,9 +145,9 @@
     "insufficient": "Registra un ciclo per vedere una previsione",
     "periodNotLogged": "Ciclo non ancora registrato",
     "lock": {
-      "prompt": "Sblocca Musclog",
+      "prompt": "Sblocca Ztrength",
       "unlock": "Sblocca",
-      "appTitle": "Musclog è bloccato",
+      "appTitle": "Ztrength è bloccato",
       "appDescription": "Autenticati per continuare."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Riepilogo del ciclo",
       "range": "{{from}} – {{to}} (ultimi {{months}} mesi)",
-      "disclaimer": "Dati registrati da te nell'app Musclog. Non è una diagnosi e non sostituisce il parere medico.",
+      "disclaimer": "Dati registrati da te nell'app Ztrength. Non è una diagnosi e non sostituisce il parere medico.",
       "sectionOverview": "Panoramica",
       "sectionPeriods": "Cicli",
       "sectionBleeding": "Giorni di sanguinamento per livello",
@@ -451,7 +451,7 @@
       "exportJson": "Esporta JSON del ciclo leggibile",
       "exportContexts": "Esporta CSV della cronologia di contesto",
       "importTitle": "Importa la tua storia del ciclo",
-      "importHint": "Scegli un backup JSON del ciclo di Musclog oppure un CSV di periodi, registri giornalieri o contesto esportato da Musclog. Le date usano AAAA-MM-GG. Unisce i registri del ciclo e l'umore condiviso; il resto dei dati dell'app resta intatto.",
+      "importHint": "Scegli un backup JSON del ciclo di Ztrength oppure un CSV di periodi, registri giornalieri o contesto esportato da Ztrength. Le date usano AAAA-MM-GG. Unisce i registri del ciclo e l'umore condiviso; il resto dei dati dell'app resta intatto.",
       "importPassword": "Password per un file cifrato (altrimenti lascia vuoto)",
       "chooseFile": "Scegli file e visualizza anteprima",
       "conflictHint": "Per una data che ha già un registro, scegli se tenere il tuo o sostituire l'intero registro con quello importato.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Scrive nell'archivio salute del dispositivo i tuoi inserimenti manuali di sanguinamento e temperatura basale nell'intervallo scelto. Altre app con permesso possono leggerli. Osservazioni importate, sintomi, umore, farmaci, attività sessuale e note sono esclusi. Il flusso molto abbondante viene esportato come abbondante.",
       "healthDone": "Osservazioni importate salvate.",
       "healthWritten": "{{count}} registrazioni della salute scritte.",
-      "healthError": "Accesso alla salute non riuscito oppure permesso negato. Controlla i permessi della salute sul dispositivo e riprova. Un'esportazione non riuscita potrebbe aver scritto alcuni registri; riprovare aggiorna i registri di Musclog.",
+      "healthError": "Accesso alla salute non riuscito oppure permesso negato. Controlla i permessi della salute sul dispositivo e riprova. Un'esportazione non riuscita potrebbe aver scritto alcuni registri; riprovare aggiorna i registri di Ztrength.",
       "importedValue": "Importato da {{source}}: {{value}}",
       "sharing": "Condividi i registri selezionati",
       "sharingHint": "Scegli esattamente cosa condividere. Viene creato un file JSON leggibile per l'intervallo selezionato. Il destinatario può tenere o inoltrare il file; non è un accesso in tempo reale e non può essere revocato. Di default non è selezionato nulla.",
@@ -644,7 +644,7 @@
         "title": "Backup del ciclo",
         "body": "Considera di salvare un backup cifrato dei tuoi registri."
       },
-      "renewReminders": "Apri Musclog per continuare a ricevere questi promemoria."
+      "renewReminders": "Apri Ztrength per continuare a ricevere questi promemoria."
     },
     "reminders": {
       "time": "Orario del promemoria",
@@ -694,7 +694,7 @@
         "pattern24": "24 giorni + 4 di pausa",
         "continuous": "Ogni giorno",
         "packStart": "Prima pillola della confezione attuale",
-        "hint": "I giorni senza pillola non ricevono promemoria. Questo è un promemoria, non un consiglio medico: segui le istruzioni della tua pillola se ne dimentichi una. I telefoni possono ritardare o silenziare le notifiche, quindi non affidarti solo a questo come promemoria. Per le confezioni con giorni senza pillola, apri Musclog almeno ogni quattro settimane per continuare a ricevere i promemoria.",
+        "hint": "I giorni senza pillola non ricevono promemoria. Questo è un promemoria, non un consiglio medico: segui le istruzioni della tua pillola se ne dimentichi una. I telefoni possono ritardare o silenziare le notifiche, quindi non affidarti solo a questo come promemoria. Per le confezioni con giorni senza pillola, apri Ztrength almeno ogni quattro settimane per continuare a ricevere i promemoria.",
         "notPaused": "continua durante una pausa"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Per malattia, lutto, viaggi o una pausa. I promemoria della pillola continuano."
       },
       "status": {
-        "web": "I promemoria arrivano dall'app Musclog sul telefono. Le impostazioni fatte qui valgono anche lì.",
-        "noPermission": "Le notifiche non sono consentite a Musclog, quindi nessun promemoria può arrivare.",
+        "web": "I promemoria arrivano dall'app Ztrength sul telefono. Le impostazioni fatte qui valgono anche lì.",
+        "noPermission": "Le notifiche non sono consentite a Ztrength, quindi nessun promemoria può arrivare.",
         "switchedOff": "Le notifiche del ciclo sono disattivate, quindi nessun promemoria arriverà.",
         "pausedUntil": "I promemoria sono in pausa fino al {{date}}.",
         "paused": "I promemoria sono in pausa finché non li riprendi.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "La sua data deriva dalla durata abituale del ciclo che hai inserito, perché non c'è ancora abbastanza storico registrato. Migliora man mano che registri i cicli.",
         "routine": "Suona all'orario che hai scelto, qualunque cosa dicano i dati del tuo ciclo.",
         "pillBreak": "Salta i giorni senza pillola della tua confezione.",
-        "late": "Un ciclo più lungo può avere molte possibili ragioni. Musclog non ne presume mai una.",
+        "late": "Un ciclo più lungo può avere molte possibili ragioni. Ztrength non ne presume mai una.",
         "change": "Cambia o disattiva i promemoria",
         "estimateFromSteadyCycles": "La sua data è una stima dai tuoi cicli registrati ({{cycles}} usati), che sono stati tutti di circa {{low}} giorni. I cicli possono comunque variare, quindi considerala approssimativa."
       }

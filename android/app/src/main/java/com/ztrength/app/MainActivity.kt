@@ -1,4 +1,4 @@
-package com.werules.logger
+package com.ztrength.app
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

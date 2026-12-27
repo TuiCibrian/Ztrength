@@ -2,7 +2,7 @@
 
 iOS cannot be verified from a Linux machine. Building, signing and running the app needs macOS with Xcode, and nothing in the repository emulates an iPhone. Treat every `ios` claim in a feature page as source-read until a person with a Mac (or a TestFlight device) has exercised it, and say so in the report instead of inferring behaviour from the web or Android runs.
 
-App id and URL scheme are `com.werules.logger`; the widget extension is `com.werules.logger.ExpoWidgetsTarget`.
+App id and URL scheme are `com.ztrength.app`; the widget extension is `com.ztrength.app.ExpoWidgetsTarget`.
 
 ## What can be checked without a Mac
 
@@ -18,7 +18,7 @@ App id and URL scheme are `com.werules.logger`; the widget extension is `com.wer
 
 ## Driving a simulator or device from a Mac
 
-The `agent-device` skill (`.claude/skills/agent-device/SKILL.md`) automates iOS simulators and devices with the same loop as Android: `agent-device open com.werules.logger --foreground`, act with refs, verify with `wait text`. There is no demo seeder on native (see [test-data.md](test-data.md)); finish onboarding through the UI, or restore a throwaway backup.
+The `agent-device` skill (`.claude/skills/agent-device/SKILL.md`) automates iOS simulators and devices with the same loop as Android: `agent-device open com.ztrength.app --foreground`, act with refs, verify with `wait text`. There is no demo seeder on native (see [test-data.md](test-data.md)); finish onboarding through the UI, or restore a throwaway backup.
 
 ## Hard rules
 

@@ -47,7 +47,7 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 
 - Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Activity Heatmap", "Cycle".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.werules.logger://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it.
+- Tap a widget: each one is a link. Nutrition opens `com.ztrength.app://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys

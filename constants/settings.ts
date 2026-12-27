@@ -140,6 +140,7 @@ export const USE_BF_FOR_CALCULATIONS_SETTING_TYPE = 'use_bf_for_calculations';
 export const INTUITIVE_EATING_MODE_SETTING_TYPE = 'intuitive_eating_mode';
 
 export const ENABLE_FASTED_DAY_SETTING_TYPE = 'enable_fasted_day';
+export const TRAINING_CARB_DAYS_SETTING_TYPE = 'training_carb_days';
 
 export const CYCLE_SHOW_PREDICTIONS_SETTING_TYPE = 'cycle_show_predictions';
 export const CYCLE_SHOW_FERTILITY_SETTING_TYPE = 'cycle_show_fertility';

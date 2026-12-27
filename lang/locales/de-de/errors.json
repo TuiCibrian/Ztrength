@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Zeitüberschreitung bei der Verbindung",
-      "description": "Wir konnten die Musclog-Server nicht erreichen. Bitte prüfe deine Internetverbindung.",
+      "description": "Wir konnten die Ztrength-Server nicht erreichen. Bitte prüfe deine Internetverbindung.",
       "tryAgain": "Erneut versuchen"
     },
     "somethingWentWrong": "Etwas ist schiefgelaufen",

@@ -145,9 +145,9 @@
     "insufficient": "Zapisz okres, aby zobaczyć przewidywanie",
     "periodNotLogged": "Okres jeszcze nie zapisany",
     "lock": {
-      "prompt": "Odblokuj Musclog",
+      "prompt": "Odblokuj Ztrength",
       "unlock": "Odblokuj",
-      "appTitle": "Musclog jest zablokowany",
+      "appTitle": "Ztrength jest zablokowany",
       "appDescription": "Uwierzytelnij się, aby kontynuować."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Podsumowanie cyklu",
       "range": "{{from}} – {{to}} (ostatnie {{months}} mies.)",
-      "disclaimer": "Dane zapisane przez użytkownika w aplikacji Musclog. To nie jest diagnoza i nie zastępuje porady lekarskiej.",
+      "disclaimer": "Dane zapisane przez użytkownika w aplikacji Ztrength. To nie jest diagnoza i nie zastępuje porady lekarskiej.",
       "sectionOverview": "Przegląd",
       "sectionPeriods": "Okresy",
       "sectionBleeding": "Dni krwawienia według poziomu",
@@ -451,7 +451,7 @@
       "exportJson": "Eksportuj czytelny JSON cyklu",
       "exportContexts": "Eksportuj historię etapów (CSV)",
       "importTitle": "Przenieś historię cyklu",
-      "importHint": "Wybierz kopię JSON cyklu Musclog albo plik CSV okresów, dziennika lub etapów wyeksportowany przez Musclog. Daty w formacie RRRR-MM-DD. Scala to zapisy cyklu i wspólne nastroje; reszta danych w aplikacji zostaje bez zmian.",
+      "importHint": "Wybierz kopię JSON cyklu Ztrength albo plik CSV okresów, dziennika lub etapów wyeksportowany przez Ztrength. Daty w formacie RRRR-MM-DD. Scala to zapisy cyklu i wspólne nastroje; reszta danych w aplikacji zostaje bez zmian.",
       "importPassword": "Hasło do zaszyfrowanego pliku (w innym razie zostaw puste)",
       "chooseFile": "Wybierz plik i zobacz podgląd",
       "conflictHint": "Dla daty, która ma już zapis, wybierz, czy zostawić swój, czy zastąpić cały zapis importowanym.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Zapisuje twoje ręczne wpisy krwawienia i temperatury podstawowej z wybranego zakresu w magazynie zdrowia urządzenia. Inne aplikacje z uprawnieniem mogą je odczytać. Zaimportowane obserwacje, objawy, nastrój, leki, aktywność seksualna i notatki są wykluczone. Bardzo silne krwawienie jest eksportowane jako silne.",
       "healthDone": "Zaimportowane obserwacje zostały zapisane.",
       "healthWritten": "Zapisano rekordów zdrowia: {{count}}.",
-      "healthError": "Dostęp do danych zdrowia się nie powiódł albo odmówiono uprawnienia. Sprawdź uprawnienia zdrowia w urządzeniu i spróbuj ponownie. Nieudany eksport mógł zapisać część rekordów; ponowna próba aktualizuje rekordy Musclog.",
+      "healthError": "Dostęp do danych zdrowia się nie powiódł albo odmówiono uprawnienia. Sprawdź uprawnienia zdrowia w urządzeniu i spróbuj ponownie. Nieudany eksport mógł zapisać część rekordów; ponowna próba aktualizuje rekordy Ztrength.",
       "importedValue": "Zaimportowano z {{source}}: {{value}}",
       "sharing": "Udostępnij wybrane zapisy",
       "sharingHint": "Wybierz dokładnie, co udostępnić. Powstaje czytelny plik JSON dla wybranego zakresu. Odbiorca może go zachować lub przesłać dalej; to nie jest dostęp na żywo i nie da się tego cofnąć. Domyślnie nic nie jest wybrane.",
@@ -644,7 +644,7 @@
         "title": "Kopia cyklu",
         "body": "Rozważ zapisanie zaszyfrowanej kopii swoich zapisów."
       },
-      "renewReminders": "Otwórz Musclog, żeby przypomnienia dalej przychodziły."
+      "renewReminders": "Otwórz Ztrength, żeby przypomnienia dalej przychodziły."
     },
     "reminders": {
       "time": "Godzina przypomnienia",
@@ -694,7 +694,7 @@
         "pattern24": "24 dni + 4 przerwy",
         "continuous": "Codziennie",
         "packStart": "Pierwsza tabletka z bieżącego opakowania",
-        "hint": "W dni bez tabletek nie ma przypomnienia. To przypomnienie, a nie porada medyczna: jeśli opuścisz tabletkę, postępuj zgodnie z ulotką. Telefony mogą opóźniać lub wyciszać powiadomienia, więc nie polegaj na tym jako na jedynym przypomnieniu. Przy opakowaniach z dniami bez tabletek otwieraj Musclog co najmniej raz na cztery tygodnie, żeby przypomnienia dalej przychodziły.",
+        "hint": "W dni bez tabletek nie ma przypomnienia. To przypomnienie, a nie porada medyczna: jeśli opuścisz tabletkę, postępuj zgodnie z ulotką. Telefony mogą opóźniać lub wyciszać powiadomienia, więc nie polegaj na tym jako na jedynym przypomnieniu. Przy opakowaniach z dniami bez tabletek otwieraj Ztrength co najmniej raz na cztery tygodnie, żeby przypomnienia dalej przychodziły.",
         "notPaused": "działa dalej podczas wstrzymania"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Na czas choroby, żałoby, podróży lub przerwy. Przypomnienia o tabletce działają dalej."
       },
       "status": {
-        "web": "Przypomnienia są dostarczane przez aplikację Musclog na telefonie. Ustawienia zrobione tutaj obowiązują także tam.",
-        "noPermission": "Powiadomienia nie są dozwolone dla Musclog, więc żadne przypomnienie nie dotrze.",
+        "web": "Przypomnienia są dostarczane przez aplikację Ztrength na telefonie. Ustawienia zrobione tutaj obowiązują także tam.",
+        "noPermission": "Powiadomienia nie są dozwolone dla Ztrength, więc żadne przypomnienie nie dotrze.",
         "switchedOff": "Powiadomienia o cyklu są wyłączone, więc żadne przypomnienie nie dotrze.",
         "pausedUntil": "Przypomnienia są wstrzymane do {{date}}.",
         "paused": "Przypomnienia są wstrzymane, dopóki ich nie wznowisz.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "Jego data wynika z podanej zwykłej długości cyklu, bo nie ma jeszcze wystarczającej historii zapisów. Będzie lepiej, gdy zapisujesz okresy.",
         "routine": "Włącza się o wybranej przez ciebie godzinie, niezależnie od danych cyklu.",
         "pillBreak": "Pomija dni bez tabletki w twoim opakowaniu.",
-        "late": "Dłuższy cykl może mieć wiele przyczyn. Musclog nigdy nie zakłada żadnej z nich.",
+        "late": "Dłuższy cykl może mieć wiele przyczyn. Ztrength nigdy nie zakłada żadnej z nich.",
         "change": "Zmień lub wyłącz przypomnienia",
         "estimateFromSteadyCycles": "Jego data to szacunek z twoich zapisanych cykli (użyto: {{cycles}}), które wszystkie trwały około {{low}} dni. Cykle mogą się jednak różnić, więc traktuj to jako przybliżenie."
       }

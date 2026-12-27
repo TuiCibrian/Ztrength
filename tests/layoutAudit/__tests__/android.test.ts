@@ -12,7 +12,7 @@ import type { AuditProfile } from '../devices';
 const DUMP = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
 <hierarchy rotation="0">
   <node index="0" text="" resource-id="" class="android.widget.FrameLayout" content-desc="" clickable="false" scrollable="false" bounds="[0,0][1080,2400]">
-    <node index="0" text="" resource-id="com.werules.logger:id/scroll" class="android.widget.ScrollView" content-desc="" clickable="false" scrollable="true" bounds="[0,100][1080,2200]">
+    <node index="0" text="" resource-id="com.ztrength.app:id/scroll" class="android.widget.ScrollView" content-desc="" clickable="false" scrollable="true" bounds="[0,100][1080,2200]">
       <node index="0" text="Scan &amp; go" resource-id="" class="android.widget.TextView" content-desc="" clickable="false" scrollable="false" bounds="[100,500][500,560]" />
       <node index="1" text="" resource-id="" class="android.view.ViewGroup" content-desc="Scan button" clickable="true" scrollable="false" bounds="[80,480][1000,600]">
         <node index="0" text="Label" resource-id="" class="android.widget.TextView" content-desc="" clickable="false" scrollable="false" bounds="[100,500][300,560]" />
@@ -20,7 +20,7 @@ const DUMP = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
       <node index="2" text="Far below" resource-id="" class="android.widget.TextView" content-desc="" clickable="false" scrollable="false" bounds="[100,2500][500,2560]" />
     </node>
     <node index="1" text="Off screen" resource-id="" class="android.widget.TextView" content-desc="" clickable="false" scrollable="false" bounds="[1200,100][1400,160]" />
-    <node index="2" text="" resource-id="com.werules.logger:id/field" class="android.widget.EditText" content-desc="Weight" clickable="true" scrollable="false" bounds="[40,1000][1040,1100]" />
+    <node index="2" text="" resource-id="com.ztrength.app:id/field" class="android.widget.EditText" content-desc="Weight" clickable="true" scrollable="false" bounds="[40,1000][1040,1100]" />
     <node index="3" text="" resource-id="" class="android.widget.ImageView" content-desc="Avatar" clickable="false" scrollable="false" bounds="[40,2250][140,2350]" />
     <node index="4" text="" resource-id="" class="android.view.View" content-desc="" clickable="false" scrollable="false" bounds="[0,0][0,0]" />
   </node>
@@ -122,7 +122,7 @@ describe('adb output', () => {
       ['wm', 'density', '480'],
       ['settings', 'put', 'system', 'font_scale', '1.3'],
     ]);
-    expect(deepLink('/nutrition/food')).toBe('com.werules.logger:///app/nutrition/food');
-    expect(deepLink('')).toBe('com.werules.logger:///app');
+    expect(deepLink('/nutrition/food')).toBe('com.ztrength.app:///app/nutrition/food');
+    expect(deepLink('')).toBe('com.ztrength.app:///app');
   });
 });

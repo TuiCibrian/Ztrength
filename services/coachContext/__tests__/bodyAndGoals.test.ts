@@ -17,7 +17,7 @@ jest.mock('@/database/services/NutritionGoalService', () => ({
 }));
 
 jest.mock('@/database/services/NutritionTargetService', () => ({
-  NutritionTargetService: { resolve: jest.fn() },
+  NutritionTargetService: { resolveForDay: jest.fn() },
 }));
 
 jest.mock('@/database/services/SettingsService', () => ({
@@ -48,7 +48,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   (SettingsService.getIntuitiveEatingMode as jest.Mock).mockResolvedValue(false);
   (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
-  (NutritionTargetService.resolve as jest.Mock).mockResolvedValue({
+  (NutritionTargetService.resolveForDay as jest.Mock).mockResolvedValue({
     totalCalories: 2400,
     protein: 180,
     carbs: 220,

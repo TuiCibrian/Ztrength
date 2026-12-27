@@ -54,6 +54,16 @@ describe('nutrition rules', () => {
     expect(nutritionRules.protein.minFatCalorieShare).toBe(0.15);
   });
 
+  it('pins how far a training day may move carbs', () => {
+    expect(nutritionRules.trainingDayCarbs).toEqual({
+      maxTrainingDayRaiseShare: 0.3,
+      maxRestDayCutShare: 0.25,
+    });
+    expect(() =>
+      parseNutritionRules(mutate((raw) => (raw.trainingDayCarbs.maxRestDayCutShare = 0.9)))
+    ).toThrow();
+  });
+
   it('pins the frequent foods window', () => {
     expect(nutritionRules.frequentFoods).toEqual({ lookbackDays: 90 });
     expect(nutritionRules.healthPrefill).toEqual({

@@ -22,6 +22,7 @@
     "maxCalorieShare": 0.75,
     "minFatCalorieShare": 0.15
   },
+  "trainingDayCarbs": { "maxTrainingDayRaiseShare": 0.3, "maxRestDayCutShare": 0.25 },
   "mealPlausibility": {
     "negligibleKcal": 20,
     "energyToleranceShare": 0.25,

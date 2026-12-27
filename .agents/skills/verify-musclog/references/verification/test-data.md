@@ -9,13 +9,13 @@ Opening `/app/onboarding/landing?demoModeEnabled=true` on the web build runs fir
 - The gate is `shouldSeedDevData()` in `utils/file.web.ts` (reads the `demoModeEnabled` query parameter). The native version in `utils/file.ts` returns `false`: **there is no demo seeder on Android or iOS**. A native run starts from onboarding (see [android.md](android.md)).
 - With the seed, `isAiConfigured` is true, so every AI affordance renders. A real AI request would go to the network with a fake key and fail; use the AI fake below.
 - Language stays English after seeding whatever the browser locale is.
-- The look is the new-install look (`NEW_INSTALL_LOOK` in `theme.registry.js`: Scope, plated, background pattern). `seedDevData` resets the database, which deletes the stored theme, so it applies the look again through `persistInstallTheme({ freshInstall: true })`; without that the app fell back to `system`, that is Kinetic Depth (dark) or Kinetic Light, flat. The screenshot suites pick their own theme with `selectTheme` after seeding. The layout audit picks none, so it audits Scope plated.
+- The look is the new-install look (`APP_INSTALL_LOOK` in `services/installTheme.ts`: Scope, flat, no background pattern). `seedDevData` resets the database, which deletes the stored theme, so it applies the look again through `persistInstallTheme({ freshInstall: true })`; without that the app fell back to `system`, that is Kinetic Depth (dark) or Kinetic Light, flat. The screenshot suites pick their own theme with `selectTheme` after seeding. The layout audit picks none, so it audits flat Scope.
 - Extra seeds exist only in screenshot builds (`EXPO_PUBLIC_SCREENSHOT_MODE=1`): `layoutAuditData=true` adds notes, cycle logs and contexts, today's snack entries, a grouped saved meal, a 1RM goal, a consistency goal and a rotating plan (`database/seeders/layoutAudit.ts`); `recipeScreenshotData=true` adds recipe foods (`database/seeders/recipeScreenshotData.ts`). Append them to the landing URL after `demoModeEnabled=true`.
 
 ## Resetting
 
 - Web: `node .agents/skills/verify-musclog/scripts/musclog-verify.mjs reset` deletes the browser profile and with it all app data. Re-run `seed` afterwards.
-- Android: `adb shell pm clear com.werules.logger` wipes the app's data on the connected device or emulator.
+- Android: `adb shell pm clear com.ztrength.app` wipes the app's data on the connected device or emulator.
 - Data changes are persisted by LokiJS about 500 ms after the write; read the database only after waiting (the helper's `rows` waits 1.5 s).
 
 ## Fixture routes (screenshot builds only)

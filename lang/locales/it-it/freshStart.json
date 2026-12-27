@@ -46,7 +46,7 @@
       "remindHint": "Una breve notifica in quei giorni. Resta in silenzio se ti sei già allenato.",
       "remindTime": "Orario del promemoria",
       "remindNeedsDays": "Scegli almeno un giorno per ricevere i promemoria.",
-      "permissionDenied": "Le notifiche di Musclog sono disattivate, quindi non c'è ancora nessun promemoria. Attivale nelle impostazioni del telefono per riceverlo.",
+      "permissionDenied": "Le notifiche di Ztrength sono disattivate, quindi non c'è ancora nessun promemoria. Attivale nelle impostazioni del telefono per riceverlo.",
       "saveFailed": "Impossibile salvare il piano. Riprova."
     },
     "notification": {

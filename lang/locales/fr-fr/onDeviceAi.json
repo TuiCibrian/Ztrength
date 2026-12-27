@@ -48,7 +48,7 @@
       "import": {
         "button": "Importer depuis des fichiers",
         "title": "Importer les fichiers du modèle",
-        "body": "Vous avez déjà le fichier du modèle ? Téléchargez-le depuis Hugging Face sur cet appareil ou un autre, puis choisissez-le ici. Musclog ne télécharge rien.",
+        "body": "Vous avez déjà le fichier du modèle ? Téléchargez-le depuis Hugging Face sur cet appareil ou un autre, puis choisissez-le ici. Ztrength ne télécharge rien.",
         "filesLabel": "Fichiers à choisir",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "Facultatif : nécessaire pour lire les photos",
@@ -58,7 +58,7 @@
           "noModelFile": "Le fichier principal du modèle manque. Choisissez le fichier indiqué ci-dessus.",
           "unknownFile": "L’un de ces fichiers ne fait pas partie de ce modèle. Ne choisissez que les fichiers indiqués ci-dessus.",
           "duplicate": "Le même fichier a été choisi deux fois. Choisissez chaque fichier une seule fois.",
-          "wrongSize": "L’un de ces fichiers n’a pas la taille attendue par Musclog, ce n’est donc pas la bonne version. Téléchargez-le à nouveau depuis la page ci-dessus.",
+          "wrongSize": "L’un de ces fichiers n’a pas la taille attendue par Ztrength, ce n’est donc pas la bonne version. Téléchargez-le à nouveau depuis la page ci-dessus.",
           "busy": "Un autre téléchargement ou import est en cours. Réessayez à la fin.",
           "noSpace": "Pas assez d’espace libre pour importer ces fichiers.",
           "storage": "Les fichiers n’ont pas pu être copiés. Vérifiez votre espace libre et réessayez.",
@@ -111,7 +111,7 @@
     "onboarding": {
       "ask": {
         "heading": "L’IA sur ton téléphone",
-        "intro": "Le coach de Musclog peut fonctionner entièrement sur ce téléphone. Ce que tu écris ne quitte pas l’appareil, et ça marche hors ligne.",
+        "intro": "Le coach de Ztrength peut fonctionner entièrement sur ce téléphone. Ce que tu écris ne quitte pas l’appareil, et ça marche hors ligne.",
         "choicesLabel": "Utiliser une IA qui fonctionne sur ce téléphone",
         "yes": {
           "title": "Oui, faire tourner l’IA sur ce téléphone",
@@ -196,7 +196,7 @@
     },
     "notices": {
       "title": "Mentions des tiers",
-      "intro": "Musclog repose sur des logiciels open source, des données ouvertes et des modèles ouverts. Voici les licences qui s’appliquent.",
+      "intro": "Ztrength est une version modifiée de Musclog (licence GPL-3.0). Ztrength repose sur des logiciels open source, des données ouvertes et des modèles ouverts. Voici les licences qui s’appliquent.",
       "link": "Mentions des tiers",
       "linkSubtitle": "Logiciels open source et le modèle sur l’appareil",
       "openLink": "Ouvrir le texte intégral",

@@ -111,7 +111,7 @@
     "healthConnect": {
       "connectYour": "Collega",
       "health": "Health",
-      "description": "Sincronizza i tuoi dati di fitness con Musclog per un monitoraggio avanzato dei progressi e approfondimenti personalizzati sulla salute.",
+      "description": "Sincronizza i tuoi dati di fitness con Ztrength per un monitoraggio avanzato dei progressi e approfondimenti personalizzati sulla salute.",
       "categories": {
         "nutrition": "Alimentazione",
         "weight": "Peso",
@@ -137,13 +137,13 @@
         "distance": "Distanza"
       },
       "maybeLater": "Forse più tardi",
-      "privacyStatement": "Musclog tiene alla tua privacy. I tuoi dati sono cifrati e usati solo per le tue analisi personali.",
+      "privacyStatement": "Ztrength tiene alla tua privacy. I tuoi dati sono cifrati e usati solo per le tue analisi personali.",
       "initializing": "Inizializzazione di Health Connect...",
       "syncing": "Sincronizzazione dei dati di salute...",
       "processing": "Elaborazione...",
       "continue": "Continua",
       "primingIos": "Apple Health chiederà quali dati condividere. Quando chiede fino a quando risalire, scegli tutta la tua cronologia, così le tendenze più vecchie non restano vuote.",
-      "primingAndroid": "Health Connect chiederà quali dati condividere. Musclog li usa per peso, alimentazione, passi e allenamenti, e puoi cambiarli in qualsiasi momento.",
+      "primingAndroid": "Health Connect chiederà quali dati condividere. Ztrength li usa per peso, alimentazione, passi e allenamenti, e puoi cambiarli in qualsiasi momento.",
       "installHealthConnect": "Installa Health Connect",
       "openHealthConnectSettings": "Apri le impostazioni di Health Connect",
       "promptLocked": "Android ha smesso di mostrare la schermata dei permessi dopo che è stata chiusa due volte. Apri le impostazioni di Health Connect per consentire l’accesso."
@@ -151,14 +151,14 @@
     "landing": {
       "getStarted": "Inizia",
       "termsAndPrivacy": "Continuando, confermi di avere 16 anni o più e accetti i nostri Termini. La nostra Informativa sulla privacy spiega come vengono trattati i tuoi dati.",
-      "appName": "Musclog",
+      "appName": "Ztrength",
       "tagline": "Gratuita, 100% tua",
       "description": "Registra allenamenti e alimentazione. Non serve un account. Ogni funzione è gratuita tranne il pacchetto facoltativo di Musclog Iron.",
       "storedLocally": "I tuoi dati sono salvati sul dispositivo",
       "crashReports": "Le segnalazioni anonime di errori sono attive. Puoi disattivarle in {{settings}} → {{section}}.",
       "viewTerms": "Leggi i termini",
       "preparingApp": "Preparazione dell'app in corso...",
-      "setupFailed": "La configurazione non è stata completata. Ricarica Musclog e riprova.",
+      "setupFailed": "La configurazione non è stata completata. Ricarica Ztrength e riprova.",
       "migratingPreamble": "Aggiornamento dalla versione precedente di Musclog. Stiamo trasferendo i tuoi dati.",
       "migratingData": "Migrazione dei dati in corso...",
       "migratingStep": "Migrazione di {{step}}...",
@@ -193,7 +193,7 @@
       "focusNutrition": "Alimentazione",
       "focusNutritionSubtitle": "Calorie, macronutrienti, diario alimentare e scansione codici a barre",
       "focusBoth": "Allenamenti e alimentazione",
-      "focusBothSubtitle": "L'esperienza Musclog completa",
+      "focusBothSubtitle": "L'esperienza Ztrength completa",
       "focusNote": "Puoi cambiarlo in qualsiasi momento in Impostazioni. La tua cronologia resta salvata.",
       "skipSetup": "Salta la configurazione per ora"
     },
@@ -284,7 +284,7 @@
     },
     "musclogApi": {
       "heading": "Registrare più in fretta con l'IA?",
-      "intro": "Musclog funziona completamente senza IA. Con l'IA puoi registrare un pasto descrivendolo, chattare con un coach e ricevere un piano di allenamento scritto per te.",
+      "intro": "Ztrength funziona completamente senza IA. Con l'IA puoi registrare un pasto descrivendolo, chattare con un coach e ricevere un piano di allenamento scritto per te.",
       "choicesLabel": "Opzioni IA",
       "options": {
         "premium": {
@@ -419,11 +419,11 @@
     "setupNudge": {
       "food": {
         "title": "Vuoi obiettivi giornalieri?",
-        "message": "Il cibo è registrato. Aggiungi peso, altezza e obiettivo e Musclog calcolerà calorie e macro giornaliere."
+        "message": "Il cibo è registrato. Aggiungi peso, altezza e obiettivo e Ztrength calcolerà calorie e macro giornaliere."
       },
       "workout": {
         "title": "Carichi adatti a te?",
-        "message": "L'allenamento è salvato. Aggiungi peso e altezza così Musclog può suggerire i carichi iniziali e stimare le calorie bruciate."
+        "message": "L'allenamento è salvato. Aggiungi peso e altezza così Ztrength può suggerire i carichi iniziali e stimare le calorie bruciate."
       },
       "notNow": "Non ora"
     },

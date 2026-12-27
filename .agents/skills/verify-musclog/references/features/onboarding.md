@@ -101,6 +101,7 @@ A new install opens on the landing screen, which asks "What would you like to tr
 - The Musclog AI step appears only while the free tier is available; Musclog Iron (premium) is offered only where the UI flag allows it.
 - Onboarding ends by setting `onboardingCompleted`; until then the tabs are not reachable. Skipping sets it too, so every screen has to work with no user record: a calculation needs only the logged weight and height and reads gender, age, activity, experience and goal through `calculationProfile` (`utils/calculationProfile.ts`, defaults from `assumedProfile`), never from a user row.
 - Age: the setup says "16 or older" on the landing screen. Birthday is optional; an unanswered birthday is not treated as an age.
+- In the personal build (`isPersonalBuild()`, `utils/personalBuild.ts`) the Musclog AI step offers only the no-AI choice and the person's own key.
 
 ## Sub-features
 

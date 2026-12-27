@@ -1,9 +1,10 @@
 import { Platform } from 'react-native';
 
 import { isProduction } from '@/utils/app';
+import { isPersonalBuild } from '@/utils/personalBuild';
 
 export function isMusclogGatewayAvailable(): boolean {
-  return Platform.OS !== 'web' || !isProduction();
+  return !isPersonalBuild() && (Platform.OS !== 'web' || !isProduction());
 }
 
 export function effectiveUseMusclogGateway(enabled: boolean): boolean {

@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{done}} von {{target}} Trainings erfasst",
       "loggedShortfall": "Es wurden weniger Aktivitäten erfasst als geplant. Wenn das deine Woche widerspiegelt, wiederholt sich die aktuelle Phase. Verpasste Einheiten musst du nicht nachholen.",
-      "externalMet": "Ich habe mein Trainingsziel außerhalb von Musclog erreicht",
+      "externalMet": "Ich habe mein Trainingsziel außerhalb von Ztrength erreicht",
       "externalConfirmed": "Anwesenheitsziel bestätigt ({{done}} erfasste Trainings)",
       "lighter": "Die nächsten Trainings leichter machen",
       "reduceGoal_one": "Comeback-Ziel auf {{count}} Training pro Woche ändern",

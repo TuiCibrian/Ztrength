@@ -6,6 +6,16 @@
     "subtitle": "İlerlemeni ve geçmişini takip et.",
     "currentGoals": "Güncel hedefler",
     "history": "Hedef geçmişi",
+    "trainingDays": {
+      "title": "Antrenman günlerinde daha fazla karbonhidrat",
+      "description": "Antrenman yaptığın günleri seç. O günlerde karbonhidrat artar, dinlenme günlerinde biraz azalır, böylece haftalık toplam değişmez.",
+      "training": "Antrenman günü",
+      "rest": "Dinlenme günü",
+      "targets": "{{calories}} · {{carbs}} g karbonhidrat",
+      "unchanged": "Bu günlerle karbonhidrat kaydırmaya yer kalmıyor, bu yüzden her gün aynı hedef geçerli.",
+      "todayTraining": "Antrenman günü: karbonhidrat hedefin daha yüksek.",
+      "todayRest": "Dinlenme günü: karbonhidrat hedefin daha düşük."
+    },
     "newGoal": "Yeni hedef",
     "createGoalDesc": "Yeni beslenme hedefleri ve makrolar belirle",
     "createCheckin": "Kontrol oluştur",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Yeni hedef",
       "subtitle": "Yeni hedefini nasıl kurmak istersin?",
-      "needsBodyData": "Musclog’un hedefleri hesaplaması için kilona ve boyuna ihtiyacı var. İstersen elle de belirleyebilirsin.",
+      "needsBodyData": "Ztrength’in hedefleri hesaplaması için kilona ve boyuna ihtiyacı var. İstersen elle de belirleyebilirsin.",
       "guidedTitle": "Birkaç soruyu yanıtla",
       "guidedDescription": "Seni adım adım doğru kalori ve makro hedeflerine yönlendireceğiz.",
       "manualTitle": "Elle belirle",

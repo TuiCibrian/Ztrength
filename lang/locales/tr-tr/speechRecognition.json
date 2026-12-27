@@ -6,7 +6,7 @@
     },
     "row": {
       "setupTitle": "Konuşma tanımayı ayarla",
-      "setupDescription": "Çevrimdışı bir model indir ya da Musclog'un konuşmayı metne nasıl çevireceğini seç."
+      "setupDescription": "Çevrimdışı bir model indir ya da Ztrength'in konuşmayı metne nasıl çevireceğini seç."
     },
     "settings": {
       "title": "Konuşma tanıma",
@@ -14,16 +14,16 @@
     },
     "setup": {
       "title": "Konuşma tanımayı ayarla",
-      "downloadMessage": "Sesli giriş bir konuşma tanıyıcısı gerektirir, bu telefonda Musclog'un kullanabileceği bir tanıyıcı yok. Küçük bir çevrimdışı model indirebilirsin ({{name}}, {{size}}). İsteğe bağlıdır, internet olmadan çalışır ve sesin telefondan asla çıkmaz.",
-      "languageMessage": "Musclog'un ayarlı olduğu dil bu telefonun konuşma tanıyıcısında henüz yok. Bir kez indir, o zamandan beri çevrimdışı çalışır.",
+      "downloadMessage": "Sesli giriş bir konuşma tanıyıcısı gerektirir, bu telefonda Ztrength'in kullanabileceği bir tanıyıcı yok. Küçük bir çevrimdışı model indirebilirsin ({{name}}, {{size}}). İsteğe bağlıdır, internet olmadan çalışır ve sesin telefondan asla çıkmaz.",
+      "languageMessage": "Ztrength'in ayarlı olduğu dil bu telefonun konuşma tanıyıcısında henüz yok. Bir kez indir, o zamandan beri çevrimdışı çalışır.",
       "notNow": "Şimdi değil",
       "settings": "Ses ayarları",
       "ready": "Konuşma tanıma hazır. Konuşmak için mikrofon düğmesini basılı tut."
     },
     "unavailable": {
       "platform": "Sesli giriş burada kullanılamıyor.",
-      "systemNoService": "Bu telefonda Musclog'un kullanabileceği bir konuşma tanıma hizmeti yok.",
-      "systemNotOnDevice": "Bu telefonun konuşma tanıması internet gerektiriyor, Musclog ise yalnızca telefonda çalışan tanımayı kullanır.",
+      "systemNoService": "Bu telefonda Ztrength'in kullanabileceği bir konuşma tanıma hizmeti yok.",
+      "systemNotOnDevice": "Bu telefonun konuşma tanıması internet gerektiriyor, Ztrength ise yalnızca telefonda çalışan tanımayı kullanır.",
       "localUnsupported": "Bu telefonun çevrimdışı konuşma modelini çalıştıracak kadar belleği yok.",
       "localNotInstalled": "Henüz yüklü çevrimdışı konuşma modeli yok."
     },
@@ -35,7 +35,7 @@
         "local": "Bu telefondaki {{name}} modeli kullanılıyor. Çevrimdışı çalışır."
       },
       "needsDownload": "Bu telefonda hazır bir konuşma tanıyıcı yok. Sesli girişi kullanmak için çevrimdışı bir model indir.",
-      "needsSystemLanguage": "Telefonunun konuşma tanıyıcısında Musclog'un ayarlı olduğu dil henüz yok.",
+      "needsSystemLanguage": "Telefonunun konuşma tanıyıcısında Ztrength'in ayarlı olduğu dil henüz yok.",
       "unavailable": "Sesli giriş bu telefonda kullanılamıyor."
     },
     "engine": {
@@ -49,7 +49,7 @@
     },
     "systemLanguage": {
       "heading": "Telefon dili",
-      "description": "Musclog'un ayarlı olduğu konuşma dilini telefonunun tanıyıcısına yükle."
+      "description": "Ztrength'in ayarlı olduğu konuşma dilini telefonunun tanıyıcısına yükle."
     },
     "models": {
       "heading": "Çevrimdışı modeller",
@@ -69,7 +69,7 @@
       }
     },
     "model": {
-      "description": "Söylediklerini bu telefonda metne çevirir, Musclog'un tüm dillerinde.",
+      "description": "Söylediklerini bu telefonda metne çevirir, Ztrength'in tüm dillerinde.",
       "actions": {
         "delete": "Modeli sil"
       },

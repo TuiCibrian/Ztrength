@@ -135,31 +135,31 @@
     "componentStack": "Component stack",
     "userAgent": "User agent",
     "app": {
-      "title": "Musclog - Fitness & nutrition tracker"
+      "title": "Ztrength - Fitness & nutrition tracker"
     },
     "nutrition": {
-      "title": "Musclog - Nutrition",
+      "title": "Ztrength - Nutrition",
       "food": {
-        "title": "Musclog - Food log"
+        "title": "Ztrength - Food log"
       }
     },
     "workout": {
-      "title": "Musclog - Workout",
+      "title": "Ztrength - Workout",
       "workouts": {
-        "title": "Musclog - Workouts"
+        "title": "Ztrength - Workouts"
       }
     },
     "progress": {
-      "title": "Musclog - Progress"
+      "title": "Ztrength - Progress"
     },
     "profile": {
-      "title": "Musclog - Profile"
+      "title": "Ztrength - Profile"
     },
     "settings": {
-      "title": "Musclog - Settings"
+      "title": "Ztrength - Settings"
     },
     "cycle": {
-      "title": "Musclog - Cycle"
+      "title": "Ztrength - Cycle"
     },
     "relativeTime": {
       "now": "just now",
@@ -231,7 +231,7 @@
       "otariTerms": "Otari terms"
     },
     "ageGate": {
-      "minimumApp": "Musclog is for people aged {{age}} and over.",
+      "minimumApp": "Ztrength is for people aged {{age}} and over.",
       "cloudAi": "Musclog Iron and the free AI option are for people aged {{age}} and over."
     },
     "healthDisclaimer": "Calorie targets, weights and plans are estimates, not medical advice. If you are pregnant or breastfeeding, have or have had an eating disorder, or have an injury or medical condition, talk to a doctor or another professional before you follow them.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "AI"
       },
       "exerciseSource": {

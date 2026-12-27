@@ -117,10 +117,10 @@
       "deleteDesc": "Usuń tę wiadomość z rozmowy",
       "copied": "Skopiowano wiadomość do schowka",
       "report": "Zgłoś problem",
-      "reportDesc": "Wyślij tę odpowiedź do Musclog, żebyśmy mogli ją sprawdzić",
-      "reportSubject": "Problem z odpowiedzią AI w Musclog",
+      "reportDesc": "Wyślij tę odpowiedź do Ztrength, żebyśmy mogli ją sprawdzić",
+      "reportSubject": "Problem z odpowiedzią AI w Ztrength",
       "reportIntro": "Co było nie tak z tą odpowiedzią? (Przed wysłaniem możesz edytować lub usunąć poniższy tekst.)",
-      "reportConfirm": "To wysyła odpowiedź, wersję aplikacji, Twoją platformę i język do Musclog, przez Sentry, nasz serwis śledzenia błędów. Nic innego z czatu nie jest wysyłane.",
+      "reportConfirm": "To wysyła odpowiedź, wersję aplikacji, Twoją platformę i język do Ztrength, przez Sentry, nasz serwis śledzenia błędów. Nic innego z czatu nie jest wysyłane.",
       "reportSend": "Wyślij zgłoszenie",
       "reportSent": "Zgłoszenie wysłane. Dziękujemy."
     },
@@ -212,10 +212,10 @@
         "body": "Twoje ostatnie pomiary ciała, na przykład waga i jej trend",
         "goals": "Twoje cele żywieniowe i treningowe",
         "weeklyReview": "Na jakim etapie jesteś w tygodniu treningowym i w Weekly Review",
-        "appHelp_one": "{{count}} artykuł pomocy o tym, jak działa Musclog",
-        "appHelp_few": "{{count}} artykuły pomocy o tym, jak działa Musclog",
-        "appHelp_many": "{{count}} artykułów pomocy o tym, jak działa Musclog",
-        "appHelp_other": "{{count}} artykułu pomocy o tym, jak działa Musclog",
+        "appHelp_one": "{{count}} artykuł pomocy o tym, jak działa Ztrength",
+        "appHelp_few": "{{count}} artykuły pomocy o tym, jak działa Ztrength",
+        "appHelp_many": "{{count}} artykułów pomocy o tym, jak działa Ztrength",
+        "appHelp_other": "{{count}} artykułu pomocy o tym, jak działa Ztrength",
         "meal": "Posiłek, o który pytałeś",
         "workout": "Trening, o który pytałeś"
       }

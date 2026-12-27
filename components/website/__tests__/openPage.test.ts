@@ -159,6 +159,6 @@ describe('the /open bridge page for a share link', () => {
     expect(screen.getByText('openButton').closest('a')?.getAttribute('href')).toBe(
       buildOpenSchemeUrl(SHARE)
     );
-    expect(buildOpenSchemeUrl(SHARE)).toBe('com.werules.logger://open#share=z1.abc');
+    expect(buildOpenSchemeUrl(SHARE)).toBe('com.ztrength.app://open#share=z1.abc');
   });
 });

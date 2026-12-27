@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Connection timeout",
-      "description": "We couldn't reach the Musclog servers. Please check your internet connection.",
+      "description": "It couldn't load. Check your internet connection and try again.",
       "tryAgain": "Try again"
     },
     "somethingWentWrong": "Something went wrong",

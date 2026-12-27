@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Tempo de Conexão Esgotado",
-      "description": "Não conseguimos alcançar os servidores do Musclog. Por favor, verifique sua conexão com a internet.",
+      "description": "Não conseguimos alcançar os servidores do Ztrength. Por favor, verifique sua conexão com a internet.",
       "tryAgain": "Tentar Novamente"
     },
     "somethingWentWrong": "Algo deu errado",

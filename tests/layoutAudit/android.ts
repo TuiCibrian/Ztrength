@@ -10,8 +10,8 @@ import type { LayoutNode, LayoutSnapshot, Rect } from './types';
  * clipping inside a parent, truncation or covered hit points (those fields stay empty).
  */
 
-export const APP_PACKAGE = 'com.werules.logger';
-export const APP_SCHEME = 'com.werules.logger';
+export const APP_PACKAGE = 'com.ztrength.app';
+export const APP_SCHEME = 'com.ztrength.app';
 
 const ENTITIES: Record<string, string> = {
   '&amp;': '&',

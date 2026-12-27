@@ -53,6 +53,7 @@ Musclog Iron is the paid plan for hosted AI. You subscribe in the store, and Mus
 - Age: the hosted AI is for adults 18+. `useCloudAiBlockedForAge` (`hooks/useCloudAiAge.ts`) refuses the purchase and the consent flow for a person under 18, and the modal says so: "{{age}}+" copy from `common.ageGate.cloudAi`.
 - Supporter purchases: shown only on Android and iOS (`isSupporterStoreAvailable`). Selling is switched off on iOS release builds (`SUPPORTER_IOS_SELLING_IN_RELEASE` is false), so there the row says "Restore a supporter purchase" instead.
 - Experimental identity harness: `app/app/test/premium-harness.tsx` is reachable only in the `premium-harness` EAS build (`EXPO_PUBLIC_PREMIUM_HARNESS=1`). It is a maintainer tool for store sandbox testing, not a feature.
+- The personal build (`com.ztrength.app`, `isPersonalBuild()` in `utils/personalBuild.ts`) shows neither Musclog Iron nor the Supporter purchase: both belong to Musclog's own store account.
 
 ## Sub-features
 

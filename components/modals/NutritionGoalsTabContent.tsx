@@ -6,6 +6,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
 import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
+import { TrainingDayCarbsCard } from '@/components/nutrition/TrainingDayCarbsCard';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
@@ -155,6 +156,13 @@ export function NutritionGoalsTabContent({
               onDelete={current ? () => onDeleteGoal(current) : undefined}
               isRegenerating={isRegenerating}
             />
+
+            <View className="mt-4">
+              <TrainingDayCarbsCard
+                totalCalories={currentGoal.calories}
+                carbs={currentGoal.carbs}
+              />
+            </View>
           </View>
         ) : null}
 

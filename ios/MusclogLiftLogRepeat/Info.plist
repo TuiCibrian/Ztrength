@@ -11,7 +11,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Musclog - Lift, Log, Repeat</string>
+	<string>Ztrength</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -44,7 +44,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.werules.logger</string>
+				<string>com.ztrength.app</string>
 			</array>
 		</dict>
 		<dict>
@@ -57,7 +57,7 @@
 	<key>CFBundleVersion</key>
 	<string>431</string>
 	<key>ExpoWidgetsAppGroupIdentifier</key>
-	<string>group.com.werules.logger</string>
+	<string>group.com.ztrength.app</string>
 	<key>ExpoWidgets_EnablePushNotifications</key>
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -74,29 +74,29 @@
 		<true/>
 	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Musclog uses Bluetooth to connect to a motion sensor you pair, to record your movement during workout sets.</string>
+	<string>Ztrength uses Bluetooth to connect to a motion sensor you pair, to record your movement during workout sets.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_expo._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Musclog uses the camera to scan food barcodes and nutrition labels, take meal photos for AI estimates, and receive data from another phone shown as QR codes.</string>
+	<string>Ztrength uses the camera to scan food barcodes and nutrition labels, take meal photos for AI estimates, and receive data from another phone shown as QR codes.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.</string>
+	<string>Ztrength uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.</string>
+	<string>Ztrength reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export.</string>
+	<string>Ztrength writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.</string>
+	<string>Ztrength uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Musclog never asks for your location. iOS requires this text because a bundled library contains location code that Musclog does not call.</string>
+	<string>Ztrength never asks for your location. iOS requires this text because a bundled library contains location code that Ztrength does not call.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Musclog uses the microphone only while you hold the microphone button, to turn what you say into text on your device.</string>
+	<string>Ztrength uses the microphone only while you hold the microphone button, to turn what you say into text on your device.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow Musclog to access your photos to select food images and exercise demonstrations.</string>
+	<string>Allow Ztrength to access your photos to select food images and exercise demonstrations.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Musclog turns what you say into text on your device while you hold the microphone button. The audio is not stored or sent anywhere.</string>
+	<string>Ztrength turns what you say into text on your device while you hold the microphone button. The audio is not stored or sent anywhere.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>

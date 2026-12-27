@@ -19,7 +19,7 @@
     "intelligence": "Intelligence",
     "workoutInsight": {
       "title": "Workout insights",
-      "description": "Choose how Musclog prepares insights for your next session. AI adapts based on recovery data when enabled.",
+      "description": "Choose how Ztrength prepares insights for your next session. AI adapts based on recovery data when enabled.",
       "none": "None",
       "algorithm": "Algorithm",
       "ai": "AI"

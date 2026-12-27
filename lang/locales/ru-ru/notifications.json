@@ -71,10 +71,10 @@
       },
       "workoutDurationWarning": {
         "title": "Вы ещё тренируетесь?",
-        "body": "Ваша сессия идёт уже 5 часов. Не забудьте завершить её в Musclog."
+        "body": "Ваша сессия идёт уже 5 часов. Не забудьте завершить её в Ztrength."
       },
       "cycleDiscreet": {
-        "title": "Musclog",
+        "title": "Ztrength",
         "body": "У вас есть обновление."
       },
       "unfinishedWorkout": {

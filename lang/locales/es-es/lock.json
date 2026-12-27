@@ -11,7 +11,7 @@
     "areas": {
       "app": {
         "label": "Toda la app",
-        "hint": "Pide autenticación antes de mostrar cualquier cosa de Musclog"
+        "hint": "Pide autenticación antes de mostrar cualquier cosa de Ztrength"
       },
       "cycle": {
         "label": "Seguimiento del ciclo",

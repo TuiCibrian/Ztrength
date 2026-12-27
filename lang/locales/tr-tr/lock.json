@@ -11,7 +11,7 @@
     "areas": {
       "app": {
         "label": "Tüm uygulama",
-        "hint": "Musclog'da herhangi bir şey gösterilmeden önce sor"
+        "hint": "Ztrength'te herhangi bir şey gösterilmeden önce sor"
       },
       "cycle": {
         "label": "Döngü takibi",

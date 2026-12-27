@@ -6,6 +6,16 @@
     "subtitle": "Suis tes progrès et ton historique.",
     "currentGoals": "Objectifs actuels",
     "history": "Historique des objectifs",
+    "trainingDays": {
+      "title": "Plus de glucides les jours d'entraînement",
+      "description": "Choisis tes jours d'entraînement. Ces jours-là, tu as plus de glucides et un peu moins les jours de repos, pour garder le même total sur la semaine.",
+      "training": "Jour d'entraînement",
+      "rest": "Jour de repos",
+      "targets": "{{calories}} · {{carbs}} g de glucides",
+      "unchanged": "Ces jours ne laissent aucune marge pour déplacer des glucides, donc l'objectif reste le même chaque jour.",
+      "todayTraining": "Jour d'entraînement : ton objectif de glucides est plus élevé.",
+      "todayRest": "Jour de repos : ton objectif de glucides est plus bas."
+    },
     "newGoal": "Nouvel objectif",
     "createGoalDesc": "Définir de nouvelles cibles nutritionnelles et de macros",
     "createCheckin": "Créer un bilan",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Nouvel objectif",
       "subtitle": "Comment veux-tu configurer ton nouvel objectif ?",
-      "needsBodyData": "Musclog a besoin de ton poids et de ta taille pour calculer tes objectifs. Tu peux aussi les régler toi-même.",
+      "needsBodyData": "Ztrength a besoin de ton poids et de ta taille pour calculer tes objectifs. Tu peux aussi les régler toi-même.",
       "guidedTitle": "Réponds à quelques questions",
       "guidedDescription": "Nous te guidons étape par étape vers les bonnes cibles de calories et de macros.",
       "manualTitle": "Régler manuellement",

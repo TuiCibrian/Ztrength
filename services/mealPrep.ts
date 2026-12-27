@@ -449,7 +449,7 @@ async function previewBudgets(input: MealPrepBudgetInput): Promise<MealPrepBudge
     return allocateMealPrepBudgets(clean, null);
   }
 
-  const target = await NutritionTargetService.resolve(current, day(clean.date));
+  const target = await NutritionTargetService.resolveForDay(current, day(clean.date));
   return allocateMealPrepBudgets(clean, {
     calories: target.totalCalories,
     protein: target.protein,

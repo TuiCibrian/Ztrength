@@ -116,6 +116,7 @@ import {
   THEME_BACKGROUND_SETTING_TYPE,
   THEME_PLATED_SETTING_TYPE,
   TRACKING_FOCUS_SETTING_TYPE,
+  TRAINING_CARB_DAYS_SETTING_TYPE,
   type Units,
   USE_BF_FOR_CALCULATIONS_SETTING_TYPE,
   USE_HOSTED_AI_SETTING_TYPE,
@@ -158,6 +159,7 @@ import {
   serializeDismissedSetupNudges,
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
+import { parseTrainingCarbDays, serializeTrainingCarbDays } from '@/utils/trainingDayCarbs';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -232,6 +234,12 @@ export const SETTINGS = {
   useBfForCalculations: booleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
   intuitiveEatingMode: booleanSetting(INTUITIVE_EATING_MODE_SETTING_TYPE, false),
   enableFastedDay: booleanSetting(ENABLE_FASTED_DAY_SETTING_TYPE, false),
+  trainingCarbDays: {
+    type: TRAINING_CARB_DAYS_SETTING_TYPE,
+    defaultValue: [],
+    parse: parseTrainingCarbDays,
+    serialize: serializeTrainingCarbDays,
+  } satisfies SettingDefinition<number[]>,
   includeFiberInCarbs: booleanSetting(INCLUDE_FIBER_IN_CARBS_SETTING_TYPE, true),
   advancedDataManagement: booleanSetting(ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
   bleGenerateChartPayload: booleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),

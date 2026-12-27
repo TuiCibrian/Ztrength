@@ -119,17 +119,17 @@ export function widgetPalette(
 }
 
 export const INITIAL_WIDGET_PALETTE = widgetPalette(themeColorsById[DEFAULT_THEME_BY_MODE.dark]);
-export const NUTRITION_WIDGET_URL = 'com.werules.logger://?action=open-nutrition';
-export const CAMERA_WIDGET_URL = 'com.werules.logger://?action=open-camera';
+export const NUTRITION_WIDGET_URL = 'com.ztrength.app://?action=open-nutrition';
+export const CAMERA_WIDGET_URL = 'com.ztrength.app://?action=open-camera';
 export const INITIAL_NUTRITION_SNAPSHOT: NutritionWidgetSnapshot = {
   state: 'stale',
-  dateLabel: 'Musclog',
+  dateLabel: 'Ztrength',
   calories: '—',
   calorieTarget: '',
   calorieProgress: 0,
   macros: [],
   palette: INITIAL_WIDGET_PALETTE,
-  refreshMessage: 'Open Musclog to refresh',
+  refreshMessage: 'Open Ztrength to refresh',
   url: NUTRITION_WIDGET_URL,
 };
 export const INITIAL_CAMERA_SNAPSHOT: CameraWidgetSnapshot = {

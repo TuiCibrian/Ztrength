@@ -1,11 +1,22 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import type NutritionGoal from '@/database/models/NutritionGoal';
 import type { NutritionTargetMode } from '@/database/models/NutritionGoal';
 import type NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
+import { SettingsService } from '@/database/services/SettingsService';
+import { UserService } from '@/database/services/UserService';
+import { calculationProfile } from '@/utils/calculationProfile';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { resolveDailyMacros, type ResolvedMacros } from '@/utils/dynamicNutritionTarget';
+import { getMinCalories } from '@/utils/nutritionCalculator';
+import {
+  planTrainingDayCarbs,
+  type TrainingDayCarbPlan,
+  type TrainingDayKind,
+  trainingDayKind,
+} from '@/utils/trainingDayCarbs';
 
 export type NutritionTargets = Pick<
   ResolvedMacros,
@@ -18,6 +29,7 @@ export type ResolvedNutritionTargets = NutritionTargets & {
   isDynamic: boolean;
   usedEmpiricalData: boolean;
   tdee: number;
+  dayKind?: TrainingDayKind;
 };
 export const nutritionTargetMode = (
   goal: Pick<NutritionGoal, 'targetMode' | 'isDynamic'>
@@ -31,6 +43,40 @@ export const storedNutritionTargets = (goal: NutritionTargets): NutritionTargets
 });
 
 export class NutritionTargetService {
+  static async resolveForDay(
+    goal: NutritionGoal,
+    date: Date = new Date()
+  ): Promise<ResolvedNutritionTargets> {
+    const [base, trainingDays] = await Promise.all([
+      this.resolve(goal, date),
+      SettingsService.get(SETTINGS.trainingCarbDays),
+    ]);
+    const plan = await this.trainingDayPlan(base, trainingDays);
+    if (!plan) {
+      return base;
+    }
+
+    const dayKind = trainingDayKind(date, trainingDays);
+    return { ...base, ...plan[dayKind], dayKind };
+  }
+
+  static async trainingDayPlan(
+    base: Pick<NutritionTargets, 'totalCalories' | 'carbs'>,
+    trainingDays: readonly number[]
+  ): Promise<TrainingDayCarbPlan | null> {
+    if (trainingDays.length === 0) {
+      return null;
+    }
+
+    const [user, minimumDisabled] = await Promise.all([
+      UserService.getCurrentUser(),
+      SettingsService.getDisableMinimumCalories(),
+    ]);
+    const minimum = minimumDisabled ? 0 : getMinCalories(calculationProfile(user).gender);
+
+    return planTrainingDayCarbs(base, trainingDays, minimum);
+  }
+
   static async resolve(
     goal: NutritionGoal,
     date: Date = new Date()

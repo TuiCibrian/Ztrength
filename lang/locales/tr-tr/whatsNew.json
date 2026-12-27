@@ -3,7 +3,7 @@
     "title": "Yenilikler",
     "intro": {
       "inside": "Bu turda neler var",
-      "title": "Musclog'da neler yeni",
+      "title": "Ztrength'te neler yeni",
       "description": "Uygulamayı son açtığından beri değişenler burada. Hızlıca göz at; bu turu istediğin zaman Ayarlar'dan yeniden açabilirsin.",
       "truncated": "Bu turu en son öne çıkanlarla sınırlı tuttuk."
     },
@@ -51,7 +51,7 @@
         },
         "targets": {
           "title": "Sana ve spor salonuna uyan hedefler",
-          "description": "Musclog geçmişinden başlangıç hedefleri önerir ve değiştirdiği sayıları işaretler, böylece her zaman düzenleyebilirsin. Halterinin ve plaklarının ölçülerini ekle; böylece halterde gerçekten yükleyebileceğin yükleri alırsın."
+          "description": "Ztrength geçmişinden başlangıç hedefleri önerir ve değiştirdiği sayıları işaretler, böylece her zaman düzenleyebilirsin. Halterinin ve plaklarının ölçülerini ekle; böylece halterde gerçekten yükleyebileceğin yükleri alırsın."
         },
         "workoutAutonomy": {
           "title": "Başlangıç hedefleri",
@@ -127,7 +127,7 @@
           },
           "widgets": {
             "label": "iOS ve Android'de widget'lar",
-            "description": "Beslenme İlerlemesi ve Akıllı Kamera artık iOS'ta da çalışıyor. Android'de eski Musclog widget'larını kaldır ve widget seçiciden yeniden ekle."
+            "description": "Beslenme İlerlemesi ve Akıllı Kamera artık iOS'ta da çalışıyor. Android'de eski Ztrength widget'larını kaldır ve widget seçiciden yeniden ekle."
           },
           "lock": {
             "label": "Uygulamanın bölümlerini kilitle",
@@ -142,7 +142,7 @@
       "v2_16_0": {
         "loggy": {
           "title": "Loggy ile tanış",
-          "description": "Loggy, Musclog'un maskotudur. Seni karşılar, boş ekranlara eşlik eder ve bir ilk'e ulaştığında ortaya çıkar. Aşağıdan ya da daha sonra Ayarlar → Görünüm ve ana sayfa'dan nasıl göründüğünü değiştirebilirsin.",
+          "description": "Loggy, Ztrength'in maskotudur. Seni karşılar, boş ekranlara eşlik eder ve bir ilk'e ulaştığında ortaya çıkar. Aşağıdan ya da daha sonra Ayarlar → Görünüm ve ana sayfa'dan nasıl göründüğünü değiştirebilirsin.",
           "show": {
             "title": "Loggy'yi göster",
             "description": "Her yerde gizlemek için kapat. Yapay zekâ koçun resmini korur."
@@ -175,7 +175,7 @@
           }
         },
         "yearInReview": {
-          "title": "Musclog'daki yılın",
+          "title": "Ztrength'teki yılın",
           "description": "Her Aralık'ta bu yıl yaptığın her şeye geriye bakın.",
           "items": {
             "look": {
@@ -273,8 +273,8 @@
       },
       "v2_18_0": {
         "onDeviceAi": {
-          "title": "Musclog'un yapay zekâsı artık telefonunuzda çalışıyor",
-          "description": "Musclog'un yapay zekâsındaki şimdiye kadarki en büyük değişiklik bu. Koç artık tamamen bu telefonda çalışabiliyor: yazdıklarınız ve çektiğiniz fotoğraflar hiçbir yere gönderilmiyor, uçak modunda da çalışmaya devam ediyor ve hiçbir maliyeti yok.",
+          "title": "Ztrength'in yapay zekâsı artık telefonunuzda çalışıyor",
+          "description": "Ztrength'in yapay zekâsındaki şimdiye kadarki en büyük değişiklik bu. Koç artık tamamen bu telefonda çalışabiliyor: yazdıklarınız ve çektiğiniz fotoğraflar hiçbir yere gönderilmiyor, uçak modunda da çalışmaya devam ediyor ve hiçbir maliyeti yok.",
           "action": {
             "label": "Bu telefonda yapay zekâyı kur",
             "description": "Apple Intelligence veya bir kez indireceğiniz küçük bir model seçin."
@@ -300,7 +300,7 @@
           "items": {
             "realNumbers": {
               "label": "Önce kendi besin verileriniz",
-              "description": "Modelden kalori istenmiyor. Adını andığı bir yiyecek Musclog'da zaten varsa o değerler kullanılır. Diğer her şey adına göre tahmin edilir, bu yüzden bunları önce kontrol edin."
+              "description": "Modelden kalori istenmiyor. Adını andığı bir yiyecek Ztrength'te zaten varsa o değerler kullanılır. Diğer her şey adına göre tahmin edilir, bu yüzden bunları önce kontrol edin."
             },
             "review": {
               "label": "Siz onaylamadan hiçbir şey kaydedilmez",
@@ -332,7 +332,7 @@
         },
         "mealCamera": {
           "title": "Yemek fotoğrafınıza daha fazlasını ekleyin",
-          "description": "Fotoğraf çektikten sonra aynı yemeğin en fazla 5 fotoğrafını ekleyebilir ve tahmin yapılmadan önce Musclog'a biraz daha bilgi verebilirsiniz. Eklediğiniz her şey isteğe bağlıdır.",
+          "description": "Fotoğraf çektikten sonra aynı yemeğin en fazla 5 fotoğrafını ekleyebilir ve tahmin yapılmadan önce Ztrength'e biraz daha bilgi verebilirsiniz. Eklediğiniz her şey isteğe bağlıdır.",
           "flow": {
             "title": "Yapay zekâ yemek kamerası nasıl çalışır",
             "description": "Bunu istediğiniz zaman Ayarlar → Yapay zekâ davranışı bölümünden değiştirebilirsiniz.",
@@ -382,7 +382,7 @@
       "v2_18_15": {
         "intro": {
           "title": "Sesli komutlar geldi!",
-          "description": "Ortadaki düğmeyi sese geçir, ardından konuşmak için basılı tut. Yapay zekâ kurulduğunda Musclog sözlerini bir işleme dönüştürebilir."
+          "description": "Ortadaki düğmeyi sese geçir, ardından konuşmak için basılı tut. Yapay zekâ kurulduğunda Ztrength sözlerini bir işleme dönüştürebilir."
         },
         "phrases": {
           "title": "Söylemen yeterli",
@@ -391,7 +391,7 @@
             "logMeal": {
               "say": "İki yumurta ve tost yedim",
               "label": "Öğün kaydet",
-              "description": "Musclog öğünü tahmin eder ve kaydetmeden önce kontrol edebilmen için açar."
+              "description": "Ztrength öğünü tahmin eder ve kaydetmeden önce kontrol edebilmen için açar."
             },
             "copyMeal": {
               "say": "Dünkü kahvaltının aynısını yaptım",
@@ -431,7 +431,7 @@
             "goTo": {
               "say": "Haftalık özetimi göster",
               "label": "Bir ekran aç",
-              "description": "Musclog seni doğrudan oraya götürür."
+              "description": "Ztrength seni doğrudan oraya götürür."
             },
             "askCoach": {
               "say": "Ne kadar proteine ihtiyacım var?",
@@ -553,7 +553,7 @@
             },
             "shopping": {
               "label": "Pişirme planlarına göre alışveriş",
-              "description": "Bir pişirme planla, Musclog malzemeleri toplasın. Maddeleri işaretle ya da listeyi kısa mesaj olarak gönder."
+              "description": "Bir pişirme planla, Ztrength malzemeleri toplasın. Maddeleri işaretle ya da listeyi kısa mesaj olarak gönder."
             }
           }
         },

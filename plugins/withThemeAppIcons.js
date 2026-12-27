@@ -19,7 +19,7 @@
  *
  * Its Android module disables whichever component launched the current task —
  * `.MainActivity` itself whenever the default icon is showing. MainActivity
- * also owns the `com.werules.logger://` deep-link filter (both home-screen
+ * also owns the `com.ztrength.app://` deep-link filter (both home-screen
  * widgets open through it) and the Health Connect permissions-rationale
  * filter, so switching icons would have broken all three. Here MainActivity
  * keeps every filter except MAIN/LAUNCHER and is never disabled; only the

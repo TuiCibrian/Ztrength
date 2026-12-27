@@ -19,7 +19,7 @@
     "intelligence": "Podpowiedzi",
     "workoutInsight": {
       "title": "Wskazówki do treningu",
-      "description": "Wybierz, jak Musclog przygotowuje wskazówki do następnej sesji. Gdy AI jest włączona, dostosowuje je na podstawie danych o regeneracji.",
+      "description": "Wybierz, jak Ztrength przygotowuje wskazówki do następnej sesji. Gdy AI jest włączona, dostosowuje je na podstawie danych o regeneracji.",
       "none": "Brak",
       "algorithm": "Algorytm",
       "ai": "AI"

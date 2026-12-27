@@ -256,7 +256,7 @@
       },
       "snapMealBasic": {
         "title": "Snap your meal",
-        "body": "Photo estimates work best with the free Musclog AI or a Gemini or OpenAI key. Your current provider may be rough on restaurant meals.",
+        "body": "Photo estimates work best with a Gemini or OpenAI key. Your current provider may be rough on restaurant meals.",
         "action": "Open the camera"
       },
       "describeMeal": {
@@ -266,7 +266,7 @@
       },
       "describeMealBasic": {
         "title": "Describe what you ate",
-        "body": "Tell the coach what you had. Estimates are better with the free Musclog AI or a Gemini or OpenAI key.",
+        "body": "Tell the coach what you had. Estimates are better with a Gemini or OpenAI key.",
         "action": "Tell the coach"
       },
       "setupAi": {
@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{done}} of {{target}} workouts logged",
       "loggedShortfall": "Fewer activities were logged than planned. If that reflects your week, the current stage repeats. There is no need to make up missed sessions.",
-      "externalMet": "I met my training goal outside Musclog",
+      "externalMet": "I met my training goal outside Ztrength",
       "externalConfirmed": "Attendance goal confirmed ({{done}} workouts logged)",
       "lighter": "Make the next workouts easier",
       "reduceGoal_one": "Change comeback goal to {{count}} workout per week",

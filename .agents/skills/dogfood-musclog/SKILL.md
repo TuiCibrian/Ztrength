@@ -14,7 +14,7 @@ Read the [feature index](../verify-musclog/references/features/README.md) and on
 | Target | Drive it with | Readiness gate |
 | --- | --- | --- |
 | Web app (default for shared features) | [Verify Musclog's Playwright harness](../verify-musclog/references/verification/web.md): build, doctor, serve, then run a journey script. | The intended export opens. For onboarding, start with a clean dedicated profile and do not seed; for later flows, seed or create synthetic records through the UI. |
-| Android or iOS | Follow the [Android](../verify-musclog/references/verification/android.md) or [iOS](../verify-musclog/references/verification/ios.md) setup, then the repo's [native dogfood driver](../../../.claude/skills/dogfood/SKILL.md). Use the existing trusted `agent-device` CLI and its version-matched guidance. | Open `com.werules.logger` on the intended test target and confirm which build/profile is running before interacting. |
+| Android or iOS | Follow the [Android](../verify-musclog/references/verification/android.md) or [iOS](../verify-musclog/references/verification/ios.md) setup, then the repo's [native dogfood driver](../../../.claude/skills/dogfood/SKILL.md). Use the existing trusted `agent-device` CLI and its version-matched guidance. | Open `com.ztrength.app` on the intended test target and confirm which build/profile is running before interacting. |
 
 If a requested target is unavailable, state why. Run any useful web equivalent separately, but never count it as a native pass. Fakes can test app behavior around a permission or integration, not the integration itself. Physical QR transfer, BLE devices, and real camera behavior need suitable hardware. iOS simulator coverage needs a Mac or an explicitly available remote target.
 

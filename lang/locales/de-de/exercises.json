@@ -179,7 +179,7 @@
         "failed": "Das konnte nicht gespeichert werden. Bitte versuche es erneut.",
         "repCeilingLabel": "Wdh.-Obergrenze (ohne zusätzliches Gewicht)",
         "repCeilingOption": "{{reps}} Wdh.",
-        "repCeilingHint": "Musclog fügt pro Training eine Wiederholung hinzu, bis zu dieser Zahl. Danach steigerst du dich mit einer Gewichtsweste oder einem Gürtel, einer schwereren Variante oder einem langsameren Tempo."
+        "repCeilingHint": "Ztrength fügt pro Training eine Wiederholung hinzu, bis zu dieser Zahl. Danach steigerst du dich mit einer Gewichtsweste oder einem Gürtel, einer schwereren Variante oder einem langsameren Tempo."
       }
     },
     "manageExerciseData": {

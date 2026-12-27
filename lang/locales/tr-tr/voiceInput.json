@@ -41,26 +41,26 @@
     "failure": {
       "permission": {
         "title": "Mikrofon erişimi kapalı",
-        "message": "Musclog, söylediklerini metne çevirmek için mikrofona ihtiyaç duyar. Bunu telefonunun ayarlarından izin verebilirsin.",
-        "messageWeb": "Musclog, söylediklerini metne çevirmek için mikrofona ihtiyaç duyuyor. Tarayıcının ayarlarından bu site için izin ver."
+        "message": "Ztrength, söylediklerini metne çevirmek için mikrofona ihtiyaç duyar. Bunu telefonunun ayarlarından izin verebilirsin.",
+        "messageWeb": "Ztrength, söylediklerini metne çevirmek için mikrofona ihtiyaç duyuyor. Tarayıcının ayarlarından bu site için izin ver."
       },
       "languageMissing": {
         "title": "Dil indirilmedi",
-        "messageAndroid": "Musclog'un ayarlı olduğu dil için konuşma tanıma bu telefonda henüz yok. Bir kez indir, sonrasında internetsiz çalışır.",
-        "messageIos": "Musclog'un ayarlı olduğu dil için konuşma tanıma bu cihazda henüz yok. Ayarlar, Genel, Klavye yolundan o dil için diktayı aç ve tekrar dene.",
+        "messageAndroid": "Ztrength'in ayarlı olduğu dil için konuşma tanıma bu telefonda henüz yok. Bir kez indir, sonrasında internetsiz çalışır.",
+        "messageIos": "Ztrength'in ayarlı olduğu dil için konuşma tanıma bu cihazda henüz yok. Ayarlar, Genel, Klavye yolundan o dil için diktayı aç ve tekrar dene.",
         "titleWeb": "Dil desteklenmiyor",
-        "messageWeb": "Tarayıcın, Musclog’da ayarlı dilde konuşma tanıyamıyor."
+        "messageWeb": "Tarayıcın, Ztrength’te ayarlı dilde konuşma tanıyamıyor."
       },
       "unavailable": {
         "title": "Çevrimdışı konuşma tanıma kullanılamıyor",
-        "message": "Bu telefon internet olmadan sesi metne çeviremiyor. Musclog yalnızca telefonunda çalışan konuşma tanımayı kullanır.",
+        "message": "Bu telefon internet olmadan sesi metne çeviremiyor. Ztrength yalnızca telefonunda çalışan konuşma tanımayı kullanır.",
         "titleWeb": "Konuşma tanıma kullanılamıyor",
         "messageWeb": "Tarayıcın konuşmayı metne çeviremedi. İnternet bağlantını kontrol et ya da Chrome, Edge veya Safari’yi dene."
       },
       "nothingHeard": {
         "title": "Hiç kelime duyulmadı",
-        "message": "Musclog bir şey yakalayamadı. Düğmeyi basılı tut, konuş ve bırak.",
-        "messageCamera": "Musclog bir şey duymadı. Kamera düğmesini basılı tut, yukarı kaydır, konuş, sonra gönder düğmesine dokun."
+        "message": "Ztrength bir şey yakalayamadı. Düğmeyi basılı tut, konuş ve bırak.",
+        "messageCamera": "Ztrength bir şey duymadı. Kamera düğmesini basılı tut, yukarı kaydır, konuş, sonra gönder düğmesine dokun."
       },
       "failed": {
         "title": "Dinleme durdu",
@@ -68,13 +68,13 @@
       },
       "browserNotice": {
         "title": "Konuşmayı metne tarayıcın çevirir",
-        "message": "Web sürümünde söylediklerini tarayıcın tanır. Bunun için sesi üreticisinin sunucularına gönderebilir (Chrome, Google’a gönderir). Musclog sesi hiçbir zaman almaz ve saklamaz. Yapay zekâ özellikleri kuruluysa metin, ne yapılacağını anlamak için seçtiğin yapay zekâya gider."
+        "message": "Web sürümünde söylediklerini tarayıcın tanır. Bunun için sesi üreticisinin sunucularına gönderebilir (Chrome, Google’a gönderir). Ztrength sesi hiçbir zaman almaz ve saklamaz. Yapay zekâ özellikleri kuruluysa metin, ne yapılacağını anlamak için seçtiğin yapay zekâya gider."
       }
     },
     "command": {
       "workingTitle": "Ne yapılacağı anlaşılıyor…",
       "pickTitle": "Ne demek istedin?",
-      "pickHint": "Birini seç, Musclog yeniden denesin.",
+      "pickHint": "Birini seç, Ztrength yeniden denesin.",
       "tool": {
         "copyMeal": "Öğün veya gün kopyala",
         "searchFood": "Yiyecek ara",

@@ -117,10 +117,10 @@
       "deleteDesc": "Bu mesajı sohbetten kaldır",
       "copied": "Mesaj panoya kopyalandı",
       "report": "Sorun bildir",
-      "reportDesc": "Bu yanıtı Musclog'a gönder, böylece inceleyebilelim",
-      "reportSubject": "Musclog yapay zekâ yanıtıyla ilgili sorun",
+      "reportDesc": "Bu yanıtı Ztrength'e gönder, böylece inceleyebilelim",
+      "reportSubject": "Ztrength yapay zekâ yanıtıyla ilgili sorun",
       "reportIntro": "Bu yanıtta ne yanlıştı? (Göndermeden önce aşağıdaki metni düzenleyebilir veya silebilirsin.)",
-      "reportConfirm": "Bu, yanıtı, uygulama sürümünü, platformunu ve dilini hata takip hizmetimiz Sentry üzerinden Musclog'a gönderir. Sohbetin başka hiçbir şeyi gönderilmez.",
+      "reportConfirm": "Bu, yanıtı, uygulama sürümünü, platformunu ve dilini hata takip hizmetimiz Sentry üzerinden Ztrength'e gönderir. Sohbetin başka hiçbir şeyi gönderilmez.",
       "reportSend": "Raporu gönder",
       "reportSent": "Rapor gönderildi. Teşekkürler."
     },
@@ -212,10 +212,10 @@
         "body": "Kilon ve kilo eğilimin gibi en son vücut ölçümlerin",
         "goals": "Beslenme ve antrenman hedeflerin",
         "weeklyReview": "Antrenman haftandaki yerin ve Weekly Review",
-        "appHelp_one": "Musclog’un nasıl çalıştığına dair {{count}} yardım makalesi",
-        "appHelp_other": "Musclog’un nasıl çalıştığına dair {{count}} yardım makalesi",
-        "appHelp_few": "Musclog’un nasıl çalıştığına dair {{count}} yardım makalesi",
-        "appHelp_many": "Musclog’un nasıl çalıştığına dair {{count}} yardım makalesi",
+        "appHelp_one": "Ztrength’in nasıl çalıştığına dair {{count}} yardım makalesi",
+        "appHelp_other": "Ztrength’in nasıl çalıştığına dair {{count}} yardım makalesi",
+        "appHelp_few": "Ztrength’in nasıl çalıştığına dair {{count}} yardım makalesi",
+        "appHelp_many": "Ztrength’in nasıl çalıştığına dair {{count}} yardım makalesi",
         "meal": "Hakkında soru sorduğun öğün",
         "workout": "Hakkında soru sorduğun antrenman"
       }

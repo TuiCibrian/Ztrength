@@ -31,9 +31,9 @@ const BADGE_RING = 4;
 const SLAB_BOUNDS = Object.freeze({ x: 244, y: 274, width: 516, height: 456, chamfer: 54 });
 const ART_CENTRE_X = (SLAB_BOUNDS.x * 2 + SLAB_BOUNDS.width + PLATE_OFFSET) / 2;
 const ART_CENTRE_Y = (SLAB_BOUNDS.y * 2 + SLAB_BOUNDS.height + PLATE_OFFSET) / 2;
-const WORDMARK = Object.freeze({ text: 'Musclog', width: 446, baseline: 502, centre: 502 });
+const WORDMARK = Object.freeze({ text: 'Ztrength', width: 446, baseline: 502, centre: 502 });
 const TAGLINE = Object.freeze({
-  text: 'LIFT, LOG, REPEAT',
+  text: 'ENTRENA, COME, REPITE',
   width: 364,
   baseline: 590,
   centre: 502,

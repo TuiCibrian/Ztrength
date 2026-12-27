@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Tiempo de Conexión Agotado",
-      "description": "No pudimos contactar con los servidores de Musclog. Por favor, comprueba tu conexión a internet.",
+      "description": "No se pudo cargar. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "tryAgain": "Intentar de nuevo"
     },
     "somethingWentWrong": "Algo salió mal",

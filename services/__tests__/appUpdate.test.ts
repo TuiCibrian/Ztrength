@@ -4,11 +4,19 @@ import { checkAppUpdate, dismissAppUpdate } from '@/services/appUpdate';
 
 jest.mock('@/utils/appVersion', () => ({ getAppVersion: () => '2.19.0' }));
 
+const mockApplication = { applicationId: 'com.werules.logger' };
+jest.mock('expo-application', () => ({
+  get applicationId() {
+    return mockApplication.applicationId;
+  },
+}));
+
 const fetchMock = jest.fn();
 const signal = new AbortController().signal;
 
 beforeEach(async () => {
   jest.clearAllMocks();
+  mockApplication.applicationId = 'com.werules.logger';
   await AsyncStorage.clear();
   global.fetch = fetchMock;
   fetchMock.mockResolvedValue({ ok: true, json: async () => ({ tag_name: 'v2.20.0' }) });
@@ -20,6 +28,12 @@ test('returns a newer release and passes the cancellation signal', async () => {
     'https://api.github.com/repos/blopa/musclog-app/releases/latest',
     { signal }
   );
+});
+
+test('never looks for Musclog releases from an app with another id', async () => {
+  mockApplication.applicationId = 'com.ztrength.app';
+  await expect(checkAppUpdate(signal)).resolves.toBeNull();
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test.each(['v2.19.0', '2.18.99', 'v2.20.0-beta', 'vv2.20.0', 'invalid', null])(

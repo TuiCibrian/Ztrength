@@ -49,7 +49,7 @@ function manifestApplication(): Application {
               node('android.intent.category.DEFAULT'),
               node('android.intent.category.BROWSABLE'),
             ],
-            data: [{ $: { 'android:scheme': 'com.werules.logger' } }],
+            data: [{ $: { 'android:scheme': 'com.ztrength.app' } }],
           },
           { action: [node('androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE')] },
         ],

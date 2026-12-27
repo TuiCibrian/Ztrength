@@ -1,6 +1,6 @@
 {
   "yearInReview": {
-    "title": "Jouw jaar in Musclog",
+    "title": "Jouw jaar in Ztrength",
     "empty": "Er is dit jaar nog niets vastgelegd. Het overzicht vult zich terwijl je traint en bijhoudt.",
     "back": "Terug",
     "next": "Volgende",
@@ -164,17 +164,17 @@
       "weight": "Gewichtsverandering"
     },
     "homeCard": {
-      "title": "Jouw {{year}} in Musclog",
+      "title": "Jouw {{year}} in Ztrength",
       "body": "Bekijk hoe je training eruitzag.",
       "open": "Open je jaar",
       "dismiss": "Verbergen"
     },
     "settingsRow": {
-      "title": "Jouw jaar in Musclog",
+      "title": "Jouw jaar in Ztrength",
       "subtitle": "Een terugblik op je training en bijhouden"
     },
     "notification": {
-      "title": "Jouw {{year}} in Musclog is klaar",
+      "title": "Jouw {{year}} in Ztrength is klaar",
       "body": "Bekijk hoe je training er dit jaar uitzag."
     },
     "loadFailed": "Je jaar kon niet worden geladen.",

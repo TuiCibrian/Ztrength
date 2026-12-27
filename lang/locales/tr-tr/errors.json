@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Bağlantı zaman aşımına uğradı",
-      "description": "Musclog sunucularına ulaşamadık. Lütfen internet bağlantını kontrol et.",
+      "description": "Ztrength sunucularına ulaşamadık. Lütfen internet bağlantını kontrol et.",
       "tryAgain": "Tekrar dene"
     },
     "somethingWentWrong": "Bir şeyler ters gitti",

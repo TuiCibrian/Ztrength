@@ -135,31 +135,31 @@
     "componentStack": "Стек Компонента",
     "userAgent": "Пользовательский Агент",
     "app": {
-      "title": "Musclog - Трекер фитнеса и питания"
+      "title": "Ztrength - Трекер фитнеса и питания"
     },
     "nutrition": {
-      "title": "Musclog - Питание",
+      "title": "Ztrength - Питание",
       "food": {
-        "title": "Musclog - Питание"
+        "title": "Ztrength - Питание"
       }
     },
     "workout": {
-      "title": "Musclog - Тренировка",
+      "title": "Ztrength - Тренировка",
       "workouts": {
-        "title": "Musclog - Тренировки"
+        "title": "Ztrength - Тренировки"
       }
     },
     "progress": {
-      "title": "Musclog - Прогресс"
+      "title": "Ztrength - Прогресс"
     },
     "profile": {
-      "title": "Musclog - Профиль"
+      "title": "Ztrength - Профиль"
     },
     "settings": {
-      "title": "Musclog - Настройки"
+      "title": "Ztrength - Настройки"
     },
     "cycle": {
-      "title": "Musclog - Цикл"
+      "title": "Ztrength - Цикл"
     },
     "relativeTime": {
       "now": "только что",
@@ -231,7 +231,7 @@
       "otariTerms": "Условия Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog предназначен для людей от {{age}} лет и старше.",
+      "minimumApp": "Ztrength предназначен для людей от {{age}} лет и старше.",
       "cloudAi": "Musclog Iron и бесплатная опция ИИ предназначены для людей от {{age}} лет и старше."
     },
     "healthDisclaimer": "Цели по калориям, значения веса и планы являются оценками, а не медицинскими рекомендациями. Если вы беременны или кормите грудью, есть или были расстройства пищевого поведения, травма или медицинское состояние, поговорите с врачом или другим специалистом, прежде чем следовать им.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "ИИ"
       },
       "exerciseSource": {

@@ -8,6 +8,7 @@ import type { ResolvedNutritionTargets } from '@/database/services/NutritionTarg
 import {
   subscribeToDynamicTargetInputs,
   subscribeToTargetPeriods,
+  subscribeToTrainingDayInputs,
 } from '@/hooks/nutritionGoalObservers';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useResolvedNutritionTargets } from '@/hooks/useResolvedNutritionTargets';
@@ -17,6 +18,7 @@ export interface UseNutritionGoalForDateParams {
   date?: Date;
   enableReactivity?: boolean;
   visible?: boolean;
+  forTrainingDay?: boolean;
 }
 
 export type UseNutritionGoalForDateResult = {
@@ -29,6 +31,7 @@ export function useNutritionGoalForDate({
   date,
   enableReactivity = true,
   visible = true,
+  forTrainingDay = false,
 }: UseNutritionGoalForDateParams = {}): UseNutritionGoalForDateResult {
   const asOfDayMs = localCalendarDayDate(date ?? new Date()).getTime();
   const [goal, setGoal] = useState<NutritionGoal | null>(null);
@@ -100,13 +103,14 @@ export function useNutritionGoalForDate({
 
     const unsubscribers = [
       ...(visible ? [subscribeToTargetPeriods(bumpVersion)] : []),
+      ...(visible && forTrainingDay ? [subscribeToTrainingDayInputs(bumpVersion)] : []),
       ...(isDynamic ? [subscribeToDynamicTargetInputs(new Date(asOfDayMs), bumpVersion)] : []),
     ];
 
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
-  }, [asOfDayMs, enableReactivity, visible, isDynamic]);
+  }, [asOfDayMs, enableReactivity, visible, forTrainingDay, isDynamic]);
 
-  const resolvedMacros = useResolvedNutritionTargets(goal, asOfDayMs, version);
+  const resolvedMacros = useResolvedNutritionTargets(goal, asOfDayMs, version, forTrainingDay);
 
   return useMemo(() => ({ goal, resolvedMacros, isLoading }), [goal, resolvedMacros, isLoading]);
 }

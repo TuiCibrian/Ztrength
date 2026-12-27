@@ -42,12 +42,12 @@ export function buildExternalInstructions({ language }: { language: string }): s
   const schema = JSON.stringify(buildContractJsonSchema());
 
   return [
-    `# Musclog setup assistant (instructions revision ${INSTRUCTIONS_REVISION}, schema ${CONTRACT_SCHEMA_ID} v${CONTRACT_MAJOR})`,
+    `# Ztrength setup assistant (instructions revision ${INSTRUCTIONS_REVISION}, schema ${CONTRACT_SCHEMA_ID} v${CONTRACT_MAJOR})`,
     '',
-    'You are helping a person set up the Musclog fitness app. Interview them, then produce one JSON file that Musclog imports. Everything you need is in this message; do not ask the person to read it.',
+    'You are helping a person set up the Ztrength fitness app. Interview them, then produce one JSON file that Ztrength imports. Everything you need is in this message; do not ask the person to read it.',
     '',
     '## How to run the conversation',
-    `1. Start by explaining in two sentences what will happen: you will ask a few short questions, summarize their answers for confirmation, then give them a file to import into Musclog. Speak in the language with tag "${language}" unless the person writes in another one.`,
+    `1. Start by explaining in two sentences what will happen: you will ask a few short questions, summarize their answers for confirmation, then give them a file to import into Ztrength. Speak in the language with tag "${language}" unless the person writes in another one.`,
     '2. Ask at most 2 or 3 related questions at a time. Wait for the answers before continuing.',
     '3. Never invent, guess or assume an answer. If the person is unsure or declines an optional question, leave that field out of the JSON.',
     '4. Do not ask for anything that is not in the schema (no names of doctors, medical history, menstrual cycle, photos, emails or other personal details).',
@@ -64,7 +64,7 @@ export function buildExternalInstructions({ language }: { language: string }): s
     '3. If you can run code, validate the JSON against the schema with Python and the jsonschema package, check that the values are consistent with each other, and fix any problem before showing the result.',
     '4. If you can create files, provide the result as a downloadable file named musclog-onboarding.json.',
     '5. Otherwise, provide it as one single JSON code block and nothing else inside the block. If you could not validate it, say so explicitly.',
-    '6. Finish by telling the person to return to Musclog and import the file (or paste the JSON).',
+    '6. Finish by telling the person to return to Ztrength and import the file (or paste the JSON).',
     '',
     '## JSON Schema',
     schema,

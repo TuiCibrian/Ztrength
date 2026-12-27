@@ -6,6 +6,16 @@
     "subtitle": "Verfolge deinen Fortschritt und deinen Verlauf.",
     "currentGoals": "Aktuelle Ziele",
     "history": "Zielverlauf",
+    "trainingDays": {
+      "title": "Mehr Kohlenhydrate an Trainingstagen",
+      "description": "Wähle deine Trainingstage. An diesen Tagen gibt es mehr Kohlenhydrate, an Ruhetagen etwas weniger, damit die Wochensumme gleich bleibt.",
+      "training": "Trainingstag",
+      "rest": "Ruhetag",
+      "targets": "{{calories}} · {{carbs}} g Kohlenhydrate",
+      "unchanged": "Bei diesen Tagen gibt es keinen Spielraum für eine Verschiebung, daher bleibt das Ziel an allen Tagen gleich.",
+      "todayTraining": "Trainingstag: Dein Kohlenhydratziel ist höher.",
+      "todayRest": "Ruhetag: Dein Kohlenhydratziel ist niedriger."
+    },
     "newGoal": "Neues Ziel",
     "createGoalDesc": "Neue Ernährungsziele und Makros festlegen",
     "createCheckin": "Check-in erstellen",
@@ -40,7 +50,7 @@
     "goalCreationMethod": {
       "title": "Neues Ziel",
       "subtitle": "Wie möchtest du dein neues Ziel einrichten?",
-      "needsBodyData": "Musclog braucht dein Gewicht und deine Größe, um Ziele zu berechnen. Du kannst sie auch selbst festlegen.",
+      "needsBodyData": "Ztrength braucht dein Gewicht und deine Größe, um Ziele zu berechnen. Du kannst sie auch selbst festlegen.",
       "guidedTitle": "Beantworte ein paar Fragen",
       "guidedDescription": "Wir führen dich Schritt für Schritt zu den passenden Kalorien- und Makrozielen.",
       "manualTitle": "Manuell festlegen",

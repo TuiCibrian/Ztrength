@@ -74,7 +74,7 @@ describe('parseWorkoutPlanText', () => {
     });
   });
 
-  it('preserves explicit Musclog attribution through a workout link', () => {
+  it('preserves explicit Ztrength attribution through a workout link', () => {
     const url = buildOpenHttpsUrl({
       kind: 'workout',
       payload: JSON.stringify(document({ source: 'musclog' })),
@@ -397,10 +397,10 @@ describe('parseWorkoutPlanText with an open link', () => {
 
   it.each([
     ['a bare link', link],
-    ['a markdown link', `[Open in Musclog](${link})`],
+    ['a markdown link', `[Open in Ztrength](${link})`],
     [
       'a whole message with the link and the block',
-      `Done!\n[Open in Musclog](${link})\n\n\`\`\`json\n${json}\n\`\`\``,
+      `Done!\n[Open in Ztrength](${link})\n\n\`\`\`json\n${json}\n\`\`\``,
     ],
   ])('reads %s', (_name, text) => {
     expect(parseWorkoutPlanText(text)).toMatchObject({
@@ -423,7 +423,7 @@ describe('parseWorkoutPlanText with an open link', () => {
 
   it('falls back to the JSON block when the link is damaged', () => {
     const damaged = `${OPEN_LINK_BASE_URL}#workout=%7B%22broken`;
-    const text = `[Open in Musclog](${damaged})\n\n\`\`\`json\n${json}\n\`\`\``;
+    const text = `[Open in Ztrength](${damaged})\n\n\`\`\`json\n${json}\n\`\`\``;
 
     expect(parseWorkoutPlanText(text)).toMatchObject({ ok: true });
   });
@@ -506,14 +506,14 @@ describe('buildWorkoutPlanInstructions', () => {
   });
 
   it('asks for the open link, its encoding rule and the JSON fallback', () => {
-    expect(text).toContain(`[Open in Musclog](${OPEN_LINK_BASE_URL}#workout=<encoded JSON>)`);
+    expect(text).toContain(`[Open in Ztrength](${OPEN_LINK_BASE_URL}#workout=<encoded JSON>)`);
     expect(text).toContain('A-Z a-z 0-9 - _ . ~');
     expect(text).toContain("urllib.parse.quote(minified, safe='')");
     expect(text).toContain(String(OPEN_LINK_SUGGESTED_MAX_CHARS));
     expect(text).toMatch(/validate the JSON against the schema/);
     expect(text).toMatch(/could not validate/);
     expect(text).toMatch(/Paste JSON/);
-    expect(text).toMatch(/phone that has Musclog/);
+    expect(text).toMatch(/phone that has Ztrength/);
   });
 
   it('holds nothing about the person and is deterministic', () => {

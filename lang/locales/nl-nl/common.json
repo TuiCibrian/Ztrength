@@ -135,31 +135,31 @@
     "componentStack": "Component Stack",
     "userAgent": "User Agent",
     "app": {
-      "title": "Musclog - Fitness- en voedingstracker"
+      "title": "Ztrength - Fitness- en voedingstracker"
     },
     "nutrition": {
-      "title": "Musclog - Voeding",
+      "title": "Ztrength - Voeding",
       "food": {
-        "title": "Musclog - Voeding"
+        "title": "Ztrength - Voeding"
       }
     },
     "workout": {
-      "title": "Musclog - Workout",
+      "title": "Ztrength - Workout",
       "workouts": {
-        "title": "Musclog - Workouts"
+        "title": "Ztrength - Workouts"
       }
     },
     "progress": {
-      "title": "Musclog - Voortgang"
+      "title": "Ztrength - Voortgang"
     },
     "profile": {
-      "title": "Musclog - Profiel"
+      "title": "Ztrength - Profiel"
     },
     "settings": {
-      "title": "Musclog - Instellingen"
+      "title": "Ztrength - Instellingen"
     },
     "cycle": {
-      "title": "Musclog - Cyclus"
+      "title": "Ztrength - Cyclus"
     },
     "relativeTime": {
       "now": "zojuist",
@@ -231,7 +231,7 @@
       "otariTerms": "Voorwaarden van Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog is bedoeld voor mensen van {{age}} jaar en ouder.",
+      "minimumApp": "Ztrength is bedoeld voor mensen van {{age}} jaar en ouder.",
       "cloudAi": "Musclog Iron en de gratis AI-optie zijn bedoeld voor mensen van {{age}} jaar en ouder."
     },
     "healthDisclaimer": "Caloriedoelen, gewichten en plannen zijn schattingen, geen medisch advies. Als je zwanger bent of borstvoeding geeft, een eetstoornis hebt of hebt gehad, of een blessure of medische aandoening hebt, praat dan met een arts of een andere professional voordat je ze volgt.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "AI"
       },
       "exerciseSource": {

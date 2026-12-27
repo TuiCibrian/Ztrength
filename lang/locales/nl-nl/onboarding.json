@@ -111,7 +111,7 @@
     "healthConnect": {
       "connectYour": "Verbind je",
       "health": "Gezondheid",
-      "description": "Synchroniseer je fitnessgegevens met Musclog voor geavanceerde voortgangsbewaking en persoonlijke gezondheidsinzichten.",
+      "description": "Synchroniseer je fitnessgegevens met Ztrength voor geavanceerde voortgangsbewaking en persoonlijke gezondheidsinzichten.",
       "categories": {
         "nutrition": "Voeding",
         "weight": "Gewicht",
@@ -137,13 +137,13 @@
         "distance": "Afstand"
       },
       "maybeLater": "Misschien later",
-      "privacyStatement": "Musclog hecht veel waarde aan je privacy. Je gegevens worden versleuteld en alleen gebruikt voor je persoonlijke analyses.",
+      "privacyStatement": "Ztrength hecht veel waarde aan je privacy. Je gegevens worden versleuteld en alleen gebruikt voor je persoonlijke analyses.",
       "initializing": "Health Connect initialiseren...",
       "syncing": "Gezondheidsgegevens synchroniseren...",
       "processing": "Verwerken...",
       "continue": "Doorgaan",
       "primingIos": "Apple Health vraagt welke gegevens je wilt delen. Kies bij de vraag hoe ver terug je hele geschiedenis, zodat oudere trends niet leeg zijn.",
-      "primingAndroid": "Health Connect vraagt welke gegevens je wilt delen. Musclog gebruikt ze voor gewicht, voeding, stappen en workouts, en je kunt dit altijd wijzigen.",
+      "primingAndroid": "Health Connect vraagt welke gegevens je wilt delen. Ztrength gebruikt ze voor gewicht, voeding, stappen en workouts, en je kunt dit altijd wijzigen.",
       "installHealthConnect": "Health Connect installeren",
       "openHealthConnectSettings": "Health Connect-instellingen openen",
       "promptLocked": "Android toont het toestemmingsscherm niet meer nadat het twee keer is weggedrukt. Open de Health Connect-instellingen om toegang te geven."
@@ -151,12 +151,12 @@
     "landing": {
       "getStarted": "Aan de slag",
       "termsAndPrivacy": "Door verder te gaan bevestig je dat je 16 of ouder bent en akkoord gaat met onze Voorwaarden. Ons Privacybeleid legt uit hoe je gegevens worden verwerkt.",
-      "appName": "Musclog",
+      "appName": "Ztrength",
       "tagline": "Gratis, 100% van jou",
       "description": "Houd je trainingen en voeding bij. Je hebt geen account nodig. Elke functie is gratis, behalve het optionele tegoed van Musclog Iron.",
       "viewTerms": "Voorwaarden bekijken",
       "preparingApp": "De app voorbereiden...",
-      "setupFailed": "De installatie is niet voltooid. Laad Musclog opnieuw en probeer het nog eens.",
+      "setupFailed": "De installatie is niet voltooid. Laad Ztrength opnieuw en probeer het nog eens.",
       "migratingPreamble": "Upgraden van de vorige Musclog. We zetten je gegevens over.",
       "migratingData": "Gegevens migreren...",
       "migratingStep": "Migreren van {{step}}...",
@@ -193,7 +193,7 @@
       "focusNutrition": "Voeding",
       "focusNutritionSubtitle": "Calorieën, macro's, voedingsdagboek & barcodescanner",
       "focusBoth": "Workouts en voeding",
-      "focusBothSubtitle": "De volledige Musclog-ervaring",
+      "focusBothSubtitle": "De volledige Ztrength-ervaring",
       "focusNote": "Je kunt dit altijd wijzigen in Instellingen. Je geschiedenis blijft bewaard.",
       "skipSetup": "Instellen nu overslaan"
     },
@@ -252,7 +252,7 @@
     },
     "musclogApi": {
       "heading": "Sneller loggen met AI?",
-      "intro": "Musclog werkt volledig zonder AI. Met AI kun je een maaltijd loggen door hem te beschrijven, chatten met een coach en een trainingsplan laten schrijven.",
+      "intro": "Ztrength werkt volledig zonder AI. Met AI kun je een maaltijd loggen door hem te beschrijven, chatten met een coach en een trainingsplan laten schrijven.",
       "choicesLabel": "AI-opties",
       "options": {
         "premium": {
@@ -419,11 +419,11 @@
     "setupNudge": {
       "food": {
         "title": "Dagdoelen nodig?",
-        "message": "Je eten is gelogd. Voeg je gewicht, lengte en doel toe en Musclog berekent je dagelijkse calorieën en macro's."
+        "message": "Je eten is gelogd. Voeg je gewicht, lengte en doel toe en Ztrength berekent je dagelijkse calorieën en macro's."
       },
       "workout": {
         "title": "Gewichten die bij je passen?",
-        "message": "Je training is opgeslagen. Voeg je gewicht en lengte toe, dan stelt Musclog startgewichten voor en schat het hoeveel calorieën je verbrandt."
+        "message": "Je training is opgeslagen. Voeg je gewicht en lengte toe, dan stelt Ztrength startgewichten voor en schat het hoeveel calorieën je verbrandt."
       },
       "notNow": "Niet nu"
     },

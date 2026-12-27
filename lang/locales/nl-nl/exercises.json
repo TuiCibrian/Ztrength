@@ -179,7 +179,7 @@
         "failed": "Opslaan is mislukt. Probeer het opnieuw.",
         "repCeilingLabel": "Maximum aantal herhalingen (zonder extra gewicht)",
         "repCeilingOption": "{{reps}} herhalingen",
-        "repCeilingHint": "Musclog voegt elke sessie een herhaling toe tot dit aantal. Daarna ga je vooruit met een gewichtsvest of dipriem, een zwaardere variant of een langzamer tempo."
+        "repCeilingHint": "Ztrength voegt elke sessie een herhaling toe tot dit aantal. Daarna ga je vooruit met een gewichtsvest of dipriem, een zwaardere variant of een langzamer tempo."
       }
     },
     "manageExerciseData": {

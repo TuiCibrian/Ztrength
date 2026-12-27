@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Musclog - Lift, Log, Repeat",
+    "name": "Ztrength",
     "slug": "logger",
     "version": "2.22.11",
-    "scheme": "com.werules.logger",
+    "scheme": "com.ztrength.app",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
     "web": {
@@ -51,7 +51,7 @@
       [
         "react-native-vision-camera",
         {
-          "cameraPermissionText": "Musclog uses the camera to scan food barcodes and nutrition labels, take meal photos for AI estimates, and receive data from another phone shown as QR codes.",
+          "cameraPermissionText": "Ztrength uses the camera to scan food barcodes and nutrition labels, take meal photos for AI estimates, and receive data from another phone shown as QR codes.",
           "enableMicrophonePermission": false,
           "enableCodeScanner": true,
           "enableFrameProcessors": false
@@ -100,7 +100,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts."
+          "faceIDPermission": "Ztrength uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts."
         }
       ],
       "./plugins/withWidgetDeepLinks",
@@ -108,8 +108,8 @@
       [
         "expo-widgets",
         {
-          "bundleIdentifier": "com.werules.logger.ExpoWidgetsTarget",
-          "groupIdentifier": "group.com.werules.logger",
+          "bundleIdentifier": "com.ztrength.app.ExpoWidgetsTarget",
+          "groupIdentifier": "group.com.ztrength.app",
           "widgets": [
             {
               "name": "Nutrition",
@@ -186,8 +186,8 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Musclog reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
-          "NSHealthUpdateUsageDescription": "Musclog writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
+          "NSHealthShareUsageDescription": "Ztrength reads workouts, nutrition, body measurements, date of birth and biological sex, and optionally menstrual bleeding and basal temperature when you request a cycle import.",
+          "NSHealthUpdateUsageDescription": "Ztrength writes workouts, nutrition and body metrics, and optionally your manually logged bleeding and basal temperature when you request a cycle export."
         }
       ],
       "expo-secure-store",
@@ -198,7 +198,7 @@
           "isBackgroundEnabled": false,
           "modes": ["central"],
           "neverForLocation": true,
-          "bluetoothAlwaysPermission": "Musclog uses Bluetooth to connect to a motion sensor you pair, to record your movement during workout sets."
+          "bluetoothAlwaysPermission": "Ztrength uses Bluetooth to connect to a motion sensor you pair, to record your movement during workout sets."
         }
       ],
       "@react-native-vector-icons/material-icons",
@@ -206,15 +206,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Musclog to access your photos to select food images and exercise demonstrations.",
-          "microphonePermission": "Musclog uses the microphone only while you hold the microphone button, to turn what you say into text on your device."
+          "photosPermission": "Allow Ztrength to access your photos to select food images and exercise demonstrations.",
+          "microphonePermission": "Ztrength uses the microphone only while you hold the microphone button, to turn what you say into text on your device."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Musclog uses the microphone only while you hold the microphone button, to turn what you say into text on your device.",
-          "speechRecognitionPermission": "Musclog turns what you say into text on your device while you hold the microphone button. The audio is not stored or sent anywhere."
+          "microphonePermission": "Ztrength uses the microphone only while you hold the microphone button, to turn what you say into text on your device.",
+          "speechRecognitionPermission": "Ztrength turns what you say into text on your device while you hold the microphone button. The audio is not stored or sent anywhere."
         }
       ]
     ],
@@ -225,7 +225,7 @@
       "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-depth.png",
       "backgroundColor": "#0a0a0a",
       "supportsTablet": true,
-      "bundleIdentifier": "com.werules.logger",
+      "bundleIdentifier": "com.ztrength.app",
       "associatedDomains": ["applinks:musclog.app"],
       "buildNumber": "431",
       "entitlements": {
@@ -233,10 +233,10 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Allow Musclog to access your photos to select food images and exercise demonstrations.",
-        "NSFaceIDUsageDescription": "Musclog uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.",
-        "NSLocationWhenInUseUsageDescription": "Musclog never asks for your location. iOS requires this text because a bundled library contains location code that Musclog does not call.",
-        "NSLocalNetworkUsageDescription": "Musclog uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.",
+        "NSPhotoLibraryUsageDescription": "Allow Ztrength to access your photos to select food images and exercise demonstrations.",
+        "NSFaceIDUsageDescription": "Ztrength uses Face ID to unlock the parts of the app you choose to lock, such as cycle tracking or your workouts.",
+        "NSLocationWhenInUseUsageDescription": "Ztrength never asks for your location. iOS requires this text because a bundled library contains location code that Ztrength does not call.",
+        "NSLocalNetworkUsageDescription": "Ztrength uses the local network only to reach an AI model you run on your own computer or home server, if you set one up in AI settings.",
         "UIBackgroundModes": ["fetch"]
       },
       "privacyManifests": {
@@ -332,7 +332,7 @@
     },
     "android": {
       "softwareKeyboardLayoutMode": "resize",
-      "package": "com.werules.logger",
+      "package": "com.ztrength.app",
       "intentFilters": [
         {
           "action": "VIEW",

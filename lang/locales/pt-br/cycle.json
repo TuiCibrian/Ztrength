@@ -145,9 +145,9 @@
     "insufficient": "Registre um período para ver uma previsão",
     "periodNotLogged": "Período ainda não registrado",
     "lock": {
-      "prompt": "Desbloquear o Musclog",
+      "prompt": "Desbloquear o Ztrength",
       "unlock": "Desbloquear",
-      "appTitle": "O Musclog está bloqueado",
+      "appTitle": "O Ztrength está bloqueado",
       "appDescription": "Autentique-se para continuar."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Resumo do ciclo",
       "range": "{{from}} – {{to}} (últimos {{months}} meses)",
-      "disclaimer": "Dados autorregistrados do app Musclog. Não é um diagnóstico e não substitui orientação médica.",
+      "disclaimer": "Dados autorregistrados do app Ztrength. Não é um diagnóstico e não substitui orientação médica.",
       "sectionOverview": "Visão geral",
       "sectionPeriods": "Períodos",
       "sectionBleeding": "Dias de sangramento por nível",
@@ -451,7 +451,7 @@
       "exportJson": "Exportar JSON legível do ciclo",
       "exportContexts": "Exportar histórico de contexto em CSV",
       "importTitle": "Importar seu histórico do ciclo",
-      "importHint": "Escolha um backup JSON do ciclo do Musclog ou um CSV de menstruações, registros diários ou contexto exportado pelo Musclog. As datas usam YYYY-MM-DD. Isso mescla registros do ciclo e humor compartilhado; os outros dados do app permanecem intactos.",
+      "importHint": "Escolha um backup JSON do ciclo do Ztrength ou um CSV de menstruações, registros diários ou contexto exportado pelo Ztrength. As datas usam YYYY-MM-DD. Isso mescla registros do ciclo e humor compartilhado; os outros dados do app permanecem intactos.",
       "importPassword": "Senha do arquivo criptografado (caso contrário, deixe vazio)",
       "chooseFile": "Escolher arquivo e visualizar",
       "conflictHint": "Para datas já registradas, escolha manter seus dados ou substituir o registro inteiro pela entrada importada.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Seus registros manuais de sangramento e temperatura basal no intervalo escolhido serão enviados ao serviço de saúde. Outros apps autorizados poderão lê-los. Dados importados, sintomas, humor, medicação, sexo e notas são excluídos. Fluxo muito intenso é exportado como intenso.",
       "healthDone": "Observações importadas salvas.",
       "healthWritten": "{{count}} registros de saúde gravados.",
-      "healthError": "O acesso falhou ou foi negado. Confira as permissões de saúde e tente novamente. Uma exportação com falha pode ter gravado alguns registros; tentar novamente atualiza os registros do Musclog.",
+      "healthError": "O acesso falhou ou foi negado. Confira as permissões de saúde e tente novamente. Uma exportação com falha pode ter gravado alguns registros; tentar novamente atualiza os registros do Ztrength.",
       "importedValue": "Importado de {{source}}: {{value}}",
       "sharing": "Compartilhar registros selecionados",
       "sharingHint": "Escolha exatamente o que compartilhar. Um JSON legível é criado para o intervalo escolhido. O destinatário pode guardar ou encaminhar; não é acesso contínuo e não pode ser revogado. Nada é selecionado por padrão.",
@@ -644,7 +644,7 @@
         "title": "Backup do ciclo",
         "body": "Considere salvar um backup criptografado dos seus registros."
       },
-      "renewReminders": "Abra o Musclog para continuar recebendo estes lembretes."
+      "renewReminders": "Abra o Ztrength para continuar recebendo estes lembretes."
     },
     "reminders": {
       "time": "Horário dos lembretes",
@@ -694,7 +694,7 @@
         "pattern24": "24 dias + 4 de pausa",
         "continuous": "Todos os dias",
         "packStart": "Primeira pílula da cartela atual",
-        "hint": "Dias sem pílula não recebem lembrete. Isto é um lembrete, não conselho médico: se você esquecer uma pílula, siga as instruções da sua. Os celulares podem atrasar ou silenciar notificações, então não conte só com isto como seu único lembrete. Para cartelas com dias sem pílula, abra o Musclog pelo menos a cada quatro semanas para continuar recebendo os lembretes.",
+        "hint": "Dias sem pílula não recebem lembrete. Isto é um lembrete, não conselho médico: se você esquecer uma pílula, siga as instruções da sua. Os celulares podem atrasar ou silenciar notificações, então não conte só com isto como seu único lembrete. Para cartelas com dias sem pílula, abra o Ztrength pelo menos a cada quatro semanas para continuar recebendo os lembretes.",
         "notPaused": "continua durante uma pausa"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Para doença, luto, viagem ou uma pausa. Os lembretes da pílula continuam."
       },
       "status": {
-        "web": "Os lembretes são enviados pelo app Musclog no celular. As configurações feitas aqui também valem lá.",
-        "noPermission": "O Musclog não tem permissão para enviar notificações, então nenhum lembrete vai chegar.",
+        "web": "Os lembretes são enviados pelo app Ztrength no celular. As configurações feitas aqui também valem lá.",
+        "noPermission": "O Ztrength não tem permissão para enviar notificações, então nenhum lembrete vai chegar.",
         "switchedOff": "As notificações do ciclo estão desligadas, então nenhum lembrete vai chegar.",
         "pausedUntil": "Os lembretes estão pausados até {{date}}.",
         "paused": "Os lembretes estão pausados até você retomá-los.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "A data vem da duração habitual do ciclo que você informou, porque ainda não há histórico suficiente. Ela melhora à medida que você registra menstruações.",
         "routine": "Ele toca no horário que você escolheu, independentemente dos seus dados do ciclo.",
         "pillBreak": "Ele pula os dias sem pílula da sua cartela.",
-        "late": "Um ciclo mais longo tem muitos motivos possíveis. O Musclog nunca presume nenhum.",
+        "late": "Um ciclo mais longo tem muitos motivos possíveis. O Ztrength nunca presume nenhum.",
         "change": "Alterar ou desligar lembretes",
         "estimateFromSteadyCycles": "A data é uma estimativa a partir dos seus ciclos registrados ({{cycles}} usados), que duraram todos cerca de {{low}} dias. Os ciclos ainda podem variar, então considere-a aproximada."
       }

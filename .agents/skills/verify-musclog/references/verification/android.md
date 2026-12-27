@@ -2,7 +2,7 @@
 
 Use Android for anything the web build cannot show: Health Connect, widgets, notifications, Bluetooth, the app lock, the launcher icon switch, on-device AI, the real camera pipeline, and release-only behaviour. It is slower and less deterministic than the web, so reach for it only when a feature page lists `android` and the web build cannot prove the claim.
 
-App id, package and URL scheme are all `com.werules.logger`.
+App id, package and URL scheme are all `com.ztrength.app`.
 
 ## Targets
 
@@ -24,12 +24,12 @@ Native changes (config plugins, `app.json`, native modules, new permissions) nee
 
 ## No demo seeder on native
 
-`shouldSeedDevData()` is `false` outside the web (`utils/file.ts`), so the demo seed in [test-data.md](test-data.md) does not exist here. Start from onboarding and complete it through the UI ([onboarding](../features/onboarding.md)), then create only the records the feature needs through the app itself. `adb shell pm clear com.werules.logger` returns the app to first launch.
+`shouldSeedDevData()` is `false` outside the web (`utils/file.ts`), so the demo seed in [test-data.md](test-data.md) does not exist here. Start from onboarding and complete it through the UI ([onboarding](../features/onboarding.md)), then create only the records the feature needs through the app itself. `adb shell pm clear com.ztrength.app` returns the app to first launch.
 
 ## Driving it
 
-1. Preferred: the `agent-device` skill (`.claude/skills/agent-device/SKILL.md`). `agent-device open com.werules.logger --foreground` starts the session and returns a snapshot with element refs; act with `press`, `fill`, `scroll`, `back`, then verify with `wait text "..."` or a fresh snapshot. Follow the skill's own guidance rather than probing first.
-2. Deep links open a route directly: `adb shell am start -a android.intent.action.VIEW -d "com.werules.logger:///app/notes"`. The path is `/app` plus the route, exactly as the web URL (`tests/layoutAudit/android.ts` `deepLink`). The onboarding must already be complete or the app routes to it.
+1. Preferred: the `agent-device` skill (`.claude/skills/agent-device/SKILL.md`). `agent-device open com.ztrength.app --foreground` starts the session and returns a snapshot with element refs; act with `press`, `fill`, `scroll`, `back`, then verify with `wait text "..."` or a fresh snapshot. Follow the skill's own guidance rather than probing first.
+2. Deep links open a route directly: `adb shell am start -a android.intent.action.VIEW -d "com.ztrength.app:///app/notes"`. The path is `/app` plus the route, exactly as the web URL (`tests/layoutAudit/android.ts` `deepLink`). The onboarding must already be complete or the app routes to it.
 3. Plain `adb` for the rest: `adb exec-out screencap -p > shot.png` for a screenshot, `adb logcat` filtered on the tags a feature page names, `adb shell uiautomator dump` for the accessibility tree (it fails while an animation runs; retry).
 
 The repository's own Android check is `npm run layout:audit:android` (`tests/layout-audit-android.spec.ts`): it changes the device's display size, density and font scale per profile, walks `MAIN_ROUTES` and the modal fixture routes through deep links, and restores the display afterwards. It is marked experimental in `AGENTS.md`.
@@ -45,7 +45,7 @@ The repository's own Android check is `npm run layout:audit:android` (`tests/lay
 
 ## Cleanup
 
-`adb shell pm clear com.werules.logger` for data, `adb uninstall com.werules.logger` to remove the build, and `emulator` shutdown with `adb emu kill`. If a layout audit changed the display and was interrupted, restore it with `adb shell wm size reset`, `adb shell wm density reset` and `adb shell settings put system font_scale 1.0`.
+`adb shell pm clear com.ztrength.app` for data, `adb uninstall com.ztrength.app` to remove the build, and `emulator` shutdown with `adb emu kill`. If a layout audit changed the display and was interrupted, restore it with `adb shell wm size reset`, `adb shell wm density reset` and `adb shell settings put system font_scale 1.0`.
 
 ## What to record
 

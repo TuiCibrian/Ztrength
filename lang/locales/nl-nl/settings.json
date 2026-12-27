@@ -72,8 +72,8 @@
         "lastSynced": "Laatst gesynchroniseerd {{time}}",
         "neverSynced": "Nog niet gesynchroniseerd",
         "staleHint": "De laatste synchronisatie was meer dan een dag geleden. Tik op Nu synchroniseren om bij te werken.",
-        "batteryTip": "Als synchroniseren stopt terwijl de app gesloten is, zet je het batterijgebruik van Musclog en Health Connect in de telefooninstellingen op Onbeperkt.",
-        "scopesHint": "Importeren haalt gegevens naar Musclog; exporteren stuurt wat je in Musclog vastlegt naar {{app}}. Schrijft een weegschaal- of horloge-app al een type naar {{app}}, laat de export daarvan hier dan uit staan, zodat het niet dubbel wordt vastgelegd.",
+        "batteryTip": "Als synchroniseren stopt terwijl de app gesloten is, zet je het batterijgebruik van Ztrength en Health Connect in de telefooninstellingen op Onbeperkt.",
+        "scopesHint": "Importeren haalt gegevens naar Ztrength; exporteren stuurt wat je in Ztrength vastlegt naar {{app}}. Schrijft een weegschaal- of horloge-app al een type naar {{app}}, laat de export daarvan hier dan uit staan, zodat het niet dubbel wordt vastgelegd.",
         "readBodyMetrics": "Lichaamsmaten importeren",
         "readBodyMetricsSubtitle": "Gewicht, lengte, vetpercentage en vetvrije massa",
         "writeBodyMetrics": "Lichaamsmaten exporteren",
@@ -85,22 +85,22 @@
         "writeWorkouts": "Workouts exporteren",
         "writeWorkoutsSubtitle": "Wandelingen en hardloopsessies die je vastlegt. Elke cardiolog heeft ook een eigen schakelaar en elke workout kun je via het menu opslaan.",
         "manageAccess": "Toegang beheren",
-        "manageAccessSubtitleIos": "Zo wijzig je wat Musclog in Apple Health mag lezen",
-        "manageAccessSubtitleAndroid": "Open Health Connect om te wijzigen wat Musclog mag gebruiken",
+        "manageAccessSubtitleIos": "Zo wijzig je wat Ztrength in Apple Health mag lezen",
+        "manageAccessSubtitleAndroid": "Open Health Connect om te wijzigen wat Ztrength mag gebruiken",
         "doubleCounting": "Dubbel tellen oplossen",
         "doubleCountingSubtitle": "Stappen of calorieën uit twee bronnen kunnen dubbel meetellen",
-        "pauseVsRevokeIos": "Synchronisatie uitzetten pauzeert alleen Musclog. {{app}} blijft Musclog als toegestaan tonen tot je de categorieën daar uitzet, en wat al is geschreven blijft in {{app}} staan tot je het verwijdert (Gezondheid-app > Profiel > Privacy > Apps > Musclog > Verwijder alle gegevens van Musclog).",
-        "pauseVsRevokeAndroid": "Synchronisatie uitzetten pauzeert alleen Musclog. Musclog blijft toegestaan in {{app}} tot je de toegang daar intrekt, en wat al is geschreven blijft staan tot je het verwijdert (kies ‘Verwijder ook Musclog-gegevens’ bij het intrekken van toegang).",
-        "missingAccess": "Sommige gegevenstypen worden niet met Musclog gedeeld. Open Toegang beheren om dat te wijzigen.",
+        "pauseVsRevokeIos": "Synchronisatie uitzetten pauzeert alleen Ztrength. {{app}} blijft Ztrength als toegestaan tonen tot je de categorieën daar uitzet, en wat al is geschreven blijft in {{app}} staan tot je het verwijdert (Gezondheid-app > Profiel > Privacy > Apps > Ztrength > Verwijder alle gegevens van Ztrength).",
+        "pauseVsRevokeAndroid": "Synchronisatie uitzetten pauzeert alleen Ztrength. Ztrength blijft toegestaan in {{app}} tot je de toegang daar intrekt, en wat al is geschreven blijft staan tot je het verwijdert (kies ‘Verwijder ook Ztrength-gegevens’ bij het intrekken van toegang).",
+        "missingAccess": "Sommige gegevenstypen worden niet met Ztrength gedeeld. Open Toegang beheren om dat te wijzigen.",
         "promptLocked": "Android toont het toestemmingsscherm niet meer nadat het twee keer is weggedrukt. Open Toegang beheren om toegang te geven in Health Connect.",
         "installHealthConnect": "Health Connect installeren",
         "installBody": "Health Connect is niet geïnstalleerd of moet worden bijgewerkt op deze telefoon.",
-        "iosEmptyHint": "Apple Health vertelt Musclog niet welke gegevens je hebt toegestaan, dus een leeg resultaat kan betekenen dat er niets is vastgelegd of dat toegang uit staat. Controleer dit via Instellingen > Privacy en beveiliging > Gezondheid > Musclog, of de Gezondheid-app > Profiel > Privacy > Apps > Musclog.",
-        "limitedHistory": "Apple Health deelt maar een deel van je geschiedenis met Musclog (vanaf {{date}}), dus oudere grafieken lijken leeg. Open voor meer de Gezondheid-app > Profiel > Privacy > Apps > Musclog.",
+        "iosEmptyHint": "Apple Health vertelt Ztrength niet welke gegevens je hebt toegestaan, dus een leeg resultaat kan betekenen dat er niets is vastgelegd of dat toegang uit staat. Controleer dit via Instellingen > Privacy en beveiliging > Gezondheid > Ztrength, of de Gezondheid-app > Profiel > Privacy > Apps > Ztrength.",
+        "limitedHistory": "Apple Health deelt maar een deel van je geschiedenis met Ztrength (vanaf {{date}}), dus oudere grafieken lijken leeg. Open voor meer de Gezondheid-app > Profiel > Privacy > Apps > Ztrength.",
         "help": {
           "manage": {
             "title": "Toegang wijzigen in Apple Health",
-            "bodyIos": "Apple laat apps het toestemmingsscherm van Gezondheid niet openen, dus ga er zelf heen.\n\nOpen de Gezondheid-app, tik op je profielfoto en dan op Privacy > Apps > Musclog. Of open Instellingen > Privacy en beveiliging > Gezondheid > Musclog.\n\nZet daar gegevenstypen aan of uit, of kies Zet alles uit om toegang in te trekken. Om te verwijderen wat Musclog heeft geschreven, gebruik je op hetzelfde scherm Verwijder alle gegevens van Musclog."
+            "bodyIos": "Apple laat apps het toestemmingsscherm van Gezondheid niet openen, dus ga er zelf heen.\n\nOpen de Gezondheid-app, tik op je profielfoto en dan op Privacy > Apps > Ztrength. Of open Instellingen > Privacy en beveiliging > Gezondheid > Ztrength.\n\nZet daar gegevenstypen aan of uit, of kies Zet alles uit om toegang in te trekken. Om te verwijderen wat Ztrength heeft geschreven, gebruik je op hetzelfde scherm Verwijder alle gegevens van Ztrength."
           },
           "doubleCounting": {
             "title": "Dubbel tellen oplossen",
@@ -198,7 +198,7 @@
       "importSuccessMessage": "Gegevens succesvol geïmporteerd",
       "privacyDiagnostics": "Privacy & diagnostiek",
       "anonymousBugReport": "Anoniem foutrapport",
-      "anonymousBugReportSubtitle": "Help Musclog verbeteren door crashlogs te sturen",
+      "anonymousBugReportSubtitle": "Help Ztrength verbeteren door crashlogs te sturen",
       "reminders": "Herinneringen",
       "dailyMoodPrompt": "Dagelijkse stemmingsvraag",
       "dailyMoodPromptSubtitle": "Toon een stemmingskiezer op het startscherm als deze vandaag nog niet is vastgelegd",
@@ -235,8 +235,8 @@
       "enableFastedDay": "Vastendagen",
       "enableFastedDaySubtitle": "Hiermee kun je dagen waarop je niets at markeren als vastendagen. Een vastendag telt als een echte dag van 0 calorieën in je TDEE, gemiddelden en reeksen, terwijl lege dagen die je niet markeerde worden overgeslagen zodat een vergeten registratie je statistieken niet verlaagt.",
       "disableMinimumCaloriesConfirmTitle": "Minimale caloriegrens uitschakelen?",
-      "disableMinimumCaloriesConfirmMessage": "Hiermee verwijder je de standaard minimale caloriebeveiliging van Musclog en kunnen doelen zo laag als 0 kcal worden ingesteld.",
-      "disableMinimumCaloriesWarning": "Onder de minimale caloriebehoefte gaan wordt niet aanbevolen en kan onveilig zijn. Door dit in te schakelen bevestig je dat je op eigen verantwoordelijkheid handelt, dat Musclog niet aanbeveelt om onder die minimums te gaan, en dat je de risico's begrijpt voordat je doorgaat.",
+      "disableMinimumCaloriesConfirmMessage": "Hiermee verwijder je de standaard minimale caloriebeveiliging van Ztrength en kunnen doelen zo laag als 0 kcal worden ingesteld.",
+      "disableMinimumCaloriesWarning": "Onder de minimale caloriebehoefte gaan wordt niet aanbevolen en kan onveilig zijn. Door dit in te schakelen bevestig je dat je op eigen verantwoordelijkheid handelt, dat Ztrength niet aanbeveelt om onder die minimums te gaan, en dat je de risico's begrijpt voordat je doorgaat.",
       "disableMinimumCaloriesConfirmButton": "Ik Begrijp Het",
       "charts": "Grafieken",
       "chartTooltipLeft": "Tooltip links",
@@ -283,7 +283,7 @@
       "opticalTransferSubtitle": "Verplaats je gegevens met licht naar een andere telefoon",
       "storage": {
         "title": "Opslag",
-        "total": "Gebruikt door Musclog",
+        "total": "Gebruikt door Ztrength",
         "units": {
           "b": "B",
           "kb": "KB",
@@ -333,8 +333,8 @@
         "unavailable": "Opslag kon nu niet worden gelezen.",
         "retry": "Opnieuw proberen"
       },
-      "storageSubtitle": "Bekijk wat Musclog op dit apparaat bewaart en maak ruimte vrij",
-      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Musclog verwijdert, zijn ze weg. Exporteer af en toe een back-up."
+      "storageSubtitle": "Bekijk wat Ztrength op dit apparaat bewaart en maak ruimte vrij",
+      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Ztrength verwijdert, zijn ze weg. Exporteer af en toe een back-up."
     },
     "chatMessages": {
       "title": "Chatberichten",
@@ -377,7 +377,7 @@
       "selectGeminiModelSubtitle": "Selecteer het model dat voor alle AI-functies wordt gebruikt",
       "selectOpenAiModel": "Selecteer OpenAI model",
       "selectOpenAiModelSubtitle": "Selecteer het model dat voor alle AI-functies wordt gebruikt",
-      "subtitle": "Welke AI antwoordt: Musclog, je eigen sleutels of je telefoon",
+      "subtitle": "Welke AI antwoordt: je eigen sleutels of je telefoon",
       "imageProcessing": "Beeldverwerking",
       "useOcrBeforeAi": "OCR gebruiken voor AI",
       "useOcrBeforeAiSubtitle": "Verwerk afbeeldingen lokaal met OCR en stuur tekst in plaats daarvan",
@@ -773,7 +773,7 @@
     },
     "theme": {
       "sectionTitle": "Weergave",
-      "sectionSubtitle": "Kies hoe Musclog eruitziet. 'Systeem' volgt de instelling van je apparaat.",
+      "sectionSubtitle": "Kies hoe Ztrength eruitziet. 'Systeem' volgt de instelling van je apparaat.",
       "popupTitle": "Weergave",
       "popupSubtitle": "Kies een thema",
       "picker": {

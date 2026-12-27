@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Impossible d'obtenir un retour. Réessaie.",
       "healthPrompt": {
         "title": "Connecter tes données de santé ?",
-        "message": "Maintenant que tu as terminé une séance, Musclog peut lire et écrire des données de santé comme les pas, le poids et les séances.",
+        "message": "Maintenant que tu as terminé une séance, Ztrength peut lire et écrire des données de santé comme les pas, le poids et les séances.",
         "confirm": "Connecter",
         "later": "Peut-être plus tard"
       }

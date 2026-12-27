@@ -48,7 +48,7 @@
       "import": {
         "button": "Dosyalardan içe aktar",
         "title": "Model dosyalarını içe aktar",
-        "body": "Model dosyasına zaten sahip misiniz? Bu veya başka bir cihazda Hugging Face'ten indirip burada seçin. Musclog hiçbir şey indirmez.",
+        "body": "Model dosyasına zaten sahip misiniz? Bu veya başka bir cihazda Hugging Face'ten indirip burada seçin. Ztrength hiçbir şey indirmez.",
         "filesLabel": "Seçilecek dosyalar",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "İsteğe bağlı: fotoğrafları okumak için gerekli",
@@ -58,7 +58,7 @@
           "noModelFile": "Ana model dosyası eksik. Yukarıda listelenen dosyayı seçin.",
           "unknownFile": "Bu dosyalardan biri bu modele ait değil. Yalnızca yukarıda listelenen dosyaları seçin.",
           "duplicate": "Aynı dosya iki kez seçildi. Her dosyayı bir kez seçin.",
-          "wrongSize": "Bu dosyalardan birinin boyutu Musclog'un beklediği boyutta değil, bu yüzden doğru sürüm değil. Yukarıdaki sayfadan yeniden indirin.",
+          "wrongSize": "Bu dosyalardan birinin boyutu Ztrength'in beklediği boyutta değil, bu yüzden doğru sürüm değil. Yukarıdaki sayfadan yeniden indirin.",
           "busy": "Başka bir indirme veya içe aktarma sürüyor. Bittiğinde tekrar deneyin.",
           "noSpace": "Bu dosyaları içe aktarmak için yeterli boş alan yok.",
           "storage": "Dosyalar kopyalanamadı. Boş alanınızı kontrol edip tekrar deneyin.",
@@ -111,7 +111,7 @@
     "onboarding": {
       "ask": {
         "heading": "Telefonunuzda yapay zekâ",
-        "intro": "Musclog koçu tamamen bu telefonda çalışabilir. Yazdıklarınız cihazdan çıkmaz ve çevrimdışı çalışır.",
+        "intro": "Ztrength koçu tamamen bu telefonda çalışabilir. Yazdıklarınız cihazdan çıkmaz ve çevrimdışı çalışır.",
         "choicesLabel": "Bu telefonda çalışan yapay zekâyı kullan",
         "yes": {
           "title": "Evet, yapay zekâyı bu telefonda çalıştır",
@@ -196,7 +196,7 @@
     },
     "notices": {
       "title": "Üçüncü taraf bildirimleri",
-      "intro": "Musclog açık kaynaklı yazılım, açık veri ve açık modeller üzerine kuruludur. Geçerli olan lisanslar bunlardır.",
+      "intro": "Ztrength, Musclog'un değiştirilmiş bir sürümüdür (GPL-3.0 lisansı). Ztrength açık kaynaklı yazılım, açık veri ve açık modeller üzerine kuruludur. Geçerli olan lisanslar bunlardır.",
       "link": "Üçüncü taraf bildirimleri",
       "linkSubtitle": "Açık kaynak yazılım ve cihazdaki model",
       "openLink": "Tam metni aç",

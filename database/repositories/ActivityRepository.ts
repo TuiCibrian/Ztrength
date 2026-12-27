@@ -7,8 +7,8 @@ import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { FastedDayRepository } from '@/database/repositories/FastedDayRepository';
 import {
+  calendarDateFromRecordDay,
   dayKeyRange,
-  localDayStartFromUtcMs,
   utcDayKeyFromLocalDate,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
@@ -104,7 +104,7 @@ export class ActivityRepository {
     const latestFast = fastedKeys.size > 0 ? Math.max(...fastedKeys) : null;
     const foodCandidates = [
       food[0]?.date ?? null,
-      latestFast === null ? null : localDayStartFromUtcMs(latestFast),
+      latestFast === null ? null : calendarDateFromRecordDay(latestFast, '+00:00').getTime(),
     ].filter((value): value is number => value !== null);
 
     return {

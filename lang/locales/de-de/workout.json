@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Feedback konnte nicht abgerufen werden. Bitte versuche es erneut.",
       "healthPrompt": {
         "title": "Gesundheitsdaten verbinden?",
-        "message": "Jetzt, wo du ein Training beendet hast, kann Musclog Gesundheitsdaten wie Schritte, Gewicht und Trainings lesen und schreiben.",
+        "message": "Jetzt, wo du ein Training beendet hast, kann Ztrength Gesundheitsdaten wie Schritte, Gewicht und Trainings lesen und schreiben.",
         "confirm": "Verbinden",
         "later": "Vielleicht später"
       }

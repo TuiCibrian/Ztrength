@@ -139,8 +139,8 @@ describe('iOS privacy configuration', () => {
       pluginOptions('expo-image-picker')?.microphonePermission
     );
     expect(strings.NSSpeechRecognitionUsageDescription).toBe(speech?.speechRecognitionPermission);
-    expect(strings.NSMicrophoneUsageDescription).toMatch(/^Musclog /);
-    expect(strings.NSSpeechRecognitionUsageDescription).toMatch(/^Musclog /);
+    expect(strings.NSMicrophoneUsageDescription).toMatch(/^Ztrength /);
+    expect(strings.NSSpeechRecognitionUsageDescription).toMatch(/^Ztrength /);
   });
 
   it('keeps recordings silent: vision-camera asks for no microphone', () => {
@@ -149,10 +149,10 @@ describe('iOS privacy configuration', () => {
 
   it('words the local-network permission for the local AI model, never for the dev launcher', () => {
     // Release builds strip only a description that still says "Expo Dev Launcher", so a real
-    // Musclog string is what keeps the local AI model reachable on a home network.
+    // Ztrength string is what keeps the local AI model reachable on a home network.
     const text = expo.ios.infoPlist.NSLocalNetworkUsageDescription as string;
 
-    expect(text).toMatch(/^Musclog /);
+    expect(text).toMatch(/^Ztrength /);
     expect(text).not.toMatch(/Expo Dev Launcher/i);
     expect(plistStrings(read(INFO_PLIST)).NSLocalNetworkUsageDescription).toBe(text);
   });

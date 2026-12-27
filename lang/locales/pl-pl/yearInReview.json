@@ -1,6 +1,6 @@
 {
   "yearInReview": {
-    "title": "Twój rok w Musclog",
+    "title": "Twój rok w Ztrength",
     "empty": "Na ten rok nic jeszcze nie zapisano. Przegląd uzupełnia się, gdy trenujesz i śledzisz.",
     "back": "Wstecz",
     "next": "Dalej",
@@ -164,17 +164,17 @@
       "weight": "Zmiana wagi"
     },
     "homeCard": {
-      "title": "Twój {{year}} w Musclog",
+      "title": "Twój {{year}} w Ztrength",
       "body": "Zobacz, jak wyglądał Twój trening.",
       "open": "Otwórz swój rok",
       "dismiss": "Zamknij"
     },
     "settingsRow": {
-      "title": "Twój rok w Musclog",
+      "title": "Twój rok w Ztrength",
       "subtitle": "Spojrzenie wstecz na trening i śledzenie"
     },
     "notification": {
-      "title": "Twój {{year}} w Musclog jest gotowy",
+      "title": "Twój {{year}} w Ztrength jest gotowy",
       "body": "Zobacz, jak wyglądał Twój trening w tym roku."
     },
     "loadFailed": "Nie udało się wczytać Twojego roku.",

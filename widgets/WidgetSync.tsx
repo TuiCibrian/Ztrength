@@ -113,7 +113,9 @@ export function WidgetSync() {
           NutritionService.getDailyNutrients(date),
           NutritionGoalService.getGoalForDate(date),
         ]);
-        const resolved = goal ? ((await NutritionTargetService.resolve(goal, date)) ?? goal) : null;
+        const resolved = goal
+          ? ((await NutritionTargetService.resolveForDay(goal, date)) ?? goal)
+          : null;
 
         return {
           date,

@@ -33,7 +33,7 @@ describe('buildCycleWidgetSnapshot', () => {
   it('shows the day count by default', () => {
     expect(build({ lockScopes: [], elapsedDay: 14 })).toMatchObject({
       state: 'day',
-      title: 'Musclog',
+      title: 'Ztrength',
       value: '14',
       caption: 'widgets.cycle.day',
       url: CYCLE_WIDGET_URL,

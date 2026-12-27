@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { isPersonalBuild } from '@/utils/personalBuild';
+
 export const SUPPORTER_IOS_SELLING_IN_RELEASE = false;
 
 export function isSupporterStorePlatform(platform: string): boolean {
@@ -19,10 +21,14 @@ export function isSupporterSellingEnabledFor(input: {
 }
 
 export function isSupporterStoreAvailable(): boolean {
-  return isSupporterStorePlatform(Platform.OS);
+  return !isPersonalBuild() && isSupporterStorePlatform(Platform.OS);
 }
 
 export function isSupporterSellingEnabled(): boolean {
+  if (isPersonalBuild()) {
+    return false;
+  }
+
   return isSupporterSellingEnabledFor({
     platform: Platform.OS,
     hide: process.env.EXPO_PUBLIC_HIDE_SUPPORTER_UI,

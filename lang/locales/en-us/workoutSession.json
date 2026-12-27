@@ -30,7 +30,7 @@
     "missingDataDescription": "Could not load the current exercise. Check the overview or finish the session.",
     "viewOverview": "View overview",
     "trackingSaved": "Tracking saved ({{count}} samples)",
-    "sensorLostWhileRecording": "The sensor disconnected. Musclog kept what it recorded; this set won't get a movement chart.",
+    "sensorLostWhileRecording": "The sensor disconnected. Ztrength kept what it recorded; this set won't get a movement chart.",
     "adjustment": {
       "carryOver": "Weight follows your last set ({{to}} {{unit}}) instead of the planned {{from}} {{unit}}.",
       "targetRirWeight": "Weight changed from {{from}} to {{to}} {{unit}}. Your last set puts your estimated 1RM at {{oneRepMax}} {{unit}}, so this keeps {{rir}} reps in reserve.",
@@ -150,7 +150,7 @@
     "editGymHint": "Plates, bar and increments used for rounding",
     "editPlanHint": "Lasting changes to sets, reps and progression rules",
     "descriptions": {
-      "automatic": "Musclog suggests each session from how the last one went. You can always undo it.",
+      "automatic": "Ztrength suggests each session from how the last one went. You can always undo it.",
       "double_progression": "Work within a rep range. When every set hits the top, add weight and start again at the bottom.",
       "linear": "Same reps every time. Add weight after a session where you got them all; deload after repeated misses.",
       "top_set_backoff": "One heavy top set worked through a rep range, then lighter back-off sets at a share of it.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "From your logs, you burn about {{expenditure}} a day. These targets keep you on pace for your goal.",
     "reasonBaseline": "Estimated from your profile, not yet from your logs: about {{expenditure}} a day. Keep logging food and weight to personalize it.",
     "largeChangeTitle": "That’s a big change",
-    "largeChangeBody": "Changing calories by {{percent}}% in a single week is aggressive, and Musclog doesn’t recommend it. Big swings usually come from meals that weren’t logged or a few unusual weigh-ins, so check this week’s food log, or keep your current targets.",
+    "largeChangeBody": "Changing calories by {{percent}}% in a single week is aggressive, and Ztrength doesn’t recommend it. Big swings usually come from meals that weren’t logged or a few unusual weigh-ins, so check this week’s food log, or keep your current targets.",
     "reviewFoodLog": "Review food log",
     "welcome": {
       "title": "Welcome to your Weekly Review",

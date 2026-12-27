@@ -78,7 +78,7 @@
     "unarchiveSuccess": "Antrenman arşivden çıkarıldı",
     "unarchiveError": "Antrenman arşivden çıkarılamadı",
     "duplicateError": "Antrenman çoğaltılamadı",
-    "shareOpenLink": "Musclog'da aç:",
+    "shareOpenLink": "Ztrength'te aç:",
     "deleteError": "Antrenman silinemedi",
     "deleteSuccess": "Antrenman silindi",
     "searchPlaceholder": "Antrenmanlarda ara...",
@@ -158,13 +158,13 @@
     },
     "createWorkoutOptions": {
       "generateWithAi": "Yapay zekâyla oluştur",
-      "generateWithAiSubtitle": "Musclog, hedeflerine ve ekipmanına göre kişisel bir rutin oluştursun.",
+      "generateWithAiSubtitle": "Ztrength, hedeflerine ve ekipmanına göre kişisel bir rutin oluştursun.",
       "createFromEmptyTemplate": "Boş şablondan oluştur",
       "createFromEmptyTemplateSubtitle": "Rutinini egzersiz egzersiz, sıfırdan tasarla.",
       "browseTemplates": "Şablonlara göz at",
       "browseTemplatesSubtitle": "Uzmanların hazırladığı programları ve topluluğun favorilerini keşfet.",
       "externalAi": "ChatGPT ya da Claude ile oluştur",
-      "externalAiSubtitle": "Musclog dışında bir asistanla bir plan tasarla ya da mevcut rutinini aktar."
+      "externalAiSubtitle": "Ztrength dışında bir asistanla bir plan tasarla ya da mevcut rutinini aktar."
     },
     "browseTemplatesModal": {
       "title": "Şablonlara göz at",
@@ -225,11 +225,11 @@
     },
     "externalPlan": {
       "title": "ChatGPT ya da Claude ile oluştur",
-      "intro": "ChatGPT ya da Claude seninle yeni bir plan tasarlayabilir ya da zaten sahip olduğun bir rutini (notlar, bir tablo, bir fotoğraf, başka bir uygulama) Musclog için bir plana çevirebilir. İncelemeden hiçbir şey kaydedilmez.",
+      "intro": "ChatGPT ya da Claude seninle yeni bir plan tasarlayabilir ya da zaten sahip olduğun bir rutini (notlar, bir tablo, bir fotoğraf, başka bir uygulama) Ztrength için bir plana çevirebilir. İncelemeden hiçbir şey kaydedilmez.",
       "steps": {
         "one": "ChatGPT ya da Claude'u aç. Talimatlar senin için kopyalandı: mesaj kutusu boşsa yapıştır.",
-        "two": "İstediğini yaz ya da rutinini yapıştır ya da ekle. Sonunda \"Musclog'da aç\" bağlantısı ve plan JSON olarak gelir.",
-        "three": "Bu telefonda bağlantıya dokun. Musclog açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
+        "two": "İstediğini yaz ya da rutinini yapıştır ya da ekle. Sonunda \"Ztrength'te aç\" bağlantısı ve plan JSON olarak gelir.",
+        "three": "Bu telefonda bağlantıya dokun. Ztrength açılmazsa JSON'u (ya da bağlantıyı) yapıştır ya da dosyayı içe aktar."
       },
       "backSection": "2. adım: planı geri getir",
       "importFile": "Plan dosyası içe aktar",
@@ -240,10 +240,10 @@
         "placeholder": "JSON'u buraya yapıştır"
       },
       "errors": {
-        "newerVersion": "Bu plan Musclog'un daha yeni bir sürümü için yapıldı. Uygulamayı güncelle, sonra tekrar içe aktar.",
+        "newerVersion": "Bu plan Ztrength'in daha yeni bir sürümü için yapıldı. Uygulamayı güncelle, sonra tekrar içe aktar.",
         "notJson": "Bu bir plan dosyasına benzemiyor. Asistanın verdiği musclog-workout-plan.json dosyasını seç ya da JSON'unu yapıştır.",
         "tooLarge": "Bu dosya bir plan dosyası olamayacak kadar büyük.",
-        "wrongSchema": "Bu bir Musclog plan dosyası değil. Asistanın oluşturduğu dosyayı seçtiğinden emin ol.",
+        "wrongSchema": "Bu bir Ztrength plan dosyası değil. Asistanın oluşturduğu dosyayı seçtiğinden emin ol.",
         "invalidPlan": "Bu dosyada kullanılabilir bir plan yok. Asistandan yeniden yazmasını iste.",
         "noExercises": "Bu dosyadaki egzersizlerin hiçbiri okunamadı. Asistandan yeniden yazmasını iste."
       },
@@ -253,10 +253,10 @@
         "rotating": "Antrenmanlarından sırayla geçer, sabit gün yok",
         "setsReps": "{{sets}} × {{reps}}",
         "setsRepsRange": "{{sets}} × {{min}}–{{max}}",
-        "unmatched_one": "{{count}} egzersiz Musclog'da yok ve dışarıda bırakılacak: {{names}}",
-        "unmatched_few": "{{count}} egzersiz Musclog'da yok ve dışarıda bırakılacak: {{names}}",
-        "unmatched_many": "{{count}} egzersiz Musclog'da yok ve dışarıda bırakılacak: {{names}}",
-        "unmatched_other": "{{count}} egzersiz Musclog'da yok ve dışarıda bırakılacak: {{names}}",
+        "unmatched_one": "{{count}} egzersiz Ztrength'te yok ve dışarıda bırakılacak: {{names}}",
+        "unmatched_few": "{{count}} egzersiz Ztrength'te yok ve dışarıda bırakılacak: {{names}}",
+        "unmatched_many": "{{count}} egzersiz Ztrength'te yok ve dışarıda bırakılacak: {{names}}",
+        "unmatched_other": "{{count}} egzersiz Ztrength'te yok ve dışarıda bırakılacak: {{names}}",
         "skipped_one": "Dosyadaki {{count}} egzersiz okunamadı ve dışarıda bırakıldı",
         "skipped_few": "Dosyadaki {{count}} egzersiz okunamadı ve dışarıda bırakıldı",
         "skipped_many": "Dosyadaki {{count}} egzersiz okunamadı ve dışarıda bırakıldı",
@@ -270,7 +270,7 @@
         "title": "Asistan için dosyalar",
         "subtitle": "Web bağlantılarını açamıyorsa ikisini de sohbete ekle.",
         "exercises": "Egzersiz listesini paylaş",
-        "exercisesDescription": "Tüm Musclog egzersizleri ve bir planın her biri için kullandığı kod",
+        "exercisesDescription": "Tüm Ztrength egzersizleri ve bir planın her biri için kullandığı kod",
         "schema": "Plan biçimini paylaş",
         "schemaDescription": "Bir planın uyması gereken JSON şeması",
         "copySchema": "Plan biçimini kopyala",
@@ -310,7 +310,7 @@
     "shareSheet": {
       "title": "Paylaş",
       "message": "Mesaj olarak gönder",
-      "messageWithLink": "Egzersizler ve onları Musclog'da açan bir bağlantı",
+      "messageWithLink": "Egzersizler ve onları Ztrength'te açan bir bağlantı",
       "messageWithoutLink": "Egzersiz listesi, metin olarak",
       "copyJson": "JSON olarak kopyala",
       "copyJsonDescription": "Değiştirmek için ChatGPT ya da Claude'a yapıştır",

@@ -1,6 +1,6 @@
 import { formatAppHelp } from '@/utils/coachContext/formatAppHelp';
 
-const HEADING = 'How the Musclog app works (help text from the app):';
+const HEADING = 'How the Ztrength app works (help text from the app):';
 
 describe('formatAppHelp', () => {
   it('lists every snippet in the long form and only the first in the short form', () => {

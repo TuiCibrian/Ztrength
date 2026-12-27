@@ -12,6 +12,8 @@ sources:
   - components/NutritionGoalsBody.tsx
   - components/nutrition/CalorieTargetCard.tsx
   - components/nutritionGoalsMacroDraft.ts
+  - components/nutrition/TrainingDayCarbsCard.tsx
+  - utils/trainingDayCarbs.ts
   - components/modals/GoalsManagementModal.tsx
   - components/modals/CheckinDetailsModal.tsx
   - components/cards/CurrentGoalsCard.tsx
@@ -33,12 +35,15 @@ tests:
   - components/__tests__/NutritionGoalsBody.dom.test.tsx
   - components/modals/__tests__/NutritionGoalsTabContent.loadMore.dom.test.tsx
   - components/__tests__/nutritionGoalsMacroDraft.test.ts
+  - components/nutrition/__tests__/TrainingDayCarbsCard.dom.test.tsx
+  - database/services/__tests__/NutritionTargetService.trainingDays.test.ts
+  - utils/__tests__/trainingDayCarbs.test.ts
   - utils/__tests__/nutritionCalculator.test.ts
   - utils/__tests__/nutritionSafety.test.ts
   - utils/__tests__/dynamicNutritionTarget.test.ts
   - utils/__tests__/historicalNutritionParams.test.ts
 tables: [nutrition_goals, nutrition_checkins, user_metrics, fasted_days, nutrition_target_periods]
-settings: [disable_minimum_calories, intuitive_eating_mode, enable_fasted_day, use_bf_for_calculations]
+settings: [disable_minimum_calories, intuitive_eating_mode, enable_fasted_day, use_bf_for_calculations, training_carb_days]
 related: [weekly-review, food-diary, body-metrics, goals, comeback-mode, profile, progress-analytics]
 runtime: []
 ---
@@ -69,6 +74,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - `check-ins`: nutrition check-ins listed under "Nutrition check-ins" in Goals management ("Check-ins are created when you set up a nutrition goal").
 - `no-body-data`: without a profile, weight and height, "New goal" offers only manual entry and says why, and Daily mode says what is missing instead of a retry. A goal with no calories cannot be saved.
 - `safety`: warnings for a target below the minimum, a cut while underweight, or an underweight target goal.
+- `training-days`: weekdays you pick get more carbs and the other days a little less, with the same weekly total (`training_carb_days`, none picked by default).
 - `intuitive-tracking`: hides numbers on the summary card while you still log food.
 
 ## User navigation
@@ -91,7 +97,8 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 6. Minimum floor off. Settings → Advanced settings → "Disable minimum calorie floor" → confirm → targets may go below 1200 / 1500 kcal.
 7. Check-in. Goals management → Nutrition & body → a check-in row → "Edit check-in" changes its target weight or body fat. "Delete check-in" removes it.
 8. Intuitive tracking. Settings → Basic → "Intuitive tracking mode" on → the summary card shows "000" and hidden macros instead of numbers.
-9. Error. If a save fails, the form shows "Error saving goals" in a snackbar and keeps your input.
+9. More carbs on training days. Goals management → Nutrition & body → "More carbs on training days" under the current goal → tap the weekdays you train. The card shows the calories and carbs of a training day and a rest day; the diary target follows the day and a line under the summary card says which kind of day it is. Unpick every day to turn it off.
+10. Error. If a save fails, the form shows "Error saving goals" in a snackbar and keeps your input.
 
 ## Programmatic interaction
 
@@ -120,6 +127,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 ## Gotchas
 
 - Intended: fiber is a separate additive macro in goals; total calories are protein × 4 + carbs × 4 + fat × 9 + fiber × 2. Goal carbs are net carbs.
+- Intended: only day-facing readers (diary, Home, widget, coach, meal plans and meal prep) use `NutritionTargetService.resolveForDay`. The goal card, goal edits and the Weekly Review use the base target from `resolve`. A rest day never goes below the calorie minimum, and a changed choice also changes the targets shown on past days.
 - Intended: goal edits go through `NutritionGoalService.updateGoal`, which closes or replaces periods and updates the goal in one batch. Do not write the goal row and periods separately.
 - Intended: the empirical TDEE uses the 30 days ending today, or a past window with a visible note when recent data is too thin. It never spans a gap in food logs.
 - Intended: with fasting days enabled, a fasted day counts as 0 kcal in averages; an unflagged empty day is skipped.

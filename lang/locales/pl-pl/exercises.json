@@ -179,7 +179,7 @@
         "failed": "Nie udało się zapisać. Spróbuj ponownie.",
         "repCeilingLabel": "Górny limit powtórzeń (bez dodatkowego ciężaru)",
         "repCeilingOption": "{{reps}} powt.",
-        "repCeilingHint": "Musclog dodaje jedno powtórzenie na sesję, aż do tej liczby. Dalszy postęp to kamizelka lub pas z obciążeniem, trudniejszy wariant albo wolniejsze tempo."
+        "repCeilingHint": "Ztrength dodaje jedno powtórzenie na sesję, aż do tej liczby. Dalszy postęp to kamizelka lub pas z obciążeniem, trudniejszy wariant albo wolniejsze tempo."
       }
     },
     "manageExerciseData": {

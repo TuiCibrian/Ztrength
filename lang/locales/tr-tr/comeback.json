@@ -375,7 +375,7 @@
       },
       "loggedWorkouts": "{{target}} antrenmandan {{done}} tanesi kaydedildi",
       "loggedShortfall": "Planlanandan daha az etkinlik kaydedildi. Bu hafta bunu yansıtıyorsa mevcut aşama tekrarlanır. Kaçırılan seansları telafi etmek gerekmez.",
-      "externalMet": "Antrenman hedefimi Musclog dışında tuttum",
+      "externalMet": "Antrenman hedefimi Ztrength dışında tuttum",
       "externalConfirmed": "Katılım hedefi onaylandı ({{done}} antrenman kaydedildi)",
       "lighter": "Sonraki antrenmanları daha kolay yap",
       "reduceGoal_one": "Geri dönüş hedefini haftada {{count}} antrenmana değiştir",

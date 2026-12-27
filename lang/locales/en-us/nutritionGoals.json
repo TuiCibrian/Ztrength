@@ -141,12 +141,12 @@
     "dynamicInfo": "Daily targets are auto-calculated each day from your current stats and goal timeline. Your current calorie target is {{kcal}}.",
     "dynamicBadge": "Dynamic",
     "dynamicRequiredFields": "Target weight and target date are required for dynamic goals.",
-    "dynamicNeedsBodyData": "Musclog needs your weight and height to adjust targets daily.",
+    "dynamicNeedsBodyData": "Ztrength needs your weight and height to adjust targets daily.",
     "keepCurrentTargets": "Keep my current targets",
     "perGram": "{{energy}}/g",
     "safety": {
-      "belowMinimum": "This is below the minimum Musclog recommends for you. Ask a doctor or dietitian before eating this little.",
-      "underweightCut": "Your current weight is in the underweight range (BMI under 18.5). Musclog does not recommend losing weight. Talk to a doctor.",
+      "belowMinimum": "This is below the minimum Ztrength recommends for you. Ask a doctor or dietitian before eating this little.",
+      "underweightCut": "Your current weight is in the underweight range (BMI under 18.5). Ztrength does not recommend losing weight. Talk to a doctor.",
       "goalUnderweight": "This target weight is in the underweight range (BMI under 18.5). Choose a higher target or talk to a doctor."
     }
   }

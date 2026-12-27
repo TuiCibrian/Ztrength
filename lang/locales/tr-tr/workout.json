@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Geri bildirim alınamadı. Lütfen tekrar dene.",
       "healthPrompt": {
         "title": "Sağlık verilerini bağlayalım mı?",
-        "message": "Bir antrenmanı bitirdiğine göre Musclog adım, kilo ve antrenman gibi sağlık verilerini okuyup yazabilir.",
+        "message": "Bir antrenmanı bitirdiğine göre Ztrength adım, kilo ve antrenman gibi sağlık verilerini okuyup yazabilir.",
         "confirm": "Bağla",
         "later": "Belki sonra"
       }

@@ -145,9 +145,9 @@
     "insufficient": "Erfasse eine Periode, um eine Vorhersage zu sehen",
     "periodNotLogged": "Periode noch nicht erfasst",
     "lock": {
-      "prompt": "Musclog entsperren",
+      "prompt": "Ztrength entsperren",
       "unlock": "Entsperren",
-      "appTitle": "Musclog ist gesperrt",
+      "appTitle": "Ztrength ist gesperrt",
       "appDescription": "Authentifiziere dich, um fortzufahren."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Zyklus-Zusammenfassung",
       "range": "{{from}} – {{to}} (letzte {{months}} Monate)",
-      "disclaimer": "Selbst erfasste Daten aus der Musclog-App. Sie ist keine Diagnose und ersetzt keine ärztliche Beratung.",
+      "disclaimer": "Selbst erfasste Daten aus der Ztrength-App. Sie ist keine Diagnose und ersetzt keine ärztliche Beratung.",
       "sectionOverview": "Überblick",
       "sectionPeriods": "Perioden",
       "sectionBleeding": "Blutungstage nach Stärke",
@@ -451,7 +451,7 @@
       "exportJson": "Lesbares Zyklus-JSON exportieren",
       "exportContexts": "Verlauf Lebensphase als CSV exportieren",
       "importTitle": "Zyklusverlauf übernehmen",
-      "importHint": "Wähle eine Musclog-Zyklus-JSON-Sicherung oder eine von Musclog exportierte CSV mit Perioden, Tagesprotokollen oder Kontext. Daten im Format JJJJ-MM-TT. Dies führt Zyklusdaten und geteilte Stimmungen zusammen; deine übrigen App-Daten bleiben unverändert.",
+      "importHint": "Wähle eine Ztrength-Zyklus-JSON-Sicherung oder eine von Ztrength exportierte CSV mit Perioden, Tagesprotokollen oder Kontext. Daten im Format JJJJ-MM-TT. Dies führt Zyklusdaten und geteilte Stimmungen zusammen; deine übrigen App-Daten bleiben unverändert.",
       "importPassword": "Passwort für eine verschlüsselte Datei (sonst leer lassen)",
       "chooseFile": "Datei wählen und Vorschau anzeigen",
       "conflictHint": "Wähle für ein Datum, das bereits einen Eintrag hat, ob du deinen behalten oder den gesamten Eintrag durch den importierten ersetzen willst.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "Dies schreibt deine manuellen Einträge zu Blutung und Basaltemperatur im gewählten Zeitraum in den Gesundheitsspeicher deines Geräts. Andere Apps mit Berechtigung können sie lesen. Importierte Beobachtungen, Symptome, Stimmung, Medikamente, Sexualität und Notizen sind ausgeschlossen. Sehr starke Blutung wird als stark exportiert.",
       "healthDone": "Importierte Beobachtungen gespeichert.",
       "healthWritten": "{{count}} Gesundheitseinträge geschrieben.",
-      "healthError": "Der Zugriff auf Gesundheitsdaten ist fehlgeschlagen oder die Berechtigung wurde verweigert. Prüfe die Gesundheitsberechtigungen des Geräts und versuche es erneut. Ein fehlgeschlagener Export hat möglicherweise einige Einträge geschrieben; ein erneuter Versuch aktualisiert die eigenen Einträge von Musclog.",
+      "healthError": "Der Zugriff auf Gesundheitsdaten ist fehlgeschlagen oder die Berechtigung wurde verweigert. Prüfe die Gesundheitsberechtigungen des Geräts und versuche es erneut. Ein fehlgeschlagener Export hat möglicherweise einige Einträge geschrieben; ein erneuter Versuch aktualisiert die eigenen Einträge von Ztrength.",
       "importedValue": "Importiert aus {{source}}: {{value}}",
       "sharing": "Ausgewählte Einträge teilen",
       "sharingHint": "Wähle genau aus, was geteilt werden soll. Dies erstellt eine lesbare JSON-Datei für deinen gewählten Zeitraum. Die empfangende Person kann die Datei behalten oder weitergeben; es ist kein Live-Zugriff und kann nicht widerrufen werden. Standardmäßig ist nichts ausgewählt.",
@@ -644,7 +644,7 @@
         "title": "Zyklus-Sicherung",
         "body": "Erwäge, eine verschlüsselte Sicherung deiner Aufzeichnungen zu speichern."
       },
-      "renewReminders": "Öffne Musclog, damit diese Erinnerungen weiterhin kommen."
+      "renewReminders": "Öffne Ztrength, damit diese Erinnerungen weiterhin kommen."
     },
     "reminders": {
       "time": "Erinnerungszeit",
@@ -694,7 +694,7 @@
         "pattern24": "24 Tage + 4 frei",
         "continuous": "Jeden Tag",
         "packStart": "Erste Pille der aktuellen Packung",
-        "hint": "Tage ohne Pille bekommen keine Erinnerung. Das ist eine Erinnerung, keine medizinische Beratung: Befolge die Anweisungen deiner Pille, wenn du eine vergisst. Handys können Benachrichtigungen verzögern oder stummschalten, verlass dich deshalb nicht allein darauf. Bei Packungen mit Tagen ohne Pille öffne Musclog mindestens alle vier Wochen, damit die Erinnerungen weiterhin kommen.",
+        "hint": "Tage ohne Pille bekommen keine Erinnerung. Das ist eine Erinnerung, keine medizinische Beratung: Befolge die Anweisungen deiner Pille, wenn du eine vergisst. Handys können Benachrichtigungen verzögern oder stummschalten, verlass dich deshalb nicht allein darauf. Bei Packungen mit Tagen ohne Pille öffne Ztrength mindestens alle vier Wochen, damit die Erinnerungen weiterhin kommen.",
         "notPaused": "läuft während einer Pause weiter"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "Bei Krankheit, Trauer, Reisen oder einer Pause. Pillenerinnerungen laufen weiter."
       },
       "status": {
-        "web": "Erinnerungen werden von der Musclog-Telefon-App zugestellt. Hier vorgenommene Einstellungen gelten dort ebenfalls.",
-        "noPermission": "Benachrichtigungen sind für Musclog nicht erlaubt, daher kann keine Erinnerung ankommen.",
+        "web": "Erinnerungen werden von der Ztrength-Telefon-App zugestellt. Hier vorgenommene Einstellungen gelten dort ebenfalls.",
+        "noPermission": "Benachrichtigungen sind für Ztrength nicht erlaubt, daher kann keine Erinnerung ankommen.",
         "switchedOff": "Zyklusbenachrichtigungen sind ausgeschaltet, daher kommt keine Erinnerung an.",
         "pausedUntil": "Erinnerungen sind bis {{date}} pausiert.",
         "paused": "Erinnerungen sind pausiert, bis du sie fortsetzt.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "Ihr Datum stammt aus der üblichen Zykluslänge, die du eingegeben hast, weil es noch nicht genug erfassten Verlauf gibt. Es wird besser, je mehr Perioden du erfasst.",
         "routine": "Sie ertönt zu der Zeit, die du gewählt hast, unabhängig von deinen Zyklusdaten.",
         "pillBreak": "Sie überspringt die pillenfreien Tage deiner Packung.",
-        "late": "Ein längerer Zyklus hat viele mögliche Gründe. Musclog nimmt nie einen davon an.",
+        "late": "Ein längerer Zyklus hat viele mögliche Gründe. Ztrength nimmt nie einen davon an.",
         "change": "Erinnerungen ändern oder ausschalten",
         "estimateFromSteadyCycles": "Ihr Datum ist eine Schätzung aus deinen erfassten Zyklen ({{cycles}} verwendet), die alle etwa {{low}} Tage lang waren. Zyklen können dennoch schwanken, behandle es daher als ungefähr."
       }

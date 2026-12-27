@@ -48,7 +48,7 @@
       "import": {
         "button": "Importar desde archivos",
         "title": "Importar archivos del modelo",
-        "body": "¿Ya tienes el archivo del modelo? Descárgalo de Hugging Face en este u otro dispositivo y elígelo aquí. Musclog no descarga nada.",
+        "body": "¿Ya tienes el archivo del modelo? Descárgalo de Hugging Face en este u otro dispositivo y elígelo aquí. Ztrength no descarga nada.",
         "filesLabel": "Archivos que elegir",
         "sizeLine": "{{name}} ({{size}})",
         "optionalFile": "Opcional: necesario para leer fotos",
@@ -58,7 +58,7 @@
           "noModelFile": "Falta el archivo principal del modelo. Elige el archivo indicado arriba.",
           "unknownFile": "Uno de estos archivos no forma parte de este modelo. Elige solo los archivos indicados arriba.",
           "duplicate": "Se eligió dos veces el mismo archivo. Elige cada archivo una sola vez.",
-          "wrongSize": "Uno de estos archivos no tiene el tamaño que espera Musclog, así que no es la versión correcta. Descárgalo de nuevo desde la página de arriba.",
+          "wrongSize": "Uno de estos archivos no tiene el tamaño que espera Ztrength, así que no es la versión correcta. Descárgalo de nuevo desde la página de arriba.",
           "busy": "Hay otra descarga o importación en curso. Inténtalo cuando termine.",
           "noSpace": "No hay suficiente espacio libre para importar estos archivos.",
           "storage": "No se pudieron copiar los archivos. Revisa tu espacio libre e inténtalo de nuevo.",
@@ -111,7 +111,7 @@
     "onboarding": {
       "ask": {
         "heading": "IA en tu teléfono",
-        "intro": "El coach de Musclog puede funcionar por completo en este teléfono. Lo que escribes no sale del dispositivo y funciona sin conexión.",
+        "intro": "El coach de Ztrength puede funcionar por completo en este teléfono. Lo que escribes no sale del dispositivo y funciona sin conexión.",
         "choicesLabel": "Usar IA que funciona en este teléfono",
         "yes": {
           "title": "Sí, ejecutar IA en este teléfono",
@@ -124,7 +124,7 @@
         "no": {
           "title": "No, mostrarme otras opciones",
           "points": {
-            "other": "Musclog Iron, el nivel gratuito o tu propia clave",
+            "other": "Tu propia clave de IA",
             "later": "Puedes activar la IA local más tarde en Ajustes"
           }
         },
@@ -175,7 +175,7 @@
         "apple": "Apple Intelligence",
         "model": "Modelo descargado"
       },
-      "priorityNote": "Musclog Iron y el nivel gratuito tienen prioridad mientras estén activados. Desactívalos para usar la IA de este teléfono.",
+      "priorityNote": "El nivel gratuito tiene prioridad mientras esté activado. Desactívalo para usar la IA de este teléfono.",
       "privacyNote": "Tus datos se quedan en este teléfono y nunca se envían a un servidor."
     },
     "notReady": {
@@ -196,7 +196,7 @@
     },
     "notices": {
       "title": "Avisos de terceros",
-      "intro": "Musclog se basa en software de código abierto, datos abiertos y modelos abiertos. Estas son las licencias que se aplican.",
+      "intro": "Ztrength es una versión modificada de Musclog (licencia GPL-3.0). Ztrength se basa en software de código abierto, datos abiertos y modelos abiertos. Estas son las licencias que se aplican.",
       "link": "Avisos de terceros",
       "linkSubtitle": "Software de código abierto y el modelo del dispositivo",
       "openLink": "Abrir el texto completo",

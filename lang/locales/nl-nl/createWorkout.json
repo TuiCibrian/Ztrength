@@ -19,7 +19,7 @@
     "intelligence": "Intelligentie",
     "workoutInsight": {
       "title": "Workout-inzichten",
-      "description": "Kies hoe Musclog inzichten voorbereidt voor je volgende sessie. AI past zich aan op basis van herstelgegevens wanneer ingeschakeld.",
+      "description": "Kies hoe Ztrength inzichten voorbereidt voor je volgende sessie. AI past zich aan op basis van herstelgegevens wanneer ingeschakeld.",
       "none": "Geen",
       "algorithm": "Algoritme",
       "ai": "AI"

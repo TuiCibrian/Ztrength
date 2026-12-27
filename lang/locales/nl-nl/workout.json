@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Kon geen feedback ophalen. Probeer het opnieuw.",
       "healthPrompt": {
         "title": "Gezondheidsgegevens koppelen?",
-        "message": "Nu je een training hebt afgerond, kan Musclog gezondheidsgegevens zoals stappen, gewicht en trainingen lezen en schrijven.",
+        "message": "Nu je een training hebt afgerond, kan Ztrength gezondheidsgegevens zoals stappen, gewicht en trainingen lezen en schrijven.",
         "confirm": "Koppelen",
         "later": "Misschien later"
       }

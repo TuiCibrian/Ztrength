@@ -19,7 +19,7 @@
     "inWorkouts": {
       "title": "In workouts",
       "autoConnect": "Connect automatically",
-      "autoConnectHint": "Musclog connects to your sensor when you start a workout, if it's nearby.",
+      "autoConnectHint": "Ztrength connects to your sensor when you start a workout, if it's nearby.",
       "chartData": "Generate chart data",
       "chartDataHint": "Include signal and rep annotation data for chart display after each set"
     },
@@ -41,12 +41,12 @@
     },
     "access": {
       "nearbyDevicesTitle": "Allow Nearby devices",
-      "nearbyDevicesBody": "Musclog needs this to find and connect to your sensor. It isn't used to find your location.",
+      "nearbyDevicesBody": "Ztrength needs this to find and connect to your sensor. It isn't used to find your location.",
       "locationTitle": "Allow location access",
-      "locationBody": "On this Android version, finding Bluetooth devices needs location access. Musclog doesn't use or store your location.",
+      "locationBody": "On this Android version, finding Bluetooth devices needs location access. Ztrength doesn't use or store your location.",
       "iosTitle": "Allow Bluetooth",
-      "iosBody": "Musclog uses Bluetooth only to talk to your sensor. Data stays on this phone.",
-      "blockedTitle": "Bluetooth access is off for Musclog",
+      "iosBody": "Ztrength uses Bluetooth only to talk to your sensor. Data stays on this phone.",
+      "blockedTitle": "Bluetooth access is off for Ztrength",
       "blockedBody": "Turn it on in Settings to use your sensor.",
       "allow": "Allow",
       "openSettings": "Open settings"
@@ -91,7 +91,7 @@
       "failedBody": "Make sure the sensor is on and close by, then try again.",
       "otherAppHint": "It may be connected to another app or phone. Disconnect it there first.",
       "unsupportedTitle": "This doesn't look like a supported sensor",
-      "unsupportedBody": "Musclog works with WitMotion motion sensors.",
+      "unsupportedBody": "Ztrength works with WitMotion motion sensors.",
       "tryAgain": "Try again",
       "doneTitle": "Sensor added",
       "doneBody": "It connects by itself when you start a workout. Tap Record during a set to capture it.",
@@ -120,7 +120,7 @@
       "setUpAgainHint": "New phone, or the sensor never appears? Set it up again. Your name and history stay.",
       "forget": "Forget sensor",
       "forgetTitle": "Forget {{name}}?",
-      "forgetBody": "Musclog will stop connecting to it. Sets you already recorded stay. To use it again, add it again.",
+      "forgetBody": "Ztrength will stop connecting to it. Sets you already recorded stay. To use it again, add it again.",
       "forgetConfirm": "Forget",
       "missing": "This sensor is no longer saved."
     },

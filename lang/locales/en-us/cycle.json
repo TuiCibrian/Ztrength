@@ -145,9 +145,9 @@
     "insufficient": "Log a period to see a prediction",
     "periodNotLogged": "Period not logged yet",
     "lock": {
-      "prompt": "Unlock Musclog",
+      "prompt": "Unlock Ztrength",
       "unlock": "Unlock",
-      "appTitle": "Musclog is locked",
+      "appTitle": "Ztrength is locked",
       "appDescription": "Authenticate to continue."
     },
     "calendar": {
@@ -357,7 +357,7 @@
     "summary": {
       "title": "Cycle summary",
       "range": "{{from}} – {{to}} (last {{months}} months)",
-      "disclaimer": "Self-recorded data from the Musclog app. It is not a diagnosis and does not replace medical advice.",
+      "disclaimer": "Self-recorded data from the Ztrength app. It is not a diagnosis and does not replace medical advice.",
       "sectionOverview": "Overview",
       "sectionPeriods": "Periods",
       "sectionBleeding": "Bleeding days by level",
@@ -451,7 +451,7 @@
       "exportJson": "Export readable cycle JSON",
       "exportContexts": "Export context history CSV",
       "importTitle": "Bring your cycle history",
-      "importHint": "Choose a Musclog cycle JSON backup or a periods, daily logs or context CSV exported by Musclog. Dates use YYYY-MM-DD. This merges cycle records and shared moods; your other app data stays intact.",
+      "importHint": "Choose a Ztrength cycle JSON backup or a periods, daily logs or context CSV exported by Ztrength. Dates use YYYY-MM-DD. This merges cycle records and shared moods; your other app data stays intact.",
       "importPassword": "Password for an encrypted file (otherwise leave empty)",
       "chooseFile": "Choose file and preview",
       "conflictHint": "For a date that already has a record, choose whether to keep yours or replace the entire record with the imported entry.",
@@ -560,7 +560,7 @@
       "healthWriteHint": "This writes your manual bleeding and basal-temperature entries in the selected range to your device's health store. Other apps with permission may read them. Imported observations, symptoms, mood, medication, sex and notes are excluded. Very heavy flow is exported as heavy.",
       "healthDone": "Imported observations saved.",
       "healthWritten": "{{count}} health records written.",
-      "healthError": "Health access failed or permission was declined. Check device health permissions and try again. A failed export may have written some records; retrying updates Musclog's own records.",
+      "healthError": "Health access failed or permission was declined. Check device health permissions and try again. A failed export may have written some records; retrying updates Ztrength's own records.",
       "importedValue": "Imported from {{source}}: {{value}}",
       "sharing": "Share selected records",
       "sharingHint": "Choose exactly what to share. This creates a readable JSON file for your selected range. The recipient can keep or forward the file; this is not live access and cannot be revoked. Nothing is selected by default.",
@@ -644,7 +644,7 @@
         "title": "Cycle backup",
         "body": "Consider saving an encrypted backup of your records."
       },
-      "renewReminders": "Open Musclog to keep these reminders coming."
+      "renewReminders": "Open Ztrength to keep these reminders coming."
     },
     "reminders": {
       "time": "Reminder time",
@@ -694,7 +694,7 @@
         "pattern24": "24 days + 4 off",
         "continuous": "Every day",
         "packStart": "First pill of the current pack",
-        "hint": "Pill-free days get no reminder. This is a reminder, not medical advice: follow your pill's instructions if you miss one. Phones can delay or silence notifications, so do not rely on this as your only reminder. For packs with pill-free days, open Musclog at least every four weeks to keep the reminders coming.",
+        "hint": "Pill-free days get no reminder. This is a reminder, not medical advice: follow your pill's instructions if you miss one. Phones can delay or silence notifications, so do not rely on this as your only reminder. For packs with pill-free days, open Ztrength at least every four weeks to keep the reminders coming.",
         "notPaused": "keeps going during a pause"
       },
       "pause": {
@@ -706,8 +706,8 @@
         "hint": "For illness, grief, travel or a break. Pill reminders keep going."
       },
       "status": {
-        "web": "Reminders are delivered by the Musclog phone app. Settings made here apply there too.",
-        "noPermission": "Notifications are not allowed for Musclog, so no reminder can arrive.",
+        "web": "Reminders are delivered by the Ztrength phone app. Settings made here apply there too.",
+        "noPermission": "Notifications are not allowed for Ztrength, so no reminder can arrive.",
         "switchedOff": "Cycle notifications are switched off, so no reminder will arrive.",
         "pausedUntil": "Reminders are paused until {{date}}.",
         "paused": "Reminders are paused until you resume them.",
@@ -734,7 +734,7 @@
         "estimateFromSetup": "Its date comes from the usual cycle length you entered, because there isn't enough logged history yet. It gets better as you log periods.",
         "routine": "It goes off at the time you chose, whatever your cycle data says.",
         "pillBreak": "It skips the pill-free days of your pack.",
-        "late": "A longer cycle has many possible reasons. Musclog never assumes one.",
+        "late": "A longer cycle has many possible reasons. Ztrength never assumes one.",
         "change": "Change or turn off reminders",
         "estimateFromSteadyCycles": "Its date is an estimate from your logged cycles ({{cycles}} used), which have all been about {{low}} days long. Cycles can still vary, so treat it as approximate."
       }

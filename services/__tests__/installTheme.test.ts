@@ -13,7 +13,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 const RETRO = 'utm_source=musclog&utm_medium=experiment&utm_campaign=retro_theme&utm_content=retro';
 const ORGANIC = 'utm_source=google-play&utm_medium=organic';
-const NEW_INSTALL = { theme: 'kinetic-scope', themePlated: true, themeBackground: true };
+const NEW_INSTALL = { theme: 'kinetic-scope', themePlated: false, themeBackground: false };
 
 function launch({
   referrer = RETRO,
@@ -135,7 +135,7 @@ describe('install theme', () => {
     expect(service.getInstallLook()).toEqual({});
   });
 
-  it('starts a new install on Scope with plates and background', async () => {
+  it('starts a new install on flat Scope without a background', async () => {
     const { service, setInitialAppearance } = launch({ referrer: ORGANIC });
     await service.resolveInstallTheme();
     await service.persistInstallTheme({ freshInstall: true });
@@ -143,8 +143,8 @@ describe('install theme', () => {
     expect(setInitialAppearance).toHaveBeenCalledTimes(1);
     expect(setInitialAppearance).toHaveBeenCalledWith({
       preference: 'kinetic-scope',
-      plated: true,
-      background: true,
+      plated: false,
+      background: false,
     });
   });
 

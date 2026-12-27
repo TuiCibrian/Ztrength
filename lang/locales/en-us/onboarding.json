@@ -111,7 +111,7 @@
     "healthConnect": {
       "connectYour": "Connect Your",
       "health": "Health",
-      "description": "Sync your fitness data to Musclog for advanced progress tracking and personalized health insights.",
+      "description": "Sync your fitness data to Ztrength for advanced progress tracking and personalized health insights.",
       "categories": {
         "nutrition": "Nutrition",
         "weight": "Weight",
@@ -137,13 +137,13 @@
         "distance": "Distance"
       },
       "maybeLater": "Maybe later",
-      "privacyStatement": "Musclog values your privacy. Your data is encrypted and used only for your personal analytics.",
+      "privacyStatement": "Ztrength values your privacy. Your data is encrypted and used only for your personal analytics.",
       "initializing": "Initializing Health Connect...",
       "syncing": "Syncing health data...",
       "processing": "Processing...",
       "continue": "Continue",
       "primingIos": "Apple Health will ask which data to share. When it asks how far back, choose your full history so older trends are not empty.",
-      "primingAndroid": "Health Connect will ask which data to share. Musclog uses it for weight, food, steps and workouts, and you can change it any time.",
+      "primingAndroid": "Health Connect will ask which data to share. Ztrength uses it for weight, food, steps and workouts, and you can change it any time.",
       "installHealthConnect": "Install Health Connect",
       "openHealthConnectSettings": "Open Health Connect settings",
       "promptLocked": "Android stopped showing the permission screen after it was dismissed twice. Open Health Connect settings to allow access."
@@ -151,14 +151,14 @@
     "landing": {
       "getStarted": "Get started",
       "termsAndPrivacy": "By continuing, you confirm that you are 16 or older and agree to our Terms. Our Privacy Policy explains how your data is handled.",
-      "appName": "Musclog",
+      "appName": "Ztrength",
       "tagline": "Free to use, 100% yours",
-      "description": "Track your workouts and nutrition. No account needed. Every feature is free except the optional Musclog Iron allowance.",
+      "description": "Track your workouts and nutrition. No account needed. Every feature is free.",
       "storedLocally": "Your logs are stored on your device",
       "crashReports": "Anonymous crash reports are on. Turn them off in {{settings}} → {{section}}.",
       "viewTerms": "View terms",
       "preparingApp": "Preparing the app for you...",
-      "setupFailed": "Setup didn't finish. Reload Musclog and try again.",
+      "setupFailed": "Setup didn't finish. Reload Ztrength and try again.",
       "migratingPreamble": "Upgrading from the previous Musclog. We're bringing your data over.",
       "migratingData": "Migrating your data...",
       "migratingStep": "Migrating {{step}}...",
@@ -193,7 +193,7 @@
       "focusNutrition": "Nutrition",
       "focusNutritionSubtitle": "Calories, macros, food diary & barcode scan",
       "focusBoth": "Workouts & nutrition",
-      "focusBothSubtitle": "The full Musclog experience",
+      "focusBothSubtitle": "The full Ztrength experience",
       "focusNote": "You can change this anytime in Settings. Your history stays saved.",
       "skipSetup": "Skip setup for now"
     },
@@ -284,7 +284,7 @@
     },
     "musclogApi": {
       "heading": "Track faster with AI?",
-      "intro": "Musclog works fully without AI. With it, you can log a meal by describing it, chat with a coach and get a workout plan written for you.",
+      "intro": "Ztrength works fully without AI. With it, you can log a meal by describing it, chat with a coach and get a workout plan written for you.",
       "choicesLabel": "AI options",
       "options": {
         "premium": {
@@ -310,7 +310,7 @@
           "title": "No AI for now",
           "points": {
             "works": "Logging, plans and charts all work the same",
-            "later": "Turn AI on any time in Settings, with Musclog Iron or your own Gemini, OpenAI or Claude key"
+            "later": "Turn AI on any time in Settings, with your own Gemini, OpenAI or Claude key"
           }
         }
       },
@@ -419,11 +419,11 @@
     "setupNudge": {
       "food": {
         "title": "Want daily targets?",
-        "message": "Your food is logged. Add your weight, height and goal, and Musclog works out your daily calories and macros."
+        "message": "Your food is logged. Add your weight, height and goal, and Ztrength works out your daily calories and macros."
       },
       "workout": {
         "title": "Want weights that fit you?",
-        "message": "Your workout is saved. Add your weight and height so Musclog can suggest starting weights and estimate the calories you burn."
+        "message": "Your workout is saved. Add your weight and height so Ztrength can suggest starting weights and estimate the calories you burn."
       },
       "notNow": "Not now"
     },

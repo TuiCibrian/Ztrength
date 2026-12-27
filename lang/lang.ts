@@ -17,6 +17,7 @@ import * as Localization from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { pickDeviceLanguage } from '@/utils/deviceLanguage';
 import { lazyRecord } from '@/utils/lazyRecord';
 
 // untranslated
@@ -1284,8 +1285,6 @@ export const LOCALE_MAP = {
 
 export const AVAILABLE_LANGUAGES = Object.keys(resources) as LanguageKeys[];
 
-const systemLocales = Localization.getLocales();
-
 void i18n.use(initReactI18next).init({
   // compatibilityJSON: 'v3',
   debug: __DEV__,
@@ -1293,9 +1292,7 @@ void i18n.use(initReactI18next).init({
   interpolation: {
     escapeValue: false,
   },
-  lng:
-    systemLocales.find((locale) => AVAILABLE_LANGUAGES.includes(locale.languageTag as LanguageKeys))
-      ?.languageTag || DEFAULT_LANG,
+  lng: pickDeviceLanguage(Localization.getLocales(), AVAILABLE_LANGUAGES, DEFAULT_LANG),
   resources,
 });
 

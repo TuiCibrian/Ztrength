@@ -26,6 +26,7 @@ export function useDailyNutritionSummary({
     date,
     enableReactivity,
     visible,
+    forTrainingDay: true,
   });
 
   const {

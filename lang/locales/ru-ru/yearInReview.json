@@ -1,6 +1,6 @@
 {
   "yearInReview": {
-    "title": "Ваш год в Musclog",
+    "title": "Ваш год в Ztrength",
     "empty": "За этот год пока ничего не записано. Обзор заполнится по мере тренировок и записей.",
     "back": "Назад",
     "next": "Далее",
@@ -164,17 +164,17 @@
       "weight": "Изменение веса"
     },
     "homeCard": {
-      "title": "Ваш {{year}} в Musclog",
+      "title": "Ваш {{year}} в Ztrength",
       "body": "Посмотрите, как прошли ваши тренировки.",
       "open": "Открыть год",
       "dismiss": "Скрыть"
     },
     "settingsRow": {
-      "title": "Ваш год в Musclog",
+      "title": "Ваш год в Ztrength",
       "subtitle": "Обзор тренировок и записей"
     },
     "notification": {
-      "title": "Ваш {{year}} в Musclog готов",
+      "title": "Ваш {{year}} в Ztrength готов",
       "body": "Посмотрите, как прошли ваши тренировки в этом году."
     },
     "loadFailed": "Не удалось загрузить ваш год.",

@@ -117,7 +117,7 @@ describe('parseFoodLogText', () => {
     expect(result).toMatchObject({ ok: true, skippedFoods: 6, log: { foods: [chicken] } });
   });
 
-  it('keeps a food that names a foundation id and leaves the macros to Musclog', () => {
+  it('keeps a food that names a foundation id and leaves the macros to Ztrength', () => {
     const result = parse(
       document({ foods: [{ name: 'Banana', grams: 118, foodId: 'food-123' }, rice] })
     );
@@ -202,10 +202,10 @@ describe('parseFoodLogText with an open link', () => {
 
   it.each([
     ['a bare link', link],
-    ['a markdown link', `[Open in Musclog](${link})`],
+    ['a markdown link', `[Open in Ztrength](${link})`],
     [
       'a whole message with the link and the block',
-      `Logged.\n[Open in Musclog](${link})\n\n\`\`\`json\n${json}\n\`\`\``,
+      `Logged.\n[Open in Ztrength](${link})\n\n\`\`\`json\n${json}\n\`\`\``,
     ],
   ])('reads %s', (_name, text) => {
     expect(parseFoodLogText(text)).toMatchObject({ ok: true, skippedFoods: 0 });
@@ -213,7 +213,7 @@ describe('parseFoodLogText with an open link', () => {
 
   it('falls back to the JSON block when the link is damaged', () => {
     const damaged = `${OPEN_LINK_BASE_URL}#food=%7B%22broken`;
-    const text = `[Open in Musclog](${damaged})\n\n\`\`\`json\n${json}\n\`\`\``;
+    const text = `[Open in Ztrength](${damaged})\n\n\`\`\`json\n${json}\n\`\`\``;
 
     expect(parseFoodLogText(text)).toMatchObject({ ok: true });
   });
@@ -256,7 +256,7 @@ describe('buildFoodLogInstructions', () => {
 
   it('asks for the open link, its encoding rule and the JSON fallback', () => {
     expect(FOOD_LOG_INSTRUCTIONS_REVISION).toBe(2);
-    expect(instructions).toContain(`[Open in Musclog](${OPEN_LINK_BASE_URL}#food=<encoded JSON>)`);
+    expect(instructions).toContain(`[Open in Ztrength](${OPEN_LINK_BASE_URL}#food=<encoded JSON>)`);
     expect(instructions).toContain('A-Z a-z 0-9 - _ . ~');
     expect(instructions).toContain("urllib.parse.quote(minified, safe='')");
     expect(instructions).toContain(String(OPEN_LINK_SUGGESTED_MAX_CHARS));
@@ -295,7 +295,7 @@ describe('buildFoodLogInstructions', () => {
   });
 
   it('offers no foundation foods, and no foodId, unless it was given a list', () => {
-    expect(instructions).not.toContain('Foods Musclog already knows');
+    expect(instructions).not.toContain('Foods Ztrength already knows');
     expect(instructions).not.toContain('foodId');
     expect(buildFoodLogJsonSchema({ withFoodIds: false })).not.toHaveProperty(
       'properties.foods.items.properties.foodId'
@@ -311,7 +311,7 @@ describe('buildFoodLogInstructions', () => {
       ],
     });
 
-    expect(withFoods).toContain('Foods Musclog already knows');
+    expect(withFoods).toContain('Foods Ztrength already knows');
     expect(withFoods).toContain(
       '[{"id":"food-1","name":"Banana, raw"},{"id":"food-2","name":"Egg, whole"}]'
     );

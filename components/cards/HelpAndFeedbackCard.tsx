@@ -12,6 +12,7 @@ import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useTheme } from '@/hooks/useTheme';
 import { getAppBuildInfo } from '@/utils/appBuildInfo';
 import { buildIssueUrl, buildSupportMailto, type FeedbackEnvironment } from '@/utils/feedbackLinks';
+import { isPersonalBuild } from '@/utils/personalBuild';
 import {
   isSupporterSellingEnabled,
   isSupporterStoreAvailable,
@@ -85,7 +86,7 @@ export function HelpAndFeedbackCard() {
           ),
         ]
       : []),
-    ...(Platform.OS === 'ios'
+    ...(Platform.OS === 'ios' || isPersonalBuild()
       ? []
       : [
           item(

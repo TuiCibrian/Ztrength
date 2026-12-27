@@ -45,7 +45,7 @@
       "failedToGetFeedback": "Não foi possível obter feedback. Por favor, tente novamente.",
       "healthPrompt": {
         "title": "Conectar seus dados de saúde?",
-        "message": "Agora que você terminou um treino, o Musclog pode ler e gravar dados de saúde como passos, peso e treinos.",
+        "message": "Agora que você terminou um treino, o Ztrength pode ler e gravar dados de saúde como passos, peso e treinos.",
         "confirm": "Conectar",
         "later": "Talvez depois"
       }

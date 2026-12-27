@@ -1,7 +1,7 @@
 {
   "aiOnboarding": {
     "chat": {
-      "greeting": "Cześć! Zadam kilka krótkich pytań, żeby skonfigurować dla ciebie Musclog. Możesz pominąć każde nieobowiązkowe pytanie, a każdą odpowiedź zobaczysz przed zapisem. Napisz cześć albo po prostu opowiedz mi trochę o sobie.",
+      "greeting": "Cześć! Zadam kilka krótkich pytań, żeby skonfigurować dla ciebie Ztrength. Możesz pominąć każde nieobowiązkowe pytanie, a każdą odpowiedź zobaczysz przed zapisem. Napisz cześć albo po prostu opowiedz mi trochę o sobie.",
       "notSent": "Nie wysłano",
       "placeholder": "Napisz odpowiedź",
       "review": "Przejrzyj moje odpowiedzi",
@@ -17,13 +17,13 @@
     "external": {
       "backSection": "Krok 2: wróć z konfiguracją",
       "errors": {
-        "newerVersion": "Ta konfiguracja powstała dla nowszej wersji Musclog. Zaktualizuj aplikację, a potem zaimportuj ją ponownie.",
+        "newerVersion": "Ta konfiguracja powstała dla nowszej wersji Ztrength. Zaktualizuj aplikację, a potem zaimportuj ją ponownie.",
         "notJson": "To nie wygląda jak plik konfiguracji. Wybierz plik musclog-onboarding.json, który dał ci asystent, albo wklej jego JSON.",
         "tooLarge": "Ten plik jest za duży, żeby być plikiem konfiguracji.",
-        "wrongSchema": "To nie jest plik konfiguracji Musclog. Sprawdź, czy wybrałeś plik utworzony przez asystenta."
+        "wrongSchema": "To nie jest plik konfiguracji Ztrength. Sprawdź, czy wybrałeś plik utworzony przez asystenta."
       },
       "importFile": "Zaimportuj plik konfiguracji",
-      "intro": "ChatGPT lub Claude mogą zadać pytania za ciebie, a potem dać plik do przyniesienia z powrotem. Na chwilę opuszczasz Musclog; nic nie zostanie zastosowane, dopóki tego tutaj nie przejrzysz.",
+      "intro": "ChatGPT lub Claude mogą zadać pytania za ciebie, a potem dać plik do przyniesienia z powrotem. Na chwilę opuszczasz Ztrength; nic nie zostanie zastosowane, dopóki tego tutaj nie przejrzysz.",
       "noFile": "Nie masz pliku? Wklej zamiast tego JSON albo wróć do formularzy konfiguracji.",
       "paste": {
         "fromClipboard": "Wklej ze schowka",
@@ -34,7 +34,7 @@
       },
       "steps": {
         "one": "Otwórz ChatGPT lub Claude. Instrukcje są dla ciebie skopiowane: wklej je do czatu.",
-        "three": "Wróć do Musclog i zaimportuj ten plik albo wklej jego tekst.",
+        "three": "Wróć do Ztrength i zaimportuj ten plik albo wklej jego tekst.",
         "two": "Odpowiedz na jego pytania. Na końcu dostaniesz plik o nazwie musclog-onboarding.json."
       },
       "title": "Użyj ChatGPT lub Claude"
@@ -57,7 +57,7 @@
       "weightGoal": "Cel wagowy"
     },
     "hub": {
-      "chatSubtitle": "Odpowiedz na kilka pytań w czacie w Musclog.",
+      "chatSubtitle": "Odpowiedz na kilka pytań w czacie w Ztrength.",
       "chatTitle": "Porozmawiaj tutaj z AI",
       "externalSubtitle": "Porozmawiaj tam, a potem przynieś konfigurację jako plik.",
       "externalTitle": "Użyj ChatGPT lub Claude",
@@ -75,13 +75,13 @@
     "provider": {
       "checkKey": "Sprawdź klucz i kontynuuj",
       "gatewayHint": "Bez konta i klucza. Dzienny limit jest wspólny dla wszystkich użytkowników.",
-      "intro": "Wybierz AI, które zada ci pytania. Twój własny klucz będzie dalej działał w Musclog.",
+      "intro": "Wybierz AI, które zada ci pytania. Twój własny klucz będzie dalej działał w Ztrength.",
       "keyLabel": "Klucz API",
       "keyNetwork": "Nie udało się połączyć z {{provider}}, żeby sprawdzić klucz. Sprawdź połączenie i spróbuj ponownie.",
       "keyPlaceholder": "Wklej swój klucz",
       "keyRejected": "{{provider}} nie zaakceptował tego klucza. Sprawdź, czy skopiowałeś go w całości.",
       "keySaved": "Klucz jest zapisany. Stuknij, aby go użyć albo zastąpić.",
-      "keyStorage": "Klucz jest przechowywany zaszyfrowany na tym urządzeniu i używany do funkcji AI Musclog. Musclog domyślnie używa modelu {{model}}; możesz to zmienić albo usunąć klucz w Ustawieniach, w sekcji AI.",
+      "keyStorage": "Klucz jest przechowywany zaszyfrowany na tym urządzeniu i używany do funkcji AI Ztrength. Ztrength domyślnie używa modelu {{model}}; możesz to zmienić albo usunąć klucz w Ustawieniach, w sekcji AI.",
       "keyTitle": "Twój klucz {{provider}}",
       "names": {
         "claude": "Claude",
@@ -149,7 +149,7 @@
         "title": "Klucz został odrzucony"
       },
       "malformed": {
-        "description": "Ten model nie daje odpowiedzi, których Musclog może użyć. Wybierz inne AI albo inny sposób.",
+        "description": "Ten model nie daje odpowiedzi, których Ztrength może użyć. Wybierz inne AI albo inny sposób.",
         "title": "Nie udało się odczytać odpowiedzi tego AI"
       },
       "offline": {
@@ -197,7 +197,7 @@
         "invalid": "Ta wartość jest nieprawidłowa.",
         "outOfRange": "Ta wartość jest poza dozwolonym zakresem."
       },
-      "ignored": "Zignorowano, bo Musclog ich nie używa: {{keys}}",
+      "ignored": "Zignorowano, bo Ztrength ich nie używa: {{keys}}",
       "intro": "Sprawdź swoje odpowiedzi. Stuknij jedną, aby ją zmienić. Nic nie jest zapisywane, dopóki nie kontynuujesz.",
       "missing": "Nadal potrzebne: {{fields}}",
       "needed": "Wymagane",

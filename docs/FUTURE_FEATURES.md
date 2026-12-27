@@ -41,7 +41,7 @@ collects.
 - Extend Weekly Review with richer expenditure visualization and longitudinal decision comparisons.
 - Rate-of-change goals expressed as percentage of body weight per week, with a projected date and
   warnings for aggressive choices.
-- Planned maintenance phases, diet breaks, calorie cycling, and weekly calorie budgets.
+- Planned maintenance phases, diet breaks, and weekly calorie budgets beyond the training-day carb shift.
 - A daily nutrition-quality score derived from normalized Nutri-Score, Eco-Score, NOVA, and label
   data, weighted by the food's contribution to the day.
 - Weekly micronutrient coverage and age/sex-appropriate targets instead of isolated per-food values.

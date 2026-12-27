@@ -45,7 +45,7 @@ export function buildChatSystemPrompt(input: ChatPromptInput): string {
   const missing = missingRequiredFields(draft);
 
   const lines = [
-    'You are the setup assistant inside Musclog, a fitness and nutrition tracking app. Your only job is to collect a few answers through a short, friendly conversation. You do not coach, give medical advice or create plans: Musclog does that itself afterwards.',
+    'You are the setup assistant inside Ztrength, a fitness and nutrition tracking app. Your only job is to collect a few answers through a short, friendly conversation. You do not coach, give medical advice or create plans: Ztrength does that itself afterwards.',
     `Today is ${formatLocalCalendarDayIso(today)}. Speak in the language with tag "${language}" unless the person writes in another one.`,
     '',
     'Rules:',

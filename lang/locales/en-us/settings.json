@@ -72,8 +72,8 @@
         "lastSynced": "Last synced {{time}}",
         "neverSynced": "Not synced yet",
         "staleHint": "The last sync was over a day ago. Tap Sync now to catch up.",
-        "batteryTip": "If syncing stops while the app is closed, set battery usage to Unrestricted for Musclog and Health Connect in your phone's settings.",
-        "scopesHint": "Import brings data into Musclog; export sends what you log in Musclog to {{app}}. If a scale or watch app already writes a type to {{app}}, leave its export off here so it isn't recorded twice.",
+        "batteryTip": "If syncing stops while the app is closed, set battery usage to Unrestricted for Ztrength and Health Connect in your phone's settings.",
+        "scopesHint": "Import brings data into Ztrength; export sends what you log in Ztrength to {{app}}. If a scale or watch app already writes a type to {{app}}, leave its export off here so it isn't recorded twice.",
         "readBodyMetrics": "Import body measurements",
         "readBodyMetricsSubtitle": "Weight, height, body fat and lean mass",
         "writeBodyMetrics": "Export body measurements",
@@ -85,22 +85,22 @@
         "writeWorkouts": "Export workouts",
         "writeWorkoutsSubtitle": "Walks and runs you log. Each cardio log also has its own switch, and any workout can be saved from its menu.",
         "manageAccess": "Manage access",
-        "manageAccessSubtitleIos": "How to change what Musclog can read in Apple Health",
-        "manageAccessSubtitleAndroid": "Open Health Connect to change what Musclog can use",
+        "manageAccessSubtitleIos": "How to change what Ztrength can read in Apple Health",
+        "manageAccessSubtitleAndroid": "Open Health Connect to change what Ztrength can use",
         "doubleCounting": "Fix double counting",
         "doubleCountingSubtitle": "Steps or calories from two sources can add up twice",
-        "pauseVsRevokeIos": "Turning sync off only pauses Musclog. {{app}} still lists Musclog as allowed until you turn its categories off there, and anything already written stays in {{app}} until you delete it (Health app > Profile > Privacy > Apps > Musclog > Delete All Data from Musclog).",
-        "pauseVsRevokeAndroid": "Turning sync off only pauses Musclog. Musclog stays allowed in {{app}} until you remove its access there, and anything already written stays until you delete it (choose \"Also delete Musclog data\" when removing access).",
-        "missingAccess": "Some data types are not shared with Musclog. Open Manage access to change that.",
+        "pauseVsRevokeIos": "Turning sync off only pauses Ztrength. {{app}} still lists Ztrength as allowed until you turn its categories off there, and anything already written stays in {{app}} until you delete it (Health app > Profile > Privacy > Apps > Ztrength > Delete All Data from Ztrength).",
+        "pauseVsRevokeAndroid": "Turning sync off only pauses Ztrength. Ztrength stays allowed in {{app}} until you remove its access there, and anything already written stays until you delete it (choose \"Also delete Ztrength data\" when removing access).",
+        "missingAccess": "Some data types are not shared with Ztrength. Open Manage access to change that.",
         "promptLocked": "Android stopped showing the permission screen after it was dismissed twice. Open Manage access to allow access in Health Connect.",
         "installHealthConnect": "Install Health Connect",
         "installBody": "Health Connect is not installed or needs an update on this phone.",
-        "iosEmptyHint": "Apple Health does not tell Musclog which data you allowed, so an empty result can mean nothing was recorded or access is off. To check, open Settings > Privacy & Security > Health > Musclog, or the Health app > Profile > Privacy > Apps > Musclog.",
-        "limitedHistory": "Apple Health is sharing only part of your history with Musclog (from {{date}}), so older charts will look empty. To share more, open the Health app > Profile > Privacy > Apps > Musclog.",
+        "iosEmptyHint": "Apple Health does not tell Ztrength which data you allowed, so an empty result can mean nothing was recorded or access is off. To check, open Settings > Privacy & Security > Health > Ztrength, or the Health app > Profile > Privacy > Apps > Ztrength.",
+        "limitedHistory": "Apple Health is sharing only part of your history with Ztrength (from {{date}}), so older charts will look empty. To share more, open the Health app > Profile > Privacy > Apps > Ztrength.",
         "help": {
           "manage": {
             "title": "Change access in Apple Health",
-            "bodyIos": "Apple does not let apps open the Health permission screen, so go there yourself.\n\nOpen the Health app, tap your profile picture, then Privacy > Apps > Musclog. Or open Settings > Privacy & Security > Health > Musclog.\n\nTurn data types on or off there, or choose Turn Off All to remove access. To delete what Musclog wrote, use Delete All Data from Musclog on the same screen."
+            "bodyIos": "Apple does not let apps open the Health permission screen, so go there yourself.\n\nOpen the Health app, tap your profile picture, then Privacy > Apps > Ztrength. Or open Settings > Privacy & Security > Health > Ztrength.\n\nTurn data types on or off there, or choose Turn Off All to remove access. To delete what Ztrength wrote, use Delete All Data from Ztrength on the same screen."
           },
           "doubleCounting": {
             "title": "Fix double counting",
@@ -198,7 +198,7 @@
       "importSuccessMessage": "Data imported successfully",
       "privacyDiagnostics": "Privacy & diagnostics",
       "anonymousBugReport": "Anonymous bug report",
-      "anonymousBugReportSubtitle": "Help improve Musclog by sending crash logs",
+      "anonymousBugReportSubtitle": "Help improve Ztrength by sending crash logs",
       "reminders": "Reminders",
       "dailyMoodPrompt": "Daily mood prompt",
       "dailyMoodPromptSubtitle": "Show a mood selector on the home screen if not yet recorded for today",
@@ -235,8 +235,8 @@
       "enableFastedDay": "Fasting days",
       "enableFastedDaySubtitle": "Let you mark days you ate nothing as fasting days. A fasting day counts as a real 0-calorie day in your TDEE, averages and streaks, while empty days you didn't flag are skipped so a forgotten log doesn't lower your stats.",
       "disableMinimumCaloriesConfirmTitle": "Disable minimum calorie floor?",
-      "disableMinimumCaloriesConfirmMessage": "This removes Musclog's default minimum calorie safeguards and allows targets to go as low as 0 kcal.",
-      "disableMinimumCaloriesWarning": "Going below minimum calorie requirements is not recommended and may be unsafe. By enabling this, you confirm that you are acting on your own responsibility, that Musclog does not recommend going below those minimums, and that you understand the risks before proceeding.",
+      "disableMinimumCaloriesConfirmMessage": "This removes Ztrength's default minimum calorie safeguards and allows targets to go as low as 0 kcal.",
+      "disableMinimumCaloriesWarning": "Going below minimum calorie requirements is not recommended and may be unsafe. By enabling this, you confirm that you are acting on your own responsibility, that Ztrength does not recommend going below those minimums, and that you understand the risks before proceeding.",
       "disableMinimumCaloriesConfirmButton": "I understand",
       "charts": "Charts",
       "chartTooltipLeft": "Tooltip on left",
@@ -283,7 +283,7 @@
       "opticalTransferSubtitle": "Move your data to another phone with light",
       "storage": {
         "title": "Storage",
-        "total": "Used by Musclog",
+        "total": "Used by Ztrength",
         "units": {
           "b": "B",
           "kb": "KB",
@@ -333,8 +333,8 @@
         "unavailable": "Couldn't read storage right now.",
         "retry": "Try again"
       },
-      "storageSubtitle": "See what Musclog keeps on this device and free up space",
-      "backupReminder": "Your data exists only on this device. If you lose the device or uninstall Musclog, it is gone. Export a backup now and then."
+      "storageSubtitle": "See what Ztrength keeps on this device and free up space",
+      "backupReminder": "Your data exists only on this device. If you lose the device or uninstall Ztrength, it is gone. Export a backup now and then."
     },
     "chatMessages": {
       "title": "Chat messages",
@@ -377,7 +377,7 @@
       "selectGeminiModelSubtitle": "Select the model to be used by all AI features",
       "selectOpenAiModel": "Select OpenAI model",
       "selectOpenAiModelSubtitle": "Select the model to be used by all AI features",
-      "subtitle": "Which AI answers: Musclog, your own keys or your phone",
+      "subtitle": "Which AI answers: your own keys or your phone",
       "imageProcessing": "Image processing",
       "useOcrBeforeAi": "Use OCR before sending to AI",
       "useOcrBeforeAiSubtitle": "Process images locally with OCR and send text instead",
@@ -386,7 +386,7 @@
       "sendFoundationFoodsToLlmSubtitle": "Improve ingredient matching using the foundation foods database",
       "photoQuality": {
         "title": "Photo quality",
-        "intro": "How much detail a photo keeps when it is sent to the AI, with any provider. A sharper photo is easier to read but is more tokens: more of your Musclog Iron allowance or of what your own key is billed for, and it takes a little longer.",
+        "intro": "How much detail a photo keeps when it is sent to the AI, with any provider. A sharper photo is easier to read but is more tokens: more of what your own key is billed for, and it takes a little longer.",
         "tier": {
           "low": {
             "label": "Low",
@@ -463,7 +463,7 @@
         },
         "confirmHigh": {
           "title": "Use High thinking?",
-          "message": "High makes an extra check request for most answers, so it uses more of your monthly Musclog Iron allowance. You can switch back at any time.",
+          "message": "High makes an extra check request for most answers, so it uses more of your allowance. You can switch back at any time.",
           "confirm": "Continue"
         },
         "confirmTokenmaxxing": {
@@ -769,7 +769,7 @@
     },
     "theme": {
       "sectionTitle": "Appearance",
-      "sectionSubtitle": "Choose how Musclog looks. System follows your device setting.",
+      "sectionSubtitle": "Choose how Ztrength looks. System follows your device setting.",
       "popupTitle": "Appearance",
       "popupSubtitle": "Select a theme",
       "picker": {

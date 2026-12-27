@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Délai de connexion dépassé",
-      "description": "Nous n'avons pas pu joindre les serveurs de Musclog. Vérifie ta connexion internet.",
+      "description": "Nous n'avons pas pu joindre les serveurs de Ztrength. Vérifie ta connexion internet.",
       "tryAgain": "Réessayer"
     },
     "somethingWentWrong": "Une erreur s'est produite",

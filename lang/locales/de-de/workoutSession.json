@@ -30,7 +30,7 @@
     "missingDataDescription": "Die aktuelle Übung konnte nicht geladen werden. Prüfe die Übersicht oder beende die Einheit.",
     "viewOverview": "Übersicht ansehen",
     "trackingSaved": "Aufzeichnung gespeichert ({{count}} Messwerte)",
-    "sensorLostWhileRecording": "Der Sensor hat die Verbindung verloren. Musclog hat die Aufzeichnung bis dahin gespeichert; für diesen Satz gibt es kein Bewegungsdiagramm.",
+    "sensorLostWhileRecording": "Der Sensor hat die Verbindung verloren. Ztrength hat die Aufzeichnung bis dahin gespeichert; für diesen Satz gibt es kein Bewegungsdiagramm.",
     "adjustment": {
       "carryOver": "Das Gewicht richtet sich nach deinem letzten Satz ({{to}} {{unit}}) statt nach den geplanten {{from}} {{unit}}.",
       "targetRirWeight": "Gewicht geändert von {{from}} auf {{to}} {{unit}}. Dein letzter Satz ergibt eine geschätzte 1RM von {{oneRepMax}} {{unit}}, damit bleiben {{rir}} Wdh. in Reserve.",
@@ -150,7 +150,7 @@
     "editGymHint": "Scheiben, Stange und Schritte für das Runden",
     "editPlanHint": "Dauerhafte Änderungen an Sätzen, Wdh. und Steigerungsregeln",
     "descriptions": {
-      "automatic": "Musclog schlägt jede Einheit anhand des Verlaufs der letzten Einheit vor. Du kannst das jederzeit rückgängig machen.",
+      "automatic": "Ztrength schlägt jede Einheit anhand des Verlaufs der letzten Einheit vor. Du kannst das jederzeit rückgängig machen.",
       "double_progression": "Trainiere in einem Wdh.-Bereich. Wenn jeder Satz das obere Ende erreicht, erhöhe das Gewicht und fang unten wieder an.",
       "linear": "Immer dieselben Wdh. Erhöhe das Gewicht nach einer Einheit, in der du alle geschafft hast; nach wiederholten Fehlversuchen entlasten.",
       "top_set_backoff": "Ein schwerer Topsatz über einen Wdh.-Bereich, danach leichtere Rücksätze mit einem Anteil davon.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "Aus deinen Aufzeichnungen verbrennst du etwa {{expenditure}} am Tag. Diese Ziele halten dich auf Kurs für dein Ziel.",
     "reasonBaseline": "Aus deinem Profil geschätzt, noch nicht aus deinen Aufzeichnungen: etwa {{expenditure}} am Tag. Erfasse weiter Essen und Gewicht, damit sich das anpasst.",
     "largeChangeTitle": "Das ist eine große Änderung",
-    "largeChangeBody": "Die Kalorien in einer einzigen Woche um {{percent}} % zu ändern, ist aggressiv, und Musclog empfiehlt das nicht. Große Schwankungen kommen meist von nicht erfassten Mahlzeiten oder einzelnen ungewöhnlichen Wiegungen. Prüfe deshalb das Essensprotokoll dieser Woche oder behalte deine aktuellen Ziele bei.",
+    "largeChangeBody": "Die Kalorien in einer einzigen Woche um {{percent}} % zu ändern, ist aggressiv, und Ztrength empfiehlt das nicht. Große Schwankungen kommen meist von nicht erfassten Mahlzeiten oder einzelnen ungewöhnlichen Wiegungen. Prüfe deshalb das Essensprotokoll dieser Woche oder behalte deine aktuellen Ziele bei.",
     "reviewFoodLog": "Essensprotokoll prüfen",
     "welcome": {
       "title": "Willkommen zu deinem Wochenrückblick",

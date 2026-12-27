@@ -30,7 +30,7 @@
     "missingDataDescription": "Nie udało się wczytać bieżącego ćwiczenia. Sprawdź przegląd albo zakończ sesję.",
     "viewOverview": "Pokaż przegląd",
     "trackingSaved": "Nagranie zapisane ({{count}} próbek)",
-    "sensorLostWhileRecording": "Czujnik się rozłączył. Musclog zachował to, co nagrał; ta seria nie dostanie wykresu ruchu.",
+    "sensorLostWhileRecording": "Czujnik się rozłączył. Ztrength zachował to, co nagrał; ta seria nie dostanie wykresu ruchu.",
     "adjustment": {
       "carryOver": "Ciężar jak w ostatniej serii ({{to}} {{unit}}) zamiast planowanych {{from}} {{unit}}.",
       "targetRirWeight": "Ciężar zmieniono z {{from}} na {{to}} {{unit}}. Przy ostatniej serii szacunkowe 1RM wynosi {{oneRepMax}} {{unit}}, więc zostaje {{rir}} powt. w zapasie.",
@@ -150,7 +150,7 @@
     "editGymHint": "Talerze, sztanga i kroki używane do zaokrąglania",
     "editPlanHint": "Trwałe zmiany serii, powtórzeń i zasad progresji",
     "descriptions": {
-      "automatic": "Musclog sugeruje każdą sesję na podstawie tego, jak poszła poprzednia. Zawsze można to cofnąć.",
+      "automatic": "Ztrength sugeruje każdą sesję na podstawie tego, jak poszła poprzednia. Zawsze można to cofnąć.",
       "double_progression": "Pracuj w zakresie powtórzeń. Gdy każda seria dojdzie do góry, dodaj ciężar i zacznij znowu od dołu.",
       "linear": "Te same powtórzenia za każdym razem. Dodaj ciężar po sesji, w której zrobiono wszystkie; odciąż po powtarzających się porażkach.",
       "top_set_backoff": "Jedna ciężka seria główna w zakresie powtórzeń, potem lżejsze serie zjazdowe w jej procencie.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "Z Twoich zapisów wynika, że spalasz około {{expenditure}} dziennie. Te cele utrzymują tempo do celu.",
     "reasonBaseline": "Oszacowano z profilu, jeszcze nie z zapisów: około {{expenditure}} dziennie. Zapisuj jedzenie i wagę, aby to spersonalizować.",
     "largeChangeTitle": "To duża zmiana",
-    "largeChangeBody": "Zmiana kalorii o {{percent}}% w ciągu jednego tygodnia jest agresywna i Musclog jej nie zaleca. Duże wahania zwykle wynikają z niezapisanych posiłków albo kilku nietypowych ważeń, więc sprawdź dziennik jedzenia z tego tygodnia albo zachowaj obecne cele.",
+    "largeChangeBody": "Zmiana kalorii o {{percent}}% w ciągu jednego tygodnia jest agresywna i Ztrength jej nie zaleca. Duże wahania zwykle wynikają z niezapisanych posiłków albo kilku nietypowych ważeń, więc sprawdź dziennik jedzenia z tego tygodnia albo zachowaj obecne cele.",
     "reviewFoodLog": "Sprawdź dziennik jedzenia",
     "welcome": {
       "title": "Witaj w Przeglądzie tygodnia",

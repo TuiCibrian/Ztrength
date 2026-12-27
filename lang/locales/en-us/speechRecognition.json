@@ -6,7 +6,7 @@
     },
     "row": {
       "setupTitle": "Set up speech recognition",
-      "setupDescription": "Download an offline model or pick how Musclog turns speech into text."
+      "setupDescription": "Download an offline model or pick how Ztrength turns speech into text."
     },
     "settings": {
       "title": "Speech recognition",
@@ -14,16 +14,16 @@
     },
     "setup": {
       "title": "Set up speech recognition",
-      "downloadMessage": "Voice input needs a speech recognizer, and this phone has none Musclog can use. You can download a small offline model ({{name}}, {{size}}). It is optional, works without internet and your audio never leaves the phone.",
-      "languageMessage": "The language Musclog is set to is not on this phone's speech recognizer yet. Download it once and it works offline from then on.",
+      "downloadMessage": "Voice input needs a speech recognizer, and this phone has none Ztrength can use. You can download a small offline model ({{name}}, {{size}}). It is optional, works without internet and your audio never leaves the phone.",
+      "languageMessage": "The language Ztrength is set to is not on this phone's speech recognizer yet. Download it once and it works offline from then on.",
       "notNow": "Not now",
       "settings": "Speech settings",
       "ready": "Speech recognition is ready. Hold the microphone button to speak."
     },
     "unavailable": {
       "platform": "Voice input is not available here.",
-      "systemNoService": "This phone has no speech recognition service Musclog can use.",
-      "systemNotOnDevice": "This phone's speech recognition needs the internet, and Musclog only uses recognition that runs on the phone.",
+      "systemNoService": "This phone has no speech recognition service Ztrength can use.",
+      "systemNotOnDevice": "This phone's speech recognition needs the internet, and Ztrength only uses recognition that runs on the phone.",
       "localUnsupported": "This phone does not have enough memory to run an offline speech model.",
       "localNotInstalled": "No offline speech model is installed yet."
     },
@@ -35,7 +35,7 @@
         "local": "Using the {{name}} model on this phone. It works offline."
       },
       "needsDownload": "No speech recognizer is ready on this phone. Download an offline model to use voice input.",
-      "needsSystemLanguage": "Your phone's speech recognizer does not have the language Musclog is set to yet.",
+      "needsSystemLanguage": "Your phone's speech recognizer does not have the language Ztrength is set to yet.",
       "unavailable": "Voice input is not available on this phone."
     },
     "engine": {
@@ -49,7 +49,7 @@
     },
     "systemLanguage": {
       "heading": "Phone language",
-      "description": "Install the speech language Musclog is set to on your phone's recognizer."
+      "description": "Install the speech language Ztrength is set to on your phone's recognizer."
     },
     "models": {
       "heading": "Offline models",
@@ -69,7 +69,7 @@
       }
     },
     "model": {
-      "description": "Turns what you say into text on this phone, in all of Musclog's languages.",
+      "description": "Turns what you say into text on this phone, in all of Ztrength's languages.",
       "actions": {
         "delete": "Delete the model"
       },

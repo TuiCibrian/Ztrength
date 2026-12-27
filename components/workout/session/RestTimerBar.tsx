@@ -105,7 +105,8 @@ export function RestTimerBar({
           accessibilityLabel={`${label} ${resting ? clock(remaining) : ''}`}
           accessibilityState={{ expanded }}
           onPress={onToggleExpanded}
-          className="min-h-12 min-w-0 shrink grow flex-row items-center gap-2"
+          className="min-h-12 grow flex-row items-center gap-2"
+          style={{ flexBasis: resting ? 160 : 200 }}
         >
           <Timer
             size={theme.iconSize.md}

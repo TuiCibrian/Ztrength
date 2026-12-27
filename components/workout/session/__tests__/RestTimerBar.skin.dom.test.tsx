@@ -72,4 +72,27 @@ describe('RestTimerBar skin', () => {
       expect((getByText('0:30') as HTMLElement).style.fontStyle).toBe('');
     }
   });
+
+  it.each([
+    [0, '200px'],
+    [30, '160px'],
+  ])('keeps room for whole words with %d seconds left, so the buttons wrap', (remaining, basis) => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-depth']);
+    const { getByRole } = render(
+      <RestTimerBar
+        remaining={remaining}
+        restId={1}
+        total={60}
+        defaultRest={60}
+        expanded={false}
+        onToggleExpanded={jest.fn()}
+        onStart={jest.fn()}
+        onStop={jest.fn()}
+        onAdjust={jest.fn()}
+        onOpenWorkTimer={jest.fn()}
+      />
+    );
+
+    expect(getComputedStyle(getByRole('button')).flexBasis).toBe(basis);
+  });
 });

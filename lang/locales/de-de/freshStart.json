@@ -46,7 +46,7 @@
       "remindHint": "Eine kurze Benachrichtigung an diesen Tagen. Sie bleibt still, sobald du trainiert hast.",
       "remindTime": "Uhrzeit der Erinnerung",
       "remindNeedsDays": "Wähle mindestens einen Tag, um Erinnerungen zu erhalten.",
-      "permissionDenied": "Benachrichtigungen sind für Musclog ausgeschaltet, deshalb gibt es noch keine Erinnerung. Schalte sie in den Einstellungen deines Telefons ein.",
+      "permissionDenied": "Benachrichtigungen sind für Ztrength ausgeschaltet, deshalb gibt es noch keine Erinnerung. Schalte sie in den Einstellungen deines Telefons ein.",
       "saveFailed": "Dein Plan konnte nicht gespeichert werden. Versuche es erneut."
     },
     "notification": {

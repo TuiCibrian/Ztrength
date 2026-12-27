@@ -135,31 +135,31 @@
     "componentStack": "Komponenten-Stack",
     "userAgent": "User Agent",
     "app": {
-      "title": "Musclog - Fitness- & Ernährungstracker"
+      "title": "Ztrength - Fitness- & Ernährungstracker"
     },
     "nutrition": {
-      "title": "Musclog - Ernährung",
+      "title": "Ztrength - Ernährung",
       "food": {
-        "title": "Musclog - Ernährungstagebuch"
+        "title": "Ztrength - Ernährungstagebuch"
       }
     },
     "workout": {
-      "title": "Musclog - Training",
+      "title": "Ztrength - Training",
       "workouts": {
-        "title": "Musclog - Trainings"
+        "title": "Ztrength - Trainings"
       }
     },
     "progress": {
-      "title": "Musclog - Fortschritt"
+      "title": "Ztrength - Fortschritt"
     },
     "profile": {
-      "title": "Musclog - Profil"
+      "title": "Ztrength - Profil"
     },
     "settings": {
-      "title": "Musclog - Einstellungen"
+      "title": "Ztrength - Einstellungen"
     },
     "cycle": {
-      "title": "Musclog - Zyklus"
+      "title": "Ztrength - Zyklus"
     },
     "relativeTime": {
       "now": "gerade eben",
@@ -231,7 +231,7 @@
       "otariTerms": "Bedingungen von Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog ist für Menschen ab {{age}} Jahren gedacht.",
+      "minimumApp": "Ztrength ist für Menschen ab {{age}} Jahren gedacht.",
       "cloudAi": "Musclog Iron und die kostenlose KI-Option sind für Menschen ab {{age}} Jahren gedacht."
     },
     "healthDisclaimer": "Kalorienziele, Gewichte und Pläne sind Schätzungen, keine medizinische Beratung. Wenn du schwanger bist oder stillst, eine Essstörung hast oder hattest oder eine Verletzung oder eine medizinische Erkrankung hast, sprich vor dem Befolgen mit einem Arzt oder einer anderen Fachperson.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "KI"
       },
       "exerciseSource": {

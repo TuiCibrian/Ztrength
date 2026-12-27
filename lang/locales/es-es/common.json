@@ -135,31 +135,31 @@
     "componentStack": "Pila de componentes",
     "userAgent": "Agente de usuario",
     "app": {
-      "title": "Musclog - Seguimiento de Fitness y Nutrición"
+      "title": "Ztrength - Seguimiento de Fitness y Nutrición"
     },
     "nutrition": {
-      "title": "Musclog - Nutrición",
+      "title": "Ztrength - Nutrición",
       "food": {
-        "title": "Musclog - Comida"
+        "title": "Ztrength - Comida"
       }
     },
     "workout": {
-      "title": "Musclog - Entrenamiento",
+      "title": "Ztrength - Entrenamiento",
       "workouts": {
-        "title": "Musclog - Entrenamientos"
+        "title": "Ztrength - Entrenamientos"
       }
     },
     "progress": {
-      "title": "Musclog - Progreso"
+      "title": "Ztrength - Progreso"
     },
     "profile": {
-      "title": "Musclog - Perfil"
+      "title": "Ztrength - Perfil"
     },
     "settings": {
-      "title": "Musclog - Ajustes"
+      "title": "Ztrength - Ajustes"
     },
     "cycle": {
-      "title": "Musclog - Ciclo"
+      "title": "Ztrength - Ciclo"
     },
     "relativeTime": {
       "now": "ahora mismo",
@@ -231,7 +231,7 @@
       "otariTerms": "Términos de Otari"
     },
     "ageGate": {
-      "minimumApp": "Musclog es para personas de {{age}} años o más.",
+      "minimumApp": "Ztrength es para personas de {{age}} años o más.",
       "cloudAi": "Musclog Iron y la opción gratuita de IA son para personas de {{age}} años o más."
     },
     "healthDisclaimer": "Los objetivos de calorías, los pesos y los planes son estimaciones, no consejo médico. Si estás embarazada o en periodo de lactancia, tienes o has tenido un trastorno de la conducta alimentaria, o tienes una lesión o una afección médica, habla con un médico u otro profesional antes de seguirlos.",
@@ -273,7 +273,7 @@
         "openfood": "Open Food Facts",
         "usda": "USDA",
         "cnf": "Canadian Nutrient File",
-        "musclog": "Musclog",
+        "musclog": "Ztrength",
         "ai": "IA"
       },
       "exerciseSource": {

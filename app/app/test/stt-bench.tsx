@@ -23,7 +23,7 @@ const RUNS = 3;
 const SIMULATED_UTTERANCE_MS = 12000;
 const DECISION_RULE =
   'Decision rule: tiny RTF above about 0.5 on a device we want to support means revisit the engine.';
-const ADB_COMMAND = 'adb shell dumpsys meminfo com.werules.logger';
+const ADB_COMMAND = 'adb shell dumpsys meminfo com.ztrength.app';
 const LANGUAGE = 'en';
 
 type Busy = 'recording' | 'running' | null;

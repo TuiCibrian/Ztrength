@@ -30,7 +30,7 @@
     "missingDataDescription": "No se pudo cargar el ejercicio actual. Revisa el resumen o termina la sesión.",
     "viewOverview": "Ver Resumen",
     "trackingSaved": "Seguimiento guardado ({{count}} muestras)",
-    "sensorLostWhileRecording": "El sensor se desconectó. Musclog guardó lo que grabó; esta serie no tendrá gráfico de movimiento.",
+    "sensorLostWhileRecording": "El sensor se desconectó. Ztrength guardó lo que grabó; esta serie no tendrá gráfico de movimiento.",
     "adjustment": {
       "carryOver": "El peso sigue tu última serie ({{to}} {{unit}}) en lugar de los {{from}} {{unit}} planificados.",
       "targetRirWeight": "Peso cambiado de {{from}} a {{to}} {{unit}}: tu última serie sitúa tu 1RM estimado en {{oneRepMax}} {{unit}}, así que esto mantiene {{rir}} repeticiones en reserva.",
@@ -150,7 +150,7 @@
     "editGymHint": "Discos, barra e incrementos usados para redondear",
     "editPlanHint": "Cambios permanentes en series, repeticiones y reglas de progresión",
     "descriptions": {
-      "automatic": "Musclog sugiere cada sesión según cómo fue la anterior. Siempre puedes deshacerlo.",
+      "automatic": "Ztrength sugiere cada sesión según cómo fue la anterior. Siempre puedes deshacerlo.",
       "double_progression": "Trabaja en un rango de repeticiones. Cuando todas las series lleguen al máximo, sube el peso y vuelve al mínimo.",
       "linear": "Mismas repeticiones cada vez. Sube el peso tras completarlas todas; descarga tras fallos repetidos.",
       "top_set_backoff": "Una serie principal pesada en un rango de repeticiones y luego series de descarga a un porcentaje de ella.",
@@ -346,7 +346,7 @@
     "reasonEmpiricalNoTrend": "Según tus registros, gastas unas {{expenditure}} al día. Estos objetivos te mantienen al ritmo de tu meta.",
     "reasonBaseline": "Estimado a partir de tu perfil, todavía no de tus registros: unas {{expenditure}} al día. Sigue registrando comida y peso para personalizarlo.",
     "largeChangeTitle": "Es un cambio grande",
-    "largeChangeBody": "Cambiar las calorías un {{percent}}% en una sola semana es agresivo y Musclog no lo recomienda. Los cambios grandes suelen deberse a comidas sin registrar o a pesajes inusuales, así que revisa el registro de esta semana o mantén tus objetivos actuales.",
+    "largeChangeBody": "Cambiar las calorías un {{percent}}% en una sola semana es agresivo y Ztrength no lo recomienda. Los cambios grandes suelen deberse a comidas sin registrar o a pesajes inusuales, así que revisa el registro de esta semana o mantén tus objetivos actuales.",
     "reviewFoodLog": "Revisar registro de comidas",
     "welcome": {
       "title": "Bienvenido a tu revisión semanal",

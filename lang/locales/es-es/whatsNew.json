@@ -3,7 +3,7 @@
     "title": "Novedades",
     "intro": {
       "inside": "Qué incluye este recorrido",
-      "title": "Novedades de Musclog",
+      "title": "Novedades de Ztrength",
       "description": "Esto es lo que ha cambiado desde la última vez que abriste la app. Echa un vistazo; puedes volver a este recorrido cuando quieras desde Ajustes.",
       "truncated": "Este recorrido incluye solo las novedades más recientes."
     },
@@ -51,7 +51,7 @@
         },
         "targets": {
           "title": "Objetivos a tu medida y a la de tu gimnasio",
-          "description": "Musclog sugiere objetivos iniciales según tu historial y marca los números que cambia, así que siempre puedes editarlos. Añade la barra y los discos de tu gimnasio para obtener cargas que realmente puedas montar."
+          "description": "Ztrength sugiere objetivos iniciales según tu historial y marca los números que cambia, así que siempre puedes editarlos. Añade la barra y los discos de tu gimnasio para obtener cargas que realmente puedas montar."
         },
         "workoutAutonomy": {
           "title": "Objetivos iniciales",
@@ -107,8 +107,8 @@
           "description": "Mira en Inicio los días que entrenaste y registraste comidas como un calendario de cuadrados: cuanto más oscuro, más intenso, y al tocar un cuadrado ves ese día. Actívalo en Ajustes → Apariencia e inicio → Mapas de actividad, donde también eliges el diseño."
         },
         "aiSetup": {
-          "title": "Configura Musclog hablando",
-          "description": "Responde unas preguntas en un chat en vez de rellenar formularios, con la IA gratuita de Musclog, tu propia clave de Gemini u OpenAI, o ChatGPT o Claude. Revisas y editas cada respuesta antes de guardar nada."
+          "title": "Configura Ztrength hablando",
+          "description": "Responde unas preguntas en un chat en vez de rellenar formularios, con tu propia clave de Gemini u OpenAI, o ChatGPT o Claude. Revisas y editas cada respuesta antes de guardar nada."
         },
         "openAiSetup": "Actualizar mi perfil con IA",
         "coachPersona": {
@@ -127,7 +127,7 @@
           },
           "widgets": {
             "label": "Widgets en iOS y Android",
-            "description": "Progreso nutricional y Cámara inteligente ahora también funcionan en iOS. En Android, elimina tus widgets antiguos de Musclog y vuelve a añadirlos desde el selector de widgets."
+            "description": "Progreso nutricional y Cámara inteligente ahora también funcionan en iOS. En Android, elimina tus widgets antiguos de Ztrength y vuelve a añadirlos desde el selector de widgets."
           },
           "lock": {
             "label": "Bloquea partes de la app",
@@ -142,7 +142,7 @@
       "v2_16_0": {
         "loggy": {
           "title": "Conoce a Loggy",
-          "description": "Loggy es la mascota de Musclog. Te da la bienvenida, acompaña las pantallas vacías y aparece cuando logras algo por primera vez. Puedes cambiar cómo aparece aquí abajo o más tarde en Ajustes → Apariencia e inicio.",
+          "description": "Loggy es la mascota de Ztrength. Te da la bienvenida, acompaña las pantallas vacías y aparece cuando logras algo por primera vez. Puedes cambiar cómo aparece aquí abajo o más tarde en Ajustes → Apariencia e inicio.",
           "show": {
             "title": "Mostrar a Loggy",
             "description": "Desactívalo para ocultarlo en todas partes. Tu coach de IA conserva su imagen."
@@ -175,7 +175,7 @@
           }
         },
         "yearInReview": {
-          "title": "Tu año en Musclog",
+          "title": "Tu año en Ztrength",
           "description": "Cada diciembre, repasa todo lo que hiciste durante el año.",
           "items": {
             "look": {
@@ -274,7 +274,7 @@
       "v2_18_0": {
         "onDeviceAi": {
           "title": "IA que funciona en tu teléfono",
-          "description": "El entrenador de Musclog ahora puede funcionar por completo en este teléfono. Lo que escribes y las fotos que haces no se envían a ningún sitio. Sigue funcionando en modo avión y no cuesta nada.",
+          "description": "El entrenador de Ztrength ahora puede funcionar por completo en este teléfono. Lo que escribes y las fotos que haces no se envían a ningún sitio. Sigue funcionando en modo avión y no cuesta nada.",
           "action": {
             "label": "Configurar la IA en este teléfono",
             "description": "Elige Apple Intelligence o un modelo pequeño que descargas una vez."
@@ -300,7 +300,7 @@
           "items": {
             "realNumbers": {
               "label": "Primero tus datos de alimentos",
-              "description": "No se le piden calorías al modelo. Cuando un alimento que menciona ya está en Musclog, se usan esas cifras. Todo lo demás se estima a partir de su nombre, así que revisa esos primero."
+              "description": "No se le piden calorías al modelo. Cuando un alimento que menciona ya está en Ztrength, se usan esas cifras. Todo lo demás se estima a partir de su nombre, así que revisa esos primero."
             },
             "review": {
               "label": "Nada se guarda hasta que confirmes",
@@ -326,13 +326,13 @@
             },
             "stronger": {
               "label": "¿Necesitas un modelo más potente?",
-              "description": "Usa tu propia clave de API o Musclog Iron, en Ajustes → IA. Ambos envían tu petición a un modelo mucho más grande en la nube."
+              "description": "Usa tu propia clave de API en Ajustes → IA. Envía tu petición a un modelo mucho más grande en la nube."
             }
           }
         },
         "mealCamera": {
           "title": "Añade más a la foto de tu comida",
-          "description": "Después de hacer una foto, ya puedes añadir hasta 5 fotos de la misma comida y contarle a Musclog un poco más antes de que estime. Todo lo que añadas es opcional.",
+          "description": "Después de hacer una foto, ya puedes añadir hasta 5 fotos de la misma comida y contarle a Ztrength un poco más antes de que estime. Todo lo que añadas es opcional.",
           "flow": {
             "title": "Cómo funciona la cámara de comidas con IA",
             "description": "Puedes cambiarlo en cualquier momento en Ajustes → Comportamiento de la IA.",
@@ -374,7 +374,7 @@
             },
             "cost": {
               "label": "Más lento y consume más",
-              "description": "En Musclog Iron usa más de tu cuota mensual, y la Musclog AI gratuita responde siempre en Desactivado. No hemos medido cuánto mejoran las respuestas."
+              "description": "Usa más de lo que cobra tu propia clave. No hemos medido cuánto mejoran las respuestas."
             }
           }
         }
@@ -382,7 +382,7 @@
       "v2_18_15": {
         "intro": {
           "title": "¡Ya están aquí los comandos de voz!",
-          "description": "Cambia el botón central a voz y mantenlo pulsado para hablar. Con la IA configurada, Musclog puede convertir tus palabras en una acción."
+          "description": "Cambia el botón central a voz y mantenlo pulsado para hablar. Con la IA configurada, Ztrength puede convertir tus palabras en una acción."
         },
         "phrases": {
           "title": "Solo dilo",
@@ -391,7 +391,7 @@
             "logMeal": {
               "say": "Comí dos huevos y tostadas",
               "label": "Registrar una comida",
-              "description": "Musclog la estima y la abre para que la revises antes de guardarla."
+              "description": "Ztrength la estima y la abre para que la revises antes de guardarla."
             },
             "copyMeal": {
               "say": "He tomado el mismo desayuno que ayer",
@@ -411,7 +411,7 @@
             "startWorkout": {
               "say": "Empieza mi día de pierna",
               "label": "Empezar un entrenamiento",
-              "description": "Musclog retoma un entrenamiento en curso o abre el guardado para empezarlo."
+              "description": "Ztrength retoma un entrenamiento en curso o abre el guardado para empezarlo."
             },
             "logCardio": {
               "say": "Corrí 5 km en 30 minutos",
@@ -431,7 +431,7 @@
             "goTo": {
               "say": "Muéstrame mi revisión semanal",
               "label": "Abrir una pantalla",
-              "description": "Musclog te lleva directamente."
+              "description": "Ztrength te lleva directamente."
             },
             "askCoach": {
               "say": "¿Cuánta proteína necesito?",
@@ -553,7 +553,7 @@
             },
             "shopping": {
               "label": "Compra según tus planes de cocina",
-              "description": "Programa un plan de cocina y Musclog suma los ingredientes. Marca los artículos o envía la lista por mensaje de texto."
+              "description": "Programa un plan de cocina y Ztrength suma los ingredientes. Marca los artículos o envía la lista por mensaje de texto."
             }
           }
         },

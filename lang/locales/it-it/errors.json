@@ -2,7 +2,7 @@
   "errors": {
     "connectionTimeout": {
       "title": "Connessione scaduta",
-      "description": "Non siamo riusciti a raggiungere i server di Musclog. Controlla la connessione a internet.",
+      "description": "Non siamo riusciti a raggiungere i server di Ztrength. Controlla la connessione a internet.",
       "tryAgain": "Riprova"
     },
     "somethingWentWrong": "Qualcosa è andato storto",

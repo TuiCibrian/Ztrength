@@ -17,7 +17,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { useHasCamera } from '@/components/CameraView';
@@ -149,6 +149,7 @@ import { inBackground } from '@/utils/inBackground';
 import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { nutritionGoalsToInput, nutritionGoalToInitialValues } from '@/utils/nutritionGoals';
 import { portionIncreaseSubject } from '@/utils/portionIncrease';
+import type { TrainingDayKind } from '@/utils/trainingDayCarbs';
 
 function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boolean {
   const ungroupedFoods = mealFoods.filter((entry) => !entry.log.groupId);
@@ -166,6 +167,11 @@ function mealHasUngroupedDuplicateFoods(mealFoods: { log: NutritionLog }[]): boo
 
   return [...groupedByFood.values()].some((g) => g.length > 1);
 }
+
+const TRAINING_DAY_NOTICE_KEYS = {
+  training: 'goalsManagement.trainingDays.todayTraining',
+  rest: 'goalsManagement.trainingDays.todayRest',
+} as const satisfies Record<TrainingDayKind, string>;
 
 export default function FoodScreen() {
   const theme = useTheme();
@@ -1500,19 +1506,26 @@ export default function FoodScreen() {
                   {showTrackedDayContent && !isFastedDayView ? (
                     <>
                       {targets ? (
-                        <DailySummaryCard
-                          calories={{ consumed: eaten.calories, goal: targets.totalCalories }}
-                          macros={{
-                            protein: { value: eaten.protein, goal: targets.protein },
-                            carbs: { value: eaten.carbs, goal: targets.carbs },
-                            fats: { value: eaten.fats, goal: targets.fats },
-                            fiber: { value: eaten.fiber, goal: targets.fiber },
-                          }}
-                          secondaryNutrients={secondaryNutrients}
-                          intuitiveMode={intuitiveEatingMode}
-                          nutritionDisplay={nutritionDisplay}
-                          menu={summaryMenu}
-                        />
+                        <View className="gap-2">
+                          <DailySummaryCard
+                            calories={{ consumed: eaten.calories, goal: targets.totalCalories }}
+                            macros={{
+                              protein: { value: eaten.protein, goal: targets.protein },
+                              carbs: { value: eaten.carbs, goal: targets.carbs },
+                              fats: { value: eaten.fats, goal: targets.fats },
+                              fiber: { value: eaten.fiber, goal: targets.fiber },
+                            }}
+                            secondaryNutrients={secondaryNutrients}
+                            intuitiveMode={intuitiveEatingMode}
+                            nutritionDisplay={nutritionDisplay}
+                            menu={summaryMenu}
+                          />
+                          {resolvedMacros?.dayKind && !intuitiveEatingMode ? (
+                            <Text className="px-1 text-sm text-text-secondary">
+                              {t(TRAINING_DAY_NOTICE_KEYS[resolvedMacros.dayKind])}
+                            </Text>
+                          ) : null}
+                        </View>
                       ) : (
                         <>
                           <DailyIntakeCard
