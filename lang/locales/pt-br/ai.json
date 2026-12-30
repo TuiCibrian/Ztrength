@@ -44,7 +44,7 @@
       "points": {
         "optional": "A IA é opcional. O Ztrength funciona por completo sem ela, e nada é enviado até você ativar uma opção de IA.",
         "mistakes": "As respostas da IA são escritas por um modelo, não por uma pessoa, e ninguém as confere antes. Elas costumam conter erros: calorias e macros muito fora do real, alimentos ou porções interpretados de forma errada, exercícios que não servem para você e afirmações que soam seguras, mas são falsas. Isso vale para todas as opções, inclusive o Musclog Iron.",
-        "notAdvice": "O Loggy e os demais treinadores são personagens de IA. Não são médicos, nutricionistas nem treinadores certificados, e nada do que dizem é consultoria médica, nutricional ou de treinamento.",
+        "notAdvice": "Os treinadores são personagens de IA. Não são médicos, nutricionistas nem treinadores certificados, e nada do que dizem é consultoria médica, nutricional ou de treinamento.",
         "health": "Se você tem dor, lesão, doença ou transtorno alimentar, está grávida ou toma medicamentos, consulte um profissional qualificado antes de agir com base em uma resposta da IA. Pare de treinar se algo doer.",
         "check": "Confira cada estimativa, plano e sugestão antes de registrar, seguir ou compartilhar, e corrija ou apague o que estiver errado. O que você guarda é o seu próprio registro.",
         "edits": "Você pode editar, adicionar ou apagar qualquer mensagem do seu histórico de chat, inclusive as da IA. Um histórico de chat, uma exportação ou uma captura de tela pode não mostrar o que a IA escreveu, e o Ztrength não guarda nenhuma cópia para comparar.",

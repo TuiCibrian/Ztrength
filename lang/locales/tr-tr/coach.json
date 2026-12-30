@@ -69,7 +69,7 @@
       "title": "Sohbet mesajları",
       "searchPlaceholder": "Mesajlarda ara...",
       "noMessages": "Henüz mesaj yok",
-      "noMessagesDesc": "Loggy ile bir sohbet başlat",
+      "noMessagesDesc": "Koçunla bir sohbet başlat",
       "endOfHistory": "Tüm mesajlar yüklendi",
       "messageOptions": "Mesaj seçenekleri",
       "editMessage": "Mesajı düzenle",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Hızlı ayarlar",
       "save": "Ayarları kaydet",
-      "subtitle": "Loggy'nin nasıl düşündüğünü ve hangi bağlamı aldığını ayarla."
+      "subtitle": "Koçun nasıl düşündüğünü ve hangi bağlamı aldığını ayarla."
     },
     "confirmClear": {
       "title": "Sohbet geçmişi temizlensin mi?",
       "message": "Bu işlem bu sohbet bağlamındaki tüm mesajları kalıcı olarak silecek. Geri alınamaz."
     },
     "share": {
-      "title": "Loggy ile sohbet",
+      "title": "Koçunla sohbet",
       "noMessages": "Henüz paylaşılacak bir sohbet geçmişi yok.",
       "failed": "Sohbet geçmişi paylaşılamadı. Lütfen tekrar dene.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "OpenAI ile gönder",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Koç",
         "description": "Samimi ve motive edici. Varsayılan."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Koç kişiliği",
       "subtitle": "Koçunun kim olduğunu seç. Yalnızca konuşma biçimi değişir; öneriler ve kurallar aynı kalır.",
       "editCustom": "Özel koçu düzenle",
-      "onDeviceNote": "Cihaz üzerindeki yapay zeka her zaman Loggy'yi kullanır. Farklı bir koç seçmek için bulut ya da yerel bir yapay zekaya geç.",
+      "onDeviceNote": "Cihaz üzerindeki yapay zeka her zaman varsayılan koçu kullanır. Farklı bir koç seçmek için bulut ya da yerel bir yapay zekaya geç.",
       "custom": {
         "title": "Özel koç",
         "save": "Koçu kaydet",

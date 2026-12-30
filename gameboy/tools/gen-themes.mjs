@@ -79,6 +79,7 @@ function themeName(id) {
   // The legacy ID stays stable, while the display distinguishes a future light palette.
   if (id === 'kinetic-retro') return 'RETRO DK';
   if (id === 'kinetic-retro-light') return 'RETRO LT';
+  if (id === 'kinetic-silver-light') return 'SILVR LT';
   const name = id
     .replace(/^kinetic-/, '')
     .replace(/-/g, ' ')

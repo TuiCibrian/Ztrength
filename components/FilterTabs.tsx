@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 
+import { ReliefPressable } from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { hidesContentToTheRight } from '@/components/workout/session/scrollOverflow';
@@ -20,7 +21,7 @@ import { useSurfaceColor } from '@/context/SurfaceColorContext';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 const EDGE_FADE_WIDTH = 40;
 
@@ -112,6 +113,38 @@ export function FilterTabs<Id extends string = string>({
                   : undefined
               }
             />
+          );
+        }
+
+        if (isRelief(theme.skin)) {
+          return (
+            <ReliefPressable
+              key={tab.id}
+              surface={isActive ? 'selected' : 'raised'}
+              className="min-h-11 flex-row items-center px-4"
+              style={{ marginRight: index < tabs.length - 1 ? theme.spacing.gap.sm : 0 }}
+              accessibilityState={{ selected: isActive }}
+              onPress={() => onTabChange(tab.id)}
+              onLayout={
+                revealActiveTab && isActive
+                  ? ({ nativeEvent: { layout } }) => setActiveTabEnd(layout.x + layout.width)
+                  : undefined
+              }
+              {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+            >
+              <Text
+                className={`text-sm text-text-primary ${isActive ? 'font-bold' : 'font-semibold'}`}
+              >
+                {tab.label}
+              </Text>
+              {isActive && withCheckmark ? (
+                <Check
+                  size={theme.iconSize.sm}
+                  color={theme.colors.text.primary}
+                  style={{ marginLeft: theme.spacing.margin['1half'] }}
+                />
+              ) : null}
+            </ReliefPressable>
           );
         }
 

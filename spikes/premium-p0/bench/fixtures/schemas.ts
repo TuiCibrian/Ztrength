@@ -212,7 +212,7 @@ export const WORKOUT_PLAN_SYSTEM = [
 export const WORKOUT_PLAN_USER = 'Create a 4 day upper/lower workout plan for me.';
 
 export const COACH_SYSTEM =
-  'You are Loggy, a concise, friendly fitness and nutrition coach inside a tracking app. Answer in the language of the user. Keep answers under 120 words. Respond only with the JSON object requested.';
+  'You are Coach, a concise, friendly fitness and nutrition coach inside a tracking app. Answer in the language of the user. Keep answers under 120 words. Respond only with the JSON object requested.';
 
 export const COACH_MESSAGES = [
   'Hoje treinei peito e tríceps, mas estou com dor no ombro direito. Devo continuar com supino na próxima semana?',

@@ -185,7 +185,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 ### P1 Tokens, palette and rules
 
 - [x] `theme.color.js`, `theme.skin.js`, `skinIdOf`, `utils/skin.ts`, `Theme.skin`.
-- [x] The dark Retro palette; the summary card's ink tokens and audit; Loggy's greens; `npm run check-palette` passes.
+- [x] The dark Retro palette; the summary card's ink tokens and audit; the mascot greens (since removed); `npm run check-palette` passes.
 - [x] `utils/__tests__/skin.test.ts`.
 - [ ] `AGENTS.md`, `docs/DESIGN.md`, `docs/DESIGN_SKINS.md` and `README.md` for the skin rule and the dark Retro.
 - [ ] `deslopGuards` scoped allowlist for `components/skin/`, and the theme-id guard.
@@ -222,7 +222,7 @@ Screens do not change; only the shared components do, plus decoration presets on
 
 ### P7 Finish
 
-- [ ] Regenerate theme icon backgrounds, Loggy artwork and the Game Boy palette; run `npm run prebuild` once, revert the
+- [ ] Regenerate theme icon backgrounds and the Game Boy palette; run `npm run prebuild` once, revert the
       unrelated iOS churn, restore `android/play` and `ios/appstore`, patch the alternate-icon names in the project file.
 - [x] Website draws the skin; `docs/CURRENT_FEATURES.md`, the feature map pages for appearance settings and the website.
 - [ ] `npm run check-translations`, `check-locale-consistency`, `typecheck`, `lint:eslint`, `prettier --check`.

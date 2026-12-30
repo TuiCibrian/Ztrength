@@ -17,8 +17,9 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { ReliefWell } from '@/components/skin/ReliefSurface';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 import { FieldError } from './FieldError';
 import { IconButton } from './IconButton';
@@ -206,6 +207,25 @@ export const TextInput = forwardRef<TextInputInstance, TestInputProps>(
         >
           {field}
         </FieldSurface>
+      );
+    } else if (isRelief(skin)) {
+      let outline: string | undefined;
+      if (error) {
+        outline = theme.colors.status.error;
+      } else if (focused) {
+        outline = skin.relief.selected;
+      }
+
+      box = (
+        <View
+          className={classNames(
+            'w-full flex-row px-4',
+            multiline ? 'min-h-12 items-start py-3' : 'h-12 items-center'
+          )}
+        >
+          <ReliefWell radius={theme.borderRadius.control} outline={outline} />
+          {field}
+        </View>
       );
     } else if (Platform.OS === 'web') {
       box = (

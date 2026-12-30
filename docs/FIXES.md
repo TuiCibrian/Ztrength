@@ -287,7 +287,7 @@ left an empty window holding only the "more below" chevron, until the window fin
 holds one, Reanimated deletes everything else at once and keeps the exiting view **and every
 ancestor, the modal's native window included**, until the animation ends. Any `exiting` animation on
 screen inside a closing modal does this, not just the cue. (Since 2026-12-21 the cue itself has no
-layout animation; the wrapper stays for the others, such as `NavOverlayFrame` and `LoggyCameo`.)
+layout animation; the wrapper stays for the others, such as `NavOverlayFrame` and the mascot cameo, since removed.)
 
 The themed `Modal` (`Modal.tsx`, `Modal.ios.tsx`) wraps its content in `SkipExitingOnClose`:
 `LayoutAnimationConfig skipExiting` around a `View` with `collapsable={false}` (a flattened view has

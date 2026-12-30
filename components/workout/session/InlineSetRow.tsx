@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { reliefInk, ReliefPressable } from '@/components/skin/ReliefSurface';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
@@ -13,7 +14,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { adjustedFields } from '@/utils/setAdjustment';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { RirQuickPick } from './RirQuickPick';
@@ -124,7 +125,7 @@ export function InlineSetRow({
   if (done) {
     surface = 'border-transparent bg-accent-primary/10';
   } else if (isCurrent) {
-    surface = 'border-accent-primary bg-bg-primary';
+    surface = isRelief(skin) ? 'border-accent-primary' : 'border-accent-primary bg-bg-primary';
   }
 
   const input = (field: 'weight' | 'reps', label: string, width: number) => (
@@ -167,7 +168,29 @@ export function InlineSetRow({
       </Text>
     );
 
-  const checkButton = plated ? (
+  const checkButton = isRelief(skin) ? (
+    <ReliefPressable
+      surface={done ? 'primary' : 'raised'}
+      accessibilityRole="button"
+      accessibilityLabel={checkLabel}
+      accessibilityState={{ disabled: busy, checked: done }}
+      disabled={busy}
+      onPress={onComplete}
+      testID={`set-${set.id}-complete`}
+      className="items-center justify-center"
+      style={{ width: SET_TABLE_COLUMNS.check, height: 44 }}
+    >
+      {skipped ? (
+        <SkipForward size={theme.iconSize.md} color={theme.colors.text.tertiary} />
+      ) : (
+        <Check
+          size={theme.iconSize.md}
+          strokeWidth={3}
+          color={done ? reliefInk(skin.relief, 'primary') : theme.colors.text.tertiary}
+        />
+      )}
+    </ReliefPressable>
+  ) : plated ? (
     <PlatedKey
       face={40}
       tone={done ? 'primary' : skipped ? 'dark' : isCurrent ? 'yellow' : 'dark'}

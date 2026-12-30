@@ -139,8 +139,6 @@ const REGISTERED_SETTINGS = [
   'coachPersona',
   'showHomeSteps',
   'foodDiaryCompact',
-  'animatedLoggy',
-  'showLoggy',
   'themePlated',
   'themeBackground',
   'foodDiaryGrouping',

@@ -48,16 +48,16 @@ describe('applyPersonaWelcome', () => {
     expect(texts.nutrition).toBe('coach.welcomeMessageNutrition|Coach Atlas|current');
   });
 
-  it('greets as Loggy on on-device AI, whatever is stored', async () => {
+  it('greets as the default coach on on-device AI, whatever is stored', async () => {
     SettingsService.get = settingsGetMock({ coachPersona: 'sherlock' });
 
     await applyPersonaWelcome('on-device');
 
     const [texts] = rewrite.mock.calls[0];
-    expect(texts.exercise).toContain('coach.personas.loggy.name');
+    expect(texts.exercise).toContain('coach.personas.coach.name');
   });
 
-  it('recognises the Loggy welcome of every bundled language as an untouched, unmarked one', async () => {
+  it('recognises the retired Loggy welcome of every bundled language as an untouched, unmarked one', async () => {
     SettingsService.get = settingsGetMock({ coachPersona: 'cthulhu' });
 
     await applyPersonaWelcome(null);

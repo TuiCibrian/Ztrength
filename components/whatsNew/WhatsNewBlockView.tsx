@@ -20,9 +20,9 @@ import type { WhatsNewAction } from '@/utils/whatsNew/catalog';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
 import { WhatsNewHero } from './WhatsNewHero';
+import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewPhrases } from './WhatsNewPhrases';
-import { WhatsNewPicture } from './WhatsNewPicture';
 import { WhatsNewSteps } from './WhatsNewSteps';
 import { WhatsNewText } from './WhatsNewText';
 import { WhatsNewThemePreview } from './WhatsNewThemePreview';
@@ -47,7 +47,7 @@ export function WhatsNewBlockView({ block, choices, onAction, themePreview, disa
       const Icon = block.icon ? whatsNewIcons[block.icon] : null;
       return (
         <View className="gap-4">
-          <WhatsNewPicture icon={Icon} pose={block.pose} />
+          {Icon ? <WhatsNewIconBadge icon={Icon} /> : null}
           <WhatsNewText
             accessibilityRole="header"
             size={24}

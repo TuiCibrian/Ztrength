@@ -134,7 +134,6 @@ export function WorkoutLibraryContent({
         ) : (
           <EmptyStateCard
             icon={Dumbbell}
-            pose="lifting"
             bare
             title={t('emptyStates.workouts.title')}
             description={t('emptyStates.workouts.description')}

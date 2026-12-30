@@ -12,6 +12,7 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
+import { applyPersonaWelcome } from '@/services/coachPersonaWelcome';
 import { captureBootException } from '@/utils/bootErrorReporting';
 
 const noop = () => jest.fn(async () => undefined);
@@ -42,6 +43,10 @@ jest.mock('@/lang/lang', () => ({
 }));
 jest.mock('@/database/services/ConfettiInteractionsBackfill', () => ({
   ConfettiInteractionsBackfill: { run: noop() },
+}));
+jest.mock('@/services/coachPersonaWelcome', () => ({ applyPersonaWelcome: noop() }));
+jest.mock('@/database/services/SilverLookUpgrade', () => ({
+  SilverLookUpgrade: { run: noop() },
 }));
 jest.mock('@/database/services/NutritionService', () => ({
   NutritionService: { fixNegativeFiber: noop() },
@@ -177,6 +182,27 @@ describe('imported active calories purge boot task', () => {
     await runDatabaseBootSequence(() => false);
 
     expect(ImportedActiveCaloriesPurge.run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('retired coach name boot task', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+  });
+
+  it('rewrites the untouched welcome once, in the stored language', async () => {
+    (SettingsService.getLanguage as jest.Mock).mockResolvedValue('pt-BR');
+
+    await bootTwice();
+
+    const rewrite = applyPersonaWelcome as jest.Mock;
+    const changeLanguage = i18n.changeLanguage as jest.Mock;
+    expect(rewrite).toHaveBeenCalledTimes(1);
+    expect(rewrite).toHaveBeenCalledWith(null);
+    expect(changeLanguage.mock.invocationCallOrder[0]).toBeLessThan(
+      rewrite.mock.invocationCallOrder[0]
+    );
   });
 });
 

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { ComebackSetupModal } from '@/components/comeback/ComebackSetupModal';
-import { LoggyPose } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -249,14 +248,11 @@ export function ComebackCard() {
           className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
           testID="comeback-card-offer"
         >
-          <View className="flex-row items-center gap-3">
-            <View className="min-w-0 flex-1 gap-1">
-              <Text className="text-base font-semibold text-text-primary">
-                {t('comeback.offer.title')}
-              </Text>
-              <Text className="text-sm text-text-secondary">{t(bodyKey, { count: days })}</Text>
-            </View>
-            {yearCardSeason ? null : <LoggyPose pose="coffee" height={OFFER_POSE_HEIGHT} />}
+          <View className="gap-1">
+            <Text className="text-base font-semibold text-text-primary">
+              {t('comeback.offer.title')}
+            </Text>
+            <Text className="text-sm text-text-secondary">{t(bodyKey, { count: days })}</Text>
           </View>
           <View className="flex-row items-center gap-3">
             <Button

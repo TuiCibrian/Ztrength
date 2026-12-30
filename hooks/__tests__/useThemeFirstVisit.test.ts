@@ -50,10 +50,10 @@ describe('a visitor with no stored theme', () => {
     const { result } = renderHook(readLook, { wrapper: website });
 
     expect(result.current).toEqual({
-      id: 'kinetic-scope',
-      preference: 'kinetic-scope',
-      skin: 'plated',
-      background: true,
+      id: 'kinetic-silver',
+      preference: 'kinetic-silver',
+      skin: 'metal',
+      background: false,
     });
     expect(localStorage.getItem(THEME_MIRROR_STORAGE_KEY)).toBeNull();
   });
@@ -61,19 +61,19 @@ describe('a visitor with no stored theme', () => {
   it('leaves the app on its own settings', () => {
     const { result } = renderHook(readLook, { wrapper: app });
 
-    expect(result.current).toMatchObject({ id: 'kinetic-light', skin: 'flat' });
+    expect(result.current).toMatchObject({ id: 'kinetic-silver-light', skin: 'metal' });
   });
 
-  it('keeps the theme when the visitor turns the plated style off', () => {
-    setMirroredThemePlated(false);
+  it('keeps the theme when the visitor turns the plated style on', () => {
+    setMirroredThemePlated(true);
 
     const { result } = renderHook(readLook, { wrapper: website });
 
     expect(result.current).toEqual({
-      id: 'kinetic-scope',
-      preference: 'kinetic-scope',
-      skin: 'flat',
-      background: true,
+      id: 'kinetic-silver',
+      preference: 'kinetic-silver',
+      skin: 'plated',
+      background: false,
     });
   });
 });

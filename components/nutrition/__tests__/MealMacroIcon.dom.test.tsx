@@ -4,9 +4,6 @@ import type { ReactNode } from 'react';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
-jest.mock('@/components/loggy/useLoggyColors', () => ({
-  useLoggyColors: () => ({ body: '#111111', deep: '#222222', shade: '#333333' }),
-}));
 jest.mock('lucide-react-native', () => ({
   UtensilsCrossed: () => require('react').createElement('i', { 'data-icon': 'utensils' }),
 }));
@@ -44,23 +41,23 @@ describe('MealMacroIcon', () => {
     expect(container.querySelector('[data-icon="utensils"]')).not.toBeNull();
   });
 
-  it('draws the carbs halo in the theme body color', () => {
+  it('draws the carbs halo in a fixed leaf green', () => {
     const { container } = render(
       <MealMacroIcon macros={{ carbs: 60, protein: 5, fat: 2 }} size={48} />
     );
 
     const halo = container.querySelector('circle');
     expect(halo?.getAttribute('fill-opacity')).toBe('0.36');
-    expect(halo?.getAttribute('fill')).toBe('#111111');
+    expect(halo?.getAttribute('fill')).toBe('#47ad92');
   });
 
-  it('draws the fat avocado in the theme deep and body colors', () => {
+  it('draws the fat avocado in fixed leaf greens', () => {
     const { container } = render(<MealMacroIcon macros={{ fat: 40 }} size={48} />);
 
     const fills = Array.from(container.querySelectorAll('path')).map((node) =>
       node.getAttribute('fill')
     );
-    expect(fills).toContain('#222222');
-    expect(fills).toContain('#111111');
+    expect(fills).toContain('#2f7e78');
+    expect(fills).toContain('#47ad92');
   });
 });

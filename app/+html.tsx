@@ -6,7 +6,6 @@ import { qrCodeSvgData } from '@/components/website/qrCodeSvg';
 import { retroSkinCss } from '@/components/website/retroSkinCss';
 import { siteBackgroundCss, siteBackgroundDefaults } from '@/components/website/siteBackground';
 import { WEBSITE_GOOGLE_PLAY_URL } from '@/components/website/storeLinks';
-import { websiteLoggyCss } from '@/components/website/websiteLoggyAssets';
 import deDeWebsite from '@/lang/locales/de-de/website.json';
 import enUsWebsite from '@/lang/locales/en-us/website.json';
 import esEsWebsite from '@/lang/locales/es-es/website.json';
@@ -93,7 +92,6 @@ const THEME_PREPAINT_SCRIPT = `(${themePrepainter.toString()})(${JSON.stringify(
   NEW_VISITOR_MIRROR
 )}, ${JSON.stringify(faviconHrefsByTheme())});`;
 
-const LOGGY_CSS = websiteLoggyCss(process.env.EXPO_BASE_URL);
 const RETRO_SKIN_CSS = retroSkinCss();
 const SITE_BACKGROUND_CSS = siteBackgroundCss();
 const DISPLAY_FONT_CSS = webDisplayFontCss(process.env.EXPO_BASE_URL);
@@ -198,7 +196,6 @@ export default function Root({ children }: PropsWithChildren) {
             min-height: 0 !important;
           }
         `}</style>
-        <style dangerouslySetInnerHTML={{ __html: LOGGY_CSS }} />
         <style dangerouslySetInnerHTML={{ __html: DISPLAY_FONT_CSS }} />
         <style dangerouslySetInnerHTML={{ __html: RETRO_SKIN_CSS }} />
         <style dangerouslySetInnerHTML={{ __html: SITE_BACKGROUND_CSS }} />

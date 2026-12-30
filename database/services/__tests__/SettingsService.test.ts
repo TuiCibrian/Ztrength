@@ -426,11 +426,11 @@ describe('SettingsService', () => {
     it('maps legacy dark and light preferences to their named Kinetic themes', async () => {
       installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'dark', updatedAt: 1 }]);
 
-      expect(await SettingsService.getThemePreference()).toBe('kinetic-depth');
+      expect(await SettingsService.getThemePreference()).toBe('kinetic-silver');
 
       installSettingsTable([{ type: THEME_SETTING_TYPE, value: 'light', updatedAt: 1 }]);
 
-      expect(await SettingsService.getThemePreference()).toBe('kinetic-light');
+      expect(await SettingsService.getThemePreference()).toBe('kinetic-silver-light');
     });
 
     it('returns null for the last water prompt day when unset or unparseable', async () => {

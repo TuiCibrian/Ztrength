@@ -149,8 +149,8 @@ describe('theme controls', () => {
 
   it('announces every segment as a radio, whatever the variant', () => {
     const source = code('components/theme/SegmentedControl.tsx');
-    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(3);
-    expect(source.match(/<SegmentOption\b/g)).toHaveLength(3);
+    expect(source.match(/accessibilityRole="radiogroup"/g)).toHaveLength(4);
+    expect(source.match(/<SegmentOption\b/g)).toHaveLength(4);
     expect(source.match(/<Pressable\b/g)).toHaveLength(1);
     expect(source).toContain('accessibilityRole="radio"');
     expect(source).toContain('checked: isSelected');

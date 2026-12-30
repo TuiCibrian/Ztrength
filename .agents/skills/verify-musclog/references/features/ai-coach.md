@@ -5,7 +5,7 @@ summary: Chat with the coach, which answers questions, tracks meals, checks nutr
 area: ai
 platforms: [android, ios, web]
 status: shipped
-keywords: [coach, chat, loggy, assistant, ask, persona, track meal, memories]
+keywords: [coach, chat, assistant, ask, persona, track meal, memories]
 gates: [isAiConfigured]
 settings: [coach_persona, coach_custom_persona, max_ai_memories, use_thinking_mode, nutrition_log_history_days, workout_history_days]
 tables: [chat_messages, ai_custom_prompts]
@@ -49,7 +49,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - Platforms: Android, iOS and web. The same modal is used everywhere (`CoachModal.tsx`).
 - Gate: the chat needs an AI provider. The bottom-bar "Coach" entry (route `null`, it opens a modal) is always shown. With no provider configured it opens `AINotConfiguredModal` with an "Open AI settings" action instead of the chat; that action opens the AI providers screen (`aiSettingsHref()` in `constants/aiSettingsRoute.ts`). The copy names OpenAI, Google Gemini or Claude as the providers, plus the free tier and on-device options. Source: `components/navigation/navDestinations.ts`, `components/modals/AINotConfiguredModal.tsx`.
 - Inside menus and sheets, AI buttons are hidden unless `isAiConfigured` is true (AGENTS rule). The coach entry point is the one deliberate exception.
-- On-device AI always answers as Loggy and cannot run plan generation (see [on-device-ai](on-device-ai.md)).
+- On-device AI always answers as the default Coach and cannot run plan generation (see [on-device-ai](on-device-ai.md)).
 - Settings that change behaviour: coach persona (`coach_persona`), custom persona (`coach_custom_persona`), memories count (`max_ai_memories`), thinking level (`use_thinking_mode`).
 
 ## Sub-features
@@ -58,7 +58,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - `context-sheet`: "What the coach saw for this reply" under a reply opens `CoachContextSheet` ("What the coach saw"), an information sheet listing the data given to the model for that reply; it is not the context picker.
 - `failed-send`: a reply that fails while the chat is open removes the sent message, puts its text back in the composer and shows an error banner; a reply interrupted by the app being killed is recovered at the next start.
 - `intention-chips`: five armable intentions, each a chip that parks a prompt and runs on the next send: Create workout (`GENERATE_MY_WORKOUTS`), Meal plan (`GENERATE_MEAL_PLAN`), Analyze progress (`ANALYZE_PROGRESS`), Track meal (`TRACK_MEAL`), Nutrition check (`NUTRITION_CHECK`). Registry: `components/coach/coachIntentions.ts`.
-- `persona`: Loggy (default), Dracula, Cthulhu, Sherlock Holmes or a custom coach with its own name, voice and avatar.
+- `persona`: Coach (default), Dracula, Cthulhu, Sherlock Holmes or a custom coach with its own name, voice and avatar.
 - `free-tier-notice`: a notice while the free tier (`gateway`) is the provider.
 - `message-actions`: copy, share, delete, and "Report a problem" (sends one reply to Musclog after confirmation; if the report cannot be sent, the app opens the mail composer with the reply and the subject "Problem with a Musclog AI reply").
 - `chat-history-admin`: Chat options menu → Clear chat history, Share chat history, Quick settings.
@@ -84,7 +84,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 6. No provider. Open Coach with nothing configured: the "AI isn't set up yet" sheet ("Add an API key before you can chat with the coach.") appears with "Open AI settings".
 7. Clear history. Chat options → Clear chat history → confirm "Clear chat history?". Any active reply stream for that context is cancelled and messages in this conversation context are deleted.
 8. Report a reply. Long-press or open the message actions → Report a problem → edit the text → Send report. A "Report sent. Thank you." note confirms it.
-9. Empty chat. A new conversation shows "No messages yet" with "Start a conversation with Loggy".
+9. Empty chat. A new conversation shows "No messages yet" with "Start a conversation with Coach".
 
 ## Programmatic interaction
 
@@ -99,7 +99,7 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 - Track meal: the database changes only after the person confirms the review (new `nutrition_logs` rows with a shared `group_id` when a meal is grouped). Before confirmation, no `nutrition_logs` row is written.
 - Clear history: `chat_messages` rows in that context get `deleted_at` set (soft delete).
 - Reload: the conversation is still listed after restart.
-- Platform difference: the same modal everywhere; on-device AI differs only in what it refuses (plan generation) and its persona (always Loggy).
+- Platform difference: the same modal everywhere; on-device AI differs only in what it refuses (plan generation) and its persona (always the default Coach).
 - Automated coverage: `coachReplyStream.test.ts` (streaming and saving outside the modal), `useChatMessages.test.ts` (send, intention arming), `CoachContextSheet.dom.test.tsx` (the "What the coach saw" sheet). No automated test drives the modal end to end.
 
 ## Implementation references

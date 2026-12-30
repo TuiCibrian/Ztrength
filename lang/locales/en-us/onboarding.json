@@ -401,7 +401,7 @@
       "title": "Pick your coach",
       "subtitle": "Who should your AI coach be? You can change this any time in AI settings.",
       "continue": "Continue",
-      "keepLoggy": "Keep Loggy"
+      "keepDefault": "Keep the default coach"
     },
     "setupMethod": {
       "title": "How would you like to set up?",

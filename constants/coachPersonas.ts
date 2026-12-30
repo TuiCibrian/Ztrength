@@ -2,13 +2,13 @@ import type { TFunction } from 'i18next';
 
 import type { AiProviderKind } from '@/constants/ai';
 
-export const COACH_PRESET_PERSONA_IDS = ['loggy', 'dracula', 'cthulhu', 'sherlock'] as const;
+export const COACH_PRESET_PERSONA_IDS = ['coach', 'dracula', 'cthulhu', 'sherlock'] as const;
 export type CoachPresetPersonaId = (typeof COACH_PRESET_PERSONA_IDS)[number];
 
 export const COACH_PERSONA_IDS = [...COACH_PRESET_PERSONA_IDS, 'custom'] as const;
 export type CoachPersonaId = (typeof COACH_PERSONA_IDS)[number];
 
-export const DEFAULT_COACH_PERSONA_ID: CoachPresetPersonaId = 'loggy';
+export const DEFAULT_COACH_PERSONA_ID: CoachPresetPersonaId = 'coach';
 
 export const CUSTOM_PERSONA_NAME_MAX = 40;
 export const CUSTOM_PERSONA_VOICE_MAX = 600;
@@ -21,12 +21,12 @@ type CoachPreset = {
 };
 
 export const COACH_PRESETS: Record<CoachPresetPersonaId, CoachPreset> = {
-  loggy: {
-    promptName: 'Loggy',
-    nameKey: 'coach.personas.loggy.name',
-    descriptionKey: 'coach.personas.loggy.description',
+  coach: {
+    promptName: 'Coach',
+    nameKey: 'coach.personas.coach.name',
+    descriptionKey: 'coach.personas.coach.description',
     voice:
-      'You are Loggy, a warm, down-to-earth training buddy who has seen a lot of gym floors. Plain everyday words, a little dry humor now and then, an emoji only when it really fits. You encourage by being specific about what they actually did, never by cheering. Motivating without being pushy.',
+      'You are Coach, a warm, down-to-earth training partner who has seen a lot of gym floors. Plain everyday words, a little dry humor now and then, an emoji only when it really fits. You encourage by being specific about what they actually did, never by cheering. Motivating without being pushy.',
   },
   dracula: {
     promptName: 'Count Dracula',

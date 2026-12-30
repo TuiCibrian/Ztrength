@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -14,6 +14,8 @@ const { skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../../theme.registry
 };
 const PLATED_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'plated');
 const MEMPHIS_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, true) === 'memphis');
+const METAL_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, false) === 'metal');
+const GLOSSY_THEME_IDS = THEME_IDS.filter((themeId) => skinIdOf(themeId, false) === 'flat');
 type Placement = { cx: number; cy: number; radius: number; textLift: number };
 const {
   BADGE_PLACEMENT,
@@ -63,6 +65,16 @@ const { memphisLetteringBottom, renderMemphisIcon } = require('../theme-icon-mem
     width: number;
   }) => Promise<Buffer>;
 };
+const { renderMetalIcon } = require('../theme-icon-metal') as {
+  renderMetalIcon: (options: {
+    badge?: Placement | null;
+    badgeArtRadius?: number;
+    badgePath?: string;
+    height: number;
+    surface: 'adaptive' | 'monochrome';
+    width: number;
+  }) => Promise<Buffer>;
+};
 const { platedLetteringBottom, renderPlatedIcon } = require('../theme-icon-plated') as {
   platedLetteringBottom: (surface: 'adaptive' | 'opaque', lift?: number) => number;
   renderPlatedIcon: (options: {
@@ -77,32 +89,12 @@ const { platedLetteringBottom, renderPlatedIcon } = require('../theme-icon-plate
 };
 
 describe('generate-theme-icon-backgrounds', () => {
-  it('renders the Google Play icon as a large, centered, transparent and crop-safe image matching the checked-in icon', async () => {
+  it('renders the Google Play icon as the full silver square, matching the checked-in icon', async () => {
     const png = await renderGooglePlayIcon();
-    const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
     const size = 512;
-    const radius = size * 0.3;
-    let minX = size;
-    let minY = size;
-    let maxX = -1;
-    let maxY = -1;
-    let outsideCrop = 0;
-    for (let y = 0; y < size; y += 1) {
-      for (let x = 0; x < size; x += 1) {
-        if (data[(y * size + x) * 4 + 3] <= 16) {
-          continue;
-        }
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
-        const px = x + 0.5;
-        const py = y + 0.5;
-        const dx = Math.max(radius - px, 0, px - (size - radius));
-        const dy = Math.max(radius - py, 0, py - (size - radius));
-        if (Math.hypot(dx, dy) > radius) outsideCrop += 1;
-      }
-    }
+    const pixel = (x: number, y: number) => [...data.subarray((y * size + x) * 4).subarray(0, 4)];
+
     expect(await sharp(png).metadata()).toMatchObject({
       format: 'png',
       width: size,
@@ -112,19 +104,14 @@ describe('generate-theme-icon-backgrounds', () => {
       space: 'srgb',
     });
     expect(png.byteLength).toBeLessThanOrEqual(1024 * 1024);
-    for (const [x, y] of [
-      [0, 0],
-      [size - 1, 0],
-      [0, size - 1],
-      [size - 1, size - 1],
-    ]) {
-      expect(data[(y * size + x) * 4 + 3]).toBe(0);
+    // Play applies its own corner mask, so the art reaches every corner.
+    for (const corner of [pixel(0, 0), pixel(size - 1, 0), pixel(0, size - 1)]) {
+      expect(corner[3]).toBe(255);
+      expect(corner[0]).toBeGreaterThan(150);
     }
-    expect(data[(256 * size + 256) * 4 + 3]).toBe(255);
-    expect(maxX - minX + 1).toBeGreaterThanOrEqual(size * 0.9);
-    expect(Math.abs((minX + maxX + 1) / 2 - size / 2)).toBeLessThanOrEqual(2);
-    expect(Math.abs((minY + maxY + 1) / 2 - size / 2)).toBeLessThanOrEqual(2);
-    expect(outsideCrop).toBe(0);
+
+    // The bar of the Z crosses the centre.
+    expect(pixel(256, 256)).toEqual([20, 23, 27, 255]);
     const checkedIn = await sharp(
       path.join(__dirname, '../../android/play/metadata/en-US/images/icon.png')
     )
@@ -302,19 +289,27 @@ describe('generate-theme-icon-backgrounds', () => {
       );
 
       const flatFilenames = new Set(
-        THEME_IDS.flatMap((themeId) =>
+        GLOSSY_THEME_IDS.flatMap((themeId) =>
           [false, true].map((badged) => themeIconFileName(themeId, { badged, plated: false }))
         )
       );
       const flatUnbadgedFilenames = new Set(
-        THEME_IDS.map((themeId) => themeIconFileName(themeId, { badged: false, plated: false }))
+        GLOSSY_THEME_IDS.map((themeId) =>
+          themeIconFileName(themeId, { badged: false, plated: false })
+        )
+      );
+      const metalFilenames = new Set(
+        METAL_THEME_IDS.flatMap((themeId) =>
+          [false, true].map((badged) => themeIconFileName(themeId, { badged, plated: false }))
+        )
       );
       const sampleColors: number[][] = [];
       for (const file of generated) {
         const fileName = path.basename(file);
         const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
         expect(info).toMatchObject({ channels: 4, height, width });
-        expect(data[3]).toBe(0);
+        // The silver art is full-bleed, so only it covers the corner.
+        expect(data[3]).toBe(metalFilenames.has(fileName) ? 255 : 0);
         if (!flatFilenames.has(fileName)) {
           continue;
         }
@@ -330,7 +325,9 @@ describe('generate-theme-icon-backgrounds', () => {
         expect(top).not.toEqual(bottom);
       }
 
-      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(THEME_IDS.length);
+      expect(new Set(sampleColors.map((color) => color.join(','))).size).toBe(
+        GLOSSY_THEME_IDS.length
+      );
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
@@ -424,7 +421,7 @@ describe('generate-theme-icon-backgrounds', () => {
       const rgb = (hex: string) =>
         [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16));
 
-      for (const themeId of THEME_IDS) {
+      for (const themeId of GLOSSY_THEME_IDS) {
         const { data, info } = await sharp(
           path.join(outputDirectory, 'opaque', `icon-bg-${themeId}.png`)
         )
@@ -579,8 +576,15 @@ describe('generate-theme-icon-backgrounds', () => {
         );
       }
 
-      for (const themeId of THEME_IDS) {
+      for (const themeId of GLOSSY_THEME_IDS) {
         expect(await visiblePixels(themeIconFileName(themeId, { plated: false }))).toBe(0);
+      }
+
+      expect(METAL_THEME_IDS.length).toBeGreaterThan(0);
+      for (const themeId of METAL_THEME_IDS) {
+        expect(await visiblePixels(themeIconFileName(themeId, { plated: false }))).toBe(
+          size * size
+        );
       }
     } finally {
       await rm(directory, { force: true, recursive: true });
@@ -633,7 +637,8 @@ describe('generate-theme-icon-backgrounds', () => {
         textPath: blankPath,
       });
       const splashPath = path.join(directory, 'output', 'splash-loading.webp');
-      const metadata = await sharp(splashPath).metadata();
+      // A buffer, not the path: on Windows libvips keeps a read file open and blocks the cleanup.
+      const metadata = await sharp(await readFile(splashPath)).metadata();
 
       expect(metadata).toMatchObject({ format: 'webp', height: 512, width: 512 });
       expect(generated.map((file) => path.basename(file))).not.toContain('splash-loading.webp');
@@ -678,6 +683,42 @@ describe('generate-theme-icon-backgrounds', () => {
     }
   });
 
+  it('keeps the silver logo inside the adaptive safe zone, badge included', async () => {
+    const badgePath = path.join(__dirname, '../../assets/icon-supporter-badge.svg');
+
+    for (const badge of [null, BADGE_PLACEMENT.adaptive]) {
+      const png = await renderMetalIcon({
+        badge,
+        badgeArtRadius: 79 / 160,
+        badgePath,
+        height: 1024,
+        surface: 'adaptive',
+        width: 1024,
+      });
+      const data = await sharp(png).raw().toBuffer();
+      let farthestInk = 0;
+      for (let y = 0; y < 1024; y += 1) {
+        for (let x = 0; x < 1024; x += 1) {
+          if (data[(y * 1024 + x) * 4] < 60) {
+            farthestInk = Math.max(farthestInk, Math.hypot(x - 512, y - 512));
+          }
+        }
+      }
+
+      expect(farthestInk).toBeGreaterThan(0);
+      expect(farthestInk).toBeLessThanOrEqual(313);
+    }
+  });
+
+  it('draws the themed icon as the white logo alone', async () => {
+    const png = await renderMetalIcon({ height: 1024, surface: 'monochrome', width: 1024 });
+    const data = await sharp(png).raw().toBuffer();
+    const pixel = (x: number, y: number) => [...data.subarray((y * 1024 + x) * 4).subarray(0, 4)];
+
+    expect(pixel(0, 0)[3]).toBe(0);
+    expect(pixel(512, 512)).toEqual([255, 255, 255, 255]);
+  });
+
   it('keeps the badge clear of the plated lettering', () => {
     for (const surface of ['adaptive', 'opaque'] as const) {
       const { cy, radius, textLift } = BADGE_PLACEMENT[surface];
@@ -718,9 +759,11 @@ describe('generate-theme-icon-backgrounds', () => {
       ).toBe(true);
       expect(
         generatedDefault.equals(
-          await pixels(path.join(committedDirectory, 'icon-bg-kinetic-scope-plated.png'))
+          await pixels(path.join(committedDirectory, 'icon-bg-kinetic-silver.png'))
         )
       ).toBe(true);
+      // A rounded tile: the silver art is cut at the corners.
+      expect(generatedDefault[3]).toBe(0);
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

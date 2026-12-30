@@ -113,7 +113,7 @@
         "openAiSetup": "Mijn profiel bijwerken met AI",
         "coachPersona": {
           "title": "Kies wie je AI-coach is",
-          "description": "Houd Loggy, kies graaf Dracula, Cthulhu of Sherlock Holmes, of schrijf je eigen coach met een naam, een stem en een afbeelding. Alleen de woordkeuze verandert, nooit de cijfers of het veiligheidsadvies. Je vindt het in Instellingen → AI."
+          "description": "Houd de standaardcoach, kies graaf Dracula, Cthulhu of Sherlock Holmes, of schrijf je eigen coach met een naam, een stem en een afbeelding. Alleen de woordkeuze verandert, nooit de cijfers of het veiligheidsadvies. Je vindt het in Instellingen → AI."
         },
         "appWide": {
           "title": "Ook nieuw in de hele app",
@@ -140,18 +140,6 @@
         }
       },
       "v2_16_0": {
-        "loggy": {
-          "title": "Maak kennis met Loggy",
-          "description": "Loggy is de mascotte van Ztrength. Hij heet je welkom, houdt lege schermen gezelschap en verschijnt als je iets voor het eerst bereikt. Je kunt hieronder kiezen hoe hij verschijnt, of later via Instellingen → Uiterlijk en start.",
-          "show": {
-            "title": "Loggy tonen",
-            "description": "Zet uit om hem overal te verbergen. Je AI-coach houdt zijn afbeelding."
-          },
-          "animated": {
-            "title": "Geanimeerde Loggy",
-            "description": "Zet uit om hem altijd stilstaand te zien. Geldt alleen zolang Loggy wordt getoond."
-          }
-        },
         "importHistory": {
           "title": "Neem je trainingsgeschiedenis mee",
           "description": "Kom je van een andere app? Neem je eerdere trainingen mee, zodat je records en voortgang vanaf dag één beginnen.",

@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LoggyPose } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import type { Units } from '@/constants/settings';
@@ -17,8 +16,6 @@ type ImportUnitStepProps = {
   firstSet: FirstWeightedSet | null;
   units: Units;
 };
-
-const POSE_HEIGHT = 168;
 
 export function ImportUnitStep({ unit, onUnitChange, firstSet, units }: ImportUnitStepProps) {
   const { t } = useTranslation();
@@ -66,7 +63,6 @@ export function ImportUnitStep({ unit, onUnitChange, firstSet, units }: ImportUn
               </Text>
             ) : null}
           </View>
-          <LoggyPose pose="thinking" height={POSE_HEIGHT} />
         </SkinBox>
       ) : null}
     </View>

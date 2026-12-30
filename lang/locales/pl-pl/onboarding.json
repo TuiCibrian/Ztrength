@@ -401,7 +401,7 @@
       "title": "Wybierz swojego trenera",
       "subtitle": "Kim ma być twój trener AI? Możesz to zmienić w każdej chwili w ustawieniach AI.",
       "continue": "Dalej",
-      "keepLoggy": "Zostaw Loggy"
+      "keepDefault": "Zostaw domyślnego trenera"
     },
     "setupMethod": {
       "title": "Jak chcesz skonfigurować aplikację?",

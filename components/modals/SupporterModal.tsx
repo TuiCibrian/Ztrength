@@ -2,7 +2,6 @@ import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { SupporterBadge } from '@/components/supporter/SupporterBadge';
@@ -52,7 +51,6 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
   const errorInk = useSkinInk('error');
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const loggyVisible = useLoggyVisible();
   const supporter = useSupporter({ load: visible });
   const { record, selling, offer, notice, busy, working, buying } = supporter;
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -178,11 +176,7 @@ export function SupporterModal({ visible, onClose }: SupporterModalProps) {
     <FullScreenModal visible={visible} onClose={onClose} title={t('supporter.title')}>
       <View className="gap-6 px-5 pb-8 pt-4">
         <View className="items-center gap-4">
-          {celebrating && loggyVisible ? (
-            <LoggyPose pose="celebrating" height={150} />
-          ) : (
-            <SupporterMark size={104} />
-          )}
+          <SupporterMark size={104} />
           <Text
             accessibilityRole="header"
             className="text-center font-bold"

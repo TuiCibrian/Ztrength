@@ -11,9 +11,10 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from '@/components/theme/buttonMetrics';
+import { ReliefButton } from '@/components/theme/ReliefButton';
 import { SkinButton } from '@/components/theme/SkinButton';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated, isRelief, type ToneName } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -211,6 +212,12 @@ function FlatButton({
 
 export function Button(props: ThemeButtonProps) {
   const { skin } = useTheme();
+
+  if (isRelief(skin)) {
+    const { style, ...rest } = props;
+
+    return <ReliefButton {...rest} style={style as ViewStyle | undefined} />;
+  }
 
   if (isPlated(skin)) {
     const { style, ...rest } = props;

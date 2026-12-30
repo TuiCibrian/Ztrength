@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Localization from 'expo-localization';
 import { Platform } from 'react-native';
 
+import { COACH_PRESETS, DEFAULT_COACH_PERSONA_ID } from '@/constants/coachPersonas';
 import { COACH_WELCOME_KEYS, COACH_WELCOME_PAYLOAD_JSON } from '@/constants/coachWelcome';
 import { ENCRYPTION_KEY, SEEDING_COMPLETE_KEY } from '@/constants/database';
 import { INSTALL_THEME_KEY, SUPPORTER_DEVICE_STATE } from '@/constants/misc';
@@ -205,14 +206,14 @@ export async function seedDatabaseContents(
     ][]) {
       await ChatService.saveMessage({
         sender: 'coach',
-        message: i18n.t(key, { name: 'Loggy' }),
+        message: i18n.t(key, { name: i18n.t(COACH_PRESETS[DEFAULT_COACH_PERSONA_ID].nameKey) }),
         messageType: 'text',
         context,
         payloadJson: COACH_WELCOME_PAYLOAD_JSON,
       });
     }
 
-    console.log('Seeded initial welcome messages for all contexts from Loggy');
+    console.log('Seeded initial welcome messages for all contexts');
   } else {
     console.log(`Skipping chat seeding: ${existingMessages.length} messages already exist`);
   }

@@ -1,8 +1,7 @@
 import { Dumbbell, Flame, Trophy, Zap } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
@@ -24,9 +23,6 @@ const HEADLINE_MIN_SIZE = 20;
 const HEADLINE_GLYPH_RATIO = 0.66;
 const HEADLINE_FRAME_INSET = 16;
 const STICKER_SIZE = 48;
-const POSE_HEIGHT_SHARE = 0.18;
-const POSE_MIN_HEIGHT = 96;
-const POSE_MAX_HEIGHT = 168;
 
 const DECOR: DecorPlacement[] = [
   { shape: 'squiggle', tone: 'cyan', anchor: 'topLeft', x: 10, y: 16 },
@@ -46,8 +42,6 @@ const STICKERS = [
 function ThemePoster({ block }: { block: ThemeBlock }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const loggyVisible = useLoggyVisible();
-  const { height: windowHeight } = useWindowDimensions();
   const { width: headlineWidth, fontScale, onLayout: onHeadlineLayout } = useMeasuredWidth();
   const headline = t(`settings.theme.options.${block.themeId}.label`);
   const headlineSize = fitLineFontSize(
@@ -59,9 +53,6 @@ function ThemePoster({ block }: { block: ThemeBlock }) {
       fontScale,
       glyphWidthRatio: HEADLINE_GLYPH_RATIO,
     }
-  );
-  const poseHeight = Math.round(
-    Math.min(POSE_MAX_HEIGHT, Math.max(POSE_MIN_HEIGHT, windowHeight * POSE_HEIGHT_SHARE))
   );
 
   return (
@@ -79,7 +70,6 @@ function ThemePoster({ block }: { block: ThemeBlock }) {
       <View className="items-center self-stretch" onLayout={onHeadlineLayout}>
         <StickerText size={headlineSize}>{headline}</StickerText>
       </View>
-      {block.pose && loggyVisible ? <LoggyPose pose={block.pose} height={poseHeight} /> : null}
       <View className="flex-row flex-wrap justify-center gap-3">
         {STICKERS.map(({ Icon, tone, tilt }) => (
           <Sticker key={tone} tone={tone} tilt={tilt} size={STICKER_SIZE}>

@@ -6,6 +6,7 @@ import { ChatService } from '@/database/services/ChatService';
 import i18n, { AVAILABLE_LANGUAGES } from '@/lang/lang';
 import { getActiveCoachPersona } from '@/services/coachPersona';
 
+const RETIRED_DEFAULT_COACH_NAME = 'Loggy';
 const CONTEXTS = Object.keys(COACH_WELCOME_KEYS) as ChatMessageContext[];
 
 export async function applyPersonaWelcome(provider: AiProviderKind | null): Promise<void> {
@@ -18,7 +19,9 @@ export async function applyPersonaWelcome(provider: AiProviderKind | null): Prom
   const legacyTexts = new Set<string>();
   for (const lng of AVAILABLE_LANGUAGES) {
     for (const context of CONTEXTS) {
-      legacyTexts.add(i18n.t(COACH_WELCOME_KEYS[context], { lng, name: 'Loggy' }));
+      legacyTexts.add(
+        i18n.t(COACH_WELCOME_KEYS[context], { lng, name: RETIRED_DEFAULT_COACH_NAME })
+      );
     }
   }
 

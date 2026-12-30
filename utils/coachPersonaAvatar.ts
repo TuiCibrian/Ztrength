@@ -3,7 +3,7 @@ import type { ImageSourcePropType } from 'react-native';
 import type { CoachPersonaId, CoachPresetPersonaId } from '@/constants/coachPersonas';
 
 export const COACH_PRESET_AVATARS: Record<CoachPresetPersonaId, ImageSourcePropType> = {
-  loggy: require('../assets/avatars/loggy.png'),
+  coach: require('../assets/avatars/coach.png'),
   dracula: require('../assets/avatars/dracula.png'),
   cthulhu: require('../assets/avatars/cthulhu.png'),
   sherlock: require('../assets/avatars/sherlock.png'),
@@ -14,7 +14,7 @@ export function coachAvatarSource(id: CoachPersonaId, customAvatar = ''): ImageS
     return COACH_PRESET_AVATARS[id];
   }
 
-  return customAvatar ? { uri: customAvatar } : COACH_PRESET_AVATARS.loggy;
+  return customAvatar ? { uri: customAvatar } : COACH_PRESET_AVATARS.coach;
 }
 
 const MIME_BY_BASE64_PREFIX: [prefix: string, mime: string][] = [

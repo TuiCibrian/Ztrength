@@ -8,7 +8,6 @@
           "id": "mealPlanning",
           "type": "info",
           "icon": "calendar",
-          "pose": "salad",
           "titleKey": "whatsNew.releases.v2_22_2.mealPlanning.title",
           "descriptionKey": "whatsNew.releases.v2_22_2.mealPlanning.description"
         },
@@ -54,7 +53,6 @@
           "id": "mealIdeas",
           "type": "info",
           "icon": "shuffle",
-          "pose": "thinking",
           "titleKey": "whatsNew.releases.v2_22_2.mealIdeas.title",
           "descriptionKey": "whatsNew.releases.v2_22_2.mealIdeas.description"
         },
@@ -91,7 +89,6 @@
           "id": "foodQuickActions",
           "type": "info",
           "icon": "list",
-          "pose": "thinking",
           "preview": "foodQuickActions",
           "titleKey": "whatsNew.releases.v2_22_2.foodQuickActions.title",
           "descriptionKey": "whatsNew.releases.v2_22_2.foodQuickActions.description"

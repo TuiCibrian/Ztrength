@@ -604,18 +604,6 @@
       "fiber": "Vezels",
       "alcohol": "Alcohol"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Kies hoe de mascotte verschijnt.",
-      "show": {
-        "title": "Loggy tonen",
-        "description": "De mascotte verschijnt op welkomstschermen, lege schermen en bij vieringen. Zet uit om hem overal te verbergen. Je AI-coach houdt zijn afbeelding."
-      },
-      "animated": {
-        "title": "Geanimeerde Loggy",
-        "description": "Loggy beweegt een beetje als hij verschijnt. Zet uit om hem altijd stilstaand te zien."
-      }
-    },
     "haptics": {
       "sectionTitle": "Haptische feedback",
       "sectionSubtitle": "Trillingsfeedback terwijl je de app gebruikt.",
@@ -833,6 +821,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Heldere kleurvlakken en opvallende contouren op een lichte achtergrond"
+        },
+        "kinetic-silver": {
+          "label": "Zilver",
+          "description": "Grafietvlakken met knoppen van gepolijst zilver"
+        },
+        "kinetic-silver-light": {
+          "label": "Zilver licht",
+          "description": "Lichte zilveren vlakken met knoppen van gepolijst grafiet"
         }
       },
       "iconAppliesLater": "Het app-icoon verandert zodra je de app verlaat.",

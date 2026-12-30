@@ -2,13 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import {
-  BesideLoggy,
   BodyText,
   Hero,
   Poster,
+  PosterBottom,
   type PosterCardProps,
   SideStat,
-  useLoggyColumn,
   usePoster,
   useWeightUnitLabel,
 } from '@/components/yearInReview/posterKit';
@@ -47,10 +46,6 @@ const MACRO_LABEL_KEYS = {
   fat: 'yearInReview.macros.fat',
 } as const;
 
-const MEAL_BARS_SHARE = 0.58;
-const PROTEIN_LINE_SHARE = 0.7;
-const MACRO_BARS_SHARE = 0.66;
-
 export function NutritionPoster({ card }: PosterCardProps<'nutrition'>) {
   const { t } = useTranslation();
   const { formatGroupedInteger } = useFormatAppNumber();
@@ -61,12 +56,12 @@ export function NutritionPoster({ card }: PosterCardProps<'nutrition'>) {
         value={formatGroupedInteger(card.meals)}
         caption={t('yearInReview.nutrition.meals', { count: card.meals })}
       />
-      <BesideLoggy>
+      <PosterBottom>
         <SideStat
           value={formatGroupedInteger(card.days)}
           label={t('yearInReview.nutrition.days', { count: card.days })}
         />
-      </BesideLoggy>
+      </PosterBottom>
     </Poster>
   );
 }
@@ -101,7 +96,6 @@ export function FoodStreakPoster({ card, review, locale }: PosterCardProps<'food
 export function FavouriteMealPoster({ card }: PosterCardProps<'favouriteMeal'>) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
-  const column = useLoggyColumn(MEAL_BARS_SHARE);
   const most = Math.max(...YEAR_MEAL_TYPES.map((type) => card.counts[type]), 1);
 
   return (
@@ -111,7 +105,7 @@ export function FavouriteMealPoster({ card }: PosterCardProps<'favouriteMeal'>) 
         caption={t(MEAL_CAPTION_KEYS[card.mealType])}
         maxSize={72}
       />
-      <View className="mt-3 gap-2" style={column}>
+      <View className="mt-3 gap-2">
         {YEAR_MEAL_TYPES.filter((type) => card.counts[type] > 0).map((type) => (
           <YearShareBar
             key={type}
@@ -134,7 +128,6 @@ export function ProteinPoster({ card, units }: PosterCardProps<'protein'>) {
   const { t } = useTranslation();
   const { formatInteger, formatGroupedInteger, formatDecimal } = useFormatAppNumber();
   const unit = useWeightUnitLabel(units);
-  const column = useLoggyColumn(PROTEIN_LINE_SHARE);
   const display = macroMassInUnits(card.proteinG, units);
   const comparison = proteinComparison(card.proteinG);
   const breasts = chickenBreastsOf(card.proteinG);
@@ -161,17 +154,17 @@ export function ProteinPoster({ card, units }: PosterCardProps<'protein'>) {
       />
       <BodyText className="mt-3">{t('yearInReview.protein.body')}</BodyText>
       {comparison ? (
-        <BodyText className="mt-3" semibold style={column}>
+        <BodyText className="mt-3" semibold>
           {comparisonText(comparison.id, comparison.count)}
         </BodyText>
       ) : null}
       {breasts >= 1 ? (
-        <BesideLoggy>
+        <PosterBottom>
           <SideStat
             value={formatGroupedInteger(breasts)}
             label={t('yearInReview.protein.chicken', { count: breasts })}
           />
-        </BesideLoggy>
+        </PosterBottom>
       ) : null}
     </Poster>
   );
@@ -181,7 +174,6 @@ export function MacrosPoster({ card, units }: PosterCardProps<'macros'>) {
   const { t } = useTranslation();
   const { formatDecimal } = useFormatAppNumber();
   const unit = useWeightUnitLabel(units);
-  const column = useLoggyColumn(MACRO_BARS_SHARE);
   const rows = [
     { key: 'protein', grams: card.proteinG },
     { key: 'carbs', grams: card.carbsG },
@@ -191,7 +183,7 @@ export function MacrosPoster({ card, units }: PosterCardProps<'macros'>) {
 
   return (
     <Poster title={t('yearInReview.macros.title')}>
-      <View className="mt-5 gap-5" style={column}>
+      <View className="mt-5 gap-5">
         {rows.map((row) => {
           const display = macroMassInUnits(row.grams, units);
           return (

@@ -401,7 +401,7 @@
       "title": "Kies je coach",
       "subtitle": "Wie moet je AI-coach zijn? Je kunt dit altijd wijzigen in de AI-instellingen.",
       "continue": "Doorgaan",
-      "keepLoggy": "Loggy houden"
+      "keepDefault": "Standaardcoach houden"
     },
     "setupMethod": {
       "title": "Hoe wil je instellen?",

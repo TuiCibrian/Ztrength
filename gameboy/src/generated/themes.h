@@ -8,10 +8,10 @@
 
 /* One entry per theme in the phone app's registry, in registry order — the index
  * is what ui_theme.c persists in SRAM, so appending is safe and reordering is not. */
-#define GB_THEME_COUNT 9u
+#define GB_THEME_COUNT 11u
 
 /* The theme a fresh cartridge boots with (the app's default dark theme). */
-#define GB_THEME_DEFAULT 0u
+#define GB_THEME_DEFAULT 9u
 
 /* Four CGB background palettes per theme, laid out as UI_PAL_NORMAL, UI_PAL_HEADER,
  * UI_PAL_SELECTED, UI_PAL_PANEL — a single set_bkg_palette(0, 4, ...) upload. */

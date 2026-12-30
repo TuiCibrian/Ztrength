@@ -65,7 +65,7 @@ describe('settings mirror', () => {
 
     await mirror.hydrateSettingsMirror();
 
-    expect(mirror.getSettingsMirror()?.theme).toBe('kinetic-light');
+    expect(mirror.getSettingsMirror()?.theme).toBe('kinetic-silver-light');
   });
 
   it('defaults trackingFocus, themePlated and themeBackground when parsing an older mirror without them', async () => {

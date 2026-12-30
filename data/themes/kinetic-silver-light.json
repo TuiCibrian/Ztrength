@@ -1,0 +1,27 @@
+{
+  "mode": "light",
+  "extends": "light",
+  "backgroundStrength": 0.5,
+  "skinPalette": "metal",
+  "colorScheme": {
+    "surfaceBase": "#dfe3e7",
+    "surfaceCard": "#f0f2f5",
+    "surfaceRaised": "#e6eaee",
+    "surfaceTint": "#e4e8ed",
+    "borderHairline": "#cbd1d9",
+    "textPrimary": "#1a1e24",
+    "textSecondary": "#454d58",
+    "textTertiary": "#515a66",
+    "inkOnAccent": "#ffffff",
+    "scrimBase": "#0e1115",
+    "surfacePlaceholder": "#cbd1d9",
+    "surfaceAccent": "#d6dbe1",
+    "brandPrimary": "#3f4752",
+    "brandBright": "#69727e",
+    "brandPale": "#4d5561",
+    "brandDeep": "#808995",
+    "brandSurface": "#2b323b",
+    "statusError": "#b3261e",
+    "macroCarbs": "#0b7d57"
+  }
+}

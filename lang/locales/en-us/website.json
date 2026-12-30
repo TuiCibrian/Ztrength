@@ -268,7 +268,7 @@
         },
         "chatCoach": {
           "title": "Coach chat",
-          "description": "Ask Loggy about macros, training, or meal ideas.",
+          "description": "Ask the coach about macros, training, or meal ideas.",
           "alt": "Musclog coach chat screenshot"
         },
         "chatCoach2": {
@@ -314,7 +314,7 @@
       "items": {
         "aiCoach": {
           "title": "AI coach",
-          "description": "Chat with Loggy about training and food, or estimate a meal from a photo. Optional: use your own Gemini, OpenAI or Claude key, Musclog Iron, the free option, a local model or AI on your phone. AI answers can be wrong, so check them before you rely on them."
+          "description": "Chat with the coach about training and food, or estimate a meal from a photo. Optional: use your own Gemini, OpenAI or Claude key, Musclog Iron, the free option, a local model or AI on your phone. AI answers can be wrong, so check them before you rely on them."
         },
         "barcode": {
           "title": "Barcode scanner",
@@ -345,11 +345,6 @@
           "description": "Weight, body fat and food logs are encrypted on your device. Export as JSON or Excel any time."
         }
       }
-    },
-    "loggy": {
-      "title": "Meet Loggy",
-      "description": "Loggy is the Musclog mascot: a log with a pencil and a clipboard. He shows up at a few moments, like your first logged meal, a finished workout or the look back at your year, and he is the default voice of the AI coach.",
-      "setting": "Not a fan? One setting hides him everywhere in the app."
     },
     "cta": {
       "title": "Get Musclog",
@@ -992,11 +987,11 @@
         "aiOutput": {
           "title": "AI Features and AI Output",
           "content1": "The AI features in Musclog are optional. The application works fully without them, and none of them sends or produces anything until You choose an AI option and turn it on. This section applies to every AI option: Musclog Iron, the free Musclog AI option, AI on Your Device, a local or self-hosted model, and Your own OpenAI, Anthropic Claude or Google Gemini key. It also applies to content written by an outside AI assistant, such as ChatGPT or Claude, that You import into the application.",
-          "content2": "\"AI Output\" means anything an AI feature produces or helps produce, including replies from the coach (Loggy or any other coach persona), estimates of calories, macros and other nutrients from photos, descriptions or labels, meal suggestions and meal plans, workout plans and exercise suggestions, insights and summaries, voice commands, and data an AI reads from a file, a photo or pasted text.",
+          "content2": "\"AI Output\" means anything an AI feature produces or helps produce, including replies from the coach (any coach persona), estimates of calories, macros and other nutrients from photos, descriptions or labels, meal suggestions and meal plans, workout plans and exercise suggestions, insights and summaries, voice commands, and data an AI reads from a file, a photo or pasted text.",
           "items": [
             "AI Output is produced automatically by AI models that third parties build and run. Nobody at Musclog writes, reviews or approves it before You see it, and We do not control what a model says.",
             "AI Output is often wrong. It can be incomplete, out of date or inaccurate: calories and macros that are far off, foods or portion sizes that were misread, exercises or loads that do not suit You, and statements that sound confident but are false. No AI option, subscription or thinking level makes it reliable.",
-            "Loggy and the other coach personas are AI characters, not people. They are not doctors, dietitians, physiotherapists, psychologists or certified coaches. AI Output is general information. It is not medical, nutritional, dietary, psychological or professional training advice, diagnosis or treatment, and it does not replace advice from a qualified professional.",
+            "The coach personas are AI characters, not people. They are not doctors, dietitians, physiotherapists, psychologists or certified coaches. AI Output is general information. It is not medical, nutritional, dietary, psychological or professional training advice, diagnosis or treatment, and it does not replace advice from a qualified professional.",
             "Do not rely on AI Output for decisions about Your health or safety. Ask a qualified professional before You act on it if You have pain, an injury, an illness, an eating disorder or a condition that food or exercise affects, if You are pregnant or breastfeeding, or if You take medication. Stop exercising and get help if You feel pain, dizziness, chest pain or shortness of breath. In an emergency, call Your local emergency number.",
             "You decide whether and how to use AI Output. Check every figure, food, exercise and plan before You log, follow or share it, and correct or delete it when it is wrong. This includes results an AI feature saves for You, such as a workout plan the coach creates or something the coach remembers about You. The entries You keep in the application are Your own records.",
             "Your chat history is stored only on Your Device, and the application lets You edit or delete any message in it, including messages written by the AI, and add messages that appear to come from the coach. A message shown in the application, in an export or in a screenshot may therefore not be what the AI wrote. Neither Musclog Iron nor the free Musclog AI option keeps a copy of Your messages that We can access, so We cannot confirm what a message originally said. We are not responsible for a message that has been edited or added, or for the content of a message as it appears outside the application.",

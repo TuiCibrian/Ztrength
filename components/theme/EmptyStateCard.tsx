@@ -2,24 +2,19 @@ import { LucideIcon } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
-import { LoggyPose, type LoggyPoseName, useLoggyVisible } from '@/components/LoggyPose';
 import { useTheme } from '@/hooks/useTheme';
 
 import { Button } from './Button';
 
-const EMPTY_POSE_HEIGHT = 168;
-
-type EmptyStateCardBaseProps = {
+type EmptyStateCardProps = {
   icon: LucideIcon;
   title: string;
   description: string;
   buttonLabel: string;
   onButtonPress: () => void;
   buttonVariant?: 'gradientCta' | 'secondary';
+  bare?: boolean;
 };
-
-type EmptyStateCardProps = EmptyStateCardBaseProps &
-  ({ bare: true; pose?: LoggyPoseName } | { bare?: false; pose?: never });
 
 export function EmptyStateCard({
   icon: Icon,
@@ -29,17 +24,11 @@ export function EmptyStateCard({
   onButtonPress,
   buttonVariant = 'secondary',
   bare = false,
-  pose,
 }: EmptyStateCardProps) {
   const theme = useTheme();
-  const showLoggy = useLoggyVisible();
   const content = (
     <View className={`flex-col items-center gap-4 ${bare ? 'py-8' : 'p-6'}`}>
-      {pose && showLoggy ? (
-        <LoggyPose pose={pose} height={EMPTY_POSE_HEIGHT} />
-      ) : (
-        <Icon size={theme.iconSize['5xl']} color={theme.colors.text.tertiary} />
-      )}
+      <Icon size={theme.iconSize['5xl']} color={theme.colors.text.tertiary} />
 
       <View className="flex-col items-center gap-2" style={{ maxWidth: theme.maxWidth['480'] }}>
         <Text className="text-center text-lg font-semibold leading-tight text-text-primary">

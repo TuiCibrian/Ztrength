@@ -35,14 +35,6 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock('@/components/LoggyPose', () => ({
-  LoggyPose: () => null,
-  useLoggyVisible: () => false,
-}));
-jest.mock('@/components/workoutSummaryPose', () => ({
-  SUMMARY_POSE_HEIGHT: 120,
-  summaryPoseFor: () => 'celebrate',
-}));
 jest.mock('@/components/WorkoutSummaryHeader', () => ({
   WorkoutSummaryHeader: () => null,
 }));

@@ -15,7 +15,6 @@ test.each([
   null,
   { ...info, type: 'unknown' },
   { ...info, icon: 'unknown' },
-  { ...info, pose: 'unknown' },
   { ...info, titleKey: 'other.title' },
   { ...info, descriptionKey: 'whatsNew.' },
   { ...info, id: '' },
@@ -57,7 +56,7 @@ test.each([
 });
 test('keeps supported block types, settings and optional fields', () => {
   const result = parse([
-    { ...info, id: 'posed', icon: 'smile', pose: 'running' },
+    { ...info, id: 'smiling', icon: 'smile' },
     { ...info, icon: 'layout', descriptionKey: 'whatsNew.copy', supersededIn: '2.14.0' },
     { id: 'choice', type: 'choice', titleKey: 'whatsNew.title', setting: 'workoutView', options },
     { id: 'boolean', type: 'choice', titleKey: 'whatsNew.title', setting: 'restTimerHaptics' },
@@ -147,11 +146,10 @@ describe('a release intro', () => {
     expect(withIntro(intro).issues).toEqual([]);
   });
 
-  it('keeps a valid intro with its pose, condition and items', () => {
+  it('keeps a valid intro with its condition and items', () => {
     const intro = {
       titleKey: 'whatsNew.title',
       descriptionKey: 'whatsNew.next',
-      pose: 'celebrating',
       requires: 'premium',
       items: [{ id: 'a', icon: 'heart', labelKey: 'whatsNew.done' }],
     };
@@ -165,7 +163,7 @@ describe('a release intro', () => {
     for (const intro of [
       'nope',
       { descriptionKey: 'whatsNew.next' },
-      { titleKey: 'whatsNew.title', pose: 'dance' },
+      { titleKey: 'whatsNew.title', icon: 'nope' },
       { titleKey: 'whatsNew.title', requires: 'nope' },
       { titleKey: 'whatsNew.title', items: 'nope' },
     ]) {
@@ -195,7 +193,6 @@ describe('a release intro', () => {
 const phrase = {
   id: 'meal',
   icon: 'flame',
-  pose: 'eating',
   sayKey: 'whatsNew.say',
   labelKey: 'whatsNew.label',
   descriptionKey: 'whatsNew.description',
@@ -209,8 +206,6 @@ const step = {
 const titled = { titleKey: 'whatsNew.title', descriptionKey: 'whatsNew.description' };
 
 test.each([
-  ['phrases', phrase, { pose: undefined }],
-  ['phrases', phrase, { pose: 'unknown' }],
   ['phrases', phrase, { sayKey: 'other.say' }],
   ['phrases', phrase, { descriptionKey: undefined }],
   ['phrases', phrase, { icon: undefined }],
@@ -251,7 +246,6 @@ describe('a hero block', () => {
   const hero = {
     id: 'hero',
     type: 'hero',
-    pose: 'lifting',
     icon: 'heart',
     titleKey: 'whatsNew.title',
     descriptionKey: 'whatsNew.description',
@@ -261,7 +255,7 @@ describe('a hero block', () => {
     ],
   };
 
-  it('keeps a valid hero block with its pose, icon and items', () => {
+  it('keeps a valid hero block with its icon and items', () => {
     const result = parse([hero]);
 
     expect(result.issues).toEqual([]);
@@ -271,7 +265,7 @@ describe('a hero block', () => {
   test.each([
     ['a missing titleKey', { titleKey: undefined }],
     ['a missing descriptionKey', { descriptionKey: undefined }],
-    ['an unknown pose', { pose: 'unknown' }],
+    ['an unknown icon', { icon: 'unknown' }],
     ['an empty items list', { items: [] }],
   ])('drops a hero block with %s and keeps valid siblings', (_label, broken) => {
     const result = parse([
@@ -308,7 +302,6 @@ describe('a theme block', () => {
     titleKey: 'whatsNew.title',
     descriptionKey: 'whatsNew.description',
     toggleLabelKey: 'whatsNew.toggle',
-    pose: 'celebrating',
     supersededIn: '2.14.0',
   };
 
@@ -324,7 +317,6 @@ describe('a theme block', () => {
     { descriptionKey: undefined },
     { toggleLabelKey: 'other.toggle' },
     { toggleLabelKey: undefined },
-    { pose: 'unknown' },
   ])('drops a malformed theme block: %j', (broken) => {
     const result = parse([
       { ...theme, ...broken },

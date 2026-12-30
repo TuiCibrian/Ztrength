@@ -94,7 +94,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith(null);
 
     native.setAppIcon.mockClear();
-    await syncAppIconWithTheme('kinetic-depth');
+    await syncAppIconWithTheme('kinetic-silver');
     expect(native.setAppIcon).toHaveBeenLastCalledWith(null);
   });
 
@@ -154,7 +154,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
 
     await syncAppIconWithTheme('system');
-    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthSupporter');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticSilverSupporter');
   });
 
   it('uses the badged icon on Android too', async () => {
@@ -229,7 +229,7 @@ describe('syncAppIconWithTheme', () => {
     expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticVoltPlated');
 
     await syncAppIconWithTheme('system');
-    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticDepthPlated');
+    expect(native.setAppIcon).toHaveBeenLastCalledWith('KineticSilverPlated');
   });
 
   it('switches to the flat icon when plated is saved off for a retro theme', async () => {

@@ -2,7 +2,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { raisesControls } from '@/utils/skin';
 
 import { IconButton } from './IconButton';
 
@@ -15,7 +15,7 @@ export function BackButton({ onPress, testID, accessibilityLabel }: BackButtonPr
   return (
     <IconButton
       icon={ArrowLeft}
-      variant={isPlated(theme.skin) ? 'filled' : 'ghost'}
+      variant={raisesControls(theme.skin) ? 'filled' : 'ghost'}
       accessibilityLabel={accessibilityLabel ?? t('common.back')}
       onPress={onPress}
       testID={testID}

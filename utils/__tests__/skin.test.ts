@@ -8,14 +8,16 @@ import {
   FLAT_SKIN,
   MEMPHIS_SKIN,
   MEMPHIS_SWATCHES,
+  METAL_RELIEF,
   PLATED_SKIN,
   SKIN_IDS,
 } from '@/theme.skin';
-import { isPlated, plateOffsetFor, resolveSkin } from '@/utils/skin';
+import { isPlated, isRelief, plateOffsetFor, resolveSkin } from '@/utils/skin';
 
 const MEMPHIS_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'memphis');
 const FLAT_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'flat');
 const PLATED_THEMES = THEME_IDS.filter((themeId) => isPlated(THEMES[themeId].skin));
+const METAL_THEMES = THEME_IDS.filter((themeId) => skinIdOf(themeId) === 'metal');
 
 describe('theme skins', () => {
   it('gives every theme a known skin, defaults non-Retro themes to flat, and keeps both Retro themes on memphis', () => {
@@ -48,6 +50,7 @@ describe('theme skins', () => {
       outlineColor: 'transparent',
       swatches: null,
       tones: null,
+      relief: null,
     });
     expect(isPlated(skin)).toBe(false);
     expect(skin.decorDensity).toBe(0);
@@ -238,6 +241,56 @@ describe('theme skins', () => {
 
     expect(backgroundStrength).toBeGreaterThanOrEqual(0);
     expect(backgroundStrength).toBeLessThanOrEqual(1);
+  });
+
+  it('draws both silver themes with the metal skin, unplated', () => {
+    expect(METAL_THEMES).toEqual(['kinetic-silver', 'kinetic-silver-light']);
+  });
+
+  it.each(METAL_THEMES)('%s resolves to metal with readable relief faces', (themeId) => {
+    const { skin } = THEMES[themeId];
+
+    expect(skin.id).toBe('metal');
+    expect(isPlated(skin)).toBe(false);
+    expect(isRelief(skin)).toBe(true);
+    expect(skin.relief).toBe(METAL_RELIEF[THEME_DEFINITIONS[themeId].mode]);
+    expect(Object.keys(skin.relief!.faces)).toEqual(
+      expect.arrayContaining(['primary', 'raised', 'danger'])
+    );
+
+    for (const [name, face] of Object.entries(skin.relief!.faces)) {
+      for (const stop of face.stops.slice(1)) {
+        expect({ name, stop, ratio: contrastRatio(face.ink, stop) >= 4.5 }).toEqual({
+          name,
+          stop,
+          ratio: true,
+        });
+      }
+    }
+  });
+
+  it.each(METAL_THEMES)('%s is plated when the plated style is turned on', (themeId) => {
+    const { skin } = resolveTheme(themeId, { isPlated: true, hasBackground: false });
+
+    expect(skin.id).toBe('plated');
+    expect(isPlated(skin)).toBe(true);
+    expect(skin.relief).toBeNull();
+  });
+
+  it.each(THEME_IDS)('%s has a relief only when drawn with the metal skin', (themeId) => {
+    for (const plated of [false, true]) {
+      const { skin } = resolveTheme(themeId, { isPlated: plated, hasBackground: false });
+
+      expect({ plated, relief: isRelief(skin) }).toEqual({ plated, relief: skin.id === 'metal' });
+    }
+  });
+
+  it.each(THEME_IDS)('%s colours carbs with macroCarbs, else the brand', (themeId) => {
+    const { macroCarbs, brandPrimary } = THEME_DEFINITIONS[themeId].palette;
+    const carbs = macroCarbs ?? brandPrimary;
+
+    expect(THEMES[themeId].colors.macros.carbs).toEqual({ text: carbs, bg: carbs });
+    expect(Boolean(macroCarbs)).toBe(METAL_THEMES.includes(themeId));
   });
 
   it('keeps the twelve Memphi colours exactly as the brief gave them', () => {

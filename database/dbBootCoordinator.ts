@@ -29,11 +29,13 @@ import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { SilverLookUpgrade } from '@/database/services/SilverLookUpgrade';
 import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutSetStatusMigration } from '@/database/services/WorkoutSetStatusMigration';
 import i18n from '@/lang/lang';
+import { applyPersonaWelcome } from '@/services/coachPersonaWelcome';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import {
   advanceBootProgressStep,
@@ -216,6 +218,23 @@ const BOOT_MIGRATIONS: BootMigration[] = [
   {
     tag: 'ConfettiInteractionsBackfill.run',
     run: () => ConfettiInteractionsBackfill.run(),
+  },
+  {
+    tag: 'SilverLookUpgrade.run',
+    runOnce: true,
+    run: () => SilverLookUpgrade.run(),
+  },
+  {
+    tag: 'coachPersonaWelcome.replaceRetiredName',
+    runOnce: true,
+    run: async () => {
+      const language = await SettingsService.getLanguage();
+      if (language && i18n.language !== language) {
+        await i18n.changeLanguage(language);
+      }
+
+      await applyPersonaWelcome(null);
+    },
   },
 ];
 

@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { legacyForwardPath } from './localeRoutes';
-import { WebsiteLoggy } from './WebsiteLoggy';
 import { WebsiteShell } from './WebsiteShell';
 
 export function LegacyForward({ to }: { to?: string }) {
@@ -27,7 +26,6 @@ export function LegacyForward({ to }: { to?: string }) {
         role="status"
         className="mx-auto flex min-h-[calc(100vh-8rem)] w-full max-w-xl flex-col justify-center px-4 py-20"
       >
-        <WebsiteLoggy pose="thinking" className="mb-6 h-28 w-auto self-start sm:h-36" />
         <h1 className="text-balance text-4xl font-bold leading-tight text-text-primary sm:text-5xl">
           {t('title')}
         </h1>

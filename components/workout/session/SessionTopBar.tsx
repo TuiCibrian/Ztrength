@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { raisesControls } from '@/utils/skin';
 
 export type SessionView = 'inline' | 'guided';
 
@@ -62,7 +62,6 @@ export function SessionTopBar({
   const { formatInteger } = useFormatAppNumber();
   const { skin } = useTheme();
   const displayFont = useDisplayFont();
-  const plated = isPlated(skin);
   const progress = total > 0 ? (done / total) * 100 : 0;
   return (
     <View className="gap-1 border-b border-border-light bg-bg-primary px-2 pb-2 pt-1">
@@ -98,7 +97,7 @@ export function SessionTopBar({
           accessibilityLabel={t('trainingFlow.actions.more')}
           onPress={onMore}
           size="lg"
-          variant={plated ? 'filled' : 'ghost'}
+          variant={raisesControls(skin) ? 'filled' : 'ghost'}
         />
       </View>
       <View className="flex-row items-center gap-3 pl-3">

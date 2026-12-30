@@ -11,6 +11,7 @@ const { DEFAULT_THEME_BY_MODE, defaultPlatedFor, THEME_IDS } = require('../../th
 const {
   ALTERNATE_APP_ICON_THEME_IDS,
   DEFAULT_APP_ICON_THEME,
+  MONOCHROME_ICON_SOURCE_PATH,
   appIconName,
   appIconNameForPreference,
   APP_ICON_VARIANTS,
@@ -21,6 +22,7 @@ const {
   APP_ICON_VARIANTS: readonly { themeId: string; plated: boolean; badged: boolean }[];
   ALTERNATE_APP_ICON_THEME_IDS: readonly string[];
   DEFAULT_APP_ICON_THEME: string;
+  MONOCHROME_ICON_SOURCE_PATH: string;
   appIconName: (themeId: string, options?: { badged?: boolean; plated?: boolean }) => string;
   appIconNameForPreference: (
     preference: string,
@@ -40,7 +42,13 @@ const appJson = require('../../app.json') as {
   expo: {
     icon: string;
     ios: { icon: string; backgroundColor: string };
-    android: { adaptiveIcon: { foregroundImage: string; backgroundColor: string } };
+    android: {
+      adaptiveIcon: {
+        foregroundImage: string;
+        monochromeImage: string;
+        backgroundColor: string;
+      };
+    };
     plugins: unknown[];
   };
 };
@@ -83,6 +91,8 @@ describe('theme app icons', () => {
     expect(expo.android.adaptiveIcon.backgroundColor).toBe(
       themeIconBackgroundColor(DEFAULT_APP_ICON_THEME)
     );
+    expect(expo.android.adaptiveIcon.monochromeImage).toBe(MONOCHROME_ICON_SOURCE_PATH);
+    expect(existsSync(path.join(repositoryRoot, MONOCHROME_ICON_SOURCE_PATH))).toBe(true);
     expect(expo.plugins).toContain('./plugins/withThemeAppIcons');
   });
 
@@ -134,9 +144,9 @@ describe('theme app icons', () => {
     );
     expect(appIconNameForPreference('kinetic-depth', { plated: true })).toBe('KineticDepthPlated');
     expect(appIconNameForPreference('kinetic-light', { plated: true })).toBe('KineticLightPlated');
-    expect(appIconNameForPreference('system', { plated: true })).toBe('KineticDepthPlated');
+    expect(appIconNameForPreference('system', { plated: true })).toBe('KineticSilverPlated');
     expect(appIconNameForPreference('system', { plated: true, badged: true })).toBe(
-      'KineticDepthPlatedSupporter'
+      'KineticSilverPlatedSupporter'
     );
   });
 

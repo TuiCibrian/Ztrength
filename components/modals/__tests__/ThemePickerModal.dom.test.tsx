@@ -144,8 +144,8 @@ describe('live theme picker', () => {
       const { onApply, onClose } = setup();
       fireEvent.click(screen.getByRole('button', { name: 'Browse all themes' }));
       fireEvent.click(screen.getByRole('button', { name: 'System' }));
-      expect(screen.getByText('Kinetic Light')).toBeTruthy();
-      expect(screen.getByText('Kinetic Depth')).toBeTruthy();
+      expect(screen.getByText('Silver light')).toBeTruthy();
+      expect(screen.getByText('Silver')).toBeTruthy();
       expect(
         screen.getAllByTestId('sample').map((node) => node.getAttribute('data-theme'))
       ).toEqual([DEFAULT_THEME_BY_MODE.light, DEFAULT_THEME_BY_MODE.dark]);

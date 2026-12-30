@@ -113,7 +113,7 @@
         "openAiSetup": "Zaktualizuj profil z AI",
         "coachPersona": {
           "title": "Wybierz, kim jest twój trener AI",
-          "description": "Zostaw Loggy'ego albo wybierz hrabiego Draculę, Cthulhu lub Sherlocka Holmesa, albo napisz własnego z imieniem, głosem i obrazkiem. Zmienia się tylko sposób mówienia, nigdy liczby ani porady dotyczące bezpieczeństwa. Znajdziesz to w Ustawienia → AI."
+          "description": "Zostaw domyślnego trenera albo wybierz hrabiego Draculę, Cthulhu lub Sherlocka Holmesa, albo napisz własnego z imieniem, głosem i obrazkiem. Zmienia się tylko sposób mówienia, nigdy liczby ani porady dotyczące bezpieczeństwa. Znajdziesz to w Ustawienia → AI."
         },
         "appWide": {
           "title": "Także nowe w aplikacji",
@@ -140,18 +140,6 @@
         }
       },
       "v2_16_0": {
-        "loggy": {
-          "title": "Poznaj Loggy'ego",
-          "description": "Loggy to maskotka Ztrength. Wita cię, dotrzymuje towarzystwa pustym ekranom i pojawia się, gdy osiągasz pierwszy raz czegoś. Możesz zmienić, jak się pokazuje, poniżej albo później w Ustawienia → Wygląd i ekran główny.",
-          "show": {
-            "title": "Pokaż Loggy'ego",
-            "description": "Wyłącz, by ukryć go wszędzie. Twój trener AI zachowuje swój obrazek."
-          },
-          "animated": {
-            "title": "Animowany Loggy",
-            "description": "Wyłącz, by zawsze widzieć go stojącego. Działa tylko wtedy, gdy Loggy jest pokazany."
-          }
-        },
         "importHistory": {
           "title": "Przenieś historię treningów",
           "description": "Przechodzisz z innej aplikacji? Przenieś dawne treningi, by twoje rekordy i postępy zaczynały się od pierwszego dnia.",

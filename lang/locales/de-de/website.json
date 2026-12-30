@@ -268,7 +268,7 @@
         },
         "chatCoach": {
           "title": "Coach-Chat",
-          "description": "Frag Loggy nach Makros, Training oder Mahlzeitenideen.",
+          "description": "Frag den Coach nach Makros, Training oder Mahlzeitenideen.",
           "alt": "Screenshot des Coach-Chats von Musclog"
         },
         "chatCoach2": {
@@ -314,7 +314,7 @@
       "items": {
         "aiCoach": {
           "title": "KI-Coach",
-          "description": "Chatte mit Loggy über Training und Essen oder schätze eine Mahlzeit anhand eines Fotos. Optional: mit deinem eigenen Gemini-, OpenAI- oder Claude-Schlüssel, mit Musclog Iron, der kostenlosen Option, einem lokalen Modell oder KI auf deinem Handy. KI-Antworten können falsch sein, prüf sie also, bevor du dich darauf verlässt."
+          "description": "Chatte mit dem Coach über Training und Essen oder schätze eine Mahlzeit anhand eines Fotos. Optional: mit deinem eigenen Gemini-, OpenAI- oder Claude-Schlüssel, mit Musclog Iron, der kostenlosen Option, einem lokalen Modell oder KI auf deinem Handy. KI-Antworten können falsch sein, prüf sie also, bevor du dich darauf verlässt."
         },
         "barcode": {
           "title": "Barcode-Scanner",
@@ -345,11 +345,6 @@
           "description": "Gewicht, Körperfett und Ernährungseinträge sind auf deinem Gerät verschlüsselt. Jederzeit als JSON oder Excel exportierbar."
         }
       }
-    },
-    "loggy": {
-      "title": "Lerne Loggy kennen",
-      "description": "Loggy ist das Maskottchen von Musclog: ein Logbuch mit Bleistift und Klemmbrett. Er taucht in einigen Momenten auf, etwa bei deiner ersten erfassten Mahlzeit, einem abgeschlossenen Training oder dem Rückblick auf dein Jahr, und er ist die Standardstimme des KI-Coachs.",
-      "setting": "Kein Fan? Eine Einstellung blendet ihn überall in der App aus."
     },
     "cta": {
       "title": "Musclog holen",
@@ -992,11 +987,11 @@
         "aiOutput": {
           "title": "KI-Funktionen und KI-Ausgaben",
           "content1": "Die KI-Funktionen in Musclog sind optional. Die App funktioniert vollständig ohne sie, und keine von ihnen sendet oder erzeugt etwas, bevor du eine KI-Option wählst und einschaltest. Dieser Abschnitt gilt für jede KI-Option: Musclog Iron, die kostenlose Option Musclog AI, KI auf deinem Gerät, ein lokales oder selbst gehostetes Modell sowie deinen eigenen Schlüssel für OpenAI, Anthropic Claude oder Google Gemini. Er gilt auch für Inhalte, die ein externer KI-Assistent wie ChatGPT oder Claude schreibt und die du in die App importierst.",
-          "content2": "„KI-Ausgaben“ bezeichnet alles, was eine KI-Funktion erzeugt oder dabei hilft, es zu erzeugen, einschließlich Antworten des Coaches (Loggy oder einer anderen Coach-Persona), Schätzungen von Kalorien, Makronährstoffen und anderen Nährstoffen aus Fotos, Beschreibungen oder Etiketten, Mahlzeitenvorschlägen und Essensplänen, Trainingsplänen und Übungsvorschlägen, Erkenntnissen und Zusammenfassungen, Sprachbefehlen sowie Daten, die eine KI aus einer Datei, einem Foto oder eingefügtem Text liest.",
+          "content2": "„KI-Ausgaben“ bezeichnet alles, was eine KI-Funktion erzeugt oder dabei hilft, es zu erzeugen, einschließlich Antworten des Coaches (jeder Coach-Persona), Schätzungen von Kalorien, Makronährstoffen und anderen Nährstoffen aus Fotos, Beschreibungen oder Etiketten, Mahlzeitenvorschlägen und Essensplänen, Trainingsplänen und Übungsvorschlägen, Erkenntnissen und Zusammenfassungen, Sprachbefehlen sowie Daten, die eine KI aus einer Datei, einem Foto oder eingefügtem Text liest.",
           "items": [
             "KI-Ausgaben werden automatisch von KI-Modellen erzeugt, die Dritte entwickeln und betreiben. Niemand bei Musclog schreibt, prüft oder genehmigt sie, bevor du sie siehst, und wir kontrollieren nicht, was ein Modell sagt.",
             "KI-Ausgaben sind oft falsch. Sie können unvollständig, veraltet oder ungenau sein: Kalorien und Makronährstoffe, die weit danebenliegen, falsch erkannte Lebensmittel oder Portionsgrößen, Übungen oder Lasten, die nicht zu dir passen, und Aussagen, die selbstsicher klingen, aber falsch sind. Keine KI-Option, kein Abo und keine Denkstufe macht sie zuverlässig.",
-            "Loggy und die anderen Coach-Personas sind KI-Figuren, keine Menschen. Sie sind keine Ärzte, Ernährungsberater, Physiotherapeuten, Psychologen oder zertifizierte Coaches. KI-Ausgaben sind allgemeine Informationen. Sie sind keine medizinische, ernährungsbezogene, diätetische, psychologische oder berufliche Trainingsberatung, keine Diagnose und keine Behandlung, und sie ersetzen nicht den Rat einer qualifizierten Fachperson.",
+            "Die Coach-Personas sind KI-Figuren, keine Menschen. Sie sind keine Ärzte, Ernährungsberater, Physiotherapeuten, Psychologen oder zertifizierte Coaches. KI-Ausgaben sind allgemeine Informationen. Sie sind keine medizinische, ernährungsbezogene, diätetische, psychologische oder berufliche Trainingsberatung, keine Diagnose und keine Behandlung, und sie ersetzen nicht den Rat einer qualifizierten Fachperson.",
             "Verlass dich bei Entscheidungen über deine Gesundheit oder Sicherheit nicht auf KI-Ausgaben. Frag eine qualifizierte Fachperson, bevor du danach handelst, wenn du Schmerzen, eine Verletzung, eine Krankheit, eine Essstörung oder einen Zustand hast, den Essen oder Training beeinflussen, wenn du schwanger bist oder stillst oder wenn du Medikamente nimmst. Hör mit dem Training auf und hol dir Hilfe, wenn du Schmerzen, Schwindel, Brustschmerzen oder Atemnot verspürst. Ruf in einem Notfall deine lokale Notrufnummer an.",
             "Du entscheidest, ob und wie du KI-Ausgaben nutzt. Prüfe jede Zahl, jedes Lebensmittel, jede Übung und jeden Plan, bevor du sie protokollierst, befolgst oder teilst, und korrigiere oder lösche sie, wenn sie falsch sind. Das gilt auch für Ergebnisse, die eine KI-Funktion für dich speichert, etwa einen Trainingsplan, den der Coach erstellt, oder etwas, das sich der Coach über dich merkt. Die Einträge, die du in der App behältst, sind deine eigenen Aufzeichnungen.",
             "Dein Chatverlauf wird nur auf deinem Gerät gespeichert. Die App erlaubt dir, jede Nachricht darin zu bearbeiten oder zu löschen, auch Nachrichten der KI, und Nachrichten hinzuzufügen, die so aussehen, als kämen sie vom Coach. Eine Nachricht, die in der App, in einem Export oder auf einem Screenshot angezeigt wird, ist daher womöglich nicht das, was die KI geschrieben hat. Weder Musclog Iron noch die kostenlose Option Musclog AI bewahrt eine Kopie deiner Nachrichten auf, auf die wir zugreifen können, deshalb können wir nicht bestätigen, was eine Nachricht ursprünglich sagte. Wir sind nicht verantwortlich für eine Nachricht, die bearbeitet oder hinzugefügt wurde, oder für den Inhalt einer Nachricht, wie sie außerhalb der App erscheint.",

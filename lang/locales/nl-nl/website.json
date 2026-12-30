@@ -268,7 +268,7 @@
         },
         "chatCoach": {
           "title": "Coach-chat",
-          "description": "Vraag Loggy over macro's, training of maaltijdideeën.",
+          "description": "Vraag de coach over macro's, training of maaltijdideeën.",
           "alt": "Screenshot van de coach-chat van Musclog"
         },
         "chatCoach2": {
@@ -314,7 +314,7 @@
       "items": {
         "aiCoach": {
           "title": "AI-coach",
-          "description": "Praat met Loggy over training en eten, of laat een maaltijd inschatten op basis van een foto. Optioneel: met je eigen Gemini-, OpenAI- of Claude-sleutel, met Musclog Iron, de gratis optie, een lokaal model of AI op je telefoon. AI-antwoorden kunnen onjuist zijn, dus controleer ze voordat je erop vertrouwt."
+          "description": "Praat met de coach over training en eten, of laat een maaltijd inschatten op basis van een foto. Optioneel: met je eigen Gemini-, OpenAI- of Claude-sleutel, met Musclog Iron, de gratis optie, een lokaal model of AI op je telefoon. AI-antwoorden kunnen onjuist zijn, dus controleer ze voordat je erop vertrouwt."
         },
         "barcode": {
           "title": "Barcodescanner",
@@ -345,11 +345,6 @@
           "description": "Gewicht, vetpercentage en eetlogs worden op je apparaat versleuteld. Exporteer wanneer je wilt naar JSON of Excel."
         }
       }
-    },
-    "loggy": {
-      "title": "Maak kennis met Loggy",
-      "description": "Loggy is de mascotte van Musclog: een boomstam met een potlood en een klembord. Hij verschijnt op een paar momenten, zoals je eerste gelogde maaltijd, een afgeronde training of de terugblik op je jaar, en hij is de standaardstem van de AI-coach.",
-      "setting": "Geen fan? Eén instelling verbergt hem overal in de app."
     },
     "cta": {
       "title": "Download Musclog",
@@ -992,11 +987,11 @@
         "aiOutput": {
           "title": "AI-functies en AI-uitvoer",
           "content1": "De AI-functies in Musclog zijn optioneel. De applicatie werkt volledig zonder deze functies, en geen enkele ervan verzendt of produceert iets totdat U een AI-optie kiest en die inschakelt. Deze sectie geldt voor elke AI-optie: Musclog Iron, de gratis Musclog AI-optie, AI op Uw apparaat, een lokaal of zelf gehost model, en Uw eigen sleutel van OpenAI, Anthropic Claude of Google Gemini. Ze geldt ook voor inhoud die is geschreven door een externe AI-assistent, zoals ChatGPT of Claude, die U in de applicatie importeert.",
-          "content2": "\"AI-uitvoer\" betekent alles wat een AI-functie produceert of helpt produceren, inclusief antwoorden van de coach (Loggy of een andere coachpersona), schattingen van calorieën, macro's en andere voedingsstoffen op basis van foto's, beschrijvingen of etiketten, maaltijdsuggesties en maaltijdplannen, trainingsplannen en oefeningsuggesties, inzichten en samenvattingen, spraakopdrachten, en gegevens die een AI leest uit een bestand, een foto of geplakte tekst.",
+          "content2": "\"AI-uitvoer\" betekent alles wat een AI-functie produceert of helpt produceren, inclusief antwoorden van de coach (elke coachpersona), schattingen van calorieën, macro's en andere voedingsstoffen op basis van foto's, beschrijvingen of etiketten, maaltijdsuggesties en maaltijdplannen, trainingsplannen en oefeningsuggesties, inzichten en samenvattingen, spraakopdrachten, en gegevens die een AI leest uit een bestand, een foto of geplakte tekst.",
           "items": [
             "AI-uitvoer wordt automatisch geproduceerd door AI-modellen die derden bouwen en draaien. Niemand bij Musclog schrijft, controleert of keurt die uitvoer goed voordat U haar ziet, en Wij hebben geen controle over wat een model zegt.",
             "AI-uitvoer is vaak onjuist. Ze kan onvolledig, verouderd of onnauwkeurig zijn: calorieën en macro's die ver naast de werkelijkheid zitten, voedingsmiddelen of porties die verkeerd zijn afgelezen, oefeningen of belastingen die niet bij U passen, en uitspraken die zeker klinken maar onwaar zijn. Geen enkele AI-optie, abonnement of denkniveau maakt haar betrouwbaar.",
-            "Loggy en de andere coachpersona's zijn AI-personages, geen mensen. Het zijn geen artsen, diëtisten, fysiotherapeuten, psychologen of gecertificeerde coaches. AI-uitvoer is algemene informatie. Ze is geen medisch, voedings-, dieet-, psychologisch of professioneel trainingsadvies, geen diagnose of behandeling, en ze vervangt geen advies van een gekwalificeerde professional.",
+            "De coachpersona's zijn AI-personages, geen mensen. Het zijn geen artsen, diëtisten, fysiotherapeuten, psychologen of gecertificeerde coaches. AI-uitvoer is algemene informatie. Ze is geen medisch, voedings-, dieet-, psychologisch of professioneel trainingsadvies, geen diagnose of behandeling, en ze vervangt geen advies van een gekwalificeerde professional.",
             "Vertrouw op AI-uitvoer niet voor beslissingen over Uw gezondheid of veiligheid. Raadpleeg een gekwalificeerde professional voordat U ernaar handelt als U pijn, een blessure, een ziekte, een eetstoornis of een aandoening heeft die door voeding of beweging wordt beïnvloed, als U zwanger bent of borstvoeding geeft, of als U medicijnen gebruikt. Stop met sporten en zoek hulp als U pijn, duizeligheid, pijn op de borst of kortademigheid voelt. Bel bij een noodgeval het plaatselijke alarmnummer.",
             "U beslist of en hoe U AI-uitvoer gebruikt. Controleer elke waarde, elk voedingsmiddel, elke oefening en elk plan voordat U het registreert, volgt of deelt, en corrigeer of verwijder het wanneer het fout is. Dit geldt ook voor resultaten die een AI-functie voor U opslaat, zoals een trainingsplan dat de coach maakt of iets dat de coach over U onthoudt. De items die U in de applicatie bewaart, zijn Uw eigen gegevens.",
             "Uw chatgeschiedenis wordt alleen op Uw apparaat opgeslagen, en de applicatie laat U elk bericht bewerken of verwijderen, ook berichten die door de AI zijn geschreven, en berichten toevoegen die lijken van de coach te komen. Een bericht dat in de applicatie, in een export of in een screenshot wordt getoond, is daarom mogelijk niet wat de AI oorspronkelijk schreef. Noch Musclog Iron noch de gratis Musclog AI-optie bewaart een kopie van Uw berichten waar Wij bij kunnen, dus Wij kunnen niet bevestigen wat een bericht oorspronkelijk zei. Wij zijn niet verantwoordelijk voor een bericht dat is bewerkt of toegevoegd, of voor de inhoud van een bericht zoals het buiten de applicatie verschijnt.",

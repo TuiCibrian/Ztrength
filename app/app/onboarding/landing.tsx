@@ -18,7 +18,6 @@ import {
   ScrollView,
   Text,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,8 +60,6 @@ import { setOnboardingCompleted } from '@/utils/onboardingService';
 import { isPlated, type ToneName } from '@/utils/skin';
 import { websitePageUrl } from '@/utils/websiteUrl';
 
-const LANDING_POSE_MAX_HEIGHT = 152;
-const LANDING_RESERVED_HEIGHT = 744;
 const LANDING_KEY_FACE = 36;
 
 type LandingActionKeyProps = {
@@ -270,11 +267,6 @@ export default function LandingScreen() {
   const { formatInteger } = useFormatAppNumber();
   const router = useRouter();
   const { spendOnboardingCelebration } = useConfettiInteractions();
-  const { height: windowHeight, fontScale } = useWindowDimensions();
-  const poseHeight = Math.min(
-    LANDING_POSE_MAX_HEIGHT,
-    windowHeight - LANDING_RESERVED_HEIGHT * Math.max(1, fontScale)
-  );
   const getInitStatusText = () => {
     if (initPhase === 'migrating' && initStep) {
       return t('onboarding.landing.migratingStep', {
@@ -446,7 +438,7 @@ export default function LandingScreen() {
                 ) : null}
               </View>
 
-              <LandingHero poseHeight={poseHeight} />
+              <LandingHero />
 
               <View className="gap-3 pb-8 pt-4">
                 {isInitializing ? (

@@ -36,7 +36,7 @@ runtime: []
 
 ## Overview
 
-A once-a-year recap of what the person logged: workouts, training days, volume, records, food, protein and weight, shown as a short set of full-screen posters with Loggy as the mascot. A person uses it to look back at the year and, optionally, to share one image. It only reads what is already in the local database; it compares nothing with other people.
+A once-a-year recap of what the person logged: workouts, training days, volume, records, food, protein and weight, shown as a short set of full-screen posters. A person uses it to look back at the year and, optionally, to share one image. It only reads what is already in the local database; it compares nothing with other people.
 
 ## Availability
 

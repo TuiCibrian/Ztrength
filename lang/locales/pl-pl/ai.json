@@ -44,7 +44,7 @@
       "points": {
         "optional": "AI jest opcjonalne. Ztrength działa w pełni bez niego, a nic nie jest wysyłane, dopóki nie włączysz opcji AI.",
         "mistakes": "Odpowiedzi AI tworzy model, a nie człowiek, i nikt ich wcześniej nie sprawdza. Często zawierają błędy: kalorie i makroskładniki znacznie odbiegające od prawdy, błędnie odczytane produkty lub porcje, ćwiczenia, które ci nie odpowiadają, oraz twierdzenia brzmiące pewnie, a fałszywe. Dotyczy to każdej opcji, także Musclog Iron.",
-        "notAdvice": "Loggy i pozostali trenerzy to postacie AI. Nie są lekarzami, dietetykami ani certyfikowanymi trenerami, a nic, co mówią, nie jest poradą medyczną, dietetyczną ani treningową.",
+        "notAdvice": "Trenerzy to postacie AI. Nie są lekarzami, dietetykami ani certyfikowanymi trenerami, a nic, co mówią, nie jest poradą medyczną, dietetyczną ani treningową.",
         "health": "Jeśli masz ból, kontuzję, chorobę lub zaburzenie odżywiania, jesteś w ciąży albo przyjmujesz leki, zapytaj wykwalifikowanego specjalistę, zanim zastosujesz odpowiedź AI. Przerwij ćwiczenia, jeśli coś boli.",
         "check": "Sprawdź każdy szacunek, plan i sugestię, zanim je zapiszesz, wykonasz lub udostępnisz, i popraw albo usuń to, co jest błędne. To, co zachowujesz, jest Twoim własnym zapisem.",
         "edits": "Możesz edytować, dodawać i usuwać każdą wiadomość w historii czatu, także wiadomości AI. Historia czatu, eksport lub zrzut ekranu mogą nie pokazywać tego, co napisała AI, a Ztrength nie zachowuje kopii, z którą można by to porównać.",

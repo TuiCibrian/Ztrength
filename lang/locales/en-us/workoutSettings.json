@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "The timer turns to \"get ready\" and buzzes once this long before the rest ends.",
       "restGame": "Rest game",
-      "restGameDescription": "Optional: Loggy benches while you rest."
+      "restGameDescription": "Optional: tap in time with a barbell while you rest."
     },
     "autonomy": {
       "title": "When a workout starts",

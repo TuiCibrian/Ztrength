@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { ReliefProgress } from '@/components/skin/ReliefSurface';
 import { StatStrip } from '@/components/StatStrip';
 import { MenuButton } from '@/components/theme/MenuButton';
 import { SKELETON_HIDDEN_PROPS, useSkeletonMask } from '@/components/theme/SkeletonLoader';
@@ -14,13 +15,14 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { blurFilter } from '@/utils/blurFilter';
 import { isCrampedLayout } from '@/utils/crampedLayout';
-import { isPlated, MACRO_TONES } from '@/utils/skin';
+import { isPlated, isRelief, MACRO_TONES } from '@/utils/skin';
 
 import { SummaryHeadline } from './SummaryHeadline';
 import {
   calculateDailySummaryMetrics,
   getProgressBarColor,
   getStatusLabel,
+  type GoalStatus,
   isNarrowLayout,
   MacroValue,
   parseNutritionDisplay,
@@ -133,6 +135,14 @@ export function DailySummaryCard({
     fiberStatus,
   } = calculateDailySummaryMetrics({ consumed, goal: calories.goal }, macros);
 
+  const macroFill = ({ hue, status }: { hue: string; status: GoalStatus }) => {
+    if (showColoredIndicators) {
+      return getProgressBarColor(status, theme);
+    }
+
+    return isRelief(theme.skin) ? hue : theme.colors.colorfulCard.ink;
+  };
+
   const dailyMacroItems = macros
     ? [
         ...(showProtein
@@ -142,6 +152,7 @@ export function DailySummaryCard({
                   ? t('dailySummaryCard.proteinShort')
                   : t('dailySummaryCard.protein'),
                 value: macros.protein.value,
+                hue: theme.colors.macros.protein.bg,
                 goal: macros.protein.goal,
                 progress: proteinProgress,
                 status: proteinStatus,
@@ -155,6 +166,7 @@ export function DailySummaryCard({
                   ? t('dailySummaryCard.carbsNetShort')
                   : t('dailySummaryCard.carbsNet'),
                 value: macros.carbs.value,
+                hue: theme.colors.macros.carbs.bg,
                 goal: macros.carbs.goal,
                 progress: carbsProgress,
                 status: carbsStatus,
@@ -166,6 +178,7 @@ export function DailySummaryCard({
               {
                 label: isNarrowFats ? t('dailySummaryCard.fatsShort') : t('dailySummaryCard.fats'),
                 value: macros.fats.value,
+                hue: theme.colors.macros.fat.bg,
                 goal: macros.fats.goal,
                 progress: fatsProgress,
                 status: fatsStatus,
@@ -179,6 +192,7 @@ export function DailySummaryCard({
                   ? t('dailySummaryCard.fiberShort')
                   : t('dailySummaryCard.fiber'),
                 value: macros.fiber.value,
+                hue: theme.colors.macros.fiber.bg,
                 goal: macros.fiber.goal,
                 progress: fiberProgress,
                 status: fiberStatus,
@@ -368,7 +382,7 @@ export function DailySummaryCard({
                   style={{ backgroundColor: theme.colors.colorfulCard.track }}
                 >
                   <View
-                    className="h-full rounded-full"
+                    className="h-full overflow-hidden rounded-full"
                     style={{
                       width:
                         intuitiveMode || isLoading ? '0%' : `${Math.min(calorieProgress, 100)}%`,
@@ -376,7 +390,9 @@ export function DailySummaryCard({
                         ? getProgressBarColor(calorieStatus, theme)
                         : theme.colors.colorfulCard.ink,
                     }}
-                  />
+                  >
+                    {showColoredIndicators ? null : <ReliefProgress />}
+                  </View>
                 </View>
               </View>
             </View>
@@ -450,9 +466,7 @@ export function DailySummaryCard({
                         style={{
                           width:
                             intuitiveMode || isLoading ? '0%' : `${Math.min(macro.progress, 100)}%`,
-                          backgroundColor: showColoredIndicators
-                            ? getProgressBarColor(macro.status, theme)
-                            : theme.colors.colorfulCard.ink,
+                          backgroundColor: macroFill(macro),
                         }}
                       />
                     </View>

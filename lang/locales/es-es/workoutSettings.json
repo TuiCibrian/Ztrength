@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "El temporizador pasa a «prepárate» y vibra una vez con esta antelación antes de que termine el descanso.",
       "restGame": "Juego de descanso",
-      "restGameDescription": "Opcional: Loggy hace press de banca mientras descansas."
+      "restGameDescription": "Opcional: toca al ritmo de una barra mientras descansas."
     },
     "autonomy": {
       "title": "Al empezar un entrenamiento",

@@ -1,6 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, Text } from 'react-native';
 
+import {
+  reliefInk,
+  ReliefPressable,
+  type ReliefSurfaceName,
+} from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
@@ -8,7 +13,7 @@ import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated, isRelief, type ToneName } from '@/utils/skin';
 
 export type ChipVariant = 'outline' | 'solid' | 'speech';
 
@@ -45,7 +50,63 @@ export function Chip(props: ChipProps) {
     return <PlatedChip {...props} />;
   }
 
+  if (isRelief(theme.skin)) {
+    return <ReliefChip {...props} />;
+  }
+
   return <FlatChip {...props} />;
+}
+
+function ReliefChip({
+  label,
+  onPress,
+  selected = false,
+  variant = 'outline',
+  role = 'radio',
+  icon: Icon,
+  disabled = false,
+  accessibilityLabel,
+  testID,
+}: ChipProps) {
+  const theme = useTheme();
+  const { skin } = theme;
+
+  if (!isRelief(skin)) {
+    return null;
+  }
+
+  const isSpeech = variant === 'speech';
+  const chosen: ReliefSurfaceName = role === 'button' ? 'primary' : 'selected';
+  const surface = selected ? chosen : 'raised';
+  const ink = reliefInk(skin.relief, surface);
+  const checked = role === 'button' ? undefined : selected;
+
+  return (
+    <ReliefPressable
+      surface={surface}
+      accessibilityRole={role}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked, selected: checked, disabled }}
+      aria-checked={checked}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onPress={selectionPress(onPress, role, disabled)}
+      testID={testID}
+      hitSlop={4}
+      className={`min-h-11 min-w-11 flex-row items-center justify-center ${
+        isSpeech ? 'max-w-full gap-2 px-3' : 'gap-1.5 px-3.5'
+      }`}
+      style={isSpeech ? { paddingVertical: theme.spacing.padding.sm } : undefined}
+    >
+      {Icon ? <Icon size={theme.iconSize.sm} color={ink} /> : null}
+      <Text
+        className={`text-sm ${selected ? 'font-bold' : 'font-semibold'} ${isSpeech ? 'shrink' : ''}`}
+        style={{ color: ink }}
+      >
+        {label}
+      </Text>
+    </ReliefPressable>
+  );
 }
 
 function FlatChip({

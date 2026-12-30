@@ -113,7 +113,7 @@
         "openAiSetup": "Update my profile with AI",
         "coachPersona": {
           "title": "Pick who your AI coach is",
-          "description": "Keep Loggy, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI."
+          "description": "Keep the default coach, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI."
         },
         "appWide": {
           "title": "Also new across the app",
@@ -140,18 +140,6 @@
         }
       },
       "v2_16_0": {
-        "loggy": {
-          "title": "Meet Loggy",
-          "description": "Loggy is Ztrength's mascot. He welcomes you, keeps empty screens company and turns up when you reach a first. You can change how he appears below, or later in Settings → Appearance and home.",
-          "show": {
-            "title": "Show Loggy",
-            "description": "Turn off to hide him everywhere. Your AI coach keeps its picture."
-          },
-          "animated": {
-            "title": "Animated Loggy",
-            "description": "Turn off to always see him standing still. Only applies while Loggy is shown."
-          }
-        },
         "importHistory": {
           "title": "Bring your training history",
           "description": "Moving from another app? Bring your past workouts over, so your records and progress start from day one.",

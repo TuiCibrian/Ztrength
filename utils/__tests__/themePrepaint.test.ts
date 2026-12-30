@@ -88,6 +88,8 @@ describe('themePrepainter', () => {
     ['kinetic-scope', 'flat'],
     ['kinetic-depth', 'flat'],
     ['kinetic-volt', 'flat'],
+    ['kinetic-silver', 'metal'],
+    ['kinetic-silver-light', 'metal'],
   ] as const)('names the skin of %s before the first paint', (themeId, skin) => {
     storeMirror({
       preference: themeId,
@@ -125,11 +127,11 @@ describe('themePrepainter', () => {
     prepaint();
 
     expect(painted()).toEqual({
-      background: themeCssVariables['kinetic-scope']['--c-bg-primary'],
-      themeId: 'kinetic-scope',
+      background: themeCssVariables['kinetic-silver']['--c-bg-primary'],
+      themeId: 'kinetic-silver',
     });
-    expect(paintedSkin()).toBe('plated');
-    expect(paintedBackground()).toBe('on');
+    expect(paintedSkin()).toBe('metal');
+    expect(paintedBackground()).toBe('off');
   });
 
   it('follows the OS scheme for a system preference, not the palette recorded under it', () => {
@@ -165,10 +167,10 @@ describe('themePrepainter', () => {
       getItem.mockRestore();
     }
 
-    expect(painted().themeId).toBe('kinetic-scope');
+    expect(painted().themeId).toBe('kinetic-silver');
   });
 
-  it('points the icon link at the plated scope icon on a first visit', () => {
+  it('points the icon link at the unplated silver icon on a first visit', () => {
     const icon = document.createElement('link');
     icon.rel = 'icon';
     icon.setAttribute('href', '/favicon.ico');
@@ -176,7 +178,7 @@ describe('themePrepainter', () => {
 
     prepaint();
 
-    expect(icon.getAttribute('href')).toBe('/images/favicons/icon-bg-kinetic-scope-plated.png');
+    expect(icon.getAttribute('href')).toBe('/images/favicons/icon-bg-kinetic-silver.png');
     expect(icon.type).toBe('image/png');
   });
 

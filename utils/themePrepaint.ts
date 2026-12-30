@@ -47,7 +47,10 @@ export function themePrepainter(
     if (favicon) {
       for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')) {
         link.type = 'image/png';
-        link.setAttribute('href', skin === 'flat' ? favicon.flat : favicon.plated);
+        link.setAttribute(
+          'href',
+          skin === 'flat' || skin === 'metal' ? favicon.flat : favicon.plated
+        );
       }
     }
 

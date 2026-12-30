@@ -44,7 +44,7 @@
       "points": {
         "optional": "AI is optional. Ztrength works fully without it, and nothing is sent until you turn an AI option on.",
         "mistakes": "AI answers are written by a model, not a person, and nobody checks them first. They often contain mistakes: calories and macros that are far off, misread foods or portions, exercises that don't suit you, and claims that sound sure but are false. This is true of every option.",
-        "notAdvice": "Loggy and the other coaches are AI characters. They are not doctors, dietitians or certified coaches, and nothing they say is medical, nutrition or training advice.",
+        "notAdvice": "The coaches are AI characters. They are not doctors, dietitians or certified coaches, and nothing they say is medical, nutrition or training advice.",
         "health": "If you have pain, an injury, an illness or an eating disorder, are pregnant or take medication, ask a qualified professional before you act on an AI answer. Stop exercising if something hurts.",
         "check": "Check every estimate, plan and suggestion before you log, follow or share it, and fix or delete what is wrong. What you keep is your own record.",
         "edits": "You can edit, add or delete any message in your chat history, including the AI's. A chat history, an export or a screenshot may not show what the AI wrote, and Ztrength keeps no copy to compare it with.",

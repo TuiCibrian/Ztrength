@@ -6,10 +6,11 @@ import { SkinSurface } from '@/components/skin/SkinSurface';
 import { Sticker } from '@/components/skin/Sticker';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { getButtonMetrics } from '@/components/theme/buttonMetrics';
+import { ReliefButton } from '@/components/theme/ReliefButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 type ListAddButtonProps = {
   label: string;
@@ -24,6 +25,10 @@ export function ListAddButton(props: ListAddButtonProps) {
 
   if (isPlated(theme.skin)) {
     return <PlatedListAddButton {...props} />;
+  }
+
+  if (isRelief(theme.skin)) {
+    return <ReliefButton {...props} icon={Plus} variant="secondary" width="full" />;
   }
 
   return <FlatListAddButton {...props} />;

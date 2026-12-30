@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "O cronômetro muda para \"prepare-se\" e vibra uma vez com essa antecedência antes de o descanso acabar.",
       "restGame": "Jogo de descanso",
-      "restGameDescription": "Opcional: Loggy faz supino enquanto você descansa."
+      "restGameDescription": "Opcional: toque no ritmo de uma barra enquanto descansa."
     },
     "autonomy": {
       "title": "Quando um treino começa",

@@ -35,7 +35,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0a0a0a",
-          "image": "./assets/splash-loggy.png",
+          "image": "./assets/splash-logo.png",
           "imageWidth": 240
         }
       ],
@@ -219,10 +219,10 @@
       ]
     ],
     "orientation": "default",
-    "icon": "./assets/theme-icons/icon-bg-kinetic-depth.png",
+    "icon": "./assets/theme-icons/icon-bg-kinetic-silver.png",
     "assetBundlePatterns": ["**/*"],
     "ios": {
-      "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-depth.png",
+      "icon": "./assets/theme-icons/opaque/icon-bg-kinetic-silver.png",
       "backgroundColor": "#0a0a0a",
       "supportsTablet": true,
       "bundleIdentifier": "com.ztrength.app",
@@ -349,8 +349,9 @@
       ],
       "versionCode": 431,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-depth.png",
-        "backgroundColor": "#0a0a0a"
+        "foregroundImage": "./assets/theme-icons/icon-bg-kinetic-silver.png",
+        "monochromeImage": "./assets/theme-icons/icon-monochrome.png",
+        "backgroundColor": "#17191d"
       },
       "permissions": [
         "android.permission.INTERNET",

@@ -136,14 +136,14 @@ they stay "Musclog-to-Musclog" fields, documented in the schema.
 
 ## Phase 4: share images
 
-- **Workout summary card:** workout name, duration, sets, volume (in the sharer's unit), PRs, Loggy
-  optional (`appearance="classic"` on a fixed ground, like `YearShareCard`), `musclog.app`. The text
+- **Workout summary card:** workout name, duration, sets, volume (in the sharer's unit), PRs,
+  `musclog.app` (on a fixed ground, like `YearShareCard`). The text
   beside it holds "Try this workout" plus the routine link from Phase 1. Replaces the text-only
   `handleShareSummary`; text remains a menu choice.
 - **Meal card:** meal name, photo if local, macros per portion, the Phase 2 link in the text.
 - **Rules:** cards are captured off-screen at a fixed size (1080×1350 portrait); every figure is formatted
   with `useFormatAppNumber` and the energy/weight helpers; no body data unless a toggle is on; reduced
-  motion and `show_loggy` are respected; the capture path is `useChartCapture` (and its `.web.ts`). Add
+  motion is respected; the capture path is `useChartCapture` (and its `.web.ts`). Add
   each card to the layout audit (`MODAL_COVERAGE`) and the `/app/test/modals` fixture.
 
 ## Phase 5: the bridge page as a landing page

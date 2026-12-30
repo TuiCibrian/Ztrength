@@ -1,4 +1,3 @@
-import type { LoggyPoseName } from '@/components/LoggyPose';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { aiSetupRoute, aiStepRoute, ON_DEVICE_AI_ROUTE } from '@/utils/onboardingRoutes';
@@ -36,24 +35,6 @@ export const WHATS_NEW_ICONS = [
 ] as const;
 export type WhatsNewIconName = (typeof WHATS_NEW_ICONS)[number];
 
-export const WHATS_NEW_POSES = [
-  'celebrating',
-  'iron',
-  'running',
-  'writing',
-  'trophy',
-  'flex',
-  'magnify',
-  'reading',
-  'eating',
-  'coffee',
-  'lifting',
-  'salad',
-  'pointing',
-  'thinking',
-] as const satisfies readonly LoggyPoseName[];
-export type WhatsNewPoseName = (typeof WHATS_NEW_POSES)[number];
-
 export const WHATS_NEW_THEMES = ['kinetic-retro'] as const;
 export type WhatsNewTheme = (typeof WHATS_NEW_THEMES)[number];
 
@@ -79,8 +60,6 @@ export const WHATS_NEW_SETTINGS = [
   'autoStartRestTimer',
   'restTimerHaptics',
   'reviewWeekday',
-  'showLoggy',
-  'animatedLoggy',
   'aiMealCameraFlow',
   'navCenterAction',
   'trackingFocus',
@@ -97,8 +76,6 @@ export const WHATS_NEW_SETTING_CATALOG = {
   autoStartRestTimer: { kind: 'boolean' },
   restTimerHaptics: { kind: 'boolean' },
   reviewWeekday: { kind: 'weekday' },
-  showLoggy: { kind: 'boolean' },
-  animatedLoggy: { kind: 'boolean' },
   aiMealCameraFlow: { kind: 'enum', values: ['detailed', 'quick'] },
   navCenterAction: { kind: 'enum', values: ['camera', 'voice'] },
   trackingFocus: { kind: 'enum', values: ['both', 'workout', 'nutrition'] },

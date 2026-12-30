@@ -26,7 +26,7 @@ const wrapper = ({ children }: { children: ReactNode }) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSettings = { coachPersona: 'loggy', aiProvider: 'gemini' };
+  mockSettings = { coachPersona: 'coach', aiProvider: 'gemini' };
 });
 
 describe('CoachPersonaProvider', () => {
@@ -60,7 +60,7 @@ describe('CoachPersonaProvider', () => {
     mockSettings = { coachPersona: 'custom', aiProvider: 'gemini' };
     const { result } = renderHook(() => useCoachPersona(), { wrapper });
 
-    expect(result.current).toMatchObject({ id: 'loggy', selectedId: 'custom' });
+    expect(result.current).toMatchObject({ id: 'coach', selectedId: 'custom' });
 
     act(() =>
       mockSubject.next({ name: 'Atlas', voice: 'Calm.', avatar: 'data:image/png;base64,AA' })
@@ -73,12 +73,12 @@ describe('CoachPersonaProvider', () => {
     });
   });
 
-  it('is Loggy and not choosable on on-device AI', () => {
+  it('is Coach and not choosable on on-device AI', () => {
     mockSettings = { coachPersona: 'dracula', aiProvider: 'on-device' };
 
     const { result } = renderHook(() => useCoachPersona(), { wrapper });
 
-    expect(result.current).toMatchObject({ id: 'loggy', selectedId: 'dracula', canChoose: false });
+    expect(result.current).toMatchObject({ id: 'coach', selectedId: 'dracula', canChoose: false });
   });
 
   it('refuses to be read outside its provider', () => {

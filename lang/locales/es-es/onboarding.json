@@ -401,7 +401,7 @@
       "title": "Elige a tu entrenador",
       "subtitle": "¿Quién quieres que sea tu entrenador con IA? Puedes cambiarlo cuando quieras en los ajustes de IA.",
       "continue": "Continuar",
-      "keepLoggy": "Quedarme con Loggy"
+      "keepDefault": "Quedarme con el entrenador predeterminado"
     },
     "setupMethod": {
       "title": "¿Cómo te gustaría configurar la app?",

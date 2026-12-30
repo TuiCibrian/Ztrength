@@ -33,7 +33,6 @@ const mockT = (key: string) => key;
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: mockT }) }));
 jest.mock('@/lang/lang', () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
-jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
 jest.mock('@/components/ZoomableThumbnail', () => ({ ZoomableThumbnail: () => null }));
 jest.mock('@/components/cards/GenericCard', () => ({
   GenericCard: ({ children }: { children: ReactNode }) => <div>{children}</div>,

@@ -17,8 +17,8 @@ let isAwaitingSetup = false;
 
 const APP_INSTALL_LOOK = {
   preference: NEW_INSTALL_LOOK.themeId,
-  plated: false,
-  background: false,
+  plated: NEW_INSTALL_LOOK.isPlated,
+  background: NEW_INSTALL_LOOK.hasBackground,
 } as const;
 
 export type InstallLook = {

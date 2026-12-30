@@ -604,18 +604,6 @@
       "fiber": "Fibra",
       "alcohol": "Álcool"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Escolha como o mascote aparece.",
-      "show": {
-        "title": "Mostrar o Loggy",
-        "description": "O mascote aparece em telas de boas-vindas, telas vazias e comemorações. Desative para escondê-lo em todo lugar. Seu coach de IA mantém a imagem."
-      },
-      "animated": {
-        "title": "Loggy animado",
-        "description": "O Loggy se mexe um pouco quando aparece. Desative para vê-lo sempre parado."
-      }
-    },
     "haptics": {
       "sectionTitle": "Resposta háptica",
       "sectionSubtitle": "Vibração ao usar o app.",
@@ -833,6 +821,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Blocos de cores vibrantes e contornos marcantes em um fundo claro"
+        },
+        "kinetic-silver": {
+          "label": "Prata",
+          "description": "Superfícies grafite com botões de prata polida"
+        },
+        "kinetic-silver-light": {
+          "label": "Prata clara",
+          "description": "Superfícies prateadas claras com botões de grafite polido"
         }
       },
       "iconAppliesLater": "O ícone do app vai mudar quando você sair do app.",

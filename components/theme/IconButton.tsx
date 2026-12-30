@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react-native';
 import { type AccessibilityState, Pressable } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { ReliefPressable } from '@/components/skin/ReliefSurface';
 import { isChevronIcon } from '@/components/theme/ChevronIndicator';
 import {
   isOverflowMenuIcon,
@@ -10,7 +11,7 @@ import {
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 
@@ -56,7 +57,46 @@ export function IconButton(props: IconButtonProps) {
     return <PlatedIconButton {...props} />;
   }
 
+  const { variant = 'filled' } = props;
+  if (isRelief(theme.skin) && variant !== 'ghost' && variant !== 'media') {
+    return <ReliefIconButton {...props} />;
+  }
+
   return <FlatIconButton {...props} />;
+}
+
+function ReliefIconButton({
+  icon: Icon,
+  accessibilityLabel,
+  accessibilityHint,
+  onPress,
+  size = 'md',
+  disabled = false,
+  color,
+  filled = false,
+  accessibilityState,
+  testID,
+}: IconButtonProps) {
+  const theme = useTheme();
+  const config = SIZE[size];
+  const ink = color ?? theme.colors.text.primary;
+
+  return (
+    <ReliefPressable
+      surface="raised"
+      className={`items-center justify-center ${config.box}`}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ ...accessibilityState, disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={config.hitSlop}
+      testID={testID}
+    >
+      <Icon size={theme.iconSize[config.icon]} color={ink} fill={filled ? ink : 'none'} />
+    </ReliefPressable>
+  );
 }
 
 function PlatedIconButton({

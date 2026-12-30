@@ -47,9 +47,9 @@ describe('buildCoachPersonaBlock', () => {
     expect(block).toContain('language of your reply');
   });
 
-  it('gives Loggy a character of his own and keeps Sherlock to the data he was given', () => {
-    expect(COACH_PRESETS.loggy.voice).toContain('You are Loggy');
-    expect(COACH_PRESETS.loggy.voice).not.toContain('Use colloquial language and emojis');
+  it('gives Coach a character of his own and keeps Sherlock to the data he was given', () => {
+    expect(COACH_PRESETS.coach.voice).toContain('You are Coach');
+    expect(COACH_PRESETS.coach.voice).not.toContain('Use colloquial language and emojis');
     expect(COACH_PRESETS.sherlock.voice).toContain('deducing only from the data you were given');
   });
 

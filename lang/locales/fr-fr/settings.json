@@ -604,18 +604,6 @@
       "fiber": "Fibres",
       "alcohol": "Alcool"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Choisis comment la mascotte apparaît.",
-      "show": {
-        "title": "Afficher Loggy",
-        "description": "La mascotte apparaît sur les écrans d'accueil, les écrans vides et les célébrations. Désactive pour la masquer partout. Ton coach IA garde sa photo."
-      },
-      "animated": {
-        "title": "Loggy animé",
-        "description": "Loggy bouge un peu quand il apparaît. Désactive pour le voir toujours immobile."
-      }
-    },
     "haptics": {
       "sectionTitle": "Retour haptique",
       "sectionSubtitle": "Vibrations pendant l'utilisation de l'app.",
@@ -833,6 +821,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Blocs de couleur vifs et contours marqués sur un fond clair"
+        },
+        "kinetic-silver": {
+          "label": "Argent",
+          "description": "Surfaces graphite et boutons en argent poli"
+        },
+        "kinetic-silver-light": {
+          "label": "Argent clair",
+          "description": "Surfaces argentées claires et boutons en graphite poli"
         }
       },
       "iconAppliesLater": "L'icône de l'application changera quand tu quitteras l'application.",

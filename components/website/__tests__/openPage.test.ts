@@ -12,7 +12,6 @@ jest.mock('react-i18next', () => ({
       options?.seconds === undefined ? key : `${key}:${options.seconds}`,
   }),
 }));
-jest.mock('@/components/website/WebsiteLoggy', () => ({ WebsiteLoggy: () => null }));
 jest.mock('@/components/website/websiteMetadata', () => ({ fixedPageMetadata: jest.fn() }));
 
 const WORKOUT = { kind: 'workout' as const, payload: '{"name":"Push (A)"}' };

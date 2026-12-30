@@ -401,7 +401,7 @@
       "title": "Escolha seu treinador",
       "subtitle": "Quem deve ser o seu treinador com IA? Você pode mudar isso quando quiser nas configurações de IA.",
       "continue": "Continuar",
-      "keepLoggy": "Ficar com o Loggy"
+      "keepDefault": "Ficar com o treinador padrão"
     },
     "setupMethod": {
       "title": "Como você quer configurar?",

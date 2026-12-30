@@ -69,7 +69,7 @@
       "title": "Messaggi della chat",
       "searchPlaceholder": "Cerca messaggi...",
       "noMessages": "Nessun messaggio ancora",
-      "noMessagesDesc": "Inizia una conversazione con Loggy",
+      "noMessagesDesc": "Inizia una conversazione con il tuo coach",
       "endOfHistory": "Tutti i messaggi caricati",
       "messageOptions": "Opzioni messaggio",
       "editMessage": "Modifica messaggio",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Impostazioni rapide",
       "save": "Salva impostazioni",
-      "subtitle": "Regola come ragiona Loggy e quale contesto riceve."
+      "subtitle": "Regola come ragiona il coach e quale contesto riceve."
     },
     "confirmClear": {
       "title": "Cancellare la cronologia della chat?",
       "message": "Verranno eliminati definitivamente tutti i messaggi di questo contesto di conversazione. Non si può annullare."
     },
     "share": {
-      "title": "Chat con Loggy",
+      "title": "Chat con il tuo coach",
       "noMessages": "Non c'è ancora una cronologia della chat da condividere.",
       "failed": "Impossibile condividere la cronologia della chat. Riprova.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Invia tramite OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Coach",
         "description": "Amichevole e motivante. Quello predefinito."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Personalità del coach",
       "subtitle": "Scegli chi è il tuo coach. Cambia solo il modo di parlare; i consigli e le regole restano gli stessi.",
       "editCustom": "Modifica coach personalizzato",
-      "onDeviceNote": "L'IA sul dispositivo usa sempre Loggy. Passa a un'IA nel cloud o locale per scegliere un altro coach.",
+      "onDeviceNote": "L'IA sul dispositivo usa sempre il coach predefinito. Passa a un'IA nel cloud o locale per scegliere un altro coach.",
       "custom": {
         "title": "Coach personalizzato",
         "save": "Salva coach",

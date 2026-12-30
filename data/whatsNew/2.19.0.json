@@ -8,7 +8,6 @@
         {
           "id": "supporter",
           "type": "hero",
-          "pose": "lifting",
           "icon": "heart",
           "titleKey": "whatsNew.releases.v2_19_0.supporter.title",
           "descriptionKey": "whatsNew.releases.v2_19_0.supporter.description",

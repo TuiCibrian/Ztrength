@@ -383,7 +383,7 @@ export default function WorkoutSummaryScreen() {
         <ComebackSummaryLine />
         {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
       </WorkoutSummaryCelebration>
-      {showConfetti ? <ConfettiOverlay withLoggy={false} /> : null}
+      {showConfetti ? <ConfettiOverlay /> : null}
       <ConfirmationModal
         visible={showHealthPrompt}
         onClose={() => setShowHealthPrompt(false)}

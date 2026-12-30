@@ -237,12 +237,12 @@ describe('PremiumModal', () => {
 
       mockUsePremium.mockReturnValue(premiumWith(exhausted, { useHostedAi: true }));
       const { unmount } = renderModal();
-      expect((screen.getByRole('switch') as HTMLInputElement).disabled).toBe(false);
+      expect(screen.getByRole('switch').getAttribute('aria-disabled')).not.toBe('true');
       unmount();
 
       mockUsePremium.mockReturnValue(premiumWith(exhausted, { useHostedAi: false }));
       renderModal();
-      expect((screen.getByRole('switch') as HTMLInputElement).disabled).toBe(true);
+      expect(screen.getByRole('switch').getAttribute('aria-disabled')).toBe('true');
     });
 
     it('opens the consent dialog and does not enable AI until confirmed', async () => {
@@ -504,7 +504,7 @@ describe('PremiumModal busy feedback', () => {
     renderModal();
 
     expect(screen.getByText(PREMIUM_BUSY_KEYS.reset)).toBeTruthy();
-    expect((screen.getByRole('switch') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByRole('switch').getAttribute('aria-disabled')).toBe('true');
     expect(
       (screen.getByText('premium.reset').closest('button') as HTMLButtonElement).disabled
     ).toBe(true);

@@ -36,7 +36,6 @@ jest.mock('@/hooks/useWeeklyWorkoutProgress', () => ({
   useWeeklyWorkoutProgress: () => ({ workoutsThisWeek: 0 }),
 }));
 jest.mock('@/components/comeback/ComebackSetupModal', () => ({ ComebackSetupModal: () => null }));
-jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
 jest.mock('@/components/theme/ChevronIndicator', () => ({ ChevronIndicator: () => null }));
 jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
 jest.mock('@/components/skin/SkinBox', () => ({

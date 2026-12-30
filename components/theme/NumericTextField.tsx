@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import type { TextInputInstance, ViewStyle } from 'react-native';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { ReliefWell } from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
 
@@ -145,6 +146,37 @@ export function NumericTextField({
       >
         {field}
       </SkinSurface>
+    );
+  }
+
+  if (isRelief(skin)) {
+    const sunken = surface || size === 'hero';
+    let outline: string | undefined;
+    if (invalid) {
+      outline = theme.colors.status.error;
+    } else if (sunken && focused) {
+      outline = skin.relief.selected;
+    }
+
+    return (
+      <View
+        style={{
+          width: width ?? '100%',
+          minHeight: metrics.minHeight,
+          justifyContent: 'center',
+        }}
+      >
+        {sunken || invalid ? (
+          <ReliefWell radius={theme.borderRadius.control} outline={outline} />
+        ) : null}
+        {field}
+        {marked && !invalid ? (
+          <View
+            pointerEvents="none"
+            className="absolute bottom-1 h-0.5 w-5 self-center rounded-full bg-accent-primary"
+          />
+        ) : null}
+      </View>
     );
   }
 

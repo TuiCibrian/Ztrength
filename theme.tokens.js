@@ -295,8 +295,8 @@ function createThemeColors(colors) {
         bg: colors.statusIndigo, // Indigo
       },
       carbs: {
-        text: colors.brandPrimary, // Brand
-        bg: colors.brandPrimary, // Brand
+        text: colors.macroCarbs ?? colors.brandPrimary, // Brand unless the palette names one
+        bg: colors.macroCarbs ?? colors.brandPrimary,
       },
       fat: {
         text: colors.statusAmber, // Amber

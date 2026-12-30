@@ -18,7 +18,6 @@ jest.mock('expo-router', () => ({ Link: 'a' }));
 jest.mock('lucide-react-native', () => ({ Code2: () => null, ArrowRight: () => null }));
 jest.mock('@/components/skin/DecorLayer', () => ({ DecorLayer: () => null }));
 jest.mock('@/components/website/StoreButtons', () => ({ StoreButtons: () => null }));
-jest.mock('@/components/website/WebsiteLoggy', () => ({ WebsiteLoggy: () => null }));
 jest.mock('@/components/website/WebsiteStructuredData', () => ({}));
 jest.mock('@/components/website/WebsiteWrapper', () => ({}));
 
@@ -32,6 +31,7 @@ describe('website hero screenshot', () => {
   beforeEach(() => drawSkin(FLAT_SKIN));
 
   it('updates the rendered image for every active palette without remounting', () => {
+    drawSkin(PLATED_SKIN);
     jest.mocked(useThemeId).mockReturnValue(THEME_IDS[0]);
     const { rerender } = render(createElement(Hero));
 
@@ -46,6 +46,7 @@ describe('website hero screenshot', () => {
   });
 
   it('uses the resolved palette when system appearance changes', () => {
+    drawSkin(PLATED_SKIN);
     jest.mocked(useThemeId).mockReturnValue(DEFAULT_THEME_BY_MODE.light);
     const { rerender } = render(createElement(Hero));
     expect(screen.getByAltText('screenshotAlt').getAttribute('src')).toBe(
@@ -59,15 +60,15 @@ describe('website hero screenshot', () => {
     );
   });
 
-  it('shows the plated capture for the look a first visit opens in', () => {
-    drawSkin(PLATED_SKIN);
+  it('shows the phone capture for the look a first visit opens in', () => {
+    drawSkin(FLAT_SKIN);
     jest.mocked(useThemeId).mockReturnValue(NEW_INSTALL_LOOK.themeId as never);
     const { rerender } = render(createElement(Hero));
 
     expect(src('screenshotAlt')).toBe('/images/phone/screenshot-1.png');
     expect(existsSync(join(process.cwd(), 'public/images/phone/screenshot-1.png'))).toBe(true);
 
-    drawSkin(FLAT_SKIN);
+    drawSkin(PLATED_SKIN);
     rerender(createElement(Hero));
     expect(src('screenshotAlt')).toBe(`/images/themes/${NEW_INSTALL_LOOK.themeId}.webp`);
   });

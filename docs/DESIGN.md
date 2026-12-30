@@ -7,11 +7,13 @@ describes how to use them.
 
 ## Theme status
 
-Nine named palettes ship. New installs and first website visits start on Scope with the plated skin and
-background pattern. Six are dark: Kinetic Depth (emerald, what System means on a dark device), Kinetic Shock
+Eleven named palettes ship. New installs and first website visits start on Silver (`kinetic-silver`) with the
+[metal skin](DESIGN_SKINS.md#metal), Plated style and Background pattern off. Two are silver: Silver (graphite,
+what System means on a dark device) and Silver light (`kinetic-silver-light`, what it means on a light one).
+Six others are dark: Kinetic Depth (emerald), Kinetic Shock
 (pink), Kinetic Volt (electric yellow), Kinetic Varia (orange), Scope (`kinetic-scope`, lime) and
 Retro Dark (`kinetic-retro`, light green with a dark purple accent surface, drawn with the Memphis skin
-described in [Skins](DESIGN_SKINS.md)). Three are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and
+described in [Skins](DESIGN_SKINS.md)). Three more are light: Kinetic Light (emerald), Kinetic Blush (raspberry) and
 Retro Light (`kinetic-retro-light`, deep green with a lilac accent surface and the Memphis skin).
 
 **A theme's identity lives in its brand and status colours, not in its surfaces.** Every theme starts
@@ -23,7 +25,7 @@ strength and leaves the accent nothing to stand out against. There is one accent
 and selection (`brandPrimary`); a theme does not add a second, near-identical one.
 
 Users choose one of them, or System, under Settings → Interface → Appearance. System resolves to
-Kinetic Light or Kinetic Depth from the device's light/dark setting. The preference is stored in the
+Silver light or Silver from the device's light/dark setting. The preference is stored in the
 settings table, so writing that row re-themes the app.
 
 Both halves of the styling system follow that choice:
@@ -63,23 +65,10 @@ Retro gives the camera hold menu a paper title slab and uses outlined, offset ge
 microphone, lock and sideways targets. The recording display is a dark slab with square cyan level
 bars and live captions.
 
-Loggy is the other such surface, in part. His outline, cream, tan, coral, sky and gold are fixed,
-like a photo, but his three greens follow the theme (`constants/loggyTheme.js`: a pink theme draws a
-pink log, Volt a golden one), so on an ordinary themed surface he matches the screen he is on. A
-surface built around him cannot let the green move: a pink log on the coral poster would disappear,
-and a green one on an emerald or rose brand fill already did. So anything built around him takes
-its ground from `LOGGY_PALETTE` (`constants/loggyPalette.ts`, the artwork's own colors) instead of
-the theme, and draws him `appearance="classic"` (the green he was drawn in): the year story's
-posters and the share image. The Home offer is an ordinary themed card (`bg-bg-card`, accent
-`Button`) that only carries a Loggy, so he follows the theme there. `POSTER_GROUNDS` lists each
-ground with the ink, highlight, mark and track drawn on it, and is held to AA in
-`constants/__tests__/loggyPalette.test.ts`. Keep it to those surfaces: the chrome around a poster
-(header, progress, buttons) still follows the theme.
-
-Food in his hands is not him: the lettuce in the salad bowl and on the fork is drawn in fixed
-greens (`s19`–`s21` of `palette.css`), so it stays a salad in every theme. The same goes for the
-iron of the `iron` pose (the Musclog Iron Loggy: dumbbell overhead, hand on hip, VIP rosette, an
-"IRON" kettlebell): its dumbbell and kettlebell use the fixed iron greys `s22`–`s25`.
+The year story's posters and share image are another such surface. They take their ground from
+`POSTER_GROUNDS` (`constants/posterPalette.ts`) instead of the theme; each ground lists the ink,
+highlight, mark and track drawn on it. The chrome around a poster (header, progress, buttons)
+still follows the theme.
 
 The Daily Summary card is an ordinary card with an ordinary ink (`text.primary`, `text.secondary`).
 Its three tokens are `colorfulCard.background` (the card surface with the brand washed in by the
@@ -188,7 +177,7 @@ which need 3:1, but should not be used for body copy.
 Macro colors must remain stable across cards and charts:
 
 - Protein: indigo.
-- Digestible carbs: the palette's brand hue.
+- Digestible carbs: the palette's `macroCarbs` when it names one (the silver themes use green), else its brand hue.
 - Fat: amber.
 - Fiber: pink.
 
@@ -266,11 +255,11 @@ option and the cycle/period numeric inputs.
 
 | Role      | px  | Class             | For                                                                |
 | --------- | --- | ----------------- | ------------------------------------------------------------------ |
-| `tag`     | 4   | `rounded-tag`     | Status badges ("Ready to review", "Set 2 of 3"), skeleton bars     |
-| `inner`   | 6   | `rounded-inner`   | Something inset a few points inside a control (keeps curves equal) |
-| `control` | 8   | `rounded-control` | Buttons, inputs, chips, filter tabs, list rows, tiles, icon wells  |
-| `card`    | 12  | `rounded-card`    | Cards, list groups, dialogs, callouts and info panels              |
-| `sheet`   | 16  | `rounded-t-sheet` | The top corners of a bottom sheet                                  |
+| `tag`     | 6   | `rounded-tag`     | Status badges ("Ready to review", "Set 2 of 3"), skeleton bars     |
+| `inner`   | 8   | `rounded-inner`   | Something inset a few points inside a control (keeps curves equal) |
+| `control` | 12  | `rounded-control` | Buttons, inputs, chips, filter tabs, list rows, tiles, icon wells  |
+| `card`    | 16  | `rounded-card`    | Cards, list groups, dialogs, callouts and info panels              |
+| `sheet`   | 24  | `rounded-t-sheet` | The top corners of a bottom sheet                                  |
 | `full`    | —   | `rounded-full`    | Circles only: avatars, dots, round FABs, thin progress tracks      |
 
 They are pixels on purpose. Tailwind's size-named radii are rem-based and NativeWind resolves `rem`
@@ -351,7 +340,7 @@ or in Spanish):
   fill and `text.onAccent`, and `text.secondary` for unselected options. A segment icon that changes colour uses the
   render-function form, `(selected) => …`, with those two inks — a static accent icon vanishes on
   the selected fill.
-- Every button is on the control radius (8); see the radius table under Spacing, shape, and touch.
+- Every button is on the control radius (12); see the radius table under Spacing, shape, and touch.
   Android buttons show a ripple bounded to the button (see Press feedback on Android).
 - One primary action per screen. When a screen has a hero (the Workouts screen's Today card), the
   cards below it use their standard, secondary treatment rather than a second filled button.
@@ -399,7 +388,7 @@ fields (`ProgressionRuleEditor`), a row whose whole surface toggles a panel (`Re
 `GuidanceSummary`) — never for something one of these already draws. `components/__tests__/themeControls.test.ts`
 lists the screens that have been moved onto them.
 
-**Lists are grouped, not a card per row.** `ListGroup` is one `card`-radius (12) surface holding rows
+**Lists are grouped, not a card per row.** `ListGroup` is one `card`-radius (16) surface holding rows
 separated by hairlines, with an optional `SectionLabel` title above and footer text below; the rows
 draw no surface of their own. A row's icon is naked (20px, `text.secondary`): no tinted square or
 circle behind it, and no per-row color — the rainbow of chips the menus used to carry encoded
@@ -536,12 +525,12 @@ exception — see `components/cards/cardSurface.ts` for the resolver and
 
 **Gradients carry meaning or they go.** A `LinearGradient` is allowed for a photo or camera scrim,
 a fade to the surface behind it (sticky footers, collapsed previews, filter rows) and the slider
-track. Cards (`hero` included), buttons, washes, icon tiles, chat bubbles, progress fills and summary
+track, and the metal skin's faces, wells and progress fill (`components/skin/ReliefSurface.tsx`). Outside that skin, cards (`hero` included), buttons, washes, icon tiles, chat bubbles, progress fills and summary
 panels are flat: the token they imitated (`accent.primary`, `accent.primary10`, `background.card`).
 `components/__tests__/deslopGuards.test.ts` holds the file allowlist,
 so a new gradient fails CI until it is added there with a reason.
 
-One radius throughout: `theme.borderRadius.card` (12), the `rounded-card` class.
+One radius throughout: `theme.borderRadius.card` (16), the `rounded-card` class.
 Do not introduce a third style, a per-card radius, or a gradient card fill — a
 `GenericCard` call covers the case, and a hand-rolled surface should be migrated to it rather than
 copied.
@@ -632,70 +621,6 @@ domain is only soft-hidden (always reachable from the account menu, with all his
   empty state is the screen and its button is that screen's one primary action. When the empty
   state is the whole screen (Notes), pass `bare` so there is no card around the only thing on the
   page.
-- **Loggy (`components/LoggyPose.tsx`) marks a moment, not a list.** The optional expanded rest game uses the benching pose. A mascot on every screen stops
-  meaning anything, so every appearance is on a short list and
-  `components/__tests__/loggyPlacement.test.ts` holds that list: adding a screen to it is a design
-  decision, written here first. One screen shows him once, and he arrives with a reason:
-  - **Outcomes and one-question steps** that would otherwise be a lone sentence: an import's start,
-    result or failure, a year with nothing in it, the year story (each pose is that page's joke:
-    the longest run is `running`, the busiest month is `panic`, the personal records get the
-    `trophy`, the macro split the `nutrition` board, the favourite meal `eating`, total volume
-    `lifting`).
-  - **Beginnings.** The onboarding landing (`default`, in place of the flexing Loggy the splash already
-    showed), the last setup step (`lifting`), the first page of What's new (a random `pointing`,
-    The native loading screen starts with the launch image, then Loggy flexes in place above the fixed Musclog wordmark.
-    `wave`, `flex` or `default`, or, when a release brings its own intro, its `pose`: `celebrating` over 2.18.15's voice headline, drawn larger as a banner when the intro makes its own promises, as 2.17.5's `iron` Musclog Iron page does; a later page keeps its icon unless it names a
-    `pose` — the 2.16.0 pages do, each the page's own subject: `running`, `writing`, `trophy`, `flex`, `magnify`, sized
-    from the window height in `WhatsNewPicture`; the 2.18.15 voice page, where he acts out whichever sentence is tapped, one pose at a time; the 2.19.0 supporter screen, a `hero` block where he is `lifting` under "Spot me?"; the 2.20.2 Retro page, where he is `celebrating` on the theme poster) and the one-time Weekly Review welcome (`pointing`, at the board that explains the ritual).
-  - **The Fresh start sheet** (`writing`, in its header). The Fresh start card carries none, because the Year in Musclog card already shows him on Home.
-  - **Waiting for AI to build something** (`thinking`): the wait on My Meals while AI builds a meal,
-    above the list of steps the estimate has really done. The review that follows has no Loggy, and
-    with him turned off the steps (and their spinner) carry the screen alone.
-    The same pose waits on "Build a meal plan with ChatGPT or Claude" while the imported plan is
-    checked against food databases (`ExternalMealPlanChecking`): the plan's own name, a stat strip
-    of its meals, planned meals and ingredients, and a progress bar of foods really looked up
-    (`MealPlanCheckProgress`, finished lookups out of the unique foods to check; no bar when there
-    is nothing to look up). Its review has no Loggy either.
-  - **The supporter thank-you** (`celebrating`): on the Support Musclog sheet, only once a purchase
-    or restore goes through, in place of the heart mark. The sheet otherwise shows the mark, and
-    the supporter badge (heart on a white disc plus the word "Supporter", the same colours in every
-    theme and on the app icon) appears on Profile, on that sheet and on the icon only.
-  - **Finishing a workout** (`celebrating`, or `trophy` when the session set a personal record). The confetti on that screen
-    brings no second Loggy (`ConfettiOverlay withLoggy={false}`).
-  - **Once-ever firsts** (first meal, workout, goal, `ConfettiActivity`): `ConfettiOverlay` shows a
-    `LoggyCameo` that pops in where the confetti bursts (40% down, clear of the tab bar and any
-    Save button) for about three seconds and leaves; it ignores touches. A pale tree-ring backdrop
-    (`LoggyCameoBackdrop`, tinted from his themed greens) separates him from the screen beneath. Its
-    bold edge on the right (about 4pt) is part of the drawing, a copy of its silhouette in his fixed
-    ink, not a style shadow; keep it ink, never a theme colour.
-    The screen that fires it names the pose through `ConfettiOverlay`'s `pose` (`lifting` on Workouts, `eating` on the food diary and the
-    meal camera); the default is `celebrating`. Never on
-    a surface the coach persona owns (`FullScreenModal confettiWithLoggy={false}` in `CoachModal`),
-    or someone who picked Sherlock sees Loggy in their chat.
-  - **A welcome back.** Only the offer on `ComebackCard` (`coffee`). The running ramp and the
-    stalled card stay plain: a face there reads as being watched, and a lapse never gets a sad or
-    disappointed Loggy. From 1 December to 31 January the offer is plain too, because Home's year
-    card sits right below it with its own Loggy and one screen shows him once.
-  - **A whole-screen first use**: `EmptyStateCard` takes a `pose` only in its `bare` form (Notes,
-    the empty workout library, `lifting`), where he stands in for the icon and leaves when the first item
-    appears. The type refuses a pose on the carded form. An empty list inside a card keeps its icon.
-  - **A recoverable failure** uses `LOGGY_FAILURE_POSE`, never `panic`: a wrong file is not an
-    emergency. It is `shrug`, the puzzled pose, and one line (`LOGGY_FAILURE_POSE`) changes it.
-  - **The public website** has its own short list (below, under Website), drawn by `WebsiteLoggy`
-    and not by `LoggyPose`: the homepage introduction, the download page, the FAQ header, the
-    `/open` bridge and an exercise search with no results.
-  - **Never** on the coach (the persona owns that avatar), cycle tracking, app locks, weight, body
-    fat or calorie-target screens, settings, destructive confirmations, the live workout session
-    or a permanent card such as the strength levels (a flexing Loggy beside a Novice grade reads as
-    a taunt). Never in a notification.
-  - **He never praises or scolds in words.** The pose may be cheerful on an outcome; the copy next
-    to it states a fact. The import is already the densest place (four of its five steps), so it
-    gets no more.
-  - **He can be turned off.** Visual settings → Loggy → Show Loggy (`show_loggy`, default on)
-    removes every appearance above; nothing else on the page may depend on him being there. A
-    wrapper that would leave a gap (a margin, a positioned box) or stands in for something else
-    reads `useLoggyVisible()`: the empty state draws its icon, the year story's text takes the
-    full width. The coach avatar is the persona's picture, not a pose, and stays.
 - A dashed outline means "add another item to this list": the button at the end of any list the
   user appends to (meals in the food diary, exercises, sets, ingredients, portions, gyms, plates,
   past periods), whether the list is empty or full. Use `ListAddButton`
@@ -706,8 +631,7 @@ domain is only soft-hidden (always reachable from the account menu, with all his
 - No colored shadow either: selection, focus and completion are a fill, a border or an icon, never a
   halo (`shadowColor` only takes the neutral shadow tokens; `deslopGuards.test.ts` enforces it).
 - No decoration that conveys nothing: no background blobs or blurred glows, no floating icon
-  clusters around an illustration, no gradient icon tiles. The onboarding landing shows
-  Loggy in his default pose, pencil and clipboard in hand (the splash screen shows him flexing above the Musclog wordmark), not a placeholder glyph.
+  clusters around an illustration, no gradient icon tiles.
 - App-owned visuals are Lucide icons, never emoji: moods, equipment, source headings and the notes
   marker are icons sized and tinted from theme tokens, and data strings (such as an exercise row's
   description) stay plain text, with a flag like `hasNotes` telling the UI which icon to draw.
@@ -903,24 +827,6 @@ in greys (`grayscale`) rather than in a green that contradicts the stage. Dot or
 stay out (`deslopGuards.test.ts`); if the stage needs more, capture more real screens per theme. Retro alone adds the
 skin's static squiggles to this stage and to the closing block, and its background pattern behind the page.
 
-**Loggy on the website** is a short list, held by `components/__tests__/loggyPlacement.test.ts`
-like the app's: the homepage's "Meet Loggy" introduction (`wave`, the only place the homepage
-shows him), the top of the download page (`lifting`), the FAQ header (`thinking`), the `/open`
-bridge an assistant's link lands on (`reading`: review before anything is saved), the "taking you to the right page" screen the development server shows while an unprefixed address forwards to `/en/…` (`LegacyForward`, `thinking`, inside the normal header and footer; the exported site serves the English page itself) and an exercise search with no
-results (`shrug`, in place of the icon). Never on legal pages, the contact page, the
-calculator, the progress and rep-marker tools, the Game Boy and comparison pages, or the blog. He
-is the generated animated SVG as a CSS background (`WebsiteLoggy`), always decorative (no alt text),
-in the greens of the visitor's theme, with the words beside him carrying the meaning, and the section around him never depends on him: with
-"Show Loggy" off (the web demo shares the browser's storage) nothing is rendered and a stand-in
-falls back to its icon (`useWebsiteLoggyVisible`). **The theme and reduced motion are decided by
-the stylesheet, not by script**: each palette has its own copy of every pose
-(`public/images/loggy/<palette>/loggy-<pose>.svg`) and `websiteLoggyCss` picks it from
-`html[data-theme-id]`, which the blocking script in `app/+html.tsx` sets before the body renders (a
-script that swapped the image after hydration would flash the default green in the very theme the
-visitor chose to escape it). Under `(prefers-reduced-motion: reduce)` the same rules select the
-still (`loggy-<pose>-still.svg`), so those visitors never download the animation. The "Animated
-Loggy" setting is an app setting and does not apply here.
-
 Narrow viewports get the primary navigation from the header's burger menu, not from a duplicated set
 of links in the footer. The footer is for secondary and legal links only. A new primary destination
 belongs in both the desktop nav bar and the burger menu.
@@ -967,7 +873,7 @@ Reading the report: open `layout-audit-report/report.html`. Every audited page i
 The story is the one place the app is a poster instead of a tool, because it is the screen people
 screenshot. Each page is a flat ground from `POSTER_GROUNDS` filling the screen between the header
 and one row of controls (no bottom bar), with a title, one figure as large as the width allows
-(`fitFontSize`, up to 132pt) and Loggy standing in the corner, cut off slightly by the edge. A page
+(`fitFontSize`, up to 132pt). A page
 has one figure, not a figure and a sentence repeating it: "7 / workouts finished", never "7 / You
 finished 7 workouts". Show the shape of the data when there is one (the year as twelve month grids
 that fit without scrolling, the weeks as bars with the longest run marked, the months as bars)
@@ -977,8 +883,8 @@ change is a plain sign, never "lost" or "gained". The food posters follow the sa
 grams (protein, carbs, fat) rather than calories, and the only comparison is arithmetic on the
 person's own protein total, in objects that read the same in kilograms and pounds ("about 2 bags of
 whey protein", "chicken breasts' worth, broccoli not included"). Their jokes are about the food
-("Between meals counts too"), never about how someone eats. Keep text clear of Loggy: a caption goes
-above a chart, not under it, and a poster with a chart gives him a smaller `poseShare`.
+("Between meals counts too"), never about how someone eats. A caption goes
+above a chart, not under it.
 
 Tapping the poster moves on and tapping its left 30% goes back, but the buttons under it stay,
 because they are the way in for a screen reader. The last page's primary action is Share. The share

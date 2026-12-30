@@ -115,7 +115,9 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/modals/ExerciseGoalCreationModal.tsx',
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
+  'components/skin/ReliefSurface.tsx',
   'components/modals/ViewExerciseModal.tsx',
+  'components/skin/ReliefSurface.tsx',
   'components/theme/Slider.tsx',
   'components/workout/session/ExerciseHeader.tsx',
   'components/workout/session/GuidedExerciseView.tsx',
@@ -314,7 +316,6 @@ describe('Phase 5: Home and the hero surfaces', () => {
 const ANIMATED_LOOP_ALLOWLIST = [
   'components/CameraProcessingIndicator.tsx',
   'components/SmartCameraFrame.tsx',
-  'components/loggy/useLoggyClock.ts',
   'components/theme/SkeletonLoader.tsx',
 ];
 
@@ -370,7 +371,7 @@ const SPARKLES_ALLOWLIST = [
   'components/nutrition/foodQuickActionOptions.ts',
 ];
 const PROPER_NOUNS =
-  /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Canadian Nutrient File|Foundation Foods|Weekly Review|Musclog Iron|Ztrength|Tokenmaxxing|English|Kinetic \w+|Retro(?: Dark| Light)?|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Loggy|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes|Bluetooth)\b/g;
+  /\b(Health Connect|Apple( Health| Intelligence)?|Open Food Facts|Canadian Nutrient File|Foundation Foods|Weekly Review|Musclog Iron|Ztrength|Tokenmaxxing|English|Kinetic \w+|Retro(?: Dark| Light)?|Game Boy|Gemini|Google( AI Studio)?|Claude|Comeback|OpenAI|HealthKit|Musclog|Sherlock Holmes|Monday|Smith|Discord|GitHub|NHS|Keiser|Tonal|Strong|Hevy|FitNotes|Bluetooth)\b/g;
 const SMALL_WORDS = new Set([
   'a',
   'an',
@@ -547,8 +548,8 @@ describe('Phase 10: geometry and type', () => {
   it('keeps the theme radius tokens on the shared scale', () => {
     const shape = readFileSync(join(root, 'theme.shape.js'), 'utf8');
     const tailwind = readFileSync(join(root, 'tailwind.config.js'), 'utf8');
-    expect(shape).toMatch(/control:\s*8\b/);
-    expect(shape).toMatch(/card:\s*12\b/);
+    expect(shape).toMatch(/control:\s*12\b/);
+    expect(shape).toMatch(/card:\s*16\b/);
     expect(tailwind).toMatch(/require\('\.\/theme\.shape'\)/);
   });
 
@@ -640,7 +641,6 @@ describe('Website: no decorative layers', () => {
     expect(home).not.toMatch(/export function (Features|HowItWorks)\b/);
     expect(home).not.toMatch(/website\.(features|howItWorks)\b/);
     expect(home.match(/id="features"/g)).toHaveLength(1);
-    expect(home.match(/<WebsiteLoggy\b/g)).toHaveLength(1);
   });
 });
 

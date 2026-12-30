@@ -69,7 +69,7 @@
       "title": "Chatberichten",
       "searchPlaceholder": "Berichten zoeken...",
       "noMessages": "Nog geen berichten",
-      "noMessagesDesc": "Start een gesprek met Loggy",
+      "noMessagesDesc": "Start een gesprek met je coach",
       "endOfHistory": "Alle berichten geladen",
       "messageOptions": "Berichtopties",
       "editMessage": "Bericht bewerken",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Snelle instellingen",
       "save": "Instellingen opslaan",
-      "subtitle": "Pas aan hoe Loggy denkt en welke context het ontvangt."
+      "subtitle": "Pas aan hoe de coach denkt en welke context die ontvangt."
     },
     "confirmClear": {
       "title": "Chatgeschiedenis wissen?",
       "message": "Dit verwijdert permanent alle berichten in deze gesprekcontext. Dit kan niet ongedaan worden gemaakt."
     },
     "share": {
-      "title": "Chat met Loggy",
+      "title": "Chat met je coach",
       "noMessages": "Er is nog geen chatgeschiedenis om te delen.",
       "failed": "Delen van chatgeschiedenis mislukt. Probeer het opnieuw.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Verzenden via OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Coach",
         "description": "Vriendelijk en motiverend. De standaard."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Persoonlijkheid van de coach",
       "subtitle": "Kies wie je coach is. Alleen de manier van praten verandert; het advies en de regels blijven hetzelfde.",
       "editCustom": "Eigen coach bewerken",
-      "onDeviceNote": "AI op het apparaat gebruikt altijd Loggy. Schakel over op cloud-AI of lokale AI om een andere coach te kiezen.",
+      "onDeviceNote": "AI op het apparaat gebruikt altijd de standaardcoach. Schakel over op cloud-AI of lokale AI om een andere coach te kiezen.",
       "custom": {
         "title": "Eigen coach",
         "save": "Coach opslaan",

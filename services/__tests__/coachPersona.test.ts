@@ -30,23 +30,23 @@ describe('getActiveCoachPersona', () => {
     });
   });
 
-  it('falls back to Loggy for a custom pick that is still empty', async () => {
+  it('falls back to Coach for a custom pick that is still empty', async () => {
     SettingsService.get = settingsGetMock({ coachPersona: 'custom' });
 
-    expect(await getActiveCoachPersona('gemini')).toMatchObject({ id: 'loggy' });
+    expect(await getActiveCoachPersona('gemini')).toMatchObject({ id: 'coach' });
   });
 
-  it('gives on-device AI Loggy whatever was picked', async () => {
+  it('gives on-device AI Coach whatever was picked', async () => {
     SettingsService.get = settingsGetMock({ coachPersona: 'dracula' });
 
-    expect(await getActiveCoachPersona('on-device')).toMatchObject({ id: 'loggy' });
+    expect(await getActiveCoachPersona('on-device')).toMatchObject({ id: 'coach' });
   });
 
-  it('falls back to Loggy when the settings cannot be read', async () => {
+  it('falls back to Coach when the settings cannot be read', async () => {
     SettingsService.get = jest.fn().mockRejectedValue(new Error('db not ready'));
     const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    expect(await getActiveCoachPersona('gemini')).toMatchObject({ id: 'loggy' });
+    expect(await getActiveCoachPersona('gemini')).toMatchObject({ id: 'coach' });
     error.mockRestore();
   });
 });

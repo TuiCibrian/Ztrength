@@ -23,8 +23,8 @@ describe('parseCoachPersonaId', () => {
     expect(parseCoachPersonaId(id)).toBe(id);
   });
 
-  it.each([null, undefined, '', 'goku', 'LOGGY'])('falls back to loggy for %p', (raw) => {
-    expect(parseCoachPersonaId(raw)).toBe('loggy');
+  it.each([null, undefined, '', 'goku', 'COACH', 'loggy'])('falls back to coach for %p', (raw) => {
+    expect(parseCoachPersonaId(raw)).toBe('coach');
   });
 });
 
@@ -108,18 +108,18 @@ describe('resolveCoachPersona', () => {
     });
   });
 
-  it('falls back to Loggy for a custom persona missing its name or voice', () => {
+  it('falls back to Coach for a custom persona missing its name or voice', () => {
     for (const custom of [EMPTY_CUSTOM_PERSONA, { ...complete, voice: '' }]) {
       expect(resolveCoachPersona({ id: 'custom', custom, provider: 'gemini' })).toMatchObject({
-        id: 'loggy',
+        id: 'coach',
       });
     }
   });
 
-  it('always gives on-device AI Loggy, whatever was picked', () => {
+  it('always gives on-device AI Coach, whatever was picked', () => {
     for (const id of COACH_PERSONA_IDS) {
       expect(resolveCoachPersona({ id, custom: complete, provider: 'on-device' })).toMatchObject({
-        id: 'loggy',
+        id: 'coach',
         avatar: '',
       });
     }

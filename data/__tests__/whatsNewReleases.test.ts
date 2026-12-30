@@ -115,17 +115,17 @@ describe('the pages of 2.16.0', () => {
   const feature = (id: string) => release?.pages.find((candidate) => candidate.id === id);
 
   it.each([
-    ['importHistory', 'writing', 'openWorkoutImport'],
-    ['yearInReview', 'trophy', 'openYearInReview'],
-    ['strengthLevels', 'flex', 'openProgress'],
-    ['trainingLoad', 'magnify', 'openProgress'],
+    ['importHistory', 'openWorkoutImport'],
+    ['yearInReview', 'openYearInReview'],
+    ['strengthLevels', 'openProgress'],
+    ['trainingLoad', 'openProgress'],
   ])(
-    '%s has a pose, one filled button into the feature (above the fold) and a list of what it does',
-    (id, pose, action) => {
+    '%s has one filled button into the feature (above the fold) and a list of what it does',
+    (id, action) => {
       const blocks = feature(id)?.blocks ?? [];
 
       expect(blocks.map((block) => block.type)).toEqual(['info', 'action', 'featureList']);
-      expect(blocks[0]).toMatchObject({ type: 'info', pose });
+      expect(blocks[0]).toMatchObject({ type: 'info' });
       expect(blocks[1]).toMatchObject({ type: 'action', action, primary: true });
       const list = blocks[2] as Extract<(typeof blocks)[number], { type: 'featureList' }>;
       expect(list.items).toHaveLength(3);
@@ -185,7 +185,6 @@ describe('the page of 2.17.5', () => {
   it('opens on its own Premium banner, gated like the page, with three promises', () => {
     expect(release?.intro).toMatchObject({
       titleKey: 'whatsNew.releases.v2_17_5.intro.title',
-      pose: 'iron',
       requires: 'premium',
     });
     expect(release?.intro?.items).toHaveLength(3);
@@ -228,7 +227,6 @@ describe('the voice tour of 2.18.15', () => {
     expect(release?.pages.map((page) => page.id)).toEqual(['phrases', 'hold']);
     expect(release?.intro).toMatchObject({
       titleKey: 'whatsNew.releases.v2_18_15.intro.title',
-      pose: 'celebrating',
       icon: 'mic',
     });
     expect(release?.intro?.items).toBeUndefined();
@@ -296,7 +294,6 @@ describe('the meal planning tour of 2.22.2', () => {
         id: 'foodQuickActions',
         type: 'info',
         icon: 'list',
-        pose: 'thinking',
         preview: 'foodQuickActions',
         titleKey: 'whatsNew.releases.v2_22_2.foodQuickActions.title',
         descriptionKey: 'whatsNew.releases.v2_22_2.foodQuickActions.description',

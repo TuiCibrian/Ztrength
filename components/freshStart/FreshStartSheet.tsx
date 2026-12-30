@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Text, View } from 'react-native';
 
 import { StruckText } from '@/components/freshStart/StruckText';
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { DiscardChangesModal } from '@/components/modals/DiscardChangesModal';
 import { FullScreenModal } from '@/components/modals/FullScreenModal';
 import { TimePickerModal } from '@/components/modals/TimePickerModal';
@@ -23,7 +22,6 @@ import { handleError } from '@/utils/handleError';
 import { progressionRules } from '@/utils/rules/progression';
 import { getWeekdayLabels } from '@/utils/workout';
 
-const LOGGY_HEIGHT = 96;
 const MIN_PER_WEEK = 1;
 
 type FreshStartSheetProps = {
@@ -88,7 +86,6 @@ function seedForm(freshStart: UseFreshStartResult, mode: 'start' | 'edit'): Shee
 export function FreshStartSheet({ visible, onClose, freshStart, mode }: FreshStartSheetProps) {
   const { t, i18n } = useTranslation();
   const { showSnackbar } = useSnackbar();
-  const showLoggy = useLoggyVisible();
   const rules = progressionRules.freshStart;
   const [form, setForm] = useKeyedState<SheetForm>(
     () => seedForm(freshStart, mode),
@@ -220,15 +217,14 @@ export function FreshStartSheet({ visible, onClose, freshStart, mode }: FreshSta
       }
     >
       <View className="gap-6 p-4">
-        <View className="flex-row flex-wrap items-center gap-3">
-          <View className="min-w-0 grow basis-[200px] gap-2">
+        <View className="gap-2">
+          <View className="gap-2">
             <StruckText
               text={t('freshStart.sheet.title')}
               className="text-xl font-bold text-text-primary"
             />
             <Text className="text-sm text-text-secondary">{t('freshStart.sheet.intro')}</Text>
           </View>
-          {showLoggy ? <LoggyPose pose="writing" height={LOGGY_HEIGHT} /> : null}
         </View>
 
         {trainingVisible ? (

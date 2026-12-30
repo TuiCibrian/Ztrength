@@ -6,6 +6,7 @@ import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-nati
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { PlatedKey } from '@/components/skin/PlatedKey';
+import { ReliefPressable, ReliefWell } from '@/components/skin/ReliefSurface';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
@@ -18,7 +19,7 @@ import {
   sanitizeLocalizedIntegerInput,
   sanitizeLocalizedSignedDecimalInput,
 } from '@/utils/localizedDecimalInput';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 const STEPPER_SLOT_INSET = 12;
 const AUTO_FOCUS_DELAY_MS = 450;
@@ -82,6 +83,20 @@ function StepKey({
     );
   }
 
+  if (isRelief(theme.skin)) {
+    return (
+      <ReliefPressable
+        surface="raised"
+        className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center"
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+      >
+        <Icon size={theme.iconSize.lg} color={text.primary} />
+      </ReliefPressable>
+    );
+  }
+
   return (
     <Pressable
       className="h-14 min-w-[56px] flex-shrink-0 items-center justify-center rounded-control active:scale-95"
@@ -107,10 +122,17 @@ type ValueSlotProps = {
 function ValueSlot({ editing, isPortion, input, text, onPressText, onLayout }: ValueSlotProps) {
   const theme = useTheme();
   const plated = isPlated(theme.skin);
+  const relief = isRelief(theme.skin) ? theme.skin.relief : null;
   const frameClass = plated ? 'min-w-0 flex-1' : 'h-14 min-w-0 flex-1 rounded-control';
   const frameStyle = plated
     ? undefined
-    : { backgroundColor: isPortion ? 'transparent' : theme.colors.background.card };
+    : { backgroundColor: isPortion || relief ? 'transparent' : theme.colors.background.card };
+  const well = relief ? (
+    <ReliefWell
+      radius={theme.borderRadius.control}
+      outline={editing ? relief.selected : undefined}
+    />
+  ) : null;
 
   const slot = editing ? (
     <View
@@ -118,6 +140,7 @@ function ValueSlot({ editing, isPortion, input, text, onPressText, onLayout }: V
       style={frameStyle}
       onLayout={onLayout}
     >
+      {well}
       {input}
     </View>
   ) : (
@@ -127,6 +150,7 @@ function ValueSlot({ editing, isPortion, input, text, onPressText, onLayout }: V
       onPress={onPressText}
       onLayout={onLayout}
     >
+      {well}
       {text}
     </Pressable>
   );

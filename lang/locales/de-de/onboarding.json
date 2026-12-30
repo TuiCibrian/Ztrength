@@ -401,7 +401,7 @@
       "title": "Wähle deinen Coach",
       "subtitle": "Wie soll dein KI-Coach sein? Du kannst das jederzeit in den KI-Einstellungen ändern.",
       "continue": "Weiter",
-      "keepLoggy": "Loggy behalten"
+      "keepDefault": "Standard-Coach behalten"
     },
     "setupMethod": {
       "title": "Wie möchtest du einrichten?",

@@ -241,10 +241,6 @@ export const HOME_HEATMAP_LAYOUT_SETTING_TYPE = 'home_heatmap_layout';
 
 export const HEALTH_NUTRITION_TAKEOVERS_SETTING_TYPE = 'health_nutrition_takeovers';
 
-export const ANIMATED_LOGGY_SETTING_TYPE = 'animated_loggy';
-
-export const SHOW_LOGGY_SETTING_TYPE = 'show_loggy';
-
 export const FOOD_DIARY_COMPACT_SETTING_TYPE = 'food_diary_compact';
 
 export const FOOD_DIARY_GROUPING_SETTING_TYPE = 'food_diary_grouping';

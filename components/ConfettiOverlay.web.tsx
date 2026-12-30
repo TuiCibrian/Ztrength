@@ -1,16 +1,9 @@
 import confetti from 'canvas-confetti';
 import { useEffect } from 'react';
 
-import { LoggyCameo } from '@/components/LoggyCameo';
-import type { LoggyPoseName } from '@/components/LoggyPose';
 import { inBackground } from '@/utils/inBackground';
 
-type Props = {
-  withLoggy?: boolean;
-  pose?: LoggyPoseName;
-};
-
-const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
+const ConfettiOverlay = () => {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
@@ -37,23 +30,7 @@ const ConfettiOverlay = ({ withLoggy = true, pose }: Props) => {
     };
   }, []);
 
-  if (!withLoggy) {
-    return null;
-  }
-
-  return (
-    <div
-      aria-hidden
-      style={{
-        position: 'fixed',
-        inset: 0,
-        pointerEvents: 'none',
-        zIndex: 999999,
-      }}
-    >
-      <LoggyCameo pose={pose} />
-    </div>
-  );
+  return null;
 };
 
 export default ConfettiOverlay;

@@ -64,6 +64,7 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/feedbackHaptics', () => ({
   confirmHaptic: jest.fn(),
   selectionHaptic: jest.fn(),
+  toggleHaptic: jest.fn(),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({

@@ -12,7 +12,7 @@ const calls: string[] = [];
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/context/CoachPersonaContext', () => ({
-  useCoachPersona: () => ({ selectedId: 'loggy', custom: { name: '', voice: '', avatar: '' } }),
+  useCoachPersona: () => ({ selectedId: 'coach', custom: { name: '', voice: '', avatar: '' } }),
 }));
 jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ aiProvider: 'gemini' }) }));
 jest.mock('@/database/services/SettingsService', () => ({

@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} sn",
       "headsUpHint": "Dinlenme bitmeden bu kadar önce zamanlayıcı \"hazır ol\"a döner ve bir kez titrer.",
       "restGame": "Dinlenme oyunu",
-      "restGameDescription": "İsteğe bağlı: Sen dinlenirken Loggy bench press yapar."
+      "restGameDescription": "İsteğe bağlı: Dinlenirken halter ritmine göre dokun."
     },
     "autonomy": {
       "title": "Antrenman başladığında",

@@ -1,7 +1,7 @@
+import { CircleAlert, CircleCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LOGGY_FAILURE_POSE, LoggyPose } from '@/components/LoggyPose';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -17,8 +17,6 @@ const FAILURE_TEXT_KEY = {
   nothingNew: 'workoutImport.failure.nothingNew',
 } as const satisfies Record<ImportFailureKind, string>;
 
-const OUTCOME_POSE_HEIGHT = 220;
-
 export function ImportSavingView({ done, total }: { done: number; total: number }) {
   const { t } = useTranslation();
   const { formatInteger } = useFormatAppNumber();
@@ -27,7 +25,6 @@ export function ImportSavingView({ done, total }: { done: number; total: number 
 
   return (
     <View className="items-center gap-5 px-6 py-10">
-      <LoggyPose pose="running" height={OUTCOME_POSE_HEIGHT} />
       <Text className="text-center text-xl font-semibold tabular-nums text-text-primary">
         {t('workoutImport.saving.progress', {
           done: formatInteger(done),
@@ -52,11 +49,16 @@ export function ImportSavingView({ done, total }: { done: number; total: number 
 
 export function ImportFailedView({ failure }: { failure: ImportFailureKind }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const nothingNew = failure === 'nothingNew';
 
   return (
     <View className="items-center gap-3 px-6 py-10">
-      <LoggyPose pose={nothingNew ? 'coffee' : LOGGY_FAILURE_POSE} height={OUTCOME_POSE_HEIGHT} />
+      {nothingNew ? (
+        <CircleCheck size={theme.iconSize['5xl']} color={theme.colors.text.tertiary} />
+      ) : (
+        <CircleAlert size={theme.iconSize['5xl']} color={theme.colors.text.tertiary} />
+      )}
       <Text className="mt-2 text-center text-2xl font-bold text-text-primary">
         {t(nothingNew ? 'workoutImport.failure.nothingNewTitle' : 'workoutImport.failure.title')}
       </Text>
@@ -100,7 +102,7 @@ export function ImportSummaryView({ summary, skipped }: ImportSummaryViewProps) 
   return (
     <View className="gap-6 px-4 py-8">
       <View className="items-center gap-3">
-        <LoggyPose pose="celebrating" height={OUTCOME_POSE_HEIGHT} />
+        <CircleCheck size={theme.iconSize['5xl']} color={theme.colors.accent.primary} />
         <Text className="text-center text-2xl font-bold text-text-primary">
           {t('workoutImport.summary.sessionsImported', { count: summary.sessionsImported })}
         </Text>

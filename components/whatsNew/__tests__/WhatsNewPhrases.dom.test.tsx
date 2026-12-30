@@ -3,14 +3,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { WhatsNewPhrases } from '@/components/whatsNew/WhatsNewPhrases';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
-let mockLoggyVisible = true;
 let mockCramped = false;
 
-// Loggy's art needs Reanimated's native runtime; the pose he is asked for is what matters here.
-jest.mock('@/components/LoggyPose', () => ({
-  LoggyPose: ({ pose }: { pose: string }) =>
-    require('react').createElement('span', { 'data-testid': 'loggy' }, pose),
-  useLoggyVisible: () => mockLoggyVisible,
+jest.mock('@/components/whatsNew/WhatsNewIconBadge', () => ({
+  WhatsNewIconBadge: ({ icon }: { icon: unknown }) => {
+    const { whatsNewIcons } = require('@/components/whatsNew/whatsNewIcons');
+    const name = Object.keys(whatsNewIcons).find((key) => whatsNewIcons[key] === icon);
+    return require('react').createElement('span', { 'data-testid': 'stage-icon' }, name);
+  },
 }));
 jest.mock('@/database/services/SettingsService', () => ({ SettingsService: {} }));
 jest.mock('@/hooks/useIsCramped', () => ({ useIsCramped: () => mockCramped }));
@@ -29,7 +29,6 @@ const block: Extract<WhatsNewBlock, { type: 'phrases' }> = {
     {
       id: 'meal',
       icon: 'flame',
-      pose: 'eating',
       sayKey: 'whatsNew.meal.say',
       labelKey: 'whatsNew.meal.label',
       descriptionKey: 'whatsNew.meal.description',
@@ -37,7 +36,6 @@ const block: Extract<WhatsNewBlock, { type: 'phrases' }> = {
     {
       id: 'run',
       icon: 'activity',
-      pose: 'running',
       sayKey: 'whatsNew.run.say',
       labelKey: 'whatsNew.run.label',
       descriptionKey: 'whatsNew.run.description',
@@ -46,19 +44,18 @@ const block: Extract<WhatsNewBlock, { type: 'phrases' }> = {
 };
 
 beforeEach(() => {
-  mockLoggyVisible = true;
   mockCramped = false;
 });
 
-test('opens on the first sentence, and tapping another changes Loggy and the answer', () => {
+test('opens on the first sentence, and tapping another changes the icon and the answer', () => {
   render(<WhatsNewPhrases block={block} />);
 
-  expect(screen.getByTestId('loggy').textContent).toBe('eating');
+  expect(screen.getByTestId('stage-icon').textContent).toBe('flame');
   expect(screen.getByText('whatsNew.meal.description')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('radio', { name: 'whatsNew.run.say' }));
 
-  expect(screen.getByTestId('loggy').textContent).toBe('running');
+  expect(screen.getByTestId('stage-icon').textContent).toBe('activity');
   expect(screen.getByText('whatsNew.run.description')).toBeTruthy();
   expect(screen.queryByText('whatsNew.meal.description')).toBeNull();
   expect(screen.getByRole('radio', { name: 'whatsNew.run.say' }).getAttribute('aria-checked')).toBe(
@@ -66,13 +63,10 @@ test('opens on the first sentence, and tapping another changes Loggy and the ans
   );
 });
 
-test.each([
-  ['Loggy is turned off', () => (mockLoggyVisible = false)],
-  ['the window is cramped', () => (mockCramped = true)],
-])('answers without him when %s', (_reason, arrange) => {
-  arrange();
+test('answers without the icon when the window is cramped', () => {
+  mockCramped = true;
   render(<WhatsNewPhrases block={block} />);
 
-  expect(screen.queryByTestId('loggy')).toBeNull();
+  expect(screen.queryByTestId('stage-icon')).toBeNull();
   expect(screen.getByText('whatsNew.meal.description')).toBeTruthy();
 });

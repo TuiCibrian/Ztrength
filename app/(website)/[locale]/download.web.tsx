@@ -7,7 +7,6 @@ import {
   WEBSITE_GOOGLE_PLAY_URL,
 } from '@/components/website/storeLinks';
 import { BRAND_GREEN_BRIGHT, hue } from '@/components/website/websiteColors';
-import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { trackStoreButtonClick, withPlayReferrer } from '@/utils/websiteAnalytics';
 
@@ -56,7 +55,6 @@ export default function Download() {
     <>
       <main className="relative flex min-h-[calc(100vh-8rem)] items-center justify-center overflow-hidden px-4 py-20">
         <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
-          <WebsiteLoggy pose="lifting" className="mb-6 h-32 w-auto sm:h-40" />
           <h1 className="max-w-lg text-balance text-4xl font-bold leading-tight text-text-primary sm:text-5xl">
             {t('title')}
           </h1>

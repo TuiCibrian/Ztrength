@@ -69,7 +69,7 @@
       "title": "Messages du chat",
       "searchPlaceholder": "Chercher dans les messages...",
       "noMessages": "Aucun message pour l'instant",
-      "noMessagesDesc": "Commence une conversation avec Loggy",
+      "noMessagesDesc": "Commence une conversation avec ton coach",
       "endOfHistory": "Tous les messages sont chargés",
       "messageOptions": "Options du message",
       "editMessage": "Modifier le message",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Réglages rapides",
       "save": "Enregistrer les réglages",
-      "subtitle": "Règle la façon dont Loggy réfléchit et le contexte qu'il reçoit."
+      "subtitle": "Règle la façon dont le coach réfléchit et le contexte qu'il reçoit."
     },
     "confirmClear": {
       "title": "Effacer l'historique du chat ?",
       "message": "Cela supprimera définitivement tous les messages de ce contexte de conversation. Action irréversible."
     },
     "share": {
-      "title": "Discussion avec Loggy",
+      "title": "Discussion avec ton coach",
       "noMessages": "Il n'y a pas encore d'historique de discussion à partager.",
       "failed": "Impossible de partager l'historique du chat. Réessaie.",
       "historyLine": "{{timestamp}} - {{sender}} : {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Envoyer via OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Coach",
         "description": "Sympa et motivant. Le choix par défaut."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Personnalité du coach",
       "subtitle": "Choisis qui est ton coach. Seule sa façon de parler change ; les conseils et les règles restent les mêmes.",
       "editCustom": "Modifier le coach personnalisé",
-      "onDeviceNote": "L'IA sur l'appareil utilise toujours Loggy. Passe à une IA en ligne ou locale pour choisir un autre coach.",
+      "onDeviceNote": "L'IA sur l'appareil utilise toujours le coach par défaut. Passe à une IA en ligne ou locale pour choisir un autre coach.",
       "custom": {
         "title": "Coach personnalisé",
         "save": "Enregistrer le coach",

@@ -2,8 +2,7 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewInstance } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
-import { POSTER_GROUNDS } from '@/constants/loggyPalette';
+import { POSTER_GROUNDS } from '@/constants/posterPalette';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { fitFontSize } from '@/utils/fitText';
@@ -16,7 +15,6 @@ export const YEAR_SHARE_CARD_WIDTH = 330;
 export const YEAR_SHARE_CARD_HEIGHT = 587;
 
 const PADDING = 20;
-const POSE_HEIGHT = 210;
 const YEAR_SIZE = 96;
 const STAT_SIZE = 36;
 const STAT_COLUMN = (YEAR_SHARE_CARD_WIDTH - PADDING * 2 - 16) / 2;
@@ -56,7 +54,6 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 export function YearShareCard({ captureRef, fields, units }: Props) {
   const { t } = useTranslation();
-  const showLoggy = useLoggyVisible();
   const { formatGroupedInteger, formatDecimal } = useFormatAppNumber();
   const unit = t(getWeightUnitI18nKey(units));
   const protein =
@@ -77,12 +74,6 @@ export function YearShareCard({ captureRef, fields, units }: Props) {
       }}
       testID="year-share-card"
     >
-      {showLoggy ? (
-        <View style={{ bottom: -4, position: 'absolute', right: -10 }}>
-          <LoggyPose appearance="classic" pose="flex" height={POSE_HEIGHT} animated={false} />
-        </View>
-      ) : null}
-
       <Text
         allowFontScaling={false}
         className="text-base font-semibold"
@@ -144,7 +135,7 @@ export function YearShareCard({ captureRef, fields, units }: Props) {
       </View>
 
       {fields.topExercise !== null ? (
-        <View className="mt-auto" style={{ maxWidth: YEAR_SHARE_CARD_WIDTH * 0.46 }}>
+        <View className="mt-auto">
           <Text
             allowFontScaling={false}
             className="text-sm font-medium"

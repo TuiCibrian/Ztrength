@@ -18,14 +18,14 @@ describe('named theme selection', () => {
   });
 
   it('maps legacy dark and light values without losing the existing preference', () => {
-    expect(normalizeThemeOption('dark')).toBe('kinetic-depth');
-    expect(normalizeThemeOption('light')).toBe('kinetic-light');
+    expect(normalizeThemeOption('dark')).toBe('kinetic-silver');
+    expect(normalizeThemeOption('light')).toBe('kinetic-silver-light');
   });
 
-  it('uses Kinetic Light or Kinetic Depth for system and preserves explicit themes', () => {
-    expect(resolveThemeId('system', 'light')).toBe('kinetic-light');
-    expect(resolveThemeId('system', 'dark')).toBe('kinetic-depth');
-    expect(resolveThemeId('system', null)).toBe('kinetic-depth');
+  it('uses Silver light or Silver for system and preserves explicit themes', () => {
+    expect(resolveThemeId('system', 'light')).toBe('kinetic-silver-light');
+    expect(resolveThemeId('system', 'dark')).toBe('kinetic-silver');
+    expect(resolveThemeId('system', null)).toBe('kinetic-silver');
     expect(resolveThemeId('kinetic-shock', 'light')).toBe('kinetic-shock');
     expect(resolveThemeId('kinetic-volt', 'light')).toBe('kinetic-volt');
   });

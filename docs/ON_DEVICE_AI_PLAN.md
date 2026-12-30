@@ -107,7 +107,7 @@ Deviations from the plan below, on purpose: (1) the downloaded model lives in An
 
 **Keep one provider kind, `on-device`, with two engines.** Add `OnDeviceEngine = 'apple' | 'gguf'` and a new setting `on_device_engine` (a `SettingDefinition`, default `apple` on iOS, `gguf` elsewhere).
 
-- Both engines share what already makes on-device different: basic strength, the minimal prompt, the Loggy persona, no memories, and no silent fallback.
+- Both engines share what already makes on-device different: basic strength, the minimal prompt, the default Coach persona, no memories, and no silent fallback.
 - The difference is a capability object, not branches: `getOnDeviceCapabilities(): { engine, vision: boolean, contextChars, structured: true }`. The `return null // on-device can't parse images` TODOs become a `vision` capability check.
 - A separate kind would touch every provider table (`AI_PROVIDER_KINDS`, `CoachAIProvider`, `PROVIDER_CONFIGS`, `PROVIDER_PROBES`, the three `SettingsContext` copies, labels) for no behavioural gain.
 
@@ -177,7 +177,7 @@ flowchart TD
   O -- Free --> FC[Free-tier consent] --> P
   O -- No AI --> P
   O -- own key --> AIS[AISettingsModal] --> P
-  P{Local AI chosen?} -- yes --> R[Skip coach-persona: on-device is always Loggy] --> N[nextRoute]
+  P{Local AI chosen?} -- yes --> R[Skip coach-persona: on-device is always the default Coach] --> N[nextRoute]
   P -- no --> CP[coach-persona when personalized] --> N
 ```
 

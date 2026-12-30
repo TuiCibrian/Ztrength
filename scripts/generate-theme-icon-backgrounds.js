@@ -7,17 +7,22 @@ const sharp = require('sharp');
 
 const {
   DEFAULT_APP_ICON_THEME,
+  MONOCHROME_ICON_FILE_NAME,
   themeIconBackgroundColor,
   themeIconFileName,
 } = require('../constants/themeAppIcons');
 const { NEW_INSTALL_LOOK, skinIdOf, THEME_DEFINITIONS, THEME_IDS } = require('../theme.registry');
 const { renderMemphisIcon } = require('./theme-icon-memphis');
+const { renderMetalIcon } = require('./theme-icon-metal');
 const { renderPlatedIcon } = require('./theme-icon-plated');
 
 const SPLASH_LOADING_FILE_NAME = 'splash-loading.webp';
 const SPLASH_LOADING_SIZE = 512;
 const SPLASH_LOADING_QUALITY = 90;
 const FAVICON_SIZE = 96;
+const TILE_CORNER_SHARE = 0.22;
+/** The one flat tile whose iOS backdrop is a shade of its own colors, not its surface. */
+const SHADED_BACKDROP_THEME = 'kinetic-depth';
 
 const RECOLOR_STOPS = [
   { at: 0, token: 'brandBright' },
@@ -46,19 +51,33 @@ const PALETTE_THEME_ID_OVERRIDES = {
 };
 
 async function renderGooglePlayIcon() {
-  if (skinIdOf(NEW_INSTALL_LOOK.themeId, NEW_INSTALL_LOOK.isPlated) !== 'plated') {
-    throw new Error(
-      'Google Play icon export requires the new install look to use the plated skin.'
-    );
+  const renderers = { metal: renderMetalIcon, plated: renderPlatedIcon };
+  const skinId = skinIdOf(NEW_INSTALL_LOOK.themeId, NEW_INSTALL_LOOK.isPlated);
+  if (!renderers[skinId]) {
+    throw new Error(`Google Play icon export has no drawing for the ${skinId} skin.`);
   }
 
-  return renderPlatedIcon({
+  return renderers[skinId]({
     themeId: NEW_INSTALL_LOOK.themeId,
     surface: 'play',
     width: 512,
     height: 512,
     badge: null,
   });
+}
+
+/** Full-square art cut to a rounded tile with transparent corners. */
+async function roundedTile(input, size) {
+  const radius = Math.round(size * TILE_CORNER_SHARE);
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${radius}" fill="#ffffff"/></svg>`
+  );
+  const resized = await sharp(input).resize(size, size).ensureAlpha().png().toBuffer();
+
+  return sharp(resized)
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .png()
+    .toBuffer();
 }
 
 /** A browser tab is tiny, so the launcher margin around the art is cut off. */
@@ -79,7 +98,10 @@ async function generateFavicons({ themeIconDirectory, faviconDirectory, defaultF
   for (const themeId of THEME_IDS) {
     for (const plated of [false, true]) {
       const fileName = themeIconFileName(themeId, { plated });
-      const favicon = await renderFavicon(path.join(themeIconDirectory, fileName));
+      const favicon =
+        skinIdOf(themeId, plated) === 'metal'
+          ? await roundedTile(path.join(themeIconDirectory, 'opaque', fileName), FAVICON_SIZE)
+          : await renderFavicon(path.join(themeIconDirectory, fileName));
       await writeFile(path.join(faviconDirectory, fileName), favicon);
 
       if (themeId === NEW_INSTALL_LOOK.themeId && plated === NEW_INSTALL_LOOK.isPlated) {
@@ -186,7 +208,7 @@ function shadeColor(hex, share) {
 }
 
 function iosBackdropColors(themeId, { plated = false } = {}) {
-  if (themeId !== DEFAULT_APP_ICON_THEME || plated) {
+  if (themeId !== SHADED_BACKDROP_THEME || plated) {
     const surface = themeIconBackgroundColor(themeId);
 
     return { top: surface, bottom: surface };
@@ -280,6 +302,19 @@ async function generateThemeIconBackgrounds(options = {}) {
 
   const drawBySkin = {
     flat: drawGlossy,
+    metal: async (themeId, badged) => {
+      const draw = (surface) =>
+        renderMetalIcon({
+          width: info.width,
+          height: info.height,
+          surface,
+          badge: badged ? BADGE_PLACEMENT[surface] : null,
+          badgePath,
+          badgeArtRadius: BADGE_ART_RADIUS,
+        });
+
+      return { adaptive: await draw('adaptive'), opaque: await draw('opaque') };
+    },
     plated: async (themeId, badged) => {
       const draw = (surface) =>
         renderPlatedIcon({
@@ -322,7 +357,12 @@ async function generateThemeIconBackgrounds(options = {}) {
         await writeFile(outputPath, adaptive);
 
         if (!badged && !plated && themeId === DEFAULT_APP_ICON_THEME) {
-          await sharp(adaptive)
+          // The loading screen is dark, so full-square art is cut to a tile there.
+          const logo =
+            skinIdOf(themeId, plated) === 'metal'
+              ? await roundedTile(opaque, SPLASH_LOADING_SIZE)
+              : adaptive;
+          await sharp(logo)
             .resize(SPLASH_LOADING_SIZE, SPLASH_LOADING_SIZE)
             .webp({ quality: SPLASH_LOADING_QUALITY })
             .toFile(path.join(outputDirectory, SPLASH_LOADING_FILE_NAME));
@@ -337,6 +377,11 @@ async function generateThemeIconBackgrounds(options = {}) {
       }
     }
   }
+
+  await writeFile(
+    path.join(outputDirectory, MONOCHROME_ICON_FILE_NAME),
+    await renderMetalIcon({ width: info.width, height: info.height, surface: 'monochrome' })
+  );
 
   logger.log(
     `Generated ${generated.length} theme icon backgrounds (plain and supporter) in ${outputDirectory} (opaque copies in ${opaqueDirectory}).`
@@ -364,7 +409,7 @@ if (require.main === module) {
         'icon.png'
       );
       await writeFile(iconPath, iconBuffer);
-      console.log(`Wrote transparent Google Play icon to ${iconPath}.`);
+      console.log(`Wrote Google Play icon to ${iconPath}.`);
     })
     .catch((error) => {
       console.error(error);

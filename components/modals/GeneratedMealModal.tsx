@@ -5,7 +5,6 @@ import { ActivityIndicator, Image, Text, useWindowDimensions, View } from 'react
 import { AiOutputNotice } from '@/components/ai/AiOutputNotice';
 import { FoodInfoCard } from '@/components/cards/FoodInfoCard';
 import { GenericCard } from '@/components/cards/GenericCard';
-import { LoggyPose } from '@/components/LoggyPose';
 import { Button } from '@/components/theme/Button';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
@@ -31,7 +30,6 @@ import type { MealReviewEdit } from './LogMealModal';
 import { MealReviewFoodList } from './MealReviewFoodList';
 
 const NO_EDIT: MealReviewEdit = {};
-const LOGGY_HEIGHT = { min: 130, max: 200, windowShare: 0.24 } as const;
 
 type GeneratedMealModalProps = {
   session: MealGenerationSession;
@@ -250,13 +248,6 @@ export function GeneratedMealModal({
     >
       {isGenerating || !review ? (
         <View className="items-center gap-8 px-6 py-8">
-          <LoggyPose
-            pose="thinking"
-            height={Math.min(
-              LOGGY_HEIGHT.max,
-              Math.max(LOGGY_HEIGHT.min, windowHeight * LOGGY_HEIGHT.windowShare)
-            )}
-          />
           <GenerationSteps steps={steps ?? []} />
           <RequestSummary request={request} />
         </View>

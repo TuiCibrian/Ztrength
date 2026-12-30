@@ -69,7 +69,7 @@
       "title": "Mensagens do Chat",
       "searchPlaceholder": "Pesquisar mensagens...",
       "noMessages": "Nenhuma mensagem ainda",
-      "noMessagesDesc": "Inicie uma conversa com o Loggy",
+      "noMessagesDesc": "Inicie uma conversa com seu treinador",
       "endOfHistory": "Todas as mensagens carregadas",
       "messageOptions": "Opções de mensagem",
       "editMessage": "Editar mensagem",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Configurações rápidas",
       "save": "Salvar configurações",
-      "subtitle": "Ajuste como o Loggy pensa e qual contexto ele recebe."
+      "subtitle": "Ajuste como o treinador pensa e qual contexto ele recebe."
     },
     "confirmClear": {
       "title": "Limpar histórico do chat?",
       "message": "Isso excluirá permanentemente todas as mensagens neste contexto de conversa. Isso não pode ser desfeito."
     },
     "share": {
-      "title": "Chat com o Loggy",
+      "title": "Chat com seu treinador",
       "noMessages": "Ainda não há histórico de chat para compartilhar.",
       "failed": "Falha ao compartilhar histórico do chat. Por favor, tente novamente.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Enviar via OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Treinador",
         "description": "Simpático e motivador. O padrão."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Personalidade do treinador",
       "subtitle": "Escolha quem é o seu treinador. Só muda a forma de falar; os conselhos e as regras continuam os mesmos.",
       "editCustom": "Editar treinador personalizado",
-      "onDeviceNote": "A IA no dispositivo sempre usa o Loggy. Troque para uma IA na nuvem ou local para escolher outro treinador.",
+      "onDeviceNote": "A IA no dispositivo sempre usa o treinador padrão. Troque para uma IA na nuvem ou local para escolher outro treinador.",
       "custom": {
         "title": "Treinador personalizado",
         "save": "Salvar treinador",

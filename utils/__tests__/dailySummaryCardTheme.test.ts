@@ -16,10 +16,12 @@ const themeEntries = THEME_IDS.map(
 describe('Daily Summary card theme', () => {
   it.each(themeEntries)(
     '%s washes the card with its own brand hue, if at all',
-    (_id, theme, mode) => {
+    (id, theme, mode) => {
       const { background } = theme.colors.colorfulCard;
 
-      if (mode === 'light') {
+      const { skinPalette } = THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS];
+
+      if (mode === 'light' || skinPalette === 'metal') {
         expect(background).toBe(theme.colors.background.card);
         return;
       }

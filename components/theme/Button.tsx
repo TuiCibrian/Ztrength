@@ -12,11 +12,12 @@ import {
   getButtonInk,
   getButtonMetrics,
 } from '@/components/theme/buttonMetrics';
+import { ReliefButton } from '@/components/theme/ReliefButton';
 import { SkinButton } from '@/components/theme/SkinButton';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated, isRelief, type ToneName } from '@/utils/skin';
 
 type ThemeButtonWidth = 'full' | 'flex-1' | 'flex-2' | 'auto';
 
@@ -197,6 +198,10 @@ function FlatButton({
 
 export function Button(props: ThemeButtonProps) {
   const { skin } = useTheme();
+
+  if (isRelief(skin)) {
+    return <ReliefButton {...props} />;
+  }
 
   return isPlated(skin) ? <SkinButton {...props} /> : <FlatButton {...props} />;
 }

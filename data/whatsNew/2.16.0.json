@@ -2,40 +2,12 @@
   "version": "2.16.0",
   "pages": [
     {
-      "id": "loggy",
-      "blocks": [
-        {
-          "id": "loggy",
-          "type": "info",
-          "icon": "smile",
-          "pose": "running",
-          "titleKey": "whatsNew.releases.v2_16_0.loggy.title",
-          "descriptionKey": "whatsNew.releases.v2_16_0.loggy.description"
-        },
-        {
-          "id": "showLoggy",
-          "type": "choice",
-          "setting": "showLoggy",
-          "titleKey": "whatsNew.releases.v2_16_0.loggy.show.title",
-          "descriptionKey": "whatsNew.releases.v2_16_0.loggy.show.description"
-        },
-        {
-          "id": "animatedLoggy",
-          "type": "choice",
-          "setting": "animatedLoggy",
-          "titleKey": "whatsNew.releases.v2_16_0.loggy.animated.title",
-          "descriptionKey": "whatsNew.releases.v2_16_0.loggy.animated.description"
-        }
-      ]
-    },
-    {
       "id": "importHistory",
       "blocks": [
         {
           "id": "importHistory",
           "type": "info",
           "icon": "shuffle",
-          "pose": "writing",
           "titleKey": "whatsNew.releases.v2_16_0.importHistory.title",
           "descriptionKey": "whatsNew.releases.v2_16_0.importHistory.description"
         },
@@ -81,7 +53,6 @@
           "id": "yearInReview",
           "type": "info",
           "icon": "calendar",
-          "pose": "trophy",
           "titleKey": "whatsNew.releases.v2_16_0.yearInReview.title",
           "descriptionKey": "whatsNew.releases.v2_16_0.yearInReview.description"
         },
@@ -126,7 +97,6 @@
           "id": "strengthLevels",
           "type": "info",
           "icon": "dumbbell",
-          "pose": "flex",
           "titleKey": "whatsNew.releases.v2_16_0.strengthLevels.title",
           "descriptionKey": "whatsNew.releases.v2_16_0.strengthLevels.description"
         },
@@ -171,7 +141,6 @@
           "id": "trainingLoad",
           "type": "info",
           "icon": "trendingUp",
-          "pose": "magnify",
           "titleKey": "whatsNew.releases.v2_16_0.trainingLoad.title",
           "descriptionKey": "whatsNew.releases.v2_16_0.trainingLoad.description"
         },

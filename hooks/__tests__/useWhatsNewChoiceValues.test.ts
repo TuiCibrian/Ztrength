@@ -15,8 +15,6 @@ jest.mock('@/utils/whatsNew/settingIO', () => ({
       autoStartRestTimer: true,
       restTimerHaptics: true,
       reviewWeekday: 1,
-      showLoggy: true,
-      animatedLoggy: true,
       aiMealCameraFlow: 'detailed',
       navCenterAction: 'camera',
       trackingFocus: 'both',

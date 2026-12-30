@@ -268,7 +268,7 @@
         },
         "chatCoach": {
           "title": "Koç sohbeti",
-          "description": "Makrolar, antrenman veya öğün fikirleri hakkında Loggy'ye sor.",
+          "description": "Makrolar, antrenman veya öğün fikirleri hakkında koça sor.",
           "alt": "Musclog koç sohbeti ekran görüntüsü"
         },
         "chatCoach2": {
@@ -314,7 +314,7 @@
       "items": {
         "aiCoach": {
           "title": "Yapay zekâ koçu",
-          "description": "Antrenman ve yiyecekler hakkında Loggy ile sohbet et ya da bir öğünü fotoğraftan tahmin ettir. İsteğe bağlı: kendi Gemini, OpenAI veya Claude anahtarınla, Musclog Iron ile, ücretsiz seçenekle, yerel bir modelle ya da telefonundaki yapay zekâyla. Yapay zekâ yanıtları hatalı olabilir, bu yüzden onlara güvenmeden önce kontrol et."
+          "description": "Antrenman ve yiyecekler hakkında koçla sohbet et ya da bir öğünü fotoğraftan tahmin ettir. İsteğe bağlı: kendi Gemini, OpenAI veya Claude anahtarınla, Musclog Iron ile, ücretsiz seçenekle, yerel bir modelle ya da telefonundaki yapay zekâyla. Yapay zekâ yanıtları hatalı olabilir, bu yüzden onlara güvenmeden önce kontrol et."
         },
         "barcode": {
           "title": "Barkod tarayıcı",
@@ -345,11 +345,6 @@
           "description": "Kilo, vücut yağı ve besin kayıtları cihazında şifrelenir. İstediğin zaman JSON ya da Excel olarak dışa aktar."
         }
       }
-    },
-    "loggy": {
-      "title": "Loggy ile tanış",
-      "description": "Loggy, Musclog'un maskotu: kalem ve panoyla bir kayıt defteri. Birkaç anda ortaya çıkar; ilk kaydettiğin öğün, bitirdiğin bir antrenman ya da yılına bakış gibi. Yapay zekâ koçunun varsayılan sesi de odur.",
-      "setting": "Hoşlanmadın mı? Tek bir ayar onu uygulamanın her yerinde gizler."
     },
     "cta": {
       "title": "Musclog'u al",
@@ -992,11 +987,11 @@
         "aiOutput": {
           "title": "Yapay Zekâ Özellikleri ve Yapay Zekâ Çıktısı",
           "content1": "Musclog’daki yapay zekâ özellikleri isteğe bağlıdır. Uygulama bunlar olmadan tam olarak çalışır ve sen bir yapay zekâ seçeneğini seçip açana kadar bunlardan hiçbiri bir şey göndermez ya da üretmez. Bu bölüm her yapay zekâ seçeneğini kapsar: Musclog Iron, ücretsiz Musclog AI seçeneği, cihazındaki yapay zekâ, yerel veya kendi barındırdığın bir model ve kendi OpenAI, Anthropic Claude veya Google Gemini anahtarın. Ayrıca ChatGPT veya Claude gibi dışarıdaki bir yapay zekâ asistanının yazdığı ve uygulamaya aktardığın içerik için de geçerlidir.",
-          "content2": "“Yapay Zekâ Çıktısı”, bir yapay zekâ özelliğinin ürettiği veya üretmeye yardımcı olduğu her şeyi ifade eder; buna koçun yanıtları (Loggy veya başka bir koç kişiliği), fotoğraflardan, açıklamalardan veya etiketlerden yapılan kalori, makro ve diğer besin tahminleri, öğün önerileri ve yemek planları, antrenman planları ve egzersiz önerileri, içgörüler ve özetler, sesli komutlar ve bir yapay zekânın bir dosyadan, fotoğraftan veya yapıştırılan metinden okuduğu veriler dahildir.",
+          "content2": "“Yapay Zekâ Çıktısı”, bir yapay zekâ özelliğinin ürettiği veya üretmeye yardımcı olduğu her şeyi ifade eder; buna koçun yanıtları (herhangi bir koç kişiliği), fotoğraflardan, açıklamalardan veya etiketlerden yapılan kalori, makro ve diğer besin tahminleri, öğün önerileri ve yemek planları, antrenman planları ve egzersiz önerileri, içgörüler ve özetler, sesli komutlar ve bir yapay zekânın bir dosyadan, fotoğraftan veya yapıştırılan metinden okuduğu veriler dahildir.",
           "items": [
             "Yapay Zekâ Çıktısı, üçüncü tarafların geliştirip çalıştırdığı yapay zekâ modelleri tarafından otomatik olarak üretilir. Sen görmeden önce Musclog’da kimse bunu yazmaz, incelemez veya onaylamaz ve bir modelin ne söylediğini kontrol etmeyiz.",
             "Yapay Zekâ Çıktısı çoğu zaman hatalıdır. Eksik, güncel olmayan veya yanlış olabilir: kalori ve makrolar gerçek değerden çok uzak olabilir, yiyecekler veya porsiyon büyüklükleri yanlış okunmuş olabilir, egzersizler veya yükler sana uygun olmayabilir ve kulağa emin gelen ama yanlış ifadeler olabilir. Hiçbir yapay zekâ seçeneği, abonelik veya düşünme düzeyi onu güvenilir kılmaz.",
-            "Loggy ve diğer koç kişilikleri insan değil, yapay zekâ karakterleridir. Doktor, diyetisyen, fizyoterapist, psikolog veya sertifikalı koç değildirler. Yapay Zekâ Çıktısı genel bilgidir. Tıbbi, beslenme, diyet, psikolojik veya mesleki antrenman tavsiyesi, teşhis veya tedavi değildir ve yetkin bir uzmanın tavsiyesinin yerini tutmaz.",
+            "Koç kişilikleri insan değil, yapay zekâ karakterleridir. Doktor, diyetisyen, fizyoterapist, psikolog veya sertifikalı koç değildirler. Yapay Zekâ Çıktısı genel bilgidir. Tıbbi, beslenme, diyet, psikolojik veya mesleki antrenman tavsiyesi, teşhis veya tedavi değildir ve yetkin bir uzmanın tavsiyesinin yerini tutmaz.",
             "Sağlığın veya güvenliğin hakkında karar verirken Yapay Zekâ Çıktısına güvenme. Ağrın, yaralanman, hastalığın, yeme bozukluğun veya yiyecek ya da egzersizden etkilenen bir durumun varsa, hamileysen veya emziriyorsan ya da ilaç kullanıyorsan, harekete geçmeden önce yetkin bir uzmana danış. Ağrı, baş dönmesi, göğüs ağrısı veya nefes darlığı hissedersen egzersizi bırak ve yardım al. Acil bir durumda yerel acil numaranı ara.",
             "Yapay Zekâ Çıktısını kullanıp kullanmayacağına ve nasıl kullanacağına sen karar verirsin. Kaydetmeden, uygulamadan veya paylaşmadan önce her rakamı, yiyeceği, egzersizi ve planı kontrol et; yanlış olanı düzelt veya sil. Buna, bir yapay zekâ özelliğinin senin için kaydettiği sonuçlar da dahildir; örneğin koçun oluşturduğu bir antrenman planı ya da koçun senin hakkında hatırladığı bir şey. Uygulamada tuttuğun kayıtlar senin kendi kayıtlarındır.",
             "Sohbet geçmişin yalnızca cihazında saklanır ve uygulama, yapay zekânın yazdıkları dahil bu geçmişteki her iletiyi düzenlemene veya silmene ve koçtan gelmiş gibi görünen iletiler eklemene izin verir. Bu nedenle uygulamada, dışa aktarımda veya ekran görüntüsünde gösterilen bir ileti, yapay zekânın yazdığı şey olmayabilir. Ne Musclog Iron ne de ücretsiz Musclog AI seçeneği, erişebildiğimiz bir mesaj kopyasını tutar; bu yüzden bir iletinin ilk halinde ne yazdığını doğrulayamayız. Düzenlenmiş veya eklenmiş bir ileti ya da uygulama dışında görünen bir iletinin içeriği için sorumlu değiliz.",

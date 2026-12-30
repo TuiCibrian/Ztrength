@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "Il timer passa a «preparati» e vibra una volta, con questo anticipo rispetto alla fine del recupero.",
       "restGame": "Gioco di recupero",
-      "restGameDescription": "Opzionale: Loggy fa panca mentre riposi."
+      "restGameDescription": "Opzionale: tocca a tempo con un bilanciere mentre riposi."
     },
     "autonomy": {
       "title": "Quando inizia un allenamento",

@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "Le minuteur passe à « prépare-toi » et vibre une fois, ce temps avant la fin du repos.",
       "restGame": "Jeu de repos",
-      "restGameDescription": "Facultatif : Loggy fait du développé couché pendant ta pause."
+      "restGameDescription": "Facultatif : tape au rythme d'une barre pendant ta pause."
     },
     "autonomy": {
       "title": "Au démarrage d’une séance",

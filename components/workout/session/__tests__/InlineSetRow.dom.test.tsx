@@ -19,7 +19,7 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
     formatInteger: (value: number) => String(value),
   }),
 }));
-jest.mock('@/utils/skin', () => ({ isPlated: () => false }));
+jest.mock('@/utils/skin', () => ({ isPlated: () => false, isRelief: () => false }));
 jest.mock('@/components/theme/NumericTextField', () => ({ NumericTextField: () => null }));
 jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
 jest.mock('../RirQuickPick', () => ({ RirQuickPick: () => null }));

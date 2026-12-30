@@ -17,11 +17,11 @@
  * web, so the old `rounded-2xl` was 14 on a phone and 16 in a browser.
  */
 const RADIUS = {
-  tag: 4,
-  inner: 6,
-  control: 8,
-  card: 12,
-  sheet: 16,
+  tag: 6,
+  inner: 8,
+  control: 12,
+  card: 16,
+  sheet: 24,
 };
 
 module.exports = { RADIUS };

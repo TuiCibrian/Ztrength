@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { BottomPopUp } from '@/components/BottomPopUp';
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { Sticker } from '@/components/skin/Sticker';
 import { Button } from '@/components/theme/Button';
 import { useTheme } from '@/hooks/useTheme';
@@ -51,7 +50,6 @@ export function WeeklyReviewWelcome({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const showLoggy = useLoggyVisible();
 
   return (
     <BottomPopUp
@@ -62,11 +60,6 @@ export function WeeklyReviewWelcome({
       footer={<Button label={t('weeklyReview.welcome.cta')} width="full" onPress={onClose} />}
     >
       <View className="gap-4 pb-4" testID="weekly-review-welcome">
-        {showLoggy ? (
-          <View className="items-center">
-            <LoggyPose pose="pointing" height={WELCOME_POSE_HEIGHT} />
-          </View>
-        ) : null}
         {POINTS.filter(({ shownWhen }) => shownWhen({ showTraining, showNutrition })).map(
           ({ key, icon: Icon, textKey }) => (
             <View key={key} className="flex-row items-start gap-3">

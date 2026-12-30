@@ -135,6 +135,12 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticDepth" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_depth" android:roundIcon="@mipmap/ic_launcher_kinetic_depth_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
     <activity-alias android:name=".LauncherIconKineticDepthSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_depth_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_depth_supporter_round" android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
@@ -340,6 +346,48 @@
       </intent-filter>
     </activity-alias>
     <activity-alias android:name=".LauncherIconKineticRetroLightSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_retro_light_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_retro_light_supporter_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_supporter_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverPlated" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_plated" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_plated_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverPlatedSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_plated_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_plated_supporter_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverLight" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_light" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_light_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverLightSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_light_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_light_supporter_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverLightPlated" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_light_plated" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_light_plated_round" android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias android:name=".LauncherIconKineticSilverLightPlatedSupporter" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_kinetic_silver_light_plated_supporter" android:roundIcon="@mipmap/ic_launcher_kinetic_silver_light_plated_supporter_round" android:targetActivity=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>

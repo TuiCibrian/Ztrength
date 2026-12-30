@@ -1,6 +1,6 @@
 ---
 name: trace-image-to-svg
-description: Redraw all or part of a raster image (AI concept art, a sketch, a screenshot, a mascot) as clean, layered, hand-authored SVG paths, checked against the original with overlay proofs and written in the structured format of assets/avatars/loggy-parts/ (named groups, style classes, hidden variants). Use this whenever the user attaches a picture and asks to make an SVG look like it, recreate or fix a drawn part (hands, faces, icons, logos, characters), add a new Loggy face or pose, vectorise concept art, or match an illustration's style, even if they never say "trace". Also use it when a drawn SVG shape looks wrong and a reference exists. Not for photos, charts, or UI built from code.
+description: Redraw all or part of a raster image (AI concept art, a sketch, a screenshot) as clean, layered, hand-authored SVG paths, checked against the original with overlay proofs and written in a structured format (named groups, style classes, hidden variants). Use this whenever the user attaches a picture and asks to make an SVG look like it, recreate or fix a drawn part (hands, faces, icons, logos, characters), vectorise concept art, or match an illustration's style, even if they never say "trace". Also use it when a drawn SVG shape looks wrong and a reference exists. Not for photos, charts, or UI built from code.
 ---
 
 # Trace an Image to SVG
@@ -11,11 +11,11 @@ Nothing here auto-traces. Tools like potrace give one wobbly blob per colour, wi
 
 ## Why the process matters
 
-Drawing from an idea of the subject fails even when the code is tidy. The first attempt at Loggy's hands used rounded rectangles for "a fist" and came out as a stack of sausages. The second attempt looked at the reference first and found what the idea had missed: three fingers rather than four, an oval thumb, and a pencil coming out below the fist. Keep looking at the reference until you can describe it.
+Drawing from an idea of the subject fails even when the code is tidy. A first attempt at drawing a hand used rounded rectangles for "a fist" and came out as a stack of sausages. The second attempt looked at the reference first and found what the idea had missed: three fingers rather than four, an oval thumb, and a pencil coming out below the fist. Keep looking at the reference until you can describe it.
 
 ## Workflow
 
-Keep the generator and all proofs in the scratchpad. Start from `references/loggy-hands-example.py`, which is a complete generator. Import the helpers from `scripts/tracekit.py`.
+Keep the generator and all proofs in the scratchpad. Write a small Python generator there. Import the helpers from `scripts/tracekit.py`.
 
 ### 1. Study the reference
 
@@ -107,9 +107,7 @@ Most of the remaining flaws are here, where the reference can't help. The first 
 
 ## House style
 
-**Loggy's art lives in a parts library, and the pose SVGs are generated from it.** `assets/avatars/loggy-parts/` holds one file per part (`<id>/<variant>.svg`, `faces/<name>.svg`), the shared `palette.css` and `poses.json`; `npm run generate-loggy` builds `assets/avatars/loggy-poses/` and `loggy-animated/` from them. So a traced part is saved as its own part file (a single `<g id>`, palette classes only), then listed in `poses.json`, and the generator is run. Never write into a generated pose SVG: the next build overwrites it. `display="none"` is never stored in a part; the pose decides whether alternate faces are kept hidden. The rules below still describe how a part's groups and paths are named and drawn. **Loggy's greens follow the app's theme:** a traced limb, prop or face detail that is part of HIM uses the themed palette classes (`s1` body, `s3` deep, `s7` shade, `s4` body with outline), which `palette.css` writes as `var(--loggy-<role>, <hex>)`; anything that must keep its own colour in every theme (lettuce, a fruit, a plant) takes a fixed class (`s19`–`s21` are the lettuce's greens, or add the next number), or it turns pink in a pink theme. `constants/loggyTheme.js` says what each role is per theme.
-
-`assets/avatars/loggy-parts/` (a part file, e.g. `leg-l/standing.svg`) is the model for all Musclog art. When in doubt, open one and copy what's there.
+If the target project already has SVG art of the same kind, open one of its files and copy its conventions.
 
 `save` handles the file format:
 
@@ -120,15 +118,15 @@ Most of the remaining flaws are here, where the reference can't help. The first 
 - a group carries only `id`, plus `display="none"` when hidden
 - nothing but `g`, `path` and comments: no `title`, `desc`, `transform` or `data-*`
 
-Passing an existing part file through `house_style` returns it byte for byte, and existing paths are left alone, so editing it gives a small diff.
+Passing a file already in this format through `house_style` returns it byte for byte, and existing paths are left alone, so editing it gives a small diff.
 
 The structure is your call, and these are the rules to follow:
 
 - **Name every group** in kebab-case after the body part or object: `arm-l`, `sweatband`, `clipboard`. No `group1`, no `path` outside a group.
 - **`-l` and `-r` mean the viewer's left and right.** `hand-l` is on the left of the image.
-- **Top level is paint order:** `leg-l`, `leg-r`, `arm-l`, `hand-l`, `arm-r`, `body`, `clipboard`, `hand-r`. A new prop or limb slots in where it should paint.
-- **Nest only what moves with its parent:** `foot-l` in `leg-l`, `pencil` in `hand-l`, and `log`, `leaf`, `sweatband` and `face` in `body`. Arms and hands are siblings, so a hand can sit in front of the body while its arm sits behind.
-- **Variants are hidden sibling groups.** The default `face` has `brow-l`, `brow-r`, `eye-l`, `eye-r`, `nose` and `mouth`. A variant goes in `body` as `<g id="face-wink" display="none">`, with every child prefixed: `face-wink-brow-l`, `face-wink-mouth`. Anything beyond the usual features goes in `face-<name>-extras`, or a named part such as `face-cool-glasses`. In the library a face is its own file, `faces/<name>.svg`, listed in `faceOrder` in `poses.json`, and it carries no `display`: a pose's `face` field picks the one shown and `alternateFaces` keeps the rest hidden in the generated file.
+- **Top level is paint order**, back to front. A new prop or limb slots in where it should paint.
+- **Nest only what moves with its parent:** `foot-l` in `leg-l`, `pencil` in `hand-l`, and `sweatband` and `face` in `body`. Arms and hands are siblings, so a hand can sit in front of the body while its arm sits behind.
+- **Variants are hidden sibling groups.** The default `face` has `brow-l`, `brow-r`, `eye-l`, `eye-r`, `nose` and `mouth`. A variant goes in `body` as `<g id="face-wink" display="none">`, with every child prefixed: `face-wink-brow-l`, `face-wink-mouth`. Anything beyond the usual features goes in `face-<name>-extras`, or a named part such as `face-cool-glasses`.
 
 `face_variant` builds that shape, and `append_to_group` puts it at the end of `body`:
 

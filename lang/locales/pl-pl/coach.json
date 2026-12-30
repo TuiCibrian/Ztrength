@@ -69,7 +69,7 @@
       "title": "Wiadomości czatu",
       "searchPlaceholder": "Szukaj wiadomości...",
       "noMessages": "Brak wiadomości",
-      "noMessagesDesc": "Rozpocznij rozmowę z Loggy",
+      "noMessagesDesc": "Rozpocznij rozmowę ze swoim trenerem",
       "endOfHistory": "Wszystkie wiadomości wczytane",
       "messageOptions": "Opcje wiadomości",
       "editMessage": "Edytuj wiadomość",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Szybkie ustawienia",
       "save": "Zapisz ustawienia",
-      "subtitle": "Dostosuj, jak Loggy myśli i jaki kontekst otrzymuje."
+      "subtitle": "Dostosuj, jak trener myśli i jaki kontekst otrzymuje."
     },
     "confirmClear": {
       "title": "Wyczyścić historię czatu?",
       "message": "To trwale usunie wszystkie wiadomości w tym kontekście rozmowy. Nie da się tego cofnąć."
     },
     "share": {
-      "title": "Czat z Loggy",
+      "title": "Czat z trenerem",
       "noMessages": "Nie ma jeszcze historii czatu do udostępnienia.",
       "failed": "Nie udało się udostępnić historii czatu. Spróbuj ponownie.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Wyślij przez OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Trener",
         "description": "Przyjazny i motywujący. Domyślny."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Osobowość trenera",
       "subtitle": "Wybierz, kim jest twój trener. Zmienia się tylko sposób mówienia; porady i zasady zostają te same.",
       "editCustom": "Edytuj własnego trenera",
-      "onDeviceNote": "AI na urządzeniu zawsze używa Loggy. Przełącz się na AI w chmurze lub lokalne, aby wybrać innego trenera.",
+      "onDeviceNote": "AI na urządzeniu zawsze używa domyślnego trenera. Przełącz się na AI w chmurze lub lokalne, aby wybrać innego trenera.",
       "custom": {
         "title": "Własny trener",
         "save": "Zapisz trenera",

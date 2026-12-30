@@ -2,9 +2,10 @@ import { ReactNode } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
 import type { DecorPlacement } from '@/components/skin/decorTypes';
+import { ReliefPressable } from '@/components/skin/ReliefSurface';
 import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated, isRelief, type ToneName } from '@/utils/skin';
 
 import { CardVariant, resolveCardSurface } from './cardSurface';
 import { SkinCard } from './SkinCard';
@@ -53,6 +54,33 @@ function FlatCard({
   const content = (
     <SurfaceColorProvider color={surface.backgroundColor}>{children}</SurfaceColorProvider>
   );
+
+  if (isPressable && isRelief(theme.skin)) {
+    const face = theme.skin.relief.faces.card.stops[1];
+
+    return (
+      <ReliefPressable
+        surface={selected ? 'selected' : 'card'}
+        radius={surface.borderRadius}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        delayLongPress={LONG_PRESS_DELAY_MS}
+        accessibilityRole={accessibilityRole}
+        accessibilityState={onLongPress ? { selected } : undefined}
+        style={[fill ? { flex: 1 } : { width: '100%' }, containerStyle]}
+      >
+        <View
+          style={{
+            overflow: 'hidden',
+            borderRadius: surface.borderRadius,
+            ...(fill ? { flex: 1 } : null),
+          }}
+        >
+          <SurfaceColorProvider color={face}>{children}</SurfaceColorProvider>
+        </View>
+      </ReliefPressable>
+    );
+  }
 
   if (isPressable) {
     return (

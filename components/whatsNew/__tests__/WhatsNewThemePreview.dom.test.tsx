@@ -3,11 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { WhatsNewThemePreview } from '@/components/whatsNew/WhatsNewThemePreview';
 import type { WhatsNewBlock } from '@/utils/whatsNew/schema';
 
-jest.mock('@/components/LoggyPose', () => ({
-  LoggyPose: ({ pose }: { pose: string }) =>
-    require('react').createElement('span', { 'data-testid': 'loggy' }, pose),
-  useLoggyVisible: () => true,
-}));
 jest.mock('@/context/ThemeContext', () => ({
   ThemeScope: ({ children }: { children: unknown }) => children,
 }));
@@ -22,7 +17,6 @@ const block: Extract<WhatsNewBlock, { type: 'theme' }> = {
   id: 'retro',
   type: 'theme',
   themeId: 'kinetic-retro',
-  pose: 'celebrating',
   titleKey: 'whatsNew.title',
   descriptionKey: 'whatsNew.description',
   toggleLabelKey: 'whatsNew.toggle',
@@ -38,7 +32,6 @@ test.each([
   );
 
   expect(screen.getByRole('heading', { name: 'whatsNew.title' })).toBeTruthy();
-  expect(screen.getByTestId('loggy').textContent).toBe('celebrating');
 
   fireEvent.click(screen.getByText('whatsNew.toggle'));
 

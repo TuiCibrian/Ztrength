@@ -169,7 +169,7 @@ test('two rounds with different rolls get different lead and window values', () 
   expect(thresholdBands(first).good).not.toEqual(thresholdBands(second).good);
 });
 
-test('a miss makes Loggy struggle at the bottom instead of holding still', () => {
+test('a miss makes the bar struggle at the bottom instead of holding still', () => {
   const round = createRound(0, fixed(0.5));
   const missed = advance(round, round.hitAt + round.goodWindowMs + 1, fixed(0));
   const samples = Array.from({ length: 40 }, (_, i) =>

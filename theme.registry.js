@@ -17,7 +17,8 @@
  * is chosen by the user at runtime; when unset, `skinPalette === 'memphis'`
  * themes default to both on and `skinPalette === 'theme'` themes default to off.
  * `skinPalette` picks whether plated tones and background strokes come from the
- * theme's own palette (`theme`) or the Retro candy swatches (`memphis`).
+ * theme's own palette (`theme`) or the Retro candy swatches (`memphis`). `metal`
+ * is `theme` whose unplated form is the raised silver skin instead of the flat one.
  */
 
 const BASES = Object.freeze({
@@ -54,6 +55,7 @@ const BASES = Object.freeze({
  *   statusPink: string;
  *   alphas: { borderDefault: number; borderLight: number; borderSubtle: number; hairlineFill: number };
  *   cardWash: number;
+ *   macroCarbs?: string;
  *   cardInk?: string;
  *   cardInkSecondary?: string;
  * }} Palette
@@ -64,10 +66,10 @@ const BASES = Object.freeze({
  *   mode: 'dark' | 'light';
  *   extends: 'dark' | 'light';
  *   backgroundStrength: number;
- *   skinPalette: 'theme' | 'memphis';
+ *   skinPalette: 'theme' | 'memphis' | 'metal';
  *   colorScheme: Partial<Palette>;
  * }} file
- * @returns {{ readonly mode: 'dark' | 'light'; readonly backgroundStrength: number; readonly skinPalette: 'theme' | 'memphis'; readonly palette: Readonly<Palette> }}
+ * @returns {{ readonly mode: 'dark' | 'light'; readonly backgroundStrength: number; readonly skinPalette: 'theme' | 'memphis' | 'metal'; readonly palette: Readonly<Palette> }}
  */
 function defineTheme(file) {
   const base = BASES[file.extends];
@@ -91,6 +93,8 @@ const THEME_DEFINITIONS = Object.freeze({
   'kinetic-scope': defineTheme(require('./data/themes/kinetic-scope.json')),
   'kinetic-retro': defineTheme(require('./data/themes/kinetic-retro.json')),
   'kinetic-retro-light': defineTheme(require('./data/themes/kinetic-retro-light.json')),
+  'kinetic-silver': defineTheme(require('./data/themes/kinetic-silver.json')),
+  'kinetic-silver-light': defineTheme(require('./data/themes/kinetic-silver-light.json')),
 });
 
 const THEME_IDS = Object.freeze(Object.keys(THEME_DEFINITIONS));
@@ -105,13 +109,15 @@ function defaultBackgroundFor(themeId) {
   return THEME_DEFINITIONS[themeId].skinPalette === 'memphis';
 }
 
-/** The skin a theme is drawn with: `memphis` or `plated` when plated, else `flat`. */
+/** The skin a theme is drawn with: `memphis` or `plated` when plated, else `metal` or `flat`. */
 function skinIdOf(themeId, isPlated = defaultPlatedFor(themeId)) {
+  const { skinPalette } = THEME_DEFINITIONS[themeId];
+
   if (!isPlated) {
-    return 'flat';
+    return skinPalette === 'metal' ? 'metal' : 'flat';
   }
 
-  return THEME_DEFINITIONS[themeId].skinPalette === 'memphis' ? 'memphis' : 'plated';
+  return skinPalette === 'memphis' ? 'memphis' : 'plated';
 }
 
 /**
@@ -122,14 +128,14 @@ function skinIdOf(themeId, isPlated = defaultPlatedFor(themeId)) {
  * variables mean. One definition so those cannot drift apart.
  */
 const DEFAULT_THEME_BY_MODE = Object.freeze({
-  dark: 'kinetic-depth',
-  light: 'kinetic-light',
+  dark: 'kinetic-silver',
+  light: 'kinetic-silver-light',
 });
 
 const NEW_INSTALL_LOOK = Object.freeze({
-  themeId: 'kinetic-scope',
-  isPlated: true,
-  hasBackground: true,
+  themeId: 'kinetic-silver',
+  isPlated: false,
+  hasBackground: false,
 });
 
 module.exports = {

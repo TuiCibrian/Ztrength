@@ -69,7 +69,7 @@
       "title": "Chatnachrichten",
       "searchPlaceholder": "Nachrichten durchsuchen...",
       "noMessages": "Noch keine Nachrichten",
-      "noMessagesDesc": "Starte ein Gespräch mit Loggy",
+      "noMessagesDesc": "Starte ein Gespräch mit deinem Coach",
       "endOfHistory": "Alle Nachrichten geladen",
       "messageOptions": "Nachrichtenoptionen",
       "editMessage": "Nachricht bearbeiten",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Schnelleinstellungen",
       "save": "Einstellungen speichern",
-      "subtitle": "Lege fest, wie Loggy denkt und welchen Kontext es erhält."
+      "subtitle": "Lege fest, wie der Coach denkt und welchen Kontext er erhält."
     },
     "confirmClear": {
       "title": "Chatverlauf löschen?",
       "message": "Dadurch werden alle Nachrichten in diesem Gesprächskontext dauerhaft gelöscht. Das lässt sich nicht rückgängig machen."
     },
     "share": {
-      "title": "Chat mit Loggy",
+      "title": "Chat mit deinem Coach",
       "noMessages": "Es gibt noch keinen Chatverlauf zum Teilen.",
       "failed": "Der Chatverlauf konnte nicht geteilt werden. Bitte versuche es erneut.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Über OpenAI senden",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Coach",
         "description": "Freundlich und motivierend. Die Standardeinstellung."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Coach-Persönlichkeit",
       "subtitle": "Wähle, wer dein Coach ist. Nur die Art, wie er spricht, ändert sich; Ratschläge und Regeln bleiben gleich.",
       "editCustom": "Eigenen Coach bearbeiten",
-      "onDeviceNote": "Die KI auf dem Gerät verwendet immer Loggy. Wechsle zu einer Cloud- oder lokalen KI, um einen anderen Coach zu wählen.",
+      "onDeviceNote": "Die KI auf dem Gerät verwendet immer den Standard-Coach. Wechsle zu einer Cloud- oder lokalen KI, um einen anderen Coach zu wählen.",
       "custom": {
         "title": "Eigener Coach",
         "save": "Coach speichern",

@@ -229,7 +229,6 @@ jest.mock('@/services/saveExternalMealPlan', () => ({
 }));
 jest.mock('@/services/mealPrep', () => ({ prepareMealPrepImport: jest.fn() }));
 jest.mock('@/components/ai/AiOutputNotice', () => ({ AiOutputNotice: () => null }));
-jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => null }));
 jest.mock('@/components/theme/ProgressBar', () => ({
   ProgressBar: ({ percent }: { percent: number }) => (
     <div data-testid="check-progress" data-percent={percent} />

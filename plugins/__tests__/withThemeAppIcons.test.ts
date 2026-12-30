@@ -139,6 +139,15 @@ describe('withThemeAppIcons', () => {
     expect(xml).toContain('@mipmap/ic_launcher_kinetic_light_foreground');
   });
 
+  it('gives only the silver skin icons a monochrome layer for themed icons', () => {
+    const monochrome = '<monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>';
+
+    expect(adaptiveIconXml('kinetic-silver', { badged: true })).toContain(monochrome);
+    expect(adaptiveIconXml('kinetic-silver-light')).toContain(monochrome);
+    expect(adaptiveIconXml('kinetic-silver', { plated: true })).not.toContain('<monochrome');
+    expect(adaptiveIconXml('kinetic-depth')).not.toContain('<monochrome');
+  });
+
   it('throws when MainActivity is missing rather than shipping an app with no launcher', () => {
     expect(() => applyLauncherAliases({ activity: [] })).toThrow('.MainActivity');
   });
@@ -150,7 +159,8 @@ describe('withThemeAppIcons', () => {
     expect(names).toContain('.LauncherIconKineticDepthSupporter');
     expect(names).toContain('.LauncherIconKineticLightSupporter');
     expect(names).toContain('.LauncherIconKineticLight');
-    expect(names).not.toContain('.LauncherIconKineticDepth');
+    expect(names).toContain('.LauncherIconKineticDepth');
+    expect(names).not.toContain('.LauncherIconKineticSilver');
     expect(aliases.filter((alias) => alias.$['android:enabled'] === 'true')).toHaveLength(1);
   });
 

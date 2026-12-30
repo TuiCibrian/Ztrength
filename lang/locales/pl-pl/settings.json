@@ -604,18 +604,6 @@
       "fiber": "Błonnik",
       "alcohol": "Alkohol"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Wybierz, jak pojawia się maskotka.",
-      "show": {
-        "title": "Pokaż Loggy",
-        "description": "Maskotka pojawia się na ekranach powitalnych, pustych ekranach i przy świętowaniu. Wyłącz, aby ukryć go wszędzie. Twój trener AI zachowa swój wizerunek."
-      },
-      "animated": {
-        "title": "Animowany Loggy",
-        "description": "Loggy trochę się rusza, gdy się pojawia. Wyłącz, aby zawsze widzieć go nieruchomego."
-      }
-    },
     "haptics": {
       "sectionTitle": "Reakcja haptyczna",
       "sectionSubtitle": "Wibracje podczas korzystania z aplikacji.",
@@ -833,6 +821,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Jasne bloki kolorów i wyraziste kontury na jasnym tle"
+        },
+        "kinetic-silver": {
+          "label": "Srebrny",
+          "description": "Grafitowe powierzchnie z przyciskami z polerowanego srebra"
+        },
+        "kinetic-silver-light": {
+          "label": "Srebrny jasny",
+          "description": "Jasne srebrne powierzchnie z przyciskami z polerowanego grafitu"
         }
       },
       "iconAppliesLater": "Ikona aplikacji zmieni się, gdy opuścisz aplikację.",

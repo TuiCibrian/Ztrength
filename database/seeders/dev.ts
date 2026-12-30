@@ -1926,7 +1926,7 @@ async function seedChatHistory(): Promise<{ created: number }> {
     await createConversation('general', [
       {
         sender: 'coach',
-        message: "Hey Alex! I'm Loggy, your personal fitness coach. How can I help you today?",
+        message: "Hey Alex! I'm your personal fitness coach. How can I help you today?",
         minutesAgo: threeDaysMin + 20,
       },
       {
@@ -2064,7 +2064,7 @@ async function seedChatHistory(): Promise<{ created: number }> {
       },
       {
         sender: 'user',
-        message: "Perfect, I'll try that next leg day. Thanks Loggy!",
+        message: "Perfect, I'll try that next leg day. Thanks Coach!",
         minutesAgo: oneDayMin + 20,
       },
       {

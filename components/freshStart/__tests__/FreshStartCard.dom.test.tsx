@@ -13,6 +13,7 @@ jest.mock('react-i18next', () => ({
       options ? `${key}|${JSON.stringify(options)}` : key,
   }),
 }));
+jest.mock('@/hooks/useTheme', () => ({ useTheme: () => ({ skin: {} }) }));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => new Date(2027, 0, 8).getTime() }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatInteger: (value: number) => String(value) }),

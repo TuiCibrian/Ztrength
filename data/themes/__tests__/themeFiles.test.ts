@@ -29,7 +29,7 @@ const bases: Record<string, { mode: string; colorScheme: Scheme }> = {
   light: read('base-light.json'),
 };
 const HEX = /^#[0-9a-f]{6}$/i;
-const OPTIONAL_EXTRAS = /^(surfaceAccent|brand.*|status.*|cardInk|cardInkSecondary)$/;
+const OPTIONAL_EXTRAS = /^(surfaceAccent|brand.*|status.*|cardInk|cardInkSecondary|macroCarbs)$/;
 
 function colourEntries(scheme: Scheme): [string, unknown][] {
   return Object.entries(scheme).filter(([key]) => key !== 'alphas' && key !== 'cardWash');
@@ -71,7 +71,7 @@ describe('theme files', () => {
     expect(THEME_DEFINITIONS[name.replace('.json', '') as 'kinetic-depth'].backgroundStrength).toBe(
       theme.backgroundStrength
     );
-    expect(['theme', 'memphis']).toContain(theme.skinPalette);
+    expect(['theme', 'memphis', 'metal']).toContain(theme.skinPalette);
     expect(THEME_DEFINITIONS[name.replace('.json', '') as 'kinetic-depth'].skinPalette).toBe(
       theme.skinPalette
     );
@@ -108,7 +108,7 @@ describe('theme files', () => {
   it('gives every merged palette the keys kinetic-depth has', () => {
     const required = (palette: object) =>
       Object.keys(palette)
-        .filter((key) => !key.startsWith('cardInk'))
+        .filter((key) => !key.startsWith('cardInk') && key !== 'macroCarbs')
         .sort();
     const expected = required(THEME_DEFINITIONS['kinetic-depth'].palette);
 
@@ -123,14 +123,20 @@ describe('theme files', () => {
       (id) => THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS].skinPalette === 'memphis'
     );
 
+    const metal = THEME_IDS.filter(
+      (id) => THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS].skinPalette === 'metal'
+    );
+
     expect(memphis).toEqual(['kinetic-retro', 'kinetic-retro-light']);
+    expect(metal).toEqual(['kinetic-silver', 'kinetic-silver-light']);
     for (const id of THEME_IDS) {
       const def = THEME_DEFINITIONS[id as keyof typeof THEME_DEFINITIONS];
       const isMemphis = def.skinPalette === 'memphis';
+      const isMetal = def.skinPalette === 'metal';
 
       expect({ id, skinPalette: def.skinPalette }).toEqual({
         id,
-        skinPalette: isMemphis ? 'memphis' : 'theme',
+        skinPalette: isMemphis ? 'memphis' : isMetal ? 'metal' : 'theme',
       });
       expect({ id, defaultPlated: defaultPlatedFor(id) }).toEqual({
         id,
@@ -146,7 +152,7 @@ describe('theme files', () => {
       });
       expect({ id, skinFlat: skinIdOf(id, false) }).toEqual({
         id,
-        skinFlat: 'flat',
+        skinFlat: isMetal ? 'metal' : 'flat',
       });
     }
   });

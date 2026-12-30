@@ -1,8 +1,7 @@
 import { Heart } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
 import type { WhatsNewHeroCopy } from '@/utils/whatsNew/schema';
@@ -10,11 +9,6 @@ import type { WhatsNewHeroCopy } from '@/utils/whatsNew/schema';
 import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
-
-const COMPACT_POSE_HEIGHT = 144;
-const BANNER_POSE_HEIGHT_SHARE = 0.21;
-const BANNER_POSE_MIN_HEIGHT = 110;
-const BANNER_POSE_MAX_HEIGHT = 220;
 
 export function WhatsNewHero({
   copy,
@@ -25,23 +19,11 @@ export function WhatsNewHero({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const loggyVisible = useLoggyVisible();
-  const { height: windowHeight } = useWindowDimensions();
-  const bannerPoseHeight = Math.round(
-    Math.min(
-      BANNER_POSE_MAX_HEIGHT,
-      Math.max(BANNER_POSE_MIN_HEIGHT, windowHeight * BANNER_POSE_HEIGHT_SHARE)
-    )
-  );
 
   return (
     <View className="gap-4">
       <View className="items-center gap-3">
-        {copy.pose && loggyVisible ? (
-          <LoggyPose pose={copy.pose} height={compact ? COMPACT_POSE_HEIGHT : bannerPoseHeight} />
-        ) : (
-          <WhatsNewIconBadge icon={copy.icon ? whatsNewIcons[copy.icon] : Heart} />
-        )}
+        <WhatsNewIconBadge icon={copy.icon ? whatsNewIcons[copy.icon] : Heart} />
         <WhatsNewText
           accessibilityRole="header"
           size={compact ? 36 : 40}

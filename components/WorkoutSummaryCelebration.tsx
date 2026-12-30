@@ -5,11 +5,9 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
 import { WorkoutSummaryHeader } from '@/components/WorkoutSummaryHeader';
-import { SUMMARY_POSE_HEIGHT, summaryPoseFor } from '@/components/workoutSummaryPose';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -80,7 +78,6 @@ export function WorkoutSummaryCelebration({
 }: WorkoutSummaryCelebrationProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const showLoggy = useLoggyVisible();
   const insets = useAppSafeAreaInsets();
 
   return (
@@ -97,9 +94,6 @@ export function WorkoutSummaryCelebration({
         }}
       >
         <View className="items-center gap-4">
-          {showLoggy ? (
-            <LoggyPose pose={summaryPoseFor(personalRecords)} height={SUMMARY_POSE_HEIGHT} />
-          ) : null}
           <WorkoutSummaryHeader />
         </View>
 

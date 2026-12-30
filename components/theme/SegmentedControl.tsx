@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { Platform, Pressable, type PressableProps, Text, View } from 'react-native';
 
+import { ReliefWell } from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { labelsFitEvenly } from '@/utils/fitText';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 type Option = {
   label: string;
@@ -119,7 +120,66 @@ export function SegmentedControl(props: TestSegmentedControlProps) {
     return <PlatedSegmentedControl {...props} />;
   }
 
+  if (isRelief(theme.skin)) {
+    return <ReliefSegmentedControl {...props} />;
+  }
+
   return <FlatSegmentedControl {...props} />;
+}
+
+function ReliefSegmentedControl({
+  options,
+  value,
+  onValueChange,
+  variant,
+  fullWidth = false,
+}: TestSegmentedControlProps) {
+  const theme = useTheme();
+  const { skin } = theme;
+  const isPill = variant === 'pill';
+  const { fitClass, onLayout } = usePillFit(options, fullWidth, 0);
+  const onKeyDown = useRadioGroupKeys(options, onValueChange);
+  const outline = isRelief(skin) ? skin.relief.selected : undefined;
+
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      onLayout={onLayout}
+      className={`flex-row flex-wrap gap-1 rounded-control bg-bg-tint p-1 ${
+        isPill && !fullWidth ? 'self-start' : 'self-stretch'
+      }`}
+      {...{ onKeyDown }}
+    >
+      {options.map((option) => {
+        const isSelected = value === option.value;
+        const ink = isSelected ? theme.colors.text.primary : theme.colors.text.secondary;
+
+        return (
+          <SegmentOption
+            key={option.value}
+            option={option}
+            isSelected={isSelected}
+            onValueChange={onValueChange}
+            hitSlop={{ top: 4, bottom: 4 }}
+            className={`min-w-0 flex-row items-center justify-center gap-1.5 px-3 py-2 ${
+              isPill ? `min-h-9 ${fitClass}` : 'min-h-11 flex-auto'
+            }`}
+            {...(Platform.OS === 'android' && { unstable_pressDelay: 130 })}
+          >
+            {isSelected ? <ReliefWell radius={theme.borderRadius.inner} outline={outline} /> : null}
+            {renderSegmentIcon(option, isSelected, ink)}
+            <Text
+              className={`min-w-0 shrink text-center text-sm leading-5 ${isSelected ? 'font-bold' : 'font-semibold'}`}
+              style={{ color: ink }}
+            >
+              {option.label}
+            </Text>
+            {option.badge ? <SegmentBadge badge={option.badge} /> : null}
+          </SegmentOption>
+        );
+      })}
+    </View>
+  );
 }
 
 function SegmentOption({

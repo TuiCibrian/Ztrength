@@ -16,8 +16,10 @@ import { IconButton } from '@/components/theme/IconButton';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import type { UseFreshStartResult } from '@/hooks/useFreshStart';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useTheme } from '@/hooks/useTheme';
 import { struckSpokenLabel } from '@/utils/freshStart/struckText';
 import type { FreshStartTrack } from '@/utils/freshStart/types';
+import { isRelief } from '@/utils/skin';
 
 const MIN_STRIP_DAYS = 7;
 
@@ -190,6 +192,7 @@ function OfferCard({
   onOpen: () => void;
 }) {
   const { t } = useTranslation();
+  const { skin } = useTheme();
 
   return (
     <SkinBox
@@ -207,7 +210,7 @@ function OfferCard({
       </View>
       <Button
         label={t('freshStart.card.open')}
-        variant="accent"
+        variant={isRelief(skin) ? 'secondary' : 'accent'}
         size="md"
         width="full"
         onPress={onOpen}

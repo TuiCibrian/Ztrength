@@ -11,6 +11,7 @@ import {
   EyeOff,
   Flame,
   Gamepad2,
+  Gem,
   Heart,
   LayoutGrid,
   Leaf,
@@ -186,6 +187,8 @@ const THEME_ICON: Record<ThemeOption, typeof Monitor> = {
   'kinetic-scope': Crosshair,
   'kinetic-retro': Gamepad2,
   'kinetic-retro-light': Gamepad2,
+  'kinetic-silver': Gem,
+  'kinetic-silver-light': Gem,
 };
 
 export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalProps) {
@@ -203,8 +206,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
     homeHeatmapLayout,
     foodDiaryCompact,
     foodDiaryGrouping,
-    animatedLoggy,
-    showLoggy,
     hapticFeedback,
   } = useSettings();
   const {
@@ -623,38 +624,6 @@ export function VisualSettingsModal({ visible, onClose }: VisualSettingsModalPro
               />
             </View>
           ) : null}
-        </View>
-
-        <View style={{ marginHorizontal: theme.spacing.padding.base }}>
-          <Text className="mb-1 px-1 text-lg font-semibold text-text-primary">
-            {t('settings.loggy.sectionTitle')}
-          </Text>
-          <Text className="mb-3 px-1 text-sm" style={{ color: theme.colors.text.secondary }}>
-            {t('settings.loggy.sectionSubtitle')}
-          </Text>
-          <ToggleInput
-            items={[
-              {
-                key: 'show_loggy',
-                label: t('settings.loggy.show.title'),
-                subtitle: t('settings.loggy.show.description'),
-                value: showLoggy,
-                onValueChange: (v: boolean) => void SettingsService.set(SETTINGS.showLoggy, v),
-              },
-              ...(showLoggy
-                ? [
-                    {
-                      key: 'animated_loggy',
-                      label: t('settings.loggy.animated.title'),
-                      subtitle: t('settings.loggy.animated.description'),
-                      value: animatedLoggy,
-                      onValueChange: (v: boolean) =>
-                        void SettingsService.set(SETTINGS.animatedLoggy, v),
-                    },
-                  ]
-                : []),
-            ]}
-          />
         </View>
 
         <View style={{ marginHorizontal: theme.spacing.padding.base }}>

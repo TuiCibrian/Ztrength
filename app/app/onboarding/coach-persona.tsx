@@ -40,7 +40,7 @@ export default function CoachPersonaScreen() {
         size="md"
         width="full"
       />
-      <MaybeLaterButton onPress={handleContinue} text={t('onboarding.coachPersona.keepLoggy')} />
+      <MaybeLaterButton onPress={handleContinue} text={t('onboarding.coachPersona.keepDefault')} />
     </>
   );
 

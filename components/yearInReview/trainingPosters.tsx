@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import {
-  BesideLoggy,
   BodyText,
   Hero,
   Poster,
   POSTER_PADDING,
+  PosterBottom,
   type PosterCardProps,
   SideStat,
   usePoster,
@@ -20,7 +20,7 @@ import {
   YearWeekStrip,
 } from '@/components/yearInReview/YearStoryCharts';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import { LOGGY_PALETTE } from '@/constants/loggyPalette';
+import { POSTER_PALETTE } from '@/constants/posterPalette';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { monthNames } from '@/utils/yearInReview/monthNames';
 import { volumeInUnits } from '@/utils/yearInReview/storyCards';
@@ -44,9 +44,9 @@ const SECONDS_PER_HOUR = 3600;
 const CALENDAR_HEADER_HEIGHT = 112;
 const CALENDAR_LEGEND_HEIGHT = 32;
 const CALENDAR_MARK_COLORS = {
-  workout: LOGGY_PALETTE.teal,
-  food: LOGGY_PALETTE.coral,
-  both: LOGGY_PALETTE.ink,
+  workout: POSTER_PALETTE.teal,
+  food: POSTER_PALETTE.coral,
+  both: POSTER_PALETTE.ink,
 } as const;
 
 export function SessionsPoster({ card }: PosterCardProps<'sessions'>) {
@@ -60,12 +60,12 @@ export function SessionsPoster({ card }: PosterCardProps<'sessions'>) {
         caption={t('yearInReview.sessions.body', { count: card.sessions })}
       />
       {card.activeDays !== null ? (
-        <BesideLoggy>
+        <PosterBottom>
           <SideStat
             value={formatGroupedInteger(card.activeDays)}
             label={t('yearInReview.share.activeDays')}
           />
-        </BesideLoggy>
+        </PosterBottom>
       ) : null}
     </Poster>
   );
@@ -159,12 +159,12 @@ export function VolumePoster({ card, review, units }: PosterCardProps<'volume'>)
       <Hero value={formatGroupedInteger(Math.round(display))} caption={unit} />
       <BodyText className="mt-3">{t('yearInReview.volume.body')}</BodyText>
       {perWorkout !== null ? (
-        <BesideLoggy>
+        <PosterBottom>
           <SideStat
             value={formatGroupedInteger(Math.round(perWorkout))}
             label={t('yearInReview.volume.perWorkout', { unit })}
           />
-        </BesideLoggy>
+        </PosterBottom>
       ) : null}
     </Poster>
   );
@@ -260,13 +260,13 @@ export function TrainingTimePoster({ card, review }: PosterCardProps<'trainingTi
         </View>
       ) : null}
       {card.seconds !== null ? (
-        <BesideLoggy>
+        <PosterBottom>
           <BodyText fontSize={17}>
             {t('yearInReview.trainingTime.hours', {
               n: formatDecimal(card.seconds / SECONDS_PER_HOUR, 1),
             })}
           </BodyText>
-        </BesideLoggy>
+        </PosterBottom>
       ) : null}
     </Poster>
   );

@@ -1,7 +1,7 @@
 """Helpers for redrawing part of a raster reference as clean SVG paths.
 
-Import this from a throwaway generator script (see references/loggy-hands-example.py).
-Finish with save(), which writes the structured format of assets/avatars/loggy.svg.
+Import this from a throwaway generator script.
+Finish with save(), which writes a structured SVG format.
 Needs ImageMagick (`magick`), Node and the repo's `sharp` package.
 """
 import base64
@@ -204,10 +204,10 @@ def relative_path(d):
 
 
 def house_style(svg):
-    """Rewrite any tracekit output in the format of assets/avatars/loggy.svg.
+    """Rewrite any tracekit output in the structured format.
 
     Existing classes keep their numbers and existing relative paths stay untouched,
-    so editing that file produces a small diff. Only new styles get new classes.
+    so editing an existing file produces a small diff. Only new styles get new classes.
     """
     root = ET.fromstring(svg, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
 

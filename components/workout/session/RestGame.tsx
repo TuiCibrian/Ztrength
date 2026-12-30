@@ -10,8 +10,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
-import { LoggyPose } from '@/components/LoggyPose';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useRestGameHighscore } from '@/hooks/useRestGameHighscore';
 import { useSettings } from '@/hooks/useSettings';
@@ -20,6 +18,7 @@ import { useUser } from '@/hooks/useUser';
 import { recordRestGameStreak } from '@/services/restGameHighscore';
 import { addOpacityToHex } from '@/theme.tokens';
 import { lightImpactHaptic } from '@/utils/feedbackHaptics';
+import { BENCH_SEGMENTS } from '@/utils/restGame/barbellLift';
 import {
   advance,
   type Band,
@@ -35,33 +34,13 @@ import {
 } from '@/utils/restGame/restGameEngine';
 import { trainingRules } from '@/utils/rules/training';
 
-const BAR_AT_BOTTOM = 0.42;
-const BAR_LEAVES_BOTTOM = 0.5;
-const BAR_AT_TOP = 0.8;
-
-const animation = LOGGY_POSES.benching.animation;
-const barbellFrames = animation.layers.barbell.frames;
-
-function keyframeMs(at: number): number {
-  const frame = barbellFrames.find((candidate) => candidate.at === at);
-  if (!frame) {
-    throw new Error(`benching barbell layer has no keyframe at ${at}`);
-  }
-
-  return frame.at * animation.loopMs;
-}
-
-const segments = {
-  downEnd: keyframeMs(BAR_AT_BOTTOM),
-  holdEnd: keyframeMs(BAR_LEAVES_BOTTOM),
-  upEnd: keyframeMs(BAR_AT_TOP),
-};
+import { RestGameBarbell } from './RestGameBarbell';
 
 export function useRestGameAvailable(resting: boolean): boolean {
-  const { restGame, showLoggy, animatedLoggy } = useSettings();
+  const { restGame } = useSettings();
   const reduceMotion = useReducedMotion();
 
-  return resting && restGame && showLoggy && animatedLoggy && !reduceMotion;
+  return resting && restGame && !reduceMotion;
 }
 
 const RING_BORDER = 3;
@@ -141,7 +120,7 @@ export function RestGame() {
       scheduleOnRN(startRound, next);
     }
 
-    clock.value = benchClockMs(next, now, segments);
+    clock.value = benchClockMs(next, now, BENCH_SEGMENTS);
     closingScale.value = ringScale(next, now);
     closingOpacity.value = ringOpacity(next, now);
     if (previous.result !== next.result) {
@@ -194,7 +173,7 @@ export function RestGame() {
           className="items-center justify-center gap-4"
           style={{ flexDirection: user?.handedness === 'left' ? 'row-reverse' : 'row' }}
         >
-          <LoggyPose pose="benching" height={cramped ? 100 : 130} clock={clock} />
+          <RestGameBarbell clock={clock} height={cramped ? 88 : 112} />
           <View className="items-center gap-2">
             <View style={{ width: box, height: box }}>
               {bands ? (

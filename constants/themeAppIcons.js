@@ -16,6 +16,9 @@ const ALTERNATE_APP_ICON_THEME_IDS = Object.freeze(
 const SUPPORTER_ICON_SUFFIX = 'Supporter';
 const PLATED_ICON_SUFFIX = 'Plated';
 const FLAT_ICON_SUFFIX = 'Flat';
+/** The one-color logo Android tints for themed icons. */
+const MONOCHROME_ICON_FILE_NAME = 'icon-monochrome.png';
+const MONOCHROME_ICON_SOURCE_PATH = `./assets/theme-icons/${MONOCHROME_ICON_FILE_NAME}`;
 
 function isDefaultAppIcon(themeId, { badged = false, plated = defaultPlatedFor(themeId) } = {}) {
   return !badged && !plated && themeId === DEFAULT_APP_ICON_THEME;
@@ -88,6 +91,8 @@ module.exports = {
   ALTERNATE_APP_ICON_THEME_IDS,
   APP_ICON_VARIANTS,
   DEFAULT_APP_ICON_THEME,
+  MONOCHROME_ICON_FILE_NAME,
+  MONOCHROME_ICON_SOURCE_PATH,
   appIconName,
   appIconNameForPreference,
   styleSuffix,

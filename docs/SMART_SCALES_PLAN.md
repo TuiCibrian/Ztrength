@@ -602,7 +602,6 @@ Supported scales browser: grouped by brand, each with "Weight and body fat" or "
 - Figures go through `useFormatAppNumber` and `kgToDisplay`; units come from `useSettings().units` (imperial tested).
 - `WeighInDisplay` uses `fitLineFontSize` (Russian, 360×640, large text).
 - Theme components only (`ScreenHeader`, `Button`, `ListRow`, `SegmentedControl`); no glow on the "stable" state (fill + icon).
-- Loggy: none on these screens (body surfaces are on his never-list).
 
 ---
 

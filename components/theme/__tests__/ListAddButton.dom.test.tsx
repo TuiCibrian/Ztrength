@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { ListAddButton } from '@/components/theme/ListAddButton';
-import { darkTheme, lightTheme } from '@/theme';
+import { THEMES } from '@/theme';
 
-let mockTheme = darkTheme;
+const darkTheme = THEMES['kinetic-depth'];
+const lightTheme = THEMES['kinetic-light'];
+
+let mockTheme = THEMES['kinetic-depth'];
 
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => mockTheme,

@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { LoggyPose } from '@/components/LoggyPose';
 import { StatStrip, type StatStripItem } from '@/components/StatStrip';
 import { ProgressBar } from '@/components/theme/ProgressBar';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -9,8 +8,6 @@ import { useTheme } from '@/hooks/useTheme';
 import type { MealPlanCheckProgress } from '@/services/mealPlanIngredientResolution';
 import type { MealPlanSummary } from '@/utils/mealPlanSummary';
 import { isPlated } from '@/utils/skin';
-
-const LOGGY_HEIGHT = { min: 140, max: 260, windowShare: 0.3 } as const;
 
 type ExternalMealPlanCheckingProps = {
   summary: MealPlanSummary;
@@ -21,7 +18,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
-  const { height: windowHeight } = useWindowDimensions();
   const platedSkin = isPlated(theme.skin) ? theme.skin : undefined;
 
   const stat = (key: string, value: number, label: string): StatStripItem => ({
@@ -33,13 +29,6 @@ export function ExternalMealPlanChecking({ summary, progress }: ExternalMealPlan
 
   return (
     <View className="items-center gap-8 px-4 py-8">
-      <LoggyPose
-        pose="thinking"
-        height={Math.min(
-          LOGGY_HEIGHT.max,
-          Math.max(LOGGY_HEIGHT.min, windowHeight * LOGGY_HEIGHT.windowShare)
-        )}
-      />
       <View className="w-full items-center gap-3">
         <Text className="text-center text-2xl font-bold text-text-primary">{summary.name}</Text>
         <View className="w-full items-center gap-2" accessibilityLiveRegion="polite">

@@ -1,29 +1,20 @@
-import { useState } from 'react';
+import { Rocket } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { pageHeadlineDetailKeys, pageHeadlineKey, type WhatsNewFlow } from '@/utils/whatsNew/flow';
 
 import { WhatsNewHero } from './WhatsNewHero';
+import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { WhatsNewText } from './WhatsNewText';
-
-const INTRO_POSE_HEIGHT = 144;
-
-const INTRO_POSES: readonly LoggyPoseName[] = ['pointing', 'wave', 'flex', 'default'];
-
-function pickIntroPose(): LoggyPoseName {
-  return INTRO_POSES[Math.floor(Math.random() * INTRO_POSES.length)];
-}
 
 export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { formatInteger } = useFormatAppNumber();
-  const [pose] = useState(pickIntroPose);
   const { intro } = flow;
   const listPages = !intro?.items || flow.releaseVersions.length > 1;
   const headlines = listPages
@@ -39,7 +30,7 @@ export function WhatsNewIntro({ flow }: { flow: WhatsNewFlow }) {
         <WhatsNewHero copy={intro} compact={listPages} />
       ) : (
         <View className="items-center gap-5">
-          <LoggyPose pose={pose} height={INTRO_POSE_HEIGHT} />
+          <WhatsNewIconBadge icon={Rocket} />
           <WhatsNewText
             accessibilityRole="header"
             size={36}

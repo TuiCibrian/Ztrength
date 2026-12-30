@@ -137,22 +137,22 @@ describe('appLockScopes', () => {
 });
 
 describe('defaultSettings and readSettings', () => {
-  const names = ['showLoggy', 'animatedLoggy', 'restHeadsUpSeconds'] as const;
+  const names = ['foodDiaryCompact', 'restTimerHaptics', 'restHeadsUpSeconds'] as const;
 
   it('defaults each name to its SETTINGS default', () => {
     expect(defaultSettings(names)).toEqual({
-      showLoggy: SETTINGS.showLoggy.defaultValue,
-      animatedLoggy: SETTINGS.animatedLoggy.defaultValue,
+      foodDiaryCompact: SETTINGS.foodDiaryCompact.defaultValue,
+      restTimerHaptics: SETTINGS.restTimerHaptics.defaultValue,
       restHeadsUpSeconds: SETTINGS.restHeadsUpSeconds.defaultValue,
     });
-    expect(defaultSettings(['showLoggy'])).toEqual({ showLoggy: true });
+    expect(defaultSettings(['foodDiaryCompact'])).toEqual({ foodDiaryCompact: false });
   });
 
   it('reads each name from its own type and falls back to the default when absent', () => {
-    const values = readSettings(new Map([['show_loggy', 'false']]), names);
+    const values = readSettings(new Map([['food_diary_compact', 'true']]), names);
 
-    expect(values.showLoggy).toBe(false);
-    expect(values.animatedLoggy).toBe(true);
+    expect(values.foodDiaryCompact).toBe(true);
+    expect(values.restTimerHaptics).toBe(SETTINGS.restTimerHaptics.defaultValue);
     expect(values.restHeadsUpSeconds).toBe(SETTINGS.restHeadsUpSeconds.defaultValue);
   });
 
@@ -161,6 +161,8 @@ describe('defaultSettings and readSettings', () => {
   });
 
   it('returns exactly the requested keys', () => {
-    expect(Object.keys(readSettings(new Map(), ['showLoggy']))).toEqual(['showLoggy']);
+    expect(Object.keys(readSettings(new Map(), ['foodDiaryCompact']))).toEqual([
+      'foodDiaryCompact',
+    ]);
   });
 });

@@ -113,7 +113,7 @@
         "openAiSetup": "Actualizar mi perfil con IA",
         "coachPersona": {
           "title": "Elige quién es tu entrenador de IA",
-          "description": "Quédate con Loggy, elige al Conde Drácula, a Cthulhu o a Sherlock Holmes, o crea el tuyo con nombre, voz e imagen. Solo cambia la forma de decir las cosas, nunca los números ni los consejos de seguridad. Lo encuentras en Ajustes → IA."
+          "description": "Quédate con el entrenador predeterminado, elige al Conde Drácula, a Cthulhu o a Sherlock Holmes, o crea el tuyo con nombre, voz e imagen. Solo cambia la forma de decir las cosas, nunca los números ni los consejos de seguridad. Lo encuentras en Ajustes → IA."
         },
         "appWide": {
           "title": "También es nuevo en toda la app",
@@ -140,18 +140,6 @@
         }
       },
       "v2_16_0": {
-        "loggy": {
-          "title": "Conoce a Loggy",
-          "description": "Loggy es la mascota de Ztrength. Te da la bienvenida, acompaña las pantallas vacías y aparece cuando logras algo por primera vez. Puedes cambiar cómo aparece aquí abajo o más tarde en Ajustes → Apariencia e inicio.",
-          "show": {
-            "title": "Mostrar a Loggy",
-            "description": "Desactívalo para ocultarlo en todas partes. Tu coach de IA conserva su imagen."
-          },
-          "animated": {
-            "title": "Loggy animado",
-            "description": "Desactívalo para verlo siempre quieto. Solo se aplica mientras Loggy se muestra."
-          }
-        },
         "importHistory": {
           "title": "Trae tu historial de entrenamiento",
           "description": "¿Vienes de otra app? Trae tus entrenamientos anteriores para que tus récords y tu progreso empiecen desde el primer día.",

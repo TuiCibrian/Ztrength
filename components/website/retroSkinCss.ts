@@ -371,7 +371,6 @@ function surfaceRulesFor(tokens: SkinCssTokens): string[] {
     site(['.site-option'], [...border(outline.regular, 'transparent'), 'border-radius:6px']),
     site(['.site-slab'], ['padding:2rem']),
     site(['.site-link'], ['padding:2px 6px', 'margin:-2px -6px', 'border-radius:4px']),
-    site(['.site-sticker'], ['padding:1.25rem', 'rotate:-3deg']),
     site(['.site-mosaic'], ['gap:1.5rem']),
     site(
       ['.site-mosaic>*'],

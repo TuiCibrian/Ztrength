@@ -604,18 +604,6 @@
       "fiber": "Ballaststoffe",
       "alcohol": "Alkohol"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Wähle, wie das Maskottchen erscheint.",
-      "show": {
-        "title": "Loggy anzeigen",
-        "description": "Das Maskottchen erscheint auf Willkommensbildschirmen, leeren Bildschirmen und bei Feiern. Schalte es aus, um ihn überall zu verbergen. Dein KI-Coach behält sein Bild."
-      },
-      "animated": {
-        "title": "Animierter Loggy",
-        "description": "Loggy bewegt sich ein wenig, wenn er auftaucht. Schalte es aus, damit er immer still stehend zu sehen ist."
-      }
-    },
     "haptics": {
       "sectionTitle": "Haptisches Feedback",
       "sectionSubtitle": "Vibrationsfeedback bei der Nutzung der App.",
@@ -833,6 +821,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Leuchtende Farbblöcke und kräftige Konturen auf hellem Hintergrund"
+        },
+        "kinetic-silver": {
+          "label": "Silber",
+          "description": "Graphitflächen mit Tasten aus poliertem Silber"
+        },
+        "kinetic-silver-light": {
+          "label": "Silber hell",
+          "description": "Helle Silberflächen mit Tasten aus poliertem Graphit"
         }
       },
       "iconAppliesLater": "Das App-Symbol ändert sich, wenn du die App verlässt.",

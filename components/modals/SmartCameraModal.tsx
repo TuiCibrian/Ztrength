@@ -658,7 +658,7 @@ export default function SmartCameraModal({
           ) : null}
         </NestedModalScope>
       </SmartCameraShell>
-      {showConfetti ? <ConfettiOverlay pose="eating" /> : null}
+      {showConfetti ? <ConfettiOverlay /> : null}
     </>
   );
 }

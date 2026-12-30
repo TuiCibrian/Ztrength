@@ -163,7 +163,6 @@ const RESTRICTED_PROPERTIES = [
       'components/website/WebsiteWrapper.web.tsx',
       'components/ConfettiOverlay.web.tsx',
       'hooks/useBlogGalleries.ts',
-      'scripts/loggy-gallery/gallery.js',
     ],
   },
 ];
@@ -328,7 +327,7 @@ module.exports = defineConfig([
           whitelist: [
             'expo-web-landing-logo',
             'site-(bar|bare|card|chip|chips|display|field|footer|header|key|link|list|mosaic|option)',
-            'site-(outline-black|plate-pink|popover|section|slab|solid|sticker|tile)',
+            'site-(outline-black|plate-pink|popover|section|slab|solid|tile)',
             'site-tone-(primary|cyan|pink|orange|yellow|lilac|paper)',
           ],
         },

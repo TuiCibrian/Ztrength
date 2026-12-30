@@ -8,7 +8,6 @@
           "id": "themeStyleIntro",
           "type": "info",
           "icon": "layout",
-          "pose": "celebrating",
           "titleKey": "whatsNew.releases.v2_20_19.themeStyle.title",
           "descriptionKey": "whatsNew.releases.v2_20_19.themeStyle.description"
         },

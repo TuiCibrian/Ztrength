@@ -10,12 +10,15 @@ import {
   View,
 } from 'react-native';
 
+import { reliefEdge, reliefInk, ReliefLayer } from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { usePressTravel } from '@/components/skin/usePressTravel';
 import { usePlatedSkin } from '@/hooks/usePlatedSkin';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
+
+const RELIEF_DIAMETER = 64;
 
 const KEEP_TOUCH = { top: 4000, bottom: 4000, left: 4000, right: 4000 };
 
@@ -73,8 +76,13 @@ function FlatCenterNavButton({
   const theme = useTheme();
   const { width: screenWidth } = useWindowDimensions();
   const isSmallScreen = screenWidth < 350;
-  const diameter = centerButtonDiameter(screenWidth);
   const followsFinger = onPressMove !== undefined;
+  const relief = isRelief(theme.skin) ? theme.skin.relief : null;
+  const fullDiameter = centerButtonDiameter(screenWidth);
+  const diameter = relief ? Math.min(fullDiameter, RELIEF_DIAMETER) : fullDiameter;
+  const flatFill = active
+    ? theme.colors.accent.primary
+    : addOpacityToHex(theme.colors.accent.primary, unavailable ? 0.35 : 0.8);
 
   return (
     <Pressable
@@ -111,15 +119,16 @@ function FlatCenterNavButton({
             width: diameter,
             height: diameter,
             transform: [{ translateX: offsetX }, { translateY: offsetY }],
-            backgroundColor: active
-              ? theme.colors.accent.primary
-              : addOpacityToHex(theme.colors.accent.primary, unavailable ? 0.35 : 0.8),
+            backgroundColor: relief ? 'transparent' : flatFill,
+            paddingBottom: relief ? reliefEdge(relief, 'primary') : 0,
+            opacity: relief && unavailable ? theme.colors.opacity.medium : 1,
           },
         ]}
       >
+        <ReliefLayer surface="primary" radius={diameter / 2} pressed={active} />
         <Icon
           size={isSmallScreen ? theme.iconSize.md : theme.iconSize.xl}
-          color={theme.colors.background.card}
+          color={relief ? reliefInk(relief, 'primary') : theme.colors.background.card}
           strokeWidth={theme.strokeWidth.medium}
         />
       </View>

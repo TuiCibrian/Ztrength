@@ -353,7 +353,7 @@
   },
   {
     "id": "coach-personality-setting",
-    "text": "The coach personality in AI behavior can be Loggy, Count Dracula, Cthulhu, Sherlock Holmes, or your own coach with a name, a voice and a picture."
+    "text": "The coach personality in AI behavior can be the default coach, Count Dracula, Cthulhu, Sherlock Holmes, or your own coach with a name, a voice and a picture."
   },
   {
     "id": "custom-prompts",

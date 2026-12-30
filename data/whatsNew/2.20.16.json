@@ -7,7 +7,6 @@
         {
           "id": "trackingFocusIntro",
           "type": "info",
-          "pose": "pointing",
           "titleKey": "whatsNew.releases.v2_20_17.trackingFocus.title",
           "descriptionKey": "whatsNew.releases.v2_20_17.trackingFocus.description"
         },

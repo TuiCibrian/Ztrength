@@ -69,7 +69,7 @@
       "title": "Chat messages",
       "searchPlaceholder": "Search messages...",
       "noMessages": "No messages yet",
-      "noMessagesDesc": "Start a conversation with Loggy",
+      "noMessagesDesc": "Start a conversation with your coach",
       "endOfHistory": "All messages loaded",
       "messageOptions": "Message options",
       "editMessage": "Edit message",
@@ -95,14 +95,14 @@
     "quickSettings": {
       "title": "Quick settings",
       "save": "Save settings",
-      "subtitle": "Adjust how Loggy thinks and what context it receives."
+      "subtitle": "Adjust how the coach thinks and what context it receives."
     },
     "confirmClear": {
       "title": "Clear chat history?",
       "message": "This will permanently delete all messages in this conversation context. This cannot be undone."
     },
     "share": {
-      "title": "Chat with Loggy",
+      "title": "Chat with your coach",
       "noMessages": "There is no chat history to share yet.",
       "failed": "Failed to share chat history. Please try again.",
       "historyLine": "{{timestamp}} - {{sender}}: {{message}}"
@@ -126,8 +126,8 @@
     },
     "sendViaOpenAI": "Send via OpenAI",
     "personas": {
-      "loggy": {
-        "name": "Loggy",
+      "coach": {
+        "name": "Coach",
         "description": "Friendly and motivating. The default."
       },
       "dracula": {
@@ -151,7 +151,7 @@
       "title": "Coach personality",
       "subtitle": "Choose who your coach is. Only the way it talks changes; the advice and rules stay the same.",
       "editCustom": "Edit custom coach",
-      "onDeviceNote": "On-device AI always uses Loggy. Switch to a cloud or local AI to pick a different coach.",
+      "onDeviceNote": "On-device AI always uses the default coach. Switch to a cloud or local AI to pick a different coach.",
       "custom": {
         "title": "Custom coach",
         "save": "Save persona",

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Chip } from '@/components/theme/Chip';
 import { useIsCramped } from '@/hooks/useIsCramped';
@@ -12,11 +11,8 @@ import { WhatsNewIconBadge } from './WhatsNewIconBadge';
 import { whatsNewIcons } from './whatsNewIcons';
 import { WhatsNewText } from './WhatsNewText';
 
-const STAGE_SIZE = 112;
-
 export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { type: 'phrases' }> }) {
   const { t } = useTranslation();
-  const loggyVisible = useLoggyVisible();
   const cramped = useIsCramped();
   const [selectedId, setSelectedId] = useState(block.items[0].id);
   const [stageHeight, setStageHeight] = useState(0);
@@ -66,18 +62,7 @@ export function WhatsNewPhrases({ block }: { block: Extract<WhatsNewBlock, { typ
             setStageHeight((previous) => Math.max(previous, Math.ceil(height)));
           }}
         >
-          {cramped ? null : (
-            <View
-              className="items-center justify-center"
-              style={{ width: STAGE_SIZE, height: STAGE_SIZE }}
-            >
-              {loggyVisible ? (
-                <LoggyPose pose={selected.pose} height={STAGE_SIZE} />
-              ) : (
-                <WhatsNewIconBadge icon={whatsNewIcons[selected.icon]} />
-              )}
-            </View>
-          )}
+          {cramped ? null : <WhatsNewIconBadge icon={whatsNewIcons[selected.icon]} />}
           <View className="min-w-0 flex-1 gap-1">
             <WhatsNewText size={18} minSize={15} className="text-lg font-bold text-text-primary">
               {t(selected.labelKey)}

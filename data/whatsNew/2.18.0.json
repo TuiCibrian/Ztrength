@@ -9,7 +9,6 @@
           "id": "onDeviceAi",
           "type": "info",
           "icon": "bot",
-          "pose": "celebrating",
           "titleKey": "whatsNew.releases.v2_18_0.onDeviceAi.title",
           "descriptionKey": "whatsNew.releases.v2_18_0.onDeviceAi.description"
         },
@@ -56,7 +55,6 @@
           "id": "photos",
           "type": "info",
           "icon": "camera",
-          "pose": "magnify",
           "titleKey": "whatsNew.releases.v2_18_0.photos.title",
           "descriptionKey": "whatsNew.releases.v2_18_0.photos.description"
         },
@@ -94,7 +92,6 @@
           "id": "honest",
           "type": "info",
           "icon": "shield",
-          "pose": "reading",
           "titleKey": "whatsNew.releases.v2_18_0.honest.title",
           "descriptionKey": "whatsNew.releases.v2_18_0.honest.description"
         },
@@ -131,7 +128,6 @@
           "id": "mealCamera",
           "type": "info",
           "icon": "camera",
-          "pose": "writing",
           "titleKey": "whatsNew.releases.v2_18_0.mealCamera.title",
           "descriptionKey": "whatsNew.releases.v2_18_0.mealCamera.description"
         },
@@ -189,7 +185,6 @@
           "id": "thinking",
           "type": "info",
           "icon": "settings",
-          "pose": "flex",
           "titleKey": "whatsNew.releases.v2_18_0.thinking.title",
           "descriptionKey": "whatsNew.releases.v2_18_0.thinking.description"
         },

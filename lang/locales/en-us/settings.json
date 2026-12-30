@@ -600,18 +600,6 @@
       "fiber": "Fiber",
       "alcohol": "Alcohol"
     },
-    "loggy": {
-      "sectionTitle": "Loggy",
-      "sectionSubtitle": "Choose how the mascot appears.",
-      "show": {
-        "title": "Show Loggy",
-        "description": "The mascot appears on welcome screens, empty screens and celebrations. Turn off to hide him everywhere. Your AI coach keeps its picture."
-      },
-      "animated": {
-        "title": "Animated Loggy",
-        "description": "Loggy moves a little when he shows up. Turn off to always see him standing still."
-      }
-    },
     "haptics": {
       "sectionTitle": "Haptics",
       "sectionSubtitle": "Vibration feedback while you use the app.",
@@ -829,6 +817,14 @@
         "kinetic-retro-light": {
           "label": "Retro Light",
           "description": "Bright colour blocks and bold outlines on a light background"
+        },
+        "kinetic-silver": {
+          "label": "Silver",
+          "description": "Graphite surfaces with polished silver buttons"
+        },
+        "kinetic-silver-light": {
+          "label": "Silver light",
+          "description": "Light silver surfaces with polished graphite buttons"
         }
       },
       "iconAppliesLater": "The app icon will change when you leave the app.",

@@ -22,7 +22,7 @@ import { openSpeechSetup } from '@/services/speech/speechSetupPrompt';
 import { newBottomBarId, showBottomBar } from '@/utils/bottomBarInset';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
 import { fitLabelFontSize, insetWidth, WORD_GLYPH_RATIO } from '@/utils/fitText';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 import { canSwitchCenterAction } from '@/utils/voiceInput';
 
 const ACTIVE_CHIP_MIN_WIDTH = 62;
@@ -55,21 +55,24 @@ function FlatNavSlotButton({
   badge,
   accessibilityLabel,
 }: NavSlotButtonProps) {
+  const relief = isRelief(useTheme().skin);
+  const activeFill = relief ? '' : 'bg-bg-card';
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      className="min-w-0 flex-1 items-center justify-center gap-1"
+      className={`min-w-0 flex-1 items-center justify-center rounded-control ${relief ? 'py-1.5' : 'gap-1'} ${relief && active ? 'bg-bg-tint' : ''}`}
       onPress={onPress}
       onPressIn={onPressIn}
     >
       <View
-        className={`h-8 w-14 items-center justify-center rounded-control ${active ? 'bg-bg-card' : ''}`}
+        className={`h-8 w-14 items-center justify-center rounded-control ${active ? activeFill : ''}`}
       >
         {icon}
         {badge ? (
           <View
-            className="absolute right-2 top-1 h-2 w-2 rounded-full bg-accent-primary"
+            className={`absolute right-2 top-1 h-2 w-2 rounded-full ${relief ? 'bg-status-error' : 'bg-accent-primary'}`}
             accessible={false}
           />
         ) : null}

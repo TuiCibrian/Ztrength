@@ -401,7 +401,7 @@
       "title": "Koçunu seç",
       "subtitle": "Yapay zekâ koçun kim olsun? Bunu istediğin zaman yapay zekâ ayarlarından değiştirebilirsin.",
       "continue": "Devam et",
-      "keepLoggy": "Loggy'de kal"
+      "keepDefault": "Varsayılan koçta kal"
     },
     "setupMethod": {
       "title": "Nasıl kurmak istersin?",

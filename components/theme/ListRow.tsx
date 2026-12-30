@@ -3,6 +3,7 @@ import { type ComponentProps, type ComponentType, type ReactNode, useContext } f
 import { Pressable, Text, View } from 'react-native';
 
 import { PlatedOptionIndicator } from '@/components/skin/PlatedOptionRow';
+import { ReliefPressable } from '@/components/skin/ReliefSurface';
 import { SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
@@ -11,7 +12,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { usePressRipple } from '@/hooks/usePressRipple';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated, type ToneName } from '@/utils/skin';
+import { isPlated, isRelief, type ToneName } from '@/utils/skin';
 import type { SkinBoxTone } from '@/utils/skinBox';
 
 export type ListRowVariant = 'card' | 'filled' | 'grouped';
@@ -201,6 +202,19 @@ function ListRowBody({
       {trailing === undefined ? defaultTrailing : trailing}
     </>
   );
+
+  if (isRelief(theme.skin) && !isGrouped) {
+    return (
+      <ReliefPressable
+        {...rowProps}
+        surface={selected ? 'selected' : 'card'}
+        className="min-h-14 flex-row items-center gap-3 px-4"
+        style={{ paddingVertical: theme.spacing.padding.md }}
+      >
+        {content}
+      </ReliefPressable>
+    );
+  }
 
   return boxed ? (
     <SkinPressable {...(rowProps as ComponentProps<typeof SkinPressable>)} tone={tone}>

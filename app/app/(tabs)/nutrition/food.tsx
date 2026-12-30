@@ -1995,7 +1995,7 @@ export default function FoodScreen() {
           onDone={finishActionRequest}
           refresh={refresh}
         />
-        {showConfetti ? <ConfettiOverlay pose="eating" /> : null}
+        {showConfetti ? <ConfettiOverlay /> : null}
       </AreaLockGate>
     </MasterLayout>
   );

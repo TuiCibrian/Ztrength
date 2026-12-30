@@ -402,7 +402,7 @@ export const getMinimalSystemPrompt = async (
   user: User | null,
   language: string = DEFAULT_LANG,
   context: 'nutrition' | 'exercise' | 'general' = 'general',
-  coachName: string = 'Loggy',
+  coachName: string = 'Coach',
   { limitsToData = false }: { limitsToData?: boolean } = {}
 ): Promise<string> => {
   const userStats = await getMinimalUserStats(user);
@@ -426,7 +426,7 @@ export const getMinimalSystemPrompt = async (
 };
 
 export const getOnDeviceIdentityReminder = (
-  coachName: string = 'Loggy',
+  coachName: string = 'Coach',
   options: { painMentioned?: boolean } = {}
 ): string =>
   options.painMentioned

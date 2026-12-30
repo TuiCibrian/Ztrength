@@ -3,8 +3,6 @@ import { act, render, renderHook, screen } from '@testing-library/react';
 import { recordRestGameStreak } from '@/services/restGameHighscore';
 import { trainingRules } from '@/utils/rules/training';
 
-import { LOGGY_POSES as REAL_LOGGY_POSES } from '@/components/loggy/animated/loggyPoses';
-
 import { RestGame, useRestGameAvailable } from '../RestGame';
 
 let mockHandedness: 'left' | 'right' | 'both' | undefined;
@@ -32,25 +30,9 @@ jest.mock('@/hooks/useUser', () => ({
   useUser: () => ({ user: mockHandedness ? { handedness: mockHandedness } : null }),
 }));
 jest.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({ colors: { accent: { primary: '#000' }, text: { primary: '#000' } } }),
-}));
-jest.mock('@/components/LoggyPose', () => ({ LoggyPose: () => <div data-testid="loggy" /> }));
-jest.mock('@/components/loggy/animated/loggyPoses', () => ({
-  LOGGY_POSES: {
-    benching: {
-      animation: {
-        loopMs: 2800,
-        layers: {
-          barbell: {
-            frames: [
-              0, 0.04, 0.07, 0.14, 0.22, 0.29, 0.36, 0.39, 0.42, 0.5, 0.53, 0.55, 0.6, 0.64, 0.69,
-              0.74, 0.77, 0.8,
-            ].map((at) => ({ at })),
-          },
-        },
-      },
-    },
-  },
+  useTheme: () => ({
+    colors: { accent: { primary: '#000' }, text: { primary: '#000', secondary: '#000' } },
+  }),
 }));
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
@@ -95,7 +77,7 @@ beforeEach(() => {
   mockHighscore = null;
   mockFrame = null;
   mockTap = null;
-  mockSettings = { restTimerHaptics: false, restGame: true, showLoggy: true, animatedLoggy: true };
+  mockSettings = { restTimerHaptics: false, restGame: true };
   mockReduceMotion = false;
 });
 
@@ -117,7 +99,7 @@ test.each([
 ] as const)('positions the timing target for %s handedness', (handedness, direction) => {
   mockHandedness = handedness;
   render(<RestGame />);
-  const row = screen.getByTestId('loggy').parentElement;
+  const row = screen.getByTestId('rest-game-barbell').parentElement;
   expect(row?.style.flexDirection).toBe(direction);
 });
 
@@ -158,18 +140,9 @@ test('does not record a missed tap', () => {
   expect(recordRestGameStreak).not.toHaveBeenCalled();
 });
 
-test('the benching barbell layer has the three keyframes the game is timed on', () => {
-  const frames = REAL_LOGGY_POSES.benching.animation.layers.barbell.frames;
-  for (const at of [0.42, 0.5, 0.8]) {
-    expect(frames.some((frame) => frame.at === at)).toBe(true);
-  }
-});
-
 test.each([
   [true, {}, false, true],
   [true, { restGame: false }, false, false],
-  [true, { showLoggy: false }, false, false],
-  [true, { animatedLoggy: false }, false, false],
   [true, {}, true, false],
   [false, {}, false, false],
 ])(

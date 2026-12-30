@@ -3,7 +3,6 @@
   "intro": {
     "titleKey": "whatsNew.releases.v2_18_15.intro.title",
     "descriptionKey": "whatsNew.releases.v2_18_15.intro.description",
-    "pose": "celebrating",
     "icon": "mic"
   },
   "pages": [
@@ -19,7 +18,6 @@
             {
               "id": "logMeal",
               "icon": "flame",
-              "pose": "eating",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logMeal.description"
@@ -27,7 +25,6 @@
             {
               "id": "copyMeal",
               "icon": "calendar",
-              "pose": "coffee",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.copyMeal.description"
@@ -35,7 +32,6 @@
             {
               "id": "searchFood",
               "icon": "target",
-              "pose": "magnify",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.searchFood.description"
@@ -43,7 +39,6 @@
             {
               "id": "logWeight",
               "icon": "scale",
-              "pose": "flex",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logWeight.description"
@@ -51,7 +46,6 @@
             {
               "id": "startWorkout",
               "icon": "dumbbell",
-              "pose": "lifting",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.startWorkout.description"
@@ -59,7 +53,6 @@
             {
               "id": "logCardio",
               "icon": "activity",
-              "pose": "running",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.logCardio.description"
@@ -67,7 +60,6 @@
             {
               "id": "openCamera",
               "icon": "camera",
-              "pose": "salad",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.openCamera.description"
@@ -75,7 +67,6 @@
             {
               "id": "addNote",
               "icon": "list",
-              "pose": "writing",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.addNote.description"
@@ -83,7 +74,6 @@
             {
               "id": "goTo",
               "icon": "layout",
-              "pose": "pointing",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.goTo.description"
@@ -91,7 +81,6 @@
             {
               "id": "askCoach",
               "icon": "bot",
-              "pose": "thinking",
               "sayKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.say",
               "labelKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.label",
               "descriptionKey": "whatsNew.releases.v2_18_15.phrases.items.askCoach.description"

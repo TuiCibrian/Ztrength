@@ -3,38 +3,58 @@
 See [Design system](DESIGN.md) for the broader design system.
 
 A theme is a palette plus a **skin**: the numbers for shape, outline, offset plate, cut, decoration, display
-type and press motion. `theme.skin.js` defines the three skins (`FLAT_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
+type and press motion. `theme.skin.js` defines the four skins (`FLAT_SKIN`, `METAL_SKIN`, `PLATED_SKIN`, `MEMPHIS_SKIN`, plain JavaScript
 like `theme.shape.js`); `isPlated` and `hasBackground` are independent user toggles (`theme_plated` and `theme_background`,
 available inside the theme picker and in the website theme popover) rather than theme JSON flags.
 When a toggle is unset (`null`), `defaultPlatedFor` and `defaultBackgroundFor` in `theme.registry.js` default both to
-`true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` (the
-other seven themes, including Scope). A new install stores `APP_INSTALL_LOOK` (Scope with both toggles off; the website shows `NEW_INSTALL_LOOK`, with both on) over those
-per-theme defaults, and the website shows it to a visitor with nothing stored. `skinIdOf(themeId, isPlated)` picks `'flat'` when `!isPlated`, `'memphis'` when
-`skinPalette === 'memphis'`, and `'plated'` when `skinPalette === 'theme'`. `resolveTheme(themeId, { isPlated, hasBackground })`
+`true` for `skinPalette: 'memphis'` (`kinetic-retro`, `kinetic-retro-light`) and `false` for `skinPalette: 'theme'` and `'metal'` (the
+other nine themes). A new install stores `APP_INSTALL_LOOK`, which follows `NEW_INSTALL_LOOK` (Silver with both toggles
+off), and the website shows the same look to a visitor with nothing stored. When `!isPlated`, `skinIdOf(themeId, isPlated)`
+picks `'metal'` for `skinPalette: 'metal'` (the two silver themes) and `'flat'` for the rest; plated, it picks `'memphis'`
+when `skinPalette === 'memphis'` and `'plated'` otherwise. `resolveTheme(themeId, { isPlated, hasBackground })`
 in `theme.ts` caches the four `(isPlated, hasBackground)` combinations per theme (returning `THEMES[themeId]` when matching
 the defaults) and resolves the skin via `resolveSkin` (`utils/skin.ts`) into `useTheme().skin`. Both plated skins share the same
 geometry and display face — thick outlines, hard offset plates instead of soft shadows, chamfered and slanted slabs,
 squiggles, triangles, halftone dots, spark dashes and stairs, sticker icons and a heavy italic display face — while the
-theme file's `skinPalette` (`'theme' | 'memphis'`) decides whether `tones` (`createPaletteTones`) and `MemphisBackground`
+theme file's `skinPalette` (`'theme' | 'memphis' | 'metal'`) decides whether `tones` (`createPaletteTones`) and `MemphisBackground`
 strokes (`createBackgroundPalette`, stored on `skin.background`) derive from the theme's own neutral surfaces and brand ramp
 (`plated`) or use `MEMPHIS_SWATCHES` and `MEMPHIS_TONES` (`memphis`). The plan and its status are in `docs/RETRO_THEME_PLAN.md`.
 The toggles are independent: `isPlated` picks the plated geometry, and `hasBackground` alone draws `MemphisBackground`.
 For System, the native picker previews both palettes in `DEFAULT_THEME_BY_MODE` because the current app theme can override the colour scheme reported by React Native. Applying System restores device control.
 
-| Skin property                  | flat                              | plated                            | memphis                              |
-| ------------------------------ | --------------------------------- | --------------------------------- | ------------------------------------ |
-| `outline` regular / strong     | 0                                 | 2 / 3                             | 2 / 3                                |
-| `plateOffset` sm / md / lg     | 0                                 | 4 / 6 / 8                         | 4 / 6 / 8                            |
-| `cut` chamfer / slant / jitter | 0                                 | 12 / 8 / 3                        | 12 / 8 / 3                           |
-| `pressTravel`                  | 0                                 | 1                                 | 1                                    |
-| `decorDensity`                 | 0                                 | 1                                 | 1                                    |
-| `displayFont`                  | none                              | Rubik 800 italic                  | Rubik 800 italic                     |
-| `tones` / `swatches`           | `null` / `null`                   | `createPaletteTones` / `null`     | `MEMPHIS_TONES` / `MEMPHIS_SWATCHES` |
-| `skin.background`              | theme (`createBackgroundPalette`) | theme (`createBackgroundPalette`) | memphis (`createBackgroundPalette`)  |
+| Skin property                  | flat                              | metal                             | plated                            | memphis                              |
+| ------------------------------ | --------------------------------- | --------------------------------- | --------------------------------- | ------------------------------------ |
+| `outline` regular / strong     | 0                                 | 0                                 | 2 / 3                             | 2 / 3                                |
+| `plateOffset` sm / md / lg     | 0                                 | 0                                 | 4 / 6 / 8                         | 4 / 6 / 8                            |
+| `cut` chamfer / slant / jitter | 0                                 | 0                                 | 12 / 8 / 3                        | 12 / 8 / 3                           |
+| `pressTravel`                  | 0                                 | 0                                 | 1                                 | 1                                    |
+| `decorDensity`                 | 0                                 | 0                                 | 1                                 | 1                                    |
+| `displayFont`                  | none                              | none                              | Rubik 800 italic                  | Rubik 800 italic                     |
+| `tones` / `swatches`           | `null` / `null`                   | `null` / `null`                   | `createPaletteTones` / `null`     | `MEMPHIS_TONES` / `MEMPHIS_SWATCHES` |
+| `skin.background`              | theme (`createBackgroundPalette`) | theme (`createBackgroundPalette`) | theme (`createBackgroundPalette`) | memphis (`createBackgroundPalette`)  |
+| `relief`                       | `null`                            | `METAL_RELIEF[mode]`              | `null`                            | `null`                               |
+
+## Metal
+
+The unplated form of the two silver themes (`skinPalette: 'metal'`). Three depths say what a thing does: **flat is for
+reading, raised is for pressing, sunken is for typing.**
+
+- **Raised** is a face over a solid bottom edge, 3 or 4 px (4 on the main action and danger), drawn as a layer by
+  `ReliefLayer` / `ReliefPressable` in `components/skin/ReliefSurface.tsx`, never a shadow. A press moves the face down.
+  A card is a quieter face on the same edge.
+- **Sunken** is `ReliefWell`: a darker fill with a short shade under its top edge. Inputs use it.
+- **Polished metal** (the `primary` face) is only for the main action and small done marks.
+- **Selected** is pressed in, with a silver outline.
+- **Macros and photos keep their colour.** Carbs take the palette's `macroCarbs`.
+- The colours are `METAL_RELIEF` in `theme.skin.js`, one set per mode, and every face's ink has AA contrast on it
+  (`utils/__tests__/skin.test.ts`). Turning Plated style on replaces all of this with the theme's `plated` skin.
+- The public website has no metal styles yet: a silver theme there draws flat.
+
+## Rules
 
 - **Components read numbers, never a theme id.** `isPlated(skin)` and the offsets decide what is drawn; a new look is a
   new skin, not a branch. `deslopGuards.test.ts` fails on a theme id spelled in a component outside the theme picker.
-- **The type says which skin it is.** `Skin` is `FlatSkin | PlatedSkin`, and only a plated one (`id: 'plated' | 'memphis'`)
+- **The type says which skin it is.** `Skin` is `FlatSkin | MetalSkin | PlatedSkin` (only `MetalSkin` has a `relief`; `isRelief(skin)` narrows to it), and only a plated one (`id: 'plated' | 'memphis'`)
   has `tones` and a display face (`swatches` is non-null only on `memphis`). `isPlated(skin)` narrows to `PlatedSkin`, so a
   component drawn under both writes its flat colour in the other arm; a component drawn only when plated calls
   `usePlatedSkin()` (it throws on a flat skin) and needs no fallback.

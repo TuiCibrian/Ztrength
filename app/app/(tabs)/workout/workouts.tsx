@@ -284,7 +284,7 @@ export default function WorkoutsScreen() {
         }
       />
       <AreaLockGate area="workout">
-        {showConfetti ? <ConfettiOverlay pose="lifting" /> : null}
+        {showConfetti ? <ConfettiOverlay /> : null}
         <View className="flex-1">
           <KeyboardAwareScrollView
             className="flex-1"

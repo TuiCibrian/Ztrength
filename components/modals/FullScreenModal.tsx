@@ -44,7 +44,6 @@ type FullScreenModalProps = {
   closable?: boolean;
   scrollViewRef?: RefObject<KeyboardAwareScrollViewRef | null>;
   showConfetti?: boolean;
-  confettiWithLoggy?: boolean;
   scrollCue?: ScrollCueVariant | 'none';
   overlay?: ReactNode;
 };
@@ -66,7 +65,6 @@ export function FullScreenModal({
   closable = true,
   scrollViewRef,
   showConfetti = false,
-  confettiWithLoggy = true,
   scrollCue = 'subtle',
   overlay,
 }: FullScreenModalProps) {
@@ -280,7 +278,7 @@ export function FullScreenModal({
           </View>
         </SwipeToReturnWrapper>
       </SafeAreaView>
-      {showConfetti ? <ConfettiOverlay withLoggy={confettiWithLoggy} /> : null}
+      {showConfetti ? <ConfettiOverlay /> : null}
     </Modal>
   );
 }

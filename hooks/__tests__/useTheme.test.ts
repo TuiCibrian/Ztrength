@@ -101,10 +101,10 @@ describe('theme context', () => {
 
     const { result } = renderHook(readTheme, { wrapper });
 
-    expect(result.current.id).toBe('kinetic-light');
+    expect(result.current.id).toBe('kinetic-silver-light');
     expect(result.current.mode).toBe('light');
     expect(document.documentElement.style.getPropertyValue('--c-bg-primary')).toBe(
-      themeCssVariables['kinetic-light']['--c-bg-primary']
+      themeCssVariables['kinetic-silver-light']['--c-bg-primary']
     );
     expect(mockColorSchemeSet).toHaveBeenCalledWith('light');
   });
@@ -197,7 +197,7 @@ describe('theme context', () => {
         root = hydrateRoot(container, tree());
       });
 
-      expect(container.querySelector('img')?.getAttribute('src')).toBe('/kinetic-depth.webp');
+      expect(container.querySelector('img')?.getAttribute('src')).toBe('/kinetic-silver.webp');
       expect(mockColorSchemeSet).not.toHaveBeenCalledWith('light');
     } finally {
       act(() => root?.unmount());

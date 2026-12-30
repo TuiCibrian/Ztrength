@@ -96,7 +96,7 @@
       "headsUpSeconds": "{{seconds}} s",
       "headsUpHint": "Timer przejdzie na „przygotuj się” i zawibruje raz, tyle czasu przed końcem odpoczynku.",
       "restGame": "Gra podczas przerwy",
-      "restGameDescription": "Opcjonalnie: Loggy wyciska podczas twojej przerwy."
+      "restGameDescription": "Opcjonalnie: stukaj w rytm sztangi podczas przerwy."
     },
     "autonomy": {
       "title": "Gdy trening się zaczyna",

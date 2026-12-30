@@ -113,7 +113,7 @@
         "openAiSetup": "Profilimi yapay zekâ ile güncelle",
         "coachPersona": {
           "title": "Yapay zekâ koçunun kim olacağını seç",
-          "description": "Loggy'de kal, ya da Kont Dracula, Cthulhu veya Sherlock Holmes'u seç; ya da bir adı, bir sesi ve bir resmiyle kendininkini yaz. Yalnızca üslup değişir; sayılar ya da güvenlik tavsiyesi asla. Ayarlar → Yapay zekâ'da bul."
+          "description": "Varsayılan koçta kal, ya da Kont Dracula, Cthulhu veya Sherlock Holmes'u seç; ya da bir adı, bir sesi ve bir resmiyle kendininkini yaz. Yalnızca üslup değişir; sayılar ya da güvenlik tavsiyesi asla. Ayarlar → Yapay zekâ'da bul."
         },
         "appWide": {
           "title": "Uygulama genelinde de yeni",
@@ -140,18 +140,6 @@
         }
       },
       "v2_16_0": {
-        "loggy": {
-          "title": "Loggy ile tanış",
-          "description": "Loggy, Ztrength'in maskotudur. Seni karşılar, boş ekranlara eşlik eder ve bir ilk'e ulaştığında ortaya çıkar. Aşağıdan ya da daha sonra Ayarlar → Görünüm ve ana sayfa'dan nasıl göründüğünü değiştirebilirsin.",
-          "show": {
-            "title": "Loggy'yi göster",
-            "description": "Her yerde gizlemek için kapat. Yapay zekâ koçun resmini korur."
-          },
-          "animated": {
-            "title": "Hareketli Loggy",
-            "description": "Onu her zaman duruyor halde görmek için kapat. Yalnızca Loggy gösterilirken geçerlidir."
-          }
-        },
         "importHistory": {
           "title": "Antrenman geçmişini getir",
           "description": "Başka bir uygulamadan mı geçiyorsun? Geçmiş antrenmanlarını da getir; böylece kayıtların ve ilerlemen ilk günden başlar.",

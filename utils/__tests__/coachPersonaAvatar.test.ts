@@ -32,8 +32,8 @@ describe('coachAvatarSource', () => {
     });
   });
 
-  it('shows Loggy while a custom persona has no picture', () => {
-    expect(coachAvatarSource('custom')).toBe(COACH_PRESET_AVATARS.loggy);
-    expect(coachAvatarSource('custom', '')).toBe(COACH_PRESET_AVATARS.loggy);
+  it('shows Coach while a custom persona has no picture', () => {
+    expect(coachAvatarSource('custom')).toBe(COACH_PRESET_AVATARS.coach);
+    expect(coachAvatarSource('custom', '')).toBe(COACH_PRESET_AVATARS.coach);
   });
 });

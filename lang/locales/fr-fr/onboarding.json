@@ -401,7 +401,7 @@
       "title": "Choisis ton coach",
       "subtitle": "Comment doit être ton coach IA ? Tu peux le changer à tout moment dans les réglages IA.",
       "continue": "Continuer",
-      "keepLoggy": "Garder Loggy"
+      "keepDefault": "Garder le coach par défaut"
     },
     "setupMethod": {
       "title": "Comment souhaites-tu configurer ?",

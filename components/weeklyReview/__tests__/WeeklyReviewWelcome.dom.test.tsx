@@ -25,10 +25,6 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/components/BottomPopUp', () => ({
   BottomPopUp: (props: MockSheetProps) => mockRenderSheet(props),
 }));
-jest.mock('@/components/LoggyPose', () => ({
-  LoggyPose: () => null,
-  useLoggyVisible: () => false,
-}));
 jest.mock('@/components/skin/Sticker', () => ({
   Sticker: (props: { children: (ink: string) => ReactNode }) => mockRenderSticker(props),
 }));

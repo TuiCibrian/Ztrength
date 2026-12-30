@@ -44,7 +44,7 @@
       "points": {
         "optional": "KI ist optional. Ztrength funktioniert vollständig ohne sie, und es wird nichts gesendet, bevor du eine KI-Option einschaltest.",
         "mistakes": "KI-Antworten werden von einem Modell geschrieben, nicht von einer Person, und niemand prüft sie vorher. Sie enthalten oft Fehler: Kalorien und Makros, die weit danebenliegen, falsch erkannte Lebensmittel oder Portionen, Übungen, die nicht zu dir passen, und Behauptungen, die sicher klingen, aber falsch sind. Das gilt für jede Option, auch für Musclog Iron.",
-        "notAdvice": "Loggy und die anderen Coaches sind KI-Figuren. Sie sind keine Ärzte, Ernährungsberater oder zertifizierten Coaches, und nichts, was sie sagen, ist medizinische, ernährungsbezogene oder trainingsbezogene Beratung.",
+        "notAdvice": "Die Coaches sind KI-Figuren. Sie sind keine Ärzte, Ernährungsberater oder zertifizierten Coaches, und nichts, was sie sagen, ist medizinische, ernährungsbezogene oder trainingsbezogene Beratung.",
         "health": "Wenn du Schmerzen, eine Verletzung, eine Krankheit oder eine Essstörung hast, schwanger bist oder Medikamente nimmst, frag eine qualifizierte Fachperson, bevor du nach einer KI-Antwort handelst. Hör mit dem Training auf, wenn etwas wehtut.",
         "check": "Prüfe jede Schätzung, jeden Plan und jeden Vorschlag, bevor du ihn protokollierst, befolgst oder teilst, und korrigiere oder lösche, was falsch ist. Was du behältst, ist dein eigenes Protokoll.",
         "edits": "Du kannst jede Nachricht in deinem Chatverlauf bearbeiten, hinzufügen oder löschen, auch die der KI. Ein Chatverlauf, ein Export oder ein Screenshot zeigt womöglich nicht, was die KI geschrieben hat, und Ztrength bewahrt keine Kopie zum Vergleich auf.",

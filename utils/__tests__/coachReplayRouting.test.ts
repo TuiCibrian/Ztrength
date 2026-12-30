@@ -208,7 +208,7 @@ function setUpMocks(c: RoutingCase) {
   jest.mocked(SettingsService.getNutritionLogHistoryDays).mockResolvedValue('7');
   jest.mocked(AiCustomPromptService.getActivePrompts).mockResolvedValue([]);
   jest.mocked(AiCustomPromptService.getMemoriesForPrompt).mockResolvedValue([]);
-  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'loggy' });
+  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'coach' });
   mockToday(c.todayFixture);
 }
 
@@ -404,7 +404,7 @@ describe('coach replay routing fixtures', () => {
   it('rebuilds the gold prompt exactly from promptParts', () => {
     for (const p of prepared) {
       expect(rebuild(p, p.fit.text)).toBe(p.gold);
-      expect(p.tail).toBe(getOnDeviceIdentityReminder('Loggy'));
+      expect(p.tail).toBe(getOnDeviceIdentityReminder('Coach'));
     }
   });
 

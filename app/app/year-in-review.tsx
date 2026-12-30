@@ -1,11 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, Share2 } from 'lucide-react-native';
+import { CalendarX, ChevronLeft, CircleAlert, type LucideIcon, Share2 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { LOGGY_FAILURE_POSE, LoggyPose, type LoggyPoseName } from '@/components/LoggyPose';
 import { ScreenLayout } from '@/components/ScreenLayout';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
@@ -25,7 +24,6 @@ import { yearReviewSeason } from '@/utils/yearInReview/season';
 const YEAR_IN_REVIEW_LOCK_AREAS: AppLockArea[] = ['workout', 'nutrition'];
 
 const BACK_TAP_SHARE = 0.3;
-const EMPTY_POSE_HEIGHT = 240;
 const SHARE_BUTTON_FLEX = 1.6;
 
 function yearFromParam(value: string | undefined, fallback: number): number {
@@ -89,7 +87,7 @@ export default function YearInReviewScreen() {
           ) : null}
           {loadFailed ? (
             <YearMessage
-              pose={LOGGY_FAILURE_POSE}
+              icon={CircleAlert}
               message={t('yearInReview.loadFailed')}
               actionLabel={t('yearInReview.retry')}
               onAction={retry}
@@ -97,7 +95,7 @@ export default function YearInReviewScreen() {
           ) : null}
           {!loadFailed && review !== null && !review.hasContent ? (
             <YearMessage
-              pose="magnify"
+              icon={CalendarX}
               message={t('yearInReview.empty')}
               actionLabel={
                 year < thisYear ? t('yearInReview.seeYear', { year: String(thisYear) }) : undefined
@@ -208,16 +206,18 @@ export default function YearInReviewScreen() {
 }
 
 type YearMessageProps = {
-  pose: LoggyPoseName;
+  icon: LucideIcon;
   message: string;
   actionLabel?: string;
   onAction: () => void;
 };
 
-function YearMessage({ pose, message, actionLabel, onAction }: YearMessageProps) {
+function YearMessage({ icon: Icon, message, actionLabel, onAction }: YearMessageProps) {
+  const theme = useTheme();
+
   return (
     <View className="flex-1 items-center justify-center gap-6 px-4">
-      <LoggyPose pose={pose} height={EMPTY_POSE_HEIGHT} />
+      <Icon size={theme.iconSize['5xl']} color={theme.colors.text.tertiary} />
       <Text className="text-center text-lg font-medium text-text-primary">{message}</Text>
       {actionLabel ? (
         <Button label={actionLabel} variant="accent" onPress={onAction} width="full" />

@@ -3,9 +3,10 @@ import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { FieldSurface } from '@/components/skin/FieldSurface';
+import { ReliefPressable } from '@/components/skin/ReliefSurface';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { useTheme } from '@/hooks/useTheme';
-import { isPlated } from '@/utils/skin';
+import { isPlated, isRelief } from '@/utils/skin';
 
 type TestPickerButtonProps = {
   label: string;
@@ -72,5 +73,25 @@ function PlatedPickerButton({ label, icon, onPress, testID }: TestPickerButtonPr
 
 export function PickerButton(props: TestPickerButtonProps) {
   const theme = useTheme();
+
+  if (isRelief(theme.skin)) {
+    return (
+      <ReliefPressable
+        surface="raised"
+        testID={props.testID}
+        className="min-h-12 w-full flex-row items-center justify-between px-4"
+        onPress={props.onPress}
+      >
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          {props.icon}
+          <Text className="flex-1 font-medium text-text-primary" numberOfLines={1}>
+            {props.label}
+          </Text>
+        </View>
+        <ChevronDown size={theme.iconSize.lg} color={theme.colors.text.tertiary} />
+      </ReliefPressable>
+    );
+  }
+
   return isPlated(theme.skin) ? <PlatedPickerButton {...props} /> : <FlatPickerButton {...props} />;
 }

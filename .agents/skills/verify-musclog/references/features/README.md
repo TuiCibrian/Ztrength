@@ -54,7 +54,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 ### AI, coach and voice
 
-- [ai-coach](ai-coach.md): Chat with the coach, which answers questions, tracks meals, checks nutrition and analyzes progress through whichever AI provider you set up. Also: coach, chat, loggy, assistant, ask, persona, track meal, memories.
+- [ai-coach](ai-coach.md): Chat with the coach, which answers questions, tracks meals, checks nutrition and analyzes progress through whichever AI provider you set up. Also: coach, chat, assistant, ask, persona, track meal, memories.
 - [ai-providers](ai-providers.md): Choose which AI answers your requests (Musclog Iron, free tier, your own Gemini, OpenAI or Claude key, a local server, or the phone) and tune how it thinks. Also: api key, gemini, openai, claude, provider, thinking, tokenmaxxing, photo quality, ocr, consent, free tier.
 - [on-device-ai](on-device-ai.md): Run the coach and meal photo reading on the phone, with Apple Intelligence on iPhone or a model you download, and no data sent out. (android + ios only) Also: offline, private, apple intelligence, download model, smart routing, no internet, local ai.
 - [premium](premium.md): Musclog Iron is the paid hosted AI with a monthly allowance and no key to set up; Support Musclog is an optional one-time purchase that only adds a badge. (android + ios only; gated) Also: musclog iron, premium, subscription, hosted ai, restore purchases, supporter, support musclog, badge.
@@ -69,7 +69,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Settings, data and system
 
 - [app-lock](app-lock.md): Asks for fingerprint, face or device PIN before showing the whole app or chosen areas (cycle, workouts, nutrition, progress); native only. (android + ios only) Also: passcode, biometrics, fingerprint, face id, pin, privacy, lock, cycle privacy.
-- [appearance](appearance.md): Nine colour themes plus System, plated and background toggles for any theme, Loggy, language and units; theme changes can switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, Loggy, language, units.
+- [appearance](appearance.md): Eleven colour themes plus System, plated and background toggles for any theme, language and units; theme changes can switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, language, units.
 - [data-management](data-management.md): Export and restore a full backup, manage local safety backups, import workout history, check storage and clear app data. Also: backup, export, restore, import, csv, strong, hevy, fitnotes, clear data, storage, encryption.
 - [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
 - [settings](settings.md): The Settings tab: one list that opens profile and units, appearance, notifications, app lock, workouts, tracking, AI, data and help. Also: settings, preferences, options, configuration, units, language, theme.

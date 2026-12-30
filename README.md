@@ -314,7 +314,8 @@ MUSCLOG_SCREENSHOT_THEME=kinetic-shock npm run playwright-runner -- tests/screen
 ```
 
 Valid themes are `kinetic-depth`, `kinetic-light`, `kinetic-shock`, `kinetic-volt`,
-`kinetic-blush`, `kinetic-varia`, `kinetic-scope`, `kinetic-retro`, and `kinetic-retro-light`.
+`kinetic-blush`, `kinetic-varia`, `kinetic-scope`, `kinetic-retro`, `kinetic-retro-light`,
+`kinetic-silver`, and `kinetic-silver-light`.
 Images are saved under
 `screenshots/app-store/<theme>/<device>/` (the Wrapped story goes in its `wrapped/`
 subfolder, the recipe screens in `recipes/`; `npm run screenshots:all` runs both suites and the website images). The screenshot suite enables reduced
@@ -369,8 +370,6 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup and
 Musclog is licensed under the [GNU General Public License v3.0 or later](LICENSE); see [NOTICE](NOTICE) for the copyright notice.
 
 The bundled exercise data and photos come from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), a public-domain project released under CC0.
-
-**Loggy**, the mascot, is public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): use him anywhere, for anything, with no attribution. The poses are in [`assets/avatars/loggy-poses`](assets/avatars/loggy-poses) (animated ones in `loggy-animated`, the parts they are built from in `loggy-parts`), and the scope and legal text are in [`assets/avatars/LOGGY_LICENSE.txt`](assets/avatars/LOGGY_LICENSE.txt). The Musclog name and logo are not part of that, and the code that draws him stays under the project's license.
 
 The Google Play phone screenshots are composed with [Open Screenshot Generator](https://github.com/dotnetdreamer/open-screenshot-generator) (MIT).
 

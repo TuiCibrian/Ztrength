@@ -1,12 +1,11 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { LoggyPose, type LoggyPoseName, useLoggyVisible } from '@/components/LoggyPose';
 import { YEAR_STORY_ART } from '@/components/yearInReview/yearStoryArt';
 import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
-import { POSTER_GROUNDS, type PosterGround } from '@/constants/loggyPalette';
+import { POSTER_GROUNDS, type PosterGround } from '@/constants/posterPalette';
 import type { Units } from '@/constants/settings';
 import { fitFontSize } from '@/utils/fitText';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -16,16 +15,11 @@ import type { YearInReview } from '@/utils/yearInReview/types';
 
 export const POSTER_PADDING = 24;
 const HERO_SIZE = 132;
-const BESIDE_LOGGY_SHARE = 0.38;
-const POSE_BLEED_RIGHT = 12;
-const POSE_BLEED_BOTTOM = 4;
 
 export type PosterSize = { width: number; height: number };
 
 type PosterLayout = {
   ground: PosterGround;
-  pose: LoggyPoseName | null;
-  poseShare: number;
   size: PosterSize;
   scale: number;
   innerWidth: number;
@@ -44,12 +38,10 @@ export function PosterScope({
 }) {
   const { width, height } = size;
   const layout = useMemo((): PosterLayout => {
-    const { ground, pose, poseShare } = YEAR_STORY_ART[kind];
+    const { ground } = YEAR_STORY_ART[kind];
 
     return {
       ground: POSTER_GROUNDS[ground],
-      pose,
-      poseShare,
       size: { width, height },
       scale: storyScale(height),
       innerWidth: width - POSTER_PADDING * 2,
@@ -83,28 +75,11 @@ export function useWeightUnitLabel(units: Units): string {
   return t(getWeightUnitI18nKey(units));
 }
 
-export function useLoggyColumn(share = BESIDE_LOGGY_SHARE): ViewStyle | undefined {
-  const { pose, size } = usePoster();
-  const showLoggy = useLoggyVisible();
-
-  return pose && showLoggy ? { maxWidth: size.width * share } : undefined;
-}
-
 export function Poster({ title, children }: { title: string; children: ReactNode }) {
-  const { ground, pose, poseShare, size, scale } = usePoster();
-  const showLoggy = useLoggyVisible();
+  const { ground, scale } = usePoster();
 
   return (
     <View className="flex-1 overflow-hidden" style={{ backgroundColor: ground.background }}>
-      {pose && showLoggy ? (
-        <Animated.View
-          entering={FadeInDown.duration(360)}
-          pointerEvents="none"
-          style={{ bottom: -POSE_BLEED_BOTTOM, position: 'absolute', right: -POSE_BLEED_RIGHT }}
-        >
-          <LoggyPose appearance="classic" pose={pose} height={size.height * poseShare} />
-        </Animated.View>
-      ) : null}
       <Animated.View entering={FadeIn.duration(260)} style={{ flex: 1, padding: POSTER_PADDING }}>
         <Text
           accessibilityRole="header"
@@ -154,13 +129,8 @@ export function Hero({ value, caption, maxSize = HERO_SIZE }: HeroProps) {
 }
 
 export function SideStat({ value, label }: { value: string; label: string }) {
-  const { ground, scale, size } = usePoster();
-  const fontSize = fitFontSize(
-    value,
-    size.width * BESIDE_LOGGY_SHARE,
-    56 * scale,
-    POSTER_FIGURE_GLYPH_RATIO
-  );
+  const { ground, scale, innerWidth } = usePoster();
+  const fontSize = fitFontSize(value, innerWidth, 56 * scale, POSTER_FIGURE_GLYPH_RATIO);
 
   return (
     <View>
@@ -183,12 +153,8 @@ export function SideStat({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function BesideLoggy({ children }: { children: ReactNode }) {
-  return (
-    <View className="mt-auto gap-4" style={useLoggyColumn()}>
-      {children}
-    </View>
-  );
+export function PosterBottom({ children }: { children: ReactNode }) {
+  return <View className="mt-auto gap-4">{children}</View>;
 }
 
 type BodyTextProps = {

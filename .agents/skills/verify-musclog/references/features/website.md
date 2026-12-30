@@ -108,7 +108,7 @@ The Musclog website is a static, free-to-read site for people who are looking fo
 
 ## Sub-features
 
-- `home`: hero, screenshot showcase, feature grid (`#features`), a paragraph about Loggy, themes and a call to action.
+- `home`: hero, screenshot showcase, feature grid (`#features`), themes and a call to action.
 - `features`: the homepage feature grid and the header link to it.
 - `download`: Google Play and TestFlight store buttons.
 - `faq`, `contact`, `privacy`, `terms`: static copy pages. The FAQ's General category explains that Musclog is pronounced “Muscle Log” and tells the story behind the name.

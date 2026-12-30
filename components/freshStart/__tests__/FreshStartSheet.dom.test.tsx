@@ -34,10 +34,6 @@ jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/workout', () => ({
   getWeekdayLabels: () => ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
 }));
-jest.mock('@/components/LoggyPose', () => ({
-  LoggyPose: ({ pose }: { pose: string }) => <div data-testid={`loggy-${pose}`} />,
-  useLoggyVisible: () => true,
-}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
     visible,
@@ -175,13 +171,12 @@ describe('FreshStartSheet', () => {
     mockEnsure.mockResolvedValue(true);
   });
 
-  it('prefills from habits and shows the only Loggy of the feature', () => {
+  it('prefills from habits', () => {
     const { getByTestId, queryByTestId } = renderSheet(base);
 
     expect(getByTestId(trainingKey).getAttribute('data-value')).toBe('3');
     expect(getByTestId(foodKey).getAttribute('data-value')).toBe('5');
     expect(getByTestId('weekdays').getAttribute('data-selected')).toBe('0,2');
-    expect(getByTestId('loggy-writing')).toBeTruthy();
     expect(queryByTestId('fresh-start-time')).toBeNull();
   });
 

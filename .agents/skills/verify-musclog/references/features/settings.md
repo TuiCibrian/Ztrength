@@ -30,7 +30,7 @@ tests:
   - hooks/__tests__/useDebouncedSettings.test.ts
   - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
-settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, show_loggy, animated_loggy, anonymous_bug_report, progression_mode]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, anonymous_bug_report, progression_mode]
 tables: [settings]
 related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
 runtime: []

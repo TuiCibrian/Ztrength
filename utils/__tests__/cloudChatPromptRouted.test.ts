@@ -89,7 +89,7 @@ beforeEach(() => {
   mockNutrition.mockResolvedValue([]);
   mockSnapshot.mockResolvedValue('SNAPSHOT-LINE');
   (NutritionGoalService.getCurrent as jest.Mock).mockResolvedValue(null);
-  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'loggy' });
+  (SettingsService.get as jest.Mock) = settingsGetMock({ coachPersona: 'coach' });
   (SettingsService.getUnits as jest.Mock).mockResolvedValue('metric');
   (SettingsService.getNutritionLogHistoryDays as jest.Mock).mockResolvedValue('7');
   (AiCustomPromptService.getActivePrompts as jest.Mock).mockResolvedValue([]);

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 import Animated, {
   ReduceMotion,
@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { ReliefProgress } from '@/components/skin/ReliefSurface';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
@@ -21,14 +22,22 @@ type ProgressBarProps = {
   animate?: boolean;
 };
 
-function AnimatedFill({ percent, style }: { percent: number; style: ViewStyle }) {
+function AnimatedFill({
+  percent,
+  style,
+  children,
+}: {
+  percent: number;
+  style: ViewStyle;
+  children?: ReactNode;
+}) {
   const width = useSharedValue(percent);
   useEffect(() => {
     width.set(withTiming(percent, { duration: 180, reduceMotion: ReduceMotion.System }));
   }, [percent, width]);
   const fillStyle = useAnimatedStyle(() => ({ width: `${width.get()}%` as const }));
 
-  return <Animated.View style={[{ height: '100%' }, style, fillStyle]} />;
+  return <Animated.View style={[{ height: '100%' }, style, fillStyle]}>{children}</Animated.View>;
 }
 
 export function ProgressBar({
@@ -86,9 +95,16 @@ export function ProgressBar({
       style={style}
     >
       {animate ? (
-        <AnimatedFill percent={clamped} style={{ backgroundColor: theme.colors.accent.primary }} />
+        <AnimatedFill percent={clamped} style={{ backgroundColor: theme.colors.accent.primary }}>
+          <ReliefProgress />
+        </AnimatedFill>
       ) : (
-        <View className="h-full bg-accent-primary" style={{ width: `${clamped}%` }} />
+        <View
+          className="h-full overflow-hidden rounded-full bg-accent-primary"
+          style={{ width: `${clamped}%` }}
+        >
+          <ReliefProgress />
+        </View>
       )}
     </View>
   );

@@ -23,14 +23,14 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPrompts.mockImplementation(async () => [{ content: 'USER-CUSTOM-PROMPT' }]);
   mockMemories.mockResolvedValue([{ content: 'USER-MEMORY', createdAt: Date.now() }]);
-  SettingsService.get = settingsGetMock({ coachPersona: 'loggy' });
+  SettingsService.get = settingsGetMock({ coachPersona: 'coach' });
 });
 
 describe('getBaseSystemPrompt', () => {
   it('is name-neutral and has no persona section when no persona is passed', async () => {
     const prompt = await getBaseSystemPrompt('en-US', 'general', 'gemini');
 
-    expect(prompt).not.toContain('Loggy');
+    expect(prompt).not.toContain('Coach');
     expect(prompt).not.toContain('Persona:');
     expect(prompt).not.toContain('remember_me');
     expect(prompt).not.toContain('msg4User');
@@ -60,7 +60,7 @@ describe('getBaseSystemPrompt', () => {
     const prompt = await getBaseSystemPrompt('en-US', 'general', 'gemini', persona);
 
     const rules = prompt.indexOf('How to talk');
-    const personaAt = prompt.indexOf('Persona: your name is Loggy');
+    const personaAt = prompt.indexOf('Persona: your name is Coach');
     const custom = prompt.indexOf('USER-CUSTOM-PROMPT');
     const memory = prompt.indexOf('USER-MEMORY');
 
@@ -81,12 +81,12 @@ describe('getPersonaSystemPrompt', () => {
     expect(prompt).toContain('USER-MEMORY');
   });
 
-  it('gives on-device AI Loggy and no injected memories, like the chat prompt', async () => {
+  it('gives on-device AI Coach and no injected memories, like the chat prompt', async () => {
     SettingsService.get = settingsGetMock({ coachPersona: 'dracula' });
 
     const prompt = await getPersonaSystemPrompt('en-US', 'nutrition', 'on-device');
 
-    expect(prompt).toContain('Persona: your name is Loggy');
+    expect(prompt).toContain('Persona: your name is Coach');
     expect(prompt).not.toContain('USER-MEMORY');
   });
 

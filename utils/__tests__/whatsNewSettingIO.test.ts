@@ -37,16 +37,6 @@ test('reads persisted defaults, writes only valid values', async () => {
   await expect(writeWhatsNewSetting('reviewWeekday', 7)).rejects.toThrow();
   expect(SettingsService.set).toHaveBeenCalledTimes(1);
 });
-test('Loggy toggles read and write the same settings as Appearance and home', async () => {
-  expect(await WHATS_NEW_SETTING_IO.showLoggy.read()).toBe(true);
-  expect(await WHATS_NEW_SETTING_IO.animatedLoggy.read()).toBe(true);
-  await writeWhatsNewSetting('showLoggy', false);
-  await writeWhatsNewSetting('animatedLoggy', false);
-  expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.showLoggy, false);
-  expect(SettingsService.set).toHaveBeenCalledWith(SETTINGS.animatedLoggy, false);
-  await expect(writeWhatsNewSetting('showLoggy', 'off')).rejects.toThrow();
-  expect(SettingsService.set).toHaveBeenCalledTimes(2);
-});
 test('center button choice reads and writes the Appearance and home setting', async () => {
   expect(await WHATS_NEW_SETTING_IO.navCenterAction.read()).toBe('camera');
   jest.mocked(SettingsService.get).mockResolvedValueOnce('auto');

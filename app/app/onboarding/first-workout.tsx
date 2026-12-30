@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
 
 import { HealthDisclaimer } from '@/components/HealthDisclaimer';
-import { LoggyPose } from '@/components/LoggyPose';
 import { MaybeLaterButton } from '@/components/MaybeLaterButton';
 import { OnboardingScrollScaffold } from '@/components/onboarding/OnboardingScrollScaffold';
 import { PlanPreviewCard } from '@/components/onboarding/PlanPreviewCard';
@@ -57,8 +56,6 @@ const HOW_IT_WORKS_STEPS = [
     bodyKey: 'onboarding.firstWorkout.stepNextBody',
   },
 ] as const;
-
-const FIRST_WORKOUT_POSE_HEIGHT = 104;
 
 const DEFAULT_QUICK_TRAINING: TrainingSetupData = {
   location: 'gym',
@@ -341,23 +338,20 @@ export default function FirstWorkoutScreen() {
       footer={footer}
     >
       <View className="px-6 pt-10">
-        <View className="mb-8 flex-row items-center gap-3">
-          <View className="min-w-0 flex-1">
-            <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
-              {t('onboarding.firstWorkout.title')}
-            </Text>
-            <Text
-              style={{
-                color: theme.colors.text.secondary,
-                fontSize: theme.typography.fontSize.sm,
-              }}
-            >
-              {template
-                ? t('onboarding.firstWorkout.subtitlePlan')
-                : t('onboarding.firstWorkout.subtitleEmpty')}
-            </Text>
-          </View>
-          <LoggyPose pose="lifting" height={FIRST_WORKOUT_POSE_HEIGHT} />
+        <View className="mb-8">
+          <Text className="mb-1 text-2xl font-bold" style={{ color: theme.colors.text.primary }}>
+            {t('onboarding.firstWorkout.title')}
+          </Text>
+          <Text
+            style={{
+              color: theme.colors.text.secondary,
+              fontSize: theme.typography.fontSize.sm,
+            }}
+          >
+            {template
+              ? t('onboarding.firstWorkout.subtitlePlan')
+              : t('onboarding.firstWorkout.subtitleEmpty')}
+          </Text>
         </View>
 
         <HealthDisclaimer className="mb-4" />

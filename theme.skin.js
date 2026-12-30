@@ -2,7 +2,7 @@
 
 const { contrastRatio, mixHex, readableInk } = require('./theme.color');
 
-const SKIN_IDS = Object.freeze(['flat', 'plated', 'memphis']);
+const SKIN_IDS = Object.freeze(['flat', 'metal', 'plated', 'memphis']);
 
 const DEFAULT_SKIN_ID = 'flat';
 
@@ -14,6 +14,69 @@ const FLAT_SKIN = Object.freeze({
   pressTravel: 0,
   decorDensity: 0,
   displayFont: null,
+});
+
+const METAL_SKIN = Object.freeze({ ...FLAT_SKIN, id: 'metal' });
+
+const RELIEF_EDGE = Object.freeze({ regular: 3, strong: 4 });
+
+const METAL_RELIEF = Object.freeze({
+  dark: Object.freeze({
+    edge: RELIEF_EDGE,
+    faces: Object.freeze({
+      primary: Object.freeze({
+        stops: Object.freeze(['#ffffff', '#f4f6f8', '#d3d8df', '#b4bbc5']),
+        edge: '#727a86',
+        ink: '#14171b',
+      }),
+      raised: Object.freeze({
+        stops: Object.freeze(['#575d67', '#3d434d', '#373d46', '#2f343c']),
+        edge: '#0b0c0e',
+        ink: '#f2f4f7',
+      }),
+      card: Object.freeze({
+        stops: Object.freeze(['#3c4149', '#2a2e35', '#2a2e35', '#2a2e35']),
+        edge: '#0b0c0e',
+        ink: '#f2f4f7',
+      }),
+      danger: Object.freeze({
+        stops: Object.freeze(['#e07a72', '#cb3f35', '#c83a30', '#b3322a']),
+        edge: '#6e1a14',
+        ink: '#ffffff',
+      }),
+    }),
+    well: Object.freeze({ fill: '#15171b', shade: '#08090b', rim: '#2b2e33' }),
+    selected: '#d9dee5',
+    progress: Object.freeze(['#9aa2ad', '#f3f5f8']),
+  }),
+  light: Object.freeze({
+    edge: RELIEF_EDGE,
+    faces: Object.freeze({
+      primary: Object.freeze({
+        stops: Object.freeze(['#8f969f', '#636c78', '#464e59', '#353c46']),
+        edge: '#1c2128',
+        ink: '#ffffff',
+      }),
+      raised: Object.freeze({
+        stops: Object.freeze(['#ffffff', '#f4f6f8', '#e0e4e9', '#ccd2da']),
+        edge: '#aab4c4',
+        ink: '#1a1e24',
+      }),
+      card: Object.freeze({
+        stops: Object.freeze(['#ffffff', '#fdfdfe', '#fdfdfe', '#fdfdfe']),
+        edge: '#aab4c4',
+        ink: '#1a1e24',
+      }),
+      danger: Object.freeze({
+        stops: Object.freeze(['#d6766f', '#bb332a', '#b3261e', '#9c2019']),
+        edge: '#6b120d',
+        ink: '#ffffff',
+      }),
+    }),
+    well: Object.freeze({ fill: '#e4e8ef', shade: '#aeb7c6', rim: '#ffffff' }),
+    selected: '#3f4752',
+    progress: Object.freeze(['#808995', '#3b434e']),
+  }),
 });
 
 const MEMPHIS_SWATCHES = Object.freeze({
@@ -43,7 +106,12 @@ const PLATED_GEOMETRY = Object.freeze({
 const PLATED_SKIN = Object.freeze({ id: 'plated', ...PLATED_GEOMETRY });
 const MEMPHIS_SKIN = Object.freeze({ id: 'memphis', ...PLATED_GEOMETRY });
 
-const SKINS = Object.freeze({ flat: FLAT_SKIN, plated: PLATED_SKIN, memphis: MEMPHIS_SKIN });
+const SKINS = Object.freeze({
+  flat: FLAT_SKIN,
+  metal: METAL_SKIN,
+  plated: PLATED_SKIN,
+  memphis: MEMPHIS_SKIN,
+});
 
 function createMemphisTones() {
   const swatches = MEMPHIS_SWATCHES;
@@ -239,6 +307,8 @@ module.exports = {
   MEMPHIS_SKIN,
   MEMPHIS_SWATCHES,
   MEMPHIS_TONES,
+  METAL_RELIEF,
+  METAL_SKIN,
   PLATED_SKIN,
   SKIN_IDS,
   SKINS,

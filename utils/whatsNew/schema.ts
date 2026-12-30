@@ -3,14 +3,12 @@ import {
   WHATS_NEW_ACTIONS,
   WHATS_NEW_CONDITIONS,
   WHATS_NEW_ICONS,
-  WHATS_NEW_POSES,
   WHATS_NEW_SETTING_CATALOG,
   WHATS_NEW_SETTINGS,
   WHATS_NEW_THEMES,
   type WhatsNewAction,
   type WhatsNewCondition,
   type WhatsNewIconName,
-  type WhatsNewPoseName,
   type WhatsNewSetting,
   type WhatsNewTheme,
 } from './catalog';
@@ -29,7 +27,6 @@ export type WhatsNewFeature = Copy & {
 export type WhatsNewPhrase = {
   id: string;
   icon: WhatsNewIconName;
-  pose: WhatsNewPoseName;
   sayKey: WhatsNewKey;
   labelKey: WhatsNewKey;
   descriptionKey: WhatsNewKey;
@@ -45,7 +42,6 @@ export type WhatsNewPromise = { id: string; icon: WhatsNewIconName; labelKey: Wh
 export type WhatsNewHeroCopy = {
   titleKey: WhatsNewKey;
   descriptionKey?: WhatsNewKey;
-  pose?: WhatsNewPoseName;
   icon?: WhatsNewIconName;
   items?: WhatsNewPromise[];
 };
@@ -55,7 +51,6 @@ export type WhatsNewBlock = BlockBase &
     | (Copy & {
         type: 'info';
         titleKey: WhatsNewKey;
-        pose?: WhatsNewPoseName;
         preview?: 'foodQuickActions';
       })
     | {
@@ -64,7 +59,6 @@ export type WhatsNewBlock = BlockBase &
         titleKey: WhatsNewKey;
         descriptionKey: WhatsNewKey;
         toggleLabelKey: WhatsNewKey;
-        pose?: WhatsNewPoseName;
       }
     | (WhatsNewHeroCopy & {
         type: 'hero';
@@ -221,18 +215,9 @@ export function parseWhatsNewRelease(
     const common = ['id', 'type', 'supersededIn'];
     switch (value.type) {
       case 'info':
-        properties(
-          value,
-          [...common, 'icon', 'pose', 'titleKey', 'descriptionKey', 'preview'],
-          path
-        );
+        properties(value, [...common, 'icon', 'titleKey', 'descriptionKey', 'preview'], path);
         if (value.preview !== undefined && value.preview !== 'foodQuickActions') {
           issue(path, 'unknown preview');
-          return null;
-        }
-
-        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
-          issue(path, 'unknown pose');
           return null;
         }
 
@@ -244,16 +229,11 @@ export function parseWhatsNewRelease(
       case 'theme':
         properties(
           value,
-          [...common, 'themeId', 'titleKey', 'descriptionKey', 'toggleLabelKey', 'pose'],
+          [...common, 'themeId', 'titleKey', 'descriptionKey', 'toggleLabelKey'],
           path
         );
         if (!contains(WHATS_NEW_THEMES, value.themeId)) {
           issue(path, 'unknown theme');
-          return null;
-        }
-
-        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
-          issue(path, 'unknown pose');
           return null;
         }
 
@@ -268,12 +248,7 @@ export function parseWhatsNewRelease(
 
         break;
       case 'hero': {
-        properties(value, [...common, 'icon', 'pose', 'titleKey', 'descriptionKey', 'items'], path);
-        if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
-          issue(path, 'unknown pose');
-          return null;
-        }
-
+        properties(value, [...common, 'icon', 'titleKey', 'descriptionKey', 'items'], path);
         if (!copy(value, ['titleKey', 'descriptionKey'], path)) {
           return null;
         }
@@ -366,17 +341,12 @@ export function parseWhatsNewRelease(
 
         const items = parseItems(
           value.items,
-          ['id', 'icon', 'pose', 'sayKey', 'labelKey', 'descriptionKey'],
+          ['id', 'icon', 'sayKey', 'labelKey', 'descriptionKey'],
           ['labelKey', 'descriptionKey'],
           path,
           (item, itemPath) => {
             if (!isKey(item.sayKey)) {
               issue(itemPath, 'invalid sayKey');
-              return false;
-            }
-
-            if (!contains(WHATS_NEW_POSES, item.pose)) {
-              issue(itemPath, 'missing or unknown pose');
               return false;
             }
 
@@ -446,13 +416,8 @@ export function parseWhatsNewRelease(
       return undefined;
     }
 
-    properties(value, ['titleKey', 'descriptionKey', 'pose', 'icon', 'requires', 'items'], path);
+    properties(value, ['titleKey', 'descriptionKey', 'icon', 'requires', 'items'], path);
     if (!copy(value, ['titleKey'], path)) {
-      return undefined;
-    }
-
-    if (value.pose !== undefined && !contains(WHATS_NEW_POSES, value.pose)) {
-      issue(path, 'unknown pose');
       return undefined;
     }
 
@@ -502,7 +467,6 @@ export function parseWhatsNewRelease(
     return {
       titleKey: value.titleKey as WhatsNewKey,
       ...(value.descriptionKey ? { descriptionKey: value.descriptionKey as WhatsNewKey } : {}),
-      ...(value.pose ? { pose: value.pose as WhatsNewPoseName } : {}),
       ...(value.icon ? { icon: value.icon as WhatsNewIconName } : {}),
       ...(value.requires ? { requires: value.requires as WhatsNewCondition } : {}),
       ...(items?.length ? { items } : {}),

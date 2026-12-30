@@ -2,7 +2,6 @@ import { Lock } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LoggyPose } from '@/components/LoggyPose';
 import { DecorLayer } from '@/components/skin/DecorLayer';
 import type { DecorPlacement } from '@/components/skin/decorTypes';
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -11,8 +10,6 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import { isPlated } from '@/utils/skin';
 
-const LANDING_POSE_MIN_HEIGHT = 88;
-
 const HERO_DECOR: DecorPlacement[] = [
   { shape: 'squiggle', tone: 'cyan', anchor: 'topLeft', x: 16, y: 6, size: 48, rotate: -8 },
   { shape: 'triangle', tone: 'pink', anchor: 'topRight', x: 20, y: 4, size: 24, rotate: 18 },
@@ -20,12 +17,7 @@ const HERO_DECOR: DecorPlacement[] = [
   { shape: 'stairs', tone: 'lilac', anchor: 'bottomRight', x: 18, y: 2, size: 32 },
 ];
 
-type LandingHeroProps = {
-  poseHeight: number;
-};
-
-/** Renders the onboarding landing hero mascot, title, tagline, and local-storage notice. */
-export function LandingHero({ poseHeight }: LandingHeroProps) {
+export function LandingHero() {
   const theme = useTheme();
   const displayFont = useDisplayFont();
   const platedSkin = isPlated(theme.skin) ? theme.skin : null;
@@ -36,26 +28,9 @@ export function LandingHero({ poseHeight }: LandingHeroProps) {
     section: t('settings.appBehaviorSettings.title'),
   });
 
-  const renderMascot = () => {
-    if (poseHeight < LANDING_POSE_MIN_HEIGHT) {
-      return null;
-    }
-
-    if (platedSkin) {
-      return (
-        <View className="relative w-full items-center justify-center py-1">
-          <DecorLayer placements={HERO_DECOR} />
-          <LoggyPose pose="default" height={poseHeight} />
-        </View>
-      );
-    }
-
-    return <LoggyPose pose="default" height={poseHeight} />;
-  };
-
   return (
     <View className="grow items-center justify-center gap-6 py-6">
-      {renderMascot()}
+      {platedSkin ? <DecorLayer placements={HERO_DECOR} /> : null}
 
       <View className="mt-2 w-full items-center gap-2">
         {platedSkin ? (

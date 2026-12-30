@@ -17,7 +17,6 @@ import {
   ink,
   surface,
 } from '@/components/website/websiteColors';
-import { WebsiteLoggy } from '@/components/website/WebsiteLoggy';
 import { fixedMetadataFor } from '@/components/website/websiteMetadata';
 import { SoftwareApplicationJsonLd } from '@/components/website/WebsiteStructuredData';
 import { DownloadModal } from '@/components/website/WebsiteWrapper';
@@ -140,31 +139,6 @@ export function FeatureGrid() {
             </div>
           ))}
         </dl>
-      </div>
-    </section>
-  );
-}
-
-export function MeetLoggy() {
-  const { t } = useTranslation(undefined, { keyPrefix: 'website.loggy' });
-
-  return (
-    <section className="site-section border-t py-16 md:py-20" style={SECTION_RULE}>
-      <div className="container mx-auto flex flex-col gap-8 px-4 md:flex-row md:items-center md:justify-between md:gap-16">
-        <div className="max-w-xl">
-          <h2 className="site-bar text-balance text-3xl font-semibold text-text-primary md:text-4xl">
-            {t('title')}
-          </h2>
-          <p className="mt-3 text-base md:text-lg" style={{ color: BODY_TEXT }}>
-            {t('description')}
-          </p>
-          <p className="mt-3 text-sm" style={{ color: BODY_TEXT_SOFT }}>
-            {t('setting')}
-          </p>
-        </div>
-        <div className="site-card site-sticker site-tone-cyan order-first self-start md:order-last md:shrink-0 md:self-auto">
-          <WebsiteLoggy pose="wave" className="h-40 w-auto md:h-56" />
-        </div>
       </div>
     </section>
   );
@@ -686,7 +660,6 @@ export default function Home() {
         <Hero />
         <ScreenshotShowcase />
         <FeatureGrid />
-        <MeetLoggy />
         <Themes />
         <CTA />
       </main>

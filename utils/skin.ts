@@ -6,12 +6,14 @@ import {
   MEMPHIS_SKIN,
   MEMPHIS_SWATCHES,
   MEMPHIS_TONES,
+  METAL_RELIEF,
+  METAL_SKIN,
   PLATED_SKIN,
 } from '@/theme.skin';
 
 export type SkinId = Skin['id'];
 
-export type SkinPaletteId = 'theme' | 'memphis';
+export type SkinPaletteId = 'theme' | 'memphis' | 'metal';
 
 export type PlateSize = 'sm' | 'md' | 'lg';
 
@@ -58,8 +60,30 @@ type SkinShape = {
   background: SkinBackground;
 };
 
+export type ReliefFaceName = 'primary' | 'raised' | 'card' | 'danger';
+
+export type Relief = {
+  edge: { regular: number; strong: number };
+  faces: Record<
+    ReliefFaceName,
+    { stops: readonly [string, string, string, string]; edge: string; ink: string }
+  >;
+  well: { fill: string; shade: string; rim: string };
+  selected: string;
+  progress: readonly [string, string];
+};
+
+export type MetalSkin = SkinShape & {
+  id: 'metal';
+  relief: Relief;
+  displayFont: null;
+  swatches: null;
+  tones: null;
+};
+
 export type FlatSkin = SkinShape & {
   id: 'flat';
+  relief: null;
   displayFont: null;
   swatches: null;
   tones: null;
@@ -67,12 +91,13 @@ export type FlatSkin = SkinShape & {
 
 export type PlatedSkin = SkinShape & {
   id: 'plated' | 'memphis';
+  relief: null;
   displayFont: { family: string };
   swatches: typeof MEMPHIS_SWATCHES | null;
   tones: Record<ToneName, SkinTone>;
 };
 
-export type Skin = FlatSkin | PlatedSkin;
+export type Skin = FlatSkin | MetalSkin | PlatedSkin;
 
 const LIST_CARD_TONES: readonly ToneName[] = ['cyan', 'pink', 'orange', 'lilac'];
 
@@ -118,9 +143,10 @@ export function resolveSkin(
   const background = createBackgroundPalette(skinPalette, effectivePalette, mode);
 
   if (plated) {
-    if (skinPalette === 'theme' && palette) {
+    if (skinPalette !== 'memphis' && palette) {
       return {
         ...PLATED_SKIN,
+        relief: null,
         hasBackground,
         backgroundStrength,
         background,
@@ -136,6 +162,7 @@ export function resolveSkin(
 
     return {
       ...MEMPHIS_SKIN,
+      relief: null,
       hasBackground,
       backgroundStrength,
       background,
@@ -154,8 +181,7 @@ export function resolveSkin(
     };
   }
 
-  return {
-    ...FLAT_SKIN,
+  const unplated = {
     hasBackground,
     backgroundStrength,
     background,
@@ -163,6 +189,18 @@ export function resolveSkin(
     swatches: null,
     tones: null,
   };
+
+  return skinPalette === 'metal'
+    ? { ...METAL_SKIN, ...unplated, relief: METAL_RELIEF[mode] as unknown as Relief }
+    : { ...FLAT_SKIN, ...unplated, relief: null };
+}
+
+export function raisesControls(skin: Skin): boolean {
+  return isPlated(skin) || isRelief(skin);
+}
+
+export function isRelief(skin: Skin): skin is MetalSkin {
+  return skin.relief !== null;
 }
 
 export function isPlated(skin: Skin): skin is PlatedSkin {

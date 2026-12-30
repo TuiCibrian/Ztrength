@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { LoggyPose, useLoggyVisible } from '@/components/LoggyPose';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
@@ -14,14 +13,13 @@ import { YearInReviewRepository } from '@/database/repositories/YearInReviewRepo
 import { SettingsService } from '@/database/services/SettingsService';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useTheme } from '@/hooks/useTheme';
 import { handleError } from '@/utils/handleError';
+import { isRelief } from '@/utils/skin';
 import { yearReviewSeason } from '@/utils/yearInReview/season';
-
-const POSE_HEIGHT = 88;
 
 export function YearInReviewCard() {
   const { t } = useTranslation();
-  const showLoggy = useLoggyVisible();
   const router = useRouter();
   const today = useLocalToday();
   const season = useMemo(() => yearReviewSeason(new Date(today)), [today]);
@@ -29,6 +27,8 @@ export function YearInReviewCard() {
     () => null,
     [season.year, season.active]
   );
+
+  const { skin } = useTheme();
 
   useEffect(() => {
     let cancelled = false;
@@ -71,18 +71,15 @@ export function YearInReviewCard() {
       className="gap-3 rounded-card border border-border-light bg-bg-card p-4"
       testID="year-in-review-card"
     >
-      <View className="flex-row items-center gap-3">
-        <View className="min-w-0 flex-1 gap-1 pr-6">
-          <Text className="text-base font-semibold text-text-primary">
-            {t('yearInReview.homeCard.title', { year: String(offerYear) })}
-          </Text>
-          <Text className="text-sm text-text-secondary">{t('yearInReview.homeCard.body')}</Text>
-        </View>
-        {showLoggy ? <LoggyPose pose="wave" height={POSE_HEIGHT} /> : null}
+      <View className="gap-1 pr-6">
+        <Text className="text-base font-semibold text-text-primary">
+          {t('yearInReview.homeCard.title', { year: String(offerYear) })}
+        </Text>
+        <Text className="text-sm text-text-secondary">{t('yearInReview.homeCard.body')}</Text>
       </View>
       <Button
         label={t('yearInReview.homeCard.open')}
-        variant="accent"
+        variant={isRelief(skin) ? 'secondary' : 'accent'}
         size="md"
         width="full"
         onPress={() => router.push(`${YEAR_IN_REVIEW_ROUTE}?year=${offerYear}`)}

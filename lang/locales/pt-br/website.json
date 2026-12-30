@@ -268,7 +268,7 @@
         },
         "chatCoach": {
           "title": "Chat com o coach",
-          "description": "Pergunte ao Loggy sobre macros, treino ou ideias de refeições.",
+          "description": "Pergunte ao treinador sobre macros, treino ou ideias de refeições.",
           "alt": "Captura do chat com o coach do Musclog"
         },
         "chatCoach2": {
@@ -314,7 +314,7 @@
       "items": {
         "aiCoach": {
           "title": "Coach de IA",
-          "description": "Converse com o Loggy sobre treino e comida, ou estime uma refeição a partir de uma foto. Opcional: com sua própria chave do Gemini, OpenAI ou Claude, com o Musclog Iron, a opção gratuita, um modelo local ou IA no seu celular. As respostas da IA podem estar erradas, então confira antes de confiar nelas."
+          "description": "Converse com o treinador sobre treino e comida, ou estime uma refeição a partir de uma foto. Opcional: com sua própria chave do Gemini, OpenAI ou Claude, com o Musclog Iron, a opção gratuita, um modelo local ou IA no seu celular. As respostas da IA podem estar erradas, então confira antes de confiar nelas."
         },
         "barcode": {
           "title": "Leitor de código de barras",
@@ -345,11 +345,6 @@
           "description": "Peso, gordura corporal e registros de comida são criptografados no seu dispositivo. Exporte em JSON ou Excel quando quiser."
         }
       }
-    },
-    "loggy": {
-      "title": "Conheça o Loggy",
-      "description": "O Loggy é o mascote do Musclog: um tronco com um lápis e uma prancheta. Ele aparece em poucos momentos, como a sua primeira refeição registrada, um treino concluído ou a retrospectiva do seu ano, e é a voz padrão do treinador de IA.",
-      "setting": "Não curtiu? Uma configuração o esconde em todo o app."
     },
     "cta": {
       "title": "Baixe o Musclog",
@@ -992,11 +987,11 @@
         "aiOutput": {
           "title": "Recursos de IA e Resultados da IA",
           "content1": "Os recursos de IA do Musclog são opcionais. O aplicativo funciona por completo sem eles, e nenhum deles envia ou produz qualquer coisa até que você escolha uma opção de IA e a ative. Esta seção se aplica a todas as opções de IA: o Musclog Iron, a opção gratuita Musclog AI, a IA no seu celular, um modelo local ou autohospedado, e sua própria chave da OpenAI, do Anthropic Claude ou do Google Gemini. Ela também se aplica ao conteúdo escrito por um assistente de IA externo, como o ChatGPT ou o Claude, que você importe para o aplicativo.",
-          "content2": "\"Resultados da IA\" significa qualquer coisa que um recurso de IA produza ou ajude a produzir, incluindo as respostas do treinador (Loggy ou qualquer outro personagem de treinador), estimativas de calorias, macronutrientes e outros nutrientes a partir de fotos, descrições ou rótulos, sugestões de refeições e planos alimentares, planos de treino e sugestões de exercícios, análises e resumos, comandos de voz e dados que uma IA lê de um arquivo, uma foto ou um texto colado.",
+          "content2": "\"Resultados da IA\" significa qualquer coisa que um recurso de IA produza ou ajude a produzir, incluindo as respostas do treinador (qualquer personagem de treinador), estimativas de calorias, macronutrientes e outros nutrientes a partir de fotos, descrições ou rótulos, sugestões de refeições e planos alimentares, planos de treino e sugestões de exercícios, análises e resumos, comandos de voz e dados que uma IA lê de um arquivo, uma foto ou um texto colado.",
           "items": [
             "Os Resultados da IA são produzidos automaticamente por modelos de IA que terceiros criam e executam. Ninguém na Musclog os escreve, revisa ou aprova antes de você vê-los, e não controlamos o que um modelo diz.",
             "Os Resultados da IA costumam estar errados. Podem ser incompletos, desatualizados ou imprecisos: calorias e macros muito fora do real, alimentos ou porções interpretados de forma errada, exercícios ou cargas que não são adequados para você e afirmações que soam confiantes, mas são falsas. Nenhuma opção de IA, assinatura ou nível de raciocínio os torna confiáveis.",
-            "O Loggy e os demais personagens de treinador são personagens de IA, não pessoas. Eles não são médicos, nutricionistas, fisioterapeutas, psicólogos nem treinadores certificados. Os Resultados da IA são informação geral. Não são consultoria médica, nutricional, dietética, psicológica ou profissional de treinamento, nem diagnóstico ou tratamento, e não substituem o conselho de um profissional qualificado.",
+            "Os personagens de treinador são personagens de IA, não pessoas. Eles não são médicos, nutricionistas, fisioterapeutas, psicólogos nem treinadores certificados. Os Resultados da IA são informação geral. Não são consultoria médica, nutricional, dietética, psicológica ou profissional de treinamento, nem diagnóstico ou tratamento, e não substituem o conselho de um profissional qualificado.",
             "Não se baseie nos Resultados da IA para decisões sobre sua saúde ou segurança. Consulte um profissional qualificado antes de agir com base neles se você tiver dor, lesão, doença, um transtorno alimentar ou uma condição afetada por comida ou exercício, se estiver grávida ou amamentando, ou se tomar medicamentos. Pare de se exercitar e procure ajuda se sentir dor, tontura, dor no peito ou falta de ar. Em caso de emergência, ligue para o número de emergência local.",
             "Você decide se e como usa os Resultados da IA. Confira cada valor, alimento, exercício e plano antes de registrar, seguir ou compartilhar, e corrija ou apague quando estiver errado. Isso inclui resultados que um recurso de IA salva para você, como um plano de treino criado pelo treinador ou algo que o treinador lembra sobre você. As entradas que você mantém no aplicativo são seus próprios registros.",
             "Seu histórico de chat fica armazenado somente no seu dispositivo, e o aplicativo permite editar ou apagar qualquer mensagem, inclusive as escritas pela IA, e adicionar mensagens que pareçam vir do treinador. Por isso, uma mensagem exibida no aplicativo, em uma exportação ou em uma captura de tela pode não ser o que a IA escreveu. Nem o Musclog Iron nem a opção gratuita Musclog AI guardam uma cópia das suas mensagens à qual possamos acessar, então não podemos confirmar o que uma mensagem dizia originalmente. Não somos responsáveis por uma mensagem que foi editada ou adicionada, nem pelo conteúdo de uma mensagem como aparece fora do aplicativo.",

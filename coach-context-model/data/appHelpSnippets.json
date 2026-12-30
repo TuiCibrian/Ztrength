@@ -127,7 +127,7 @@
     },
     {
       "id": "extra-coach-personality-setting",
-      "text": "The coach personality in AI behavior can be Loggy, Count Dracula, Cthulhu, Sherlock Holmes, or your own coach with a name, a voice and a picture.",
+      "text": "The coach personality in AI behavior can be the default coach, Count Dracula, Cthulhu, Sherlock Holmes, or your own coach with a name, a voice and a picture.",
       "source": "extra"
     },
     {
@@ -642,7 +642,7 @@
     },
     {
       "id": "website-featuregrid-items-aicoach-description",
-      "text": "Chat with Loggy about training and food, or estimate a meal from a photo. Optional: use your own Gemini, OpenAI or Claude key, Musclog Iron, the free option, a local model or AI on your phone. AI answers can be wrong, so check them before you rely on them.",
+      "text": "Chat with the coach about training and food, or estimate a meal from a photo. Optional: use your own Gemini, OpenAI or Claude key, Musclog Iron, the free option, a local model or AI on your phone. AI answers can be wrong, so check them before you rely on them.",
       "source": "website.featureGrid.items.aiCoach.description"
     },
     {
@@ -681,16 +681,6 @@
       "source": "website.hero.subheading"
     },
     {
-      "id": "website-loggy-description",
-      "text": "Loggy is the Musclog mascot: a log with a pencil and a clipboard. He shows up at a few moments, like your first logged meal, a finished workout or the look back at your year, and he is the default voice of the AI coach.",
-      "source": "website.loggy.description"
-    },
-    {
-      "id": "website-loggy-setting",
-      "text": "Not a fan? One setting hides him everywhere in the app.",
-      "source": "website.loggy.setting"
-    },
-    {
       "id": "website-open-descriptionfood",
       "text": "Your food log is ready. Open it in Musclog to review it before anything is saved.",
       "source": "website.open.descriptionFood"
@@ -712,7 +702,7 @@
     },
     {
       "id": "whatsnew-releases-v2-15-2-coachpersona-description",
-      "text": "Keep Loggy, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI.",
+      "text": "Keep the default coach, or pick Count Dracula, Cthulhu or Sherlock Holmes, or write your own with a name, a voice and a picture. Only the wording changes, never the numbers or the safety advice. Find it in Settings → AI.",
       "source": "whatsNew.releases.v2_15_2.coachPersona.description"
     },
     {
@@ -809,21 +799,6 @@
       "id": "whatsnew-releases-v2-16-0-importhistory-items-undo-description",
       "text": "Remove everything an import added whenever you like.",
       "source": "whatsNew.releases.v2_16_0.importHistory.items.undo.description"
-    },
-    {
-      "id": "whatsnew-releases-v2-16-0-loggy-animated-description",
-      "text": "Turn off to always see him standing still. Only applies while Loggy is shown.",
-      "source": "whatsNew.releases.v2_16_0.loggy.animated.description"
-    },
-    {
-      "id": "whatsnew-releases-v2-16-0-loggy-description",
-      "text": "Loggy is Ztrength's mascot. He welcomes you, keeps empty screens company and turns up when you reach a first. You can change how he appears below, or later in Settings → Appearance and home.",
-      "source": "whatsNew.releases.v2_16_0.loggy.description"
-    },
-    {
-      "id": "whatsnew-releases-v2-16-0-loggy-show-description",
-      "text": "Turn off to hide him everywhere. Your AI coach keeps its picture.",
-      "source": "whatsNew.releases.v2_16_0.loggy.show.description"
     },
     {
       "id": "whatsnew-releases-v2-16-0-strengthlevels-description",

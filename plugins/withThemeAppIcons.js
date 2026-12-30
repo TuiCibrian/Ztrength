@@ -37,7 +37,7 @@ const {
 const fs = require('fs');
 const path = require('path');
 
-const { defaultPlatedFor, THEME_IDS } = require('../theme.registry');
+const { defaultPlatedFor, skinIdOf, THEME_IDS } = require('../theme.registry');
 const {
   APP_ICON_VARIANTS,
   appIconName,
@@ -165,6 +165,10 @@ function adaptiveIconXml(themeId, { badged = false, plated = defaultPlatedFor(th
     '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
     `    <background android:drawable="${plated ? '@android:color/transparent' : `@color/${androidIconBackgroundColorName(themeId)}`}"/>`,
     `    <foreground android:drawable="@mipmap/${androidIconResourceName(themeId, { badged, plated })}_foreground"/>`,
+    // Expo's own icon step writes this mipmap from `android.adaptiveIcon.monochromeImage`.
+    ...(skinIdOf(themeId, plated) === 'metal'
+      ? ['    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>']
+      : []),
     '</adaptive-icon>',
     '',
   ].join('\n');
