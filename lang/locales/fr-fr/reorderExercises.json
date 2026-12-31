@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Réorganiser",
+    "done": "Terminé",
+    "handle": "Déplacer {{name}}",
+    "remove": "Retirer {{name}}",
+    "removeTitle": "Retirer l’exercice ?",
+    "removeMessage": "{{name}} sera retiré de cet entraînement.",
+    "removeSetsMessage_one": "{{name}} sera retiré et vous perdrez {{count}} série effectuée.",
+    "removeSetsMessage_other": "{{name}} sera retiré et vous perdrez {{count}} séries effectuées.",
+    "confirmRemove": "Retirer",
+    "menuReorder": "Réorganiser les exercices",
+    "menuRemove": "Retirer l’exercice",
+    "longPressHint": "Appui long pour réorganiser",
+    "saveError": "Impossible d’enregistrer vos modifications."
+  }
+}

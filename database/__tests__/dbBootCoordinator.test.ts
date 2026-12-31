@@ -45,6 +45,9 @@ jest.mock('@/database/services/ConfettiInteractionsBackfill', () => ({
   ConfettiInteractionsBackfill: { run: noop() },
 }));
 jest.mock('@/services/coachPersonaWelcome', () => ({ applyPersonaWelcome: noop() }));
+jest.mock('@/database/services/ProfileTabUpgrade', () => ({
+  ProfileTabUpgrade: { run: noop() },
+}));
 jest.mock('@/database/services/SilverLookUpgrade', () => ({
   SilverLookUpgrade: { run: noop() },
 }));

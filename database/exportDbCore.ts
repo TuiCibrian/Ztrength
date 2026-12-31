@@ -12,6 +12,7 @@ import {
   nutritionLogSnapshotToExportFields,
   readSavedForLaterGroupNote,
 } from './encryptionHelpers';
+import { embedPersonalPhotos } from './personalPhotoBackup';
 
 export type ExportDump = {
   _exportVersion: number;
@@ -31,6 +32,7 @@ export type CapturedTableRows = Record<string, Record<string, unknown>[]>;
 export type DumpDatabaseOptions = {
   includeDeletedRecords?: boolean;
   keepCycleCiphertext?: boolean;
+  embedPhotos?: boolean;
   exportVersion?: number;
   asyncStorageData?: AsyncStorageDump;
 };
@@ -38,6 +40,7 @@ export type DumpDatabaseOptions = {
 type DumpRowsOptions = {
   exportVersion?: number;
   keepCycleCiphertext?: boolean;
+  embedPhotos?: boolean;
   asyncStorageData?: AsyncStorageDump;
 };
 
@@ -182,7 +185,7 @@ export async function dumpRowsToJson(
       continue;
     }
 
-    dbData[tableName] = rows;
+    dbData[tableName] = options.embedPhotos ? await embedPersonalPhotos(tableName, rows) : rows;
   }
 
   addAsyncStorageDump(dbData, options.asyncStorageData);
@@ -218,6 +221,7 @@ export async function dumpDatabaseWithQueryRunner(
     exportVersion: options.exportVersion,
     asyncStorageData: options.asyncStorageData,
     keepCycleCiphertext: options.keepCycleCiphertext,
+    embedPhotos: options.embedPhotos,
   });
 }
 

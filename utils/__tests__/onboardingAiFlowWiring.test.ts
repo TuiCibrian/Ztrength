@@ -110,7 +110,7 @@ describe('screens', () => {
 describe('entry points and the guided flow', () => {
   it('the setup-method screen and the profile offer the AI setup without requiring a configured AI', () => {
     const setupMethod = read('app/app/onboarding/setup-method.tsx');
-    const profile = read('app/app/(tabs)/profile.tsx');
+    const profile = read('components/modals/EditProfileModal.tsx');
 
     expect(setupMethod).toContain("aiSetupRoute('setup', 'onboarding')");
     expect(profile).toContain("aiSetupRoute('setup', 'profile')");

@@ -44,6 +44,8 @@ export const MAIN_ROUTES: AuditRoute[] = [
     area: 'main',
   },
   { name: 'workouts', path: '/workout/workouts', file: 'workout/workouts', area: 'main' },
+  { name: 'calendar', path: '/workout/calendar', file: 'workout/calendar', area: 'main' },
+  { name: 'measurements', path: '/measurements', file: 'measurements', area: 'main' },
 ];
 
 export const ONBOARDING_ROUTES: AuditRoute[] = [
@@ -285,6 +287,15 @@ export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ON
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
+  'components/measurements/EntryMenu.tsx': {
+    unaudited: 'not scripted yet: Measurements → a history row, needs a logged measure',
+  },
+  'components/modals/AddMeasurementModal.tsx': {
+    unaudited: 'not scripted yet: Measurements → the + button',
+  },
+  'components/modals/ProgressPhotosModal.tsx': {
+    unaudited: 'not scripted yet: Measurements → See all, needs stored progress photos',
+  },
   'components/BottomPopUpMenu.tsx': { flow: 'diary (meal options)' },
   'components/DailySummaryBottomMenu.tsx': { flow: 'diary (day summary menu)' },
   'components/NavigationMenu.tsx': {
@@ -343,10 +354,7 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
     unaudited:
       'a ConfirmationModal with fixed copy and no layout of its own; ConfirmationModal is audited by its fixture',
   },
-  'components/modals/AddExerciseModal.tsx': { fixture: 'Open Add Exercise Modal' },
-  'components/modals/AddExerciseToSessionModal.tsx': {
-    fixture: 'Open Add Exercise To Session Modal',
-  },
+  'components/modals/AddExercisesModal.tsx': { fixture: 'Open Add Exercise Modal' },
   'components/modals/AddFoodItemToMealModal.tsx': { fixture: 'Open Add Food Item to Meal Modal' },
   'components/modals/AddFoodModal.tsx': { fixture: 'Open Add Food Modal' },
   'components/modals/AddMealModal.tsx': { fixture: 'Open Add Meal Modal' },
@@ -397,6 +405,9 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/CreateEditPlanModal.tsx': {
     unaudited: 'not scripted yet: Workouts → a plan section → edit plan',
   },
+  'components/workout/routine/RoutineNotesSheet.tsx': {
+    unaudited: 'not scripted yet: Workouts → create workout → an exercise → notes',
+  },
   'components/nutrition/NamesYouUseSheet.tsx': {
     unaudited: 'not scripted yet: Food or Meal edit → Names you use',
   },
@@ -434,6 +445,12 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/EditPeriodModal.tsx': { flow: 'cycle (edit period)' },
   'components/modals/EditPersonalInfoModal.tsx': { fixture: 'Open Edit Personal Info Modal' },
+  'components/modals/EditProfileModal.tsx': {
+    unaudited: 'not scripted yet: profile → edit profile',
+  },
+  'components/profile/AvatarCropSheet.tsx': {
+    unaudited: 'web only: edit profile → pick a photo',
+  },
   'components/modals/EditSetDetailsModal.tsx': { fixture: 'Open Edit Set Details Modal' },
   'components/modals/EditWorkoutMetadataModal.tsx': { fixture: 'Open Edit Workout Metadata Modal' },
   'components/modals/EndWorkoutModal.tsx': { flow: 'workout-session (end workout)' },
@@ -534,6 +551,12 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/modals/PortionSizesPickerModal.tsx': { fixture: 'Open Portion Sizes Picker Modal' },
   'components/modals/RecentNutritionHistoryModal.tsx': {
     fixture: 'Open Recent Nutrition History Modal',
+  },
+  'components/modals/exercisePicker/ExerciseFilterSheet.tsx': {
+    unaudited: 'not scripted yet: Add exercises → a filter button',
+  },
+  'components/modals/ReorderExercisesModal.tsx': {
+    unaudited: 'not scripted yet: live workout → exercise menu → Reorder exercises',
   },
   'components/modals/ReplaceExerciseModal.tsx': { fixture: 'Open Replace Exercise Modal' },
   'components/modals/RetrospectiveNutritionModal.tsx': {

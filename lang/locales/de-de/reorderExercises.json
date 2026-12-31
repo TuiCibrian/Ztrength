@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Neu anordnen",
+    "done": "Fertig",
+    "handle": "{{name}} verschieben",
+    "remove": "{{name}} entfernen",
+    "removeTitle": "Übung entfernen?",
+    "removeMessage": "{{name}} wird aus diesem Training entfernt.",
+    "removeSetsMessage_one": "{{name}} wird entfernt und du verlierst {{count}} abgeschlossenen Satz.",
+    "removeSetsMessage_other": "{{name}} wird entfernt und du verlierst {{count}} abgeschlossene Sätze.",
+    "confirmRemove": "Entfernen",
+    "menuReorder": "Übungen neu anordnen",
+    "menuRemove": "Übung entfernen",
+    "longPressHint": "Zum Neuanordnen gedrückt halten",
+    "saveError": "Deine Änderungen konnten nicht gespeichert werden."
+  }
+}

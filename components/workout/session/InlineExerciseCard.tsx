@@ -1,6 +1,6 @@
 import { MoreVertical, Plus, Timer, TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
 import { IconButton } from '@/components/theme/IconButton';
@@ -14,6 +14,7 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
+import { longPressHaptic } from '@/utils/feedbackHaptics';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
 import { isPlated } from '@/utils/skin';
@@ -94,6 +95,7 @@ export function InlineExerciseCard({
   onWhy,
   onRevert,
   onMenu,
+  onReorder,
   onNotes,
   onEditRest,
   onEdit,
@@ -115,6 +117,7 @@ export function InlineExerciseCard({
   onWhy: () => void;
   onRevert: () => void;
   onMenu: () => void;
+  onReorder: () => void;
   onNotes: () => void;
   onEditRest?: () => void;
   onEdit: (setId: string, patch: Partial<SessionDraft>) => void;
@@ -135,13 +138,23 @@ export function InlineExerciseCard({
       testID={`exercise-card-${block.logExerciseId}`}
     >
       <View className="flex-row items-center gap-3 pl-4 pr-1">
-        <ExerciseThumbnail exercise={exercise} size={44} round />
-        <Text
-          className="min-w-0 flex-1 text-base font-semibold text-text-primary"
-          style={displayFont}
+        <Pressable
+          className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-70"
+          accessibilityHint={t('reorderExercises.longPressHint')}
+          onLongPress={() => {
+            longPressHaptic();
+            onReorder();
+          }}
+          testID={`exercise-header-${block.logExerciseId}`}
         >
-          {exercise.name}
-        </Text>
+          <ExerciseThumbnail exercise={exercise} size={44} round />
+          <Text
+            className="min-w-0 flex-1 text-base font-semibold text-text-primary"
+            style={displayFont}
+          >
+            {exercise.name}
+          </Text>
+        </Pressable>
         <IconButton
           icon={MoreVertical}
           variant="ghost"

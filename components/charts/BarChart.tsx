@@ -18,6 +18,7 @@ export type BarChartProps = {
   data: BarChartDataPoint[];
   height?: number;
   barColor?: string;
+  highlightLastColor?: string;
   innerPadding?: number;
   roundedCornerRadius?: number;
   showGridLines?: boolean;
@@ -43,6 +44,7 @@ export function BarChart({
   data,
   height = 192,
   barColor,
+  highlightLastColor,
   innerPadding = 0.2,
   roundedCornerRadius = 4,
   showGridLines = true,
@@ -101,6 +103,7 @@ export function BarChart({
   const barColorResolved = chartSkin
     ? (chartSkin.semanticColors.get(barColor ?? '') ?? chartSkin.palette[0])
     : (barColor ?? theme.colors.accent.primary);
+  const gridColor = showGridLines ? (gridLineColor ?? theme.colors.border.light) : 'transparent';
   const chartData = data as { x: number; y: number }[];
 
   return (
@@ -119,22 +122,38 @@ export function BarChart({
           domainPadding={domainPadding}
           padding={0}
           axisOptions={{
-            lineColor: showGridLines ? (gridLineColor ?? theme.colors.border.light) : 'transparent',
+            lineColor: { grid: { x: 'transparent', y: gridColor }, frame: gridColor },
             labelColor: 'transparent',
           }}
         >
-          {({ points, chartBounds }) => (
-            <Bar
-              points={points.y}
-              chartBounds={chartBounds}
-              color={barColorResolved}
-              innerPadding={innerPadding}
-              roundedCorners={{
-                topLeft: roundedCornerRadius,
-                topRight: roundedCornerRadius,
-              }}
-            />
-          )}
+          {({ points, chartBounds }) => {
+            const corners = { topLeft: roundedCornerRadius, topRight: roundedCornerRadius };
+            const highlighted = highlightLastColor ? points.y.slice(-1) : [];
+            const plain = highlightLastColor ? points.y.slice(0, -1) : points.y;
+
+            return (
+              <>
+                <Bar
+                  points={plain}
+                  barCount={points.y.length}
+                  chartBounds={chartBounds}
+                  color={barColorResolved}
+                  innerPadding={innerPadding}
+                  roundedCorners={corners}
+                />
+                {highlightLastColor ? (
+                  <Bar
+                    points={highlighted}
+                    barCount={points.y.length}
+                    chartBounds={chartBounds}
+                    color={highlightLastColor}
+                    innerPadding={innerPadding}
+                    roundedCorners={corners}
+                  />
+                ) : null}
+              </>
+            );
+          }}
         </CartesianChart>
         {interactive ? (
           <View
@@ -216,7 +235,7 @@ export function BarChart({
                 position: 'absolute',
                 left: `${label.positionPercent}%`,
                 width: 40,
-                marginLeft: -20,
+                marginLeft: getXAxisLabelEdgeMargin(label.positionPercent, 20) - 20,
                 alignItems: 'center',
               }}
             >
@@ -226,7 +245,6 @@ export function BarChart({
                   fontWeight: '500',
                   color: theme.colors.text.tertiary,
                   textAlign: 'center',
-                  marginLeft: getXAxisLabelEdgeMargin(label.positionPercent, 20),
                 }}
                 numberOfLines={1}
               >

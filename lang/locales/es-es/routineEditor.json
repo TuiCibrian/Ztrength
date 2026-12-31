@@ -1,0 +1,14 @@
+{
+  "routineEditor": {
+    "menu": {
+      "reorder": "Reordenar ejercicios",
+      "supersetNext": "Superserie con el siguiente",
+      "removeSuperset": "Quitar de la superserie",
+      "rule": "Regla de progresión",
+      "notes": "Notas",
+      "remove": "Quitar ejercicio"
+    },
+    "dropSet": "Serie descendente",
+    "invalidValue": "Falta un valor en {{name}}. Revisa sus series."
+  }
+}

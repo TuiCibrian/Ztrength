@@ -62,6 +62,7 @@ export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
   restTimeAfter?: number;
   setType?: string;
   progression?: ProgressionRule | null;
+  setRows?: { reps: number; weightKg: number; setType: string }[];
 };
 
 export interface SaveTemplateData {
@@ -194,8 +195,12 @@ export class WorkoutTemplateService {
         continue;
       }
 
-      const exerciseSets = setsByTemplateExercise.get(templateExercise.id) ?? [];
+      const exerciseSets = [...(setsByTemplateExercise.get(templateExercise.id) ?? [])].sort(
+        (a, b) => a.setOrder - b.setOrder
+      );
       const firstSet = exerciseSets[0];
+      const mainSet =
+        exerciseSets.find((set) => (set.setType ?? 'normal') === 'normal') ?? firstSet;
       const setsCount = exerciseSets.length;
 
       const equipmentType = exercise.equipmentType?.toLowerCase() || '';
@@ -226,12 +231,20 @@ export class WorkoutTemplateService {
         groupId: templateExercise.groupId,
         notes: templateExercise.notes,
         sets: setsCount || 1,
-        reps: firstSet?.targetReps ?? 0,
-        weight: firstSet?.targetWeight ?? 0,
+        reps: mainSet?.targetReps ?? 0,
+        weight: mainSet?.targetWeight ?? 0,
         isBodyweight,
         restTimeAfter: firstSet?.restTimeAfter,
         setType: exerciseSets[0]?.setType ?? 'normal',
         progression: parseProgressionRule(templateExercise.progressionJson),
+        setRows:
+          setsCount > 0
+            ? exerciseSets.map((set) => ({
+                reps: set.targetReps ?? 0,
+                weightKg: set.targetWeight ?? 0,
+                setType: set.setType ?? 'normal',
+              }))
+            : undefined,
       });
     }
 
@@ -298,17 +311,25 @@ export class WorkoutTemplateService {
         .filter((s) => s.templateExerciseId === templateExercise.id)
         .sort((a, b) => a.setOrder - b.setOrder);
 
-      for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
+      const rows =
+        exercise.setRows ??
+        Array.from({ length: exercise.sets }, () => ({
+          reps: exercise.reps,
+          weightKg: exercise.isBodyweight ? 0 : exercise.weight,
+          setType: exercise.setType ?? 'normal',
+        }));
+
+      rows.forEach((row, rowIndex) => {
         setOrder++;
         const currentSetOrder = setOrder;
-        const oldSet = oldSets[setNumber - 1];
+        const oldSet = oldSets[rowIndex];
         const updateSet = (ts: WorkoutTemplateSet) => {
           ts.templateExerciseId = templateExercise.id;
-          ts.targetReps = exercise.reps;
-          ts.targetWeight = exercise.isBodyweight ? 0 : exercise.weight;
+          ts.targetReps = row.reps;
+          ts.targetWeight = row.weightKg;
           ts.restTimeAfter = exercise.restTimeAfter ?? 60;
           ts.setOrder = currentSetOrder;
-          ts.setType = exercise.setType ?? 'normal';
+          ts.setType = row.setType;
           if (!oldSet) {
             ts.createdAt = now;
           }
@@ -319,7 +340,7 @@ export class WorkoutTemplateService {
         records.push(
           oldSet ? oldSet.prepareUpdate(updateSet) : setCollection.prepareCreate(updateSet)
         );
-      }
+      });
     });
 
     const touched = new Set(records.map((record) => record.id));

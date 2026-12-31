@@ -12,6 +12,7 @@ import { isPlated } from '@/utils/skin';
 
 import { BackButton } from './BackButton';
 import { navigateBack, resolveScreenHeaderForm } from './screenHeaderForm';
+import { TextButton } from './TextButton';
 
 type ScreenHeaderProps = {
   title: string;
@@ -19,6 +20,7 @@ type ScreenHeaderProps = {
   destination?: NavItemKey;
   actions?: ReactNode;
   center?: ReactNode;
+  leading?: { label: string; onPress: () => void; testID?: string };
   lockArea?: AppLockArea | readonly AppLockArea[];
   testID?: string;
 };
@@ -29,6 +31,7 @@ export function ScreenHeader({
   destination,
   actions: actionsProp,
   center: centerProp,
+  leading: leadingProp,
   lockArea,
   testID,
 }: ScreenHeaderProps) {
@@ -47,6 +50,28 @@ export function ScreenHeader({
   const subtitle = locked ? null : subtitleProp;
   const actions = locked ? null : actionsProp;
   const center = locked ? null : centerProp;
+  const leading = locked ? undefined : leadingProp;
+
+  const titleText = (
+    <Text
+      accessibilityRole="header"
+      numberOfLines={1}
+      maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+      className={`max-w-[45%] shrink text-center text-lg font-semibold`}
+      style={[{ color: theme.colors.text.primary }, plated ? displayFont : null]}
+    >
+      {title}
+    </Text>
+  );
+
+  const leadingButton = leading ? (
+    <TextButton
+      label={leading.label}
+      onPress={leading.onPress}
+      tone="inherit"
+      testID={leading.testID}
+    />
+  ) : null;
 
   return (
     <View
@@ -61,41 +86,56 @@ export function ScreenHeader({
       }
       testID={testID}
     >
-      {pushed ? (
-        <BackButton onPress={() => navigateBack(router)} testID="screen-header-back" />
-      ) : null}
-      {center ? (
+      {leading && !pushed ? (
         <>
-          <Text accessibilityRole="header" className="absolute h-px w-px opacity-0">
-            {title}
-          </Text>
-          <View className="min-w-0 flex-1">{center}</View>
+          <View className="min-w-0 flex-1 flex-row items-center">{leadingButton}</View>
+          {titleText}
+          <View className="flex-1 flex-row items-center justify-end gap-1">{actions}</View>
         </>
       ) : (
-        <View className="min-w-0 flex-1 py-1">
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-            className={pushed ? 'text-lg font-semibold' : 'text-2xl font-bold'}
-            style={[{ color: theme.colors.text.primary }, plated ? displayFont : null]}
-          >
-            {title}
-          </Text>
-          {typeof subtitle === 'string' ? (
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-              className="mt-0.5 text-sm text-text-secondary"
-            >
-              {subtitle}
-            </Text>
+        <>
+          {pushed ? (
+            <BackButton onPress={() => navigateBack(router)} testID="screen-header-back" />
+          ) : null}
+          {center ? (
+            <>
+              <Text accessibilityRole="header" className="absolute h-px w-px opacity-0">
+                {title}
+              </Text>
+              <View className="min-w-0 flex-1">{center}</View>
+            </>
           ) : (
-            subtitle
+            <View className="min-w-0 flex-1 py-1">
+              <Text
+                accessibilityRole="header"
+                numberOfLines={1}
+                maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+                className={pushed ? 'text-lg font-semibold' : 'text-2xl font-bold'}
+                style={[{ color: theme.colors.text.primary }, plated ? displayFont : null]}
+              >
+                {title}
+              </Text>
+              {typeof subtitle === 'string' ? (
+                <Text
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+                  className="mt-0.5 text-sm text-text-secondary"
+                >
+                  {subtitle}
+                </Text>
+              ) : (
+                subtitle
+              )}
+            </View>
           )}
-        </View>
+          {leadingButton || actions ? (
+            <View className="flex-row items-center gap-2">
+              {leadingButton}
+              {actions}
+            </View>
+          ) : null}
+        </>
       )}
-      {actions ? <View className="flex-row items-center gap-1">{actions}</View> : null}
     </View>
   );
 }

@@ -20,6 +20,10 @@ jest.mock('@nozbe/watermelondb', () => ({
 
 jest.mock('../../index', () => require('../../database-instance'));
 
+jest.mock('@/database/services/WorkoutTemplateService', () => ({
+  WorkoutTemplateService: {},
+}));
+
 jest.mock('../../database-instance', () => {
   const mockQuery = {
     fetch: jest.fn().mockResolvedValue([]),

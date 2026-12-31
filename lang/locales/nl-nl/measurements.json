@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Metingen",
+    "add": "Meting toevoegen",
+    "photos": {
+      "title": "Voortgangsfoto’s",
+      "seeAll": "Alles bekijken",
+      "addTile": "Voortgangsfoto toevoegen",
+      "emptyTitle": "Voeg je eerste foto toe",
+      "emptyHint": "Ze zijn privé en blijven op je telefoon.",
+      "photoOf": "Foto van {{date}}",
+      "compare": "Vergelijken",
+      "compareHint": "Kies twee foto’s",
+      "delete": "Foto verwijderen",
+      "deleteMessage": "Deze foto wordt verwijderd. Dit kun je niet ongedaan maken.",
+      "previous": "Vorige foto",
+      "next": "Volgende foto"
+    },
+    "names": {
+      "weight": "Gewicht",
+      "bodyFat": "Lichaamsvet",
+      "fatShort": "Vet %",
+      "neck": "Nek",
+      "shoulders": "Schouders",
+      "chest": "Borst",
+      "waist": "Taille",
+      "hips": "Heupen",
+      "arms": "Armen",
+      "thighs": "Bovenbenen",
+      "calves": "Kuiten"
+    },
+    "range": {
+      "label": "Periode",
+      "threeMonths": "3 maanden",
+      "year": "1 jaar",
+      "all": "Alles"
+    },
+    "chart": {
+      "oneValue": "Met een tweede waarde zie je het verloop.",
+      "empty": "Nog geen gegevens voor deze meting.",
+      "emptyRange": "Geen gegevens in deze periode.",
+      "accessibility": "Verloop van {{name}}"
+    },
+    "history": {
+      "title": "Geschiedenis",
+      "photo": "Foto’s van {{date}} bekijken",
+      "deleteTitle": "Meting verwijderen",
+      "deleteMessage": "{{name}} van {{date}} wordt verwijderd."
+    },
+    "form": {
+      "newTitle": "Nieuwe meting",
+      "editTitle": "Meting bewerken",
+      "date": "Datum",
+      "today": "Vandaag, {{date}}",
+      "photo": "Voortgangsfoto",
+      "addPhoto": "Foto toevoegen",
+      "photoHint": "Camera of galerij. Alleen jij ziet hem.",
+      "camera": "Camera",
+      "gallery": "Galerij",
+      "removePhoto": "Verwijderen",
+      "section": "Metingen",
+      "hint": "Vul alleen in wat je wilt.",
+      "saveError": "Opslaan is niet gelukt. Probeer het opnieuw.",
+      "photoError": "De foto kon niet worden gebruikt.",
+      "cameraDenied": "Geef de camera toegang in de instellingen van je telefoon om foto’s te maken."
+    }
+  }
+}

@@ -21,37 +21,11 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ isAiConfigured: false, units: 'metric' }),
 }));
-jest.mock('@/hooks/useExerciseUserSettings', () => ({
-  useExerciseUserSettings: () => ({ unitsFor: () => 'metric' }),
-}));
-jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({
-    formatInteger: (n: number) => String(n),
-    formatDecimal: (n: number) => String(n),
-  }),
-}));
 jest.mock('@/components/workout/usePlanAssignment', () => ({
   usePlanAssignment: () => ({ openPicker: jest.fn(), plans: [], modals: null }),
 }));
-jest.mock('@/components/workout/ProgressionRuleEditor', () => ({
-  ProgressionRuleSheet: () => null,
-  progressionRuleSummary: () => '',
-}));
-jest.mock('@/components/modals/AddExerciseModal', () => ({ AddExerciseModal: () => null }));
-jest.mock('@/components/LoadableContent', () => ({
-  LoadableContent: ({
-    isLoading,
-    loading,
-    children,
-  }: {
-    isLoading: boolean;
-    loading: React.ReactNode;
-    children: React.ReactNode | ((items: unknown[]) => React.ReactNode);
-  }) =>
-    isLoading ? loading : <div>{typeof children === 'function' ? children([]) : children}</div>,
-}));
-jest.mock('@/components/theme/OptionsMultiSelector/OptionsMultiSelector', () => ({
-  OptionsMultiSelector: () => null,
+jest.mock('@/components/workout/routine/RoutineExercisesSection', () => ({
+  RoutineExercisesSection: () => null,
 }));
 jest.mock('@/components/theme/WeekdayPicker', () => ({ WeekdayPicker: () => null }));
 jest.mock('@/components/modals/DiscardChangesModal', () => ({
@@ -116,9 +90,7 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
     const [selectedDays, setSelectedDays] = useState<number[]>([]);
     const [selectedPlanIds, setSelectedPlanIds] = useState<string[]>([]);
     const [focusedField, setFocusedField] = useState<string | null>(null);
-    const [selectedExercises, setSelectedExercises] = useState<string[]>([]);
-    const [exercises] = useState<{ id: string; label: string; description: string }[]>([]);
-    const [exerciseMetadata, setExerciseMetadata] = useState(new Map());
+    const [exercises] = useState([]);
 
     useEffect(() => {
       if (mockFormSetup.loadsTemplate) {
@@ -148,10 +120,7 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
       focusedField,
       isLoading,
       isSaving: false,
-      selectedExercises,
       exercises,
-      exerciseMetadata,
-      setExerciseMetadata,
       isEditMode: mockFormSetup.loadsTemplate,
       setWorkoutTitle,
       titleError: null,
@@ -161,14 +130,11 @@ jest.mock('@/hooks/useWorkoutForm', () => ({
       setIcon,
       setSelectedPlanIds,
       setFocusedField,
-      setSelectedExercises,
       toggleDay: jest.fn(),
-      handleAddExerciseWithMetadata: jest.fn(),
+      addExercises: jest.fn(),
       handleSave: onSaveSuccess,
       restoreForm: (saved: { title: string }) => setWorkoutTitle(saved.title),
       resetForm: () => setWorkoutTitle(''),
-      handleExerciseOrderChange: jest.fn(),
-      handleDeleteExercises: jest.fn(),
       showConfetti: false,
     };
   },

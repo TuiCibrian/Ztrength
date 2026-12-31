@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Bug, Route, X } from 'lucide-react-native';
-import { createElement, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -15,8 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CoachUnreadBadgeIcon } from '@/components/CoachUnreadBadgeIcon';
 import { NAV_DESTINATIONS } from '@/components/navigation/navDestinations';
+import { ProfileAvatar } from '@/components/profile/ProfileAvatar';
 import { SkinPressable } from '@/components/skin/SkinBox';
-import { Sticker, StickerPhoto } from '@/components/skin/Sticker';
 import { ListGroup } from '@/components/theme/ListGroup';
 import { ListRow } from '@/components/theme/ListRow';
 import { Modal } from '@/components/theme/Modal';
@@ -26,10 +26,7 @@ import { isNavItemAvailable, useNavigationItems } from '@/hooks/useNavigationIte
 import { useTheme } from '@/hooks/useTheme';
 import { AvatarColor } from '@/types/AvatarColor';
 import { AvatarIcon } from '@/types/AvatarIcon';
-import { getAvatarStickerTone } from '@/utils/avatarColorUtils';
-import { getAvatarDisplayProps } from '@/utils/avatarUtils';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
-import { isPlated } from '@/utils/skin';
 import { useWebModalLayerStyle } from '@/utils/webPhoneFrame';
 
 type UserMenuModalProps = {
@@ -40,6 +37,7 @@ type UserMenuModalProps = {
     avatar?: ImageSourcePropType;
     avatarIcon?: AvatarIcon;
     avatarColor?: AvatarColor;
+    avatarPhoto?: string | null;
   };
   onCoachPress?: () => void;
   onProfilePress?: () => void;
@@ -136,56 +134,22 @@ export function UserMenuModal({
     })
     .filter((entry) => entry !== null);
 
-  const renderAvatar = () => {
-    if (user.avatarIcon) {
-      return (
-        <View className="h-full w-full items-center justify-center rounded-full">
-          {createElement(
-            getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).IconComponent,
-            {
-              size: 24,
-              color: getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).color,
-            }
-          )}
-        </View>
-      );
-    }
-
-    if (user.avatar) {
-      return <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />;
-    }
-
-    return (
-      <View className="h-full w-full items-center justify-center rounded-full">
-        <Text className="text-lg font-semibold text-text-primary">
-          {user.name?.charAt(0).toUpperCase() || 'G'}
-        </Text>
+  const renderAvatar = () =>
+    user.avatar && !user.avatarIcon && !user.avatarPhoto ? (
+      <View className="h-14 w-14 overflow-hidden rounded-full">
+        <Image source={user.avatar} className="h-full w-full" resizeMode="cover" />
       </View>
+    ) : (
+      <ProfileAvatar
+        user={{
+          fullName: user.name,
+          avatarIcon: user.avatarIcon,
+          avatarColor: user.avatarColor,
+          avatarPhoto: user.avatarPhoto,
+        }}
+        size={56}
+      />
     );
-  };
-
-  const renderAvatarSticker = () => (
-    <Sticker size={56} tone={getAvatarStickerTone(user.avatarColor)} tilt={-4}>
-      {(ink) => {
-        if (user.avatarIcon) {
-          return createElement(
-            getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).IconComponent,
-            { size: theme.iconSize.lg, color: ink }
-          );
-        }
-
-        if (user.avatar) {
-          return <StickerPhoto source={user.avatar} />;
-        }
-
-        return (
-          <Text style={[displayFont, { color: ink, fontSize: 24 }]}>
-            {user.name?.charAt(0).toUpperCase() || 'G'}
-          </Text>
-        );
-      }}
-    </Sticker>
-  );
 
   return (
     <Modal
@@ -213,24 +177,7 @@ export function UserMenuModal({
             <View className="border-b border-border-dark">
               <View className="flex-row items-center justify-between p-6">
                 <View className="flex-row items-center gap-4">
-                  {isPlated(theme.skin) ? (
-                    renderAvatarSticker()
-                  ) : (
-                    <View
-                      className="h-14 w-14 overflow-hidden rounded-full border-2"
-                      style={{
-                        borderColor: user.avatarIcon
-                          ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor).color
-                          : theme.colors.accent.primary,
-                        backgroundColor: user.avatarIcon
-                          ? getAvatarDisplayProps(theme, user.avatarIcon, user.avatarColor)
-                              .backgroundColor
-                          : theme.colors.background.imageLight,
-                      }}
-                    >
-                      {renderAvatar()}
-                    </View>
-                  )}
+                  {renderAvatar()}
                   <View>
                     <Text className="text-sm text-text-secondary">{t('userMenu.greeting')}</Text>
                     <Text className="pr-1 text-xl font-bold text-text-primary" style={displayFont}>

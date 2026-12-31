@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Medidas",
+    "add": "Añadir medida",
+    "photos": {
+      "title": "Fotos de progreso",
+      "seeAll": "Ver todas",
+      "addTile": "Añadir foto de progreso",
+      "emptyTitle": "Añade tu primera foto",
+      "emptyHint": "Son privadas y se quedan en tu teléfono.",
+      "photoOf": "Foto del {{date}}",
+      "compare": "Comparar",
+      "compareHint": "Elige dos fotos",
+      "delete": "Borrar foto",
+      "deleteMessage": "Se borrará esta foto. No se puede deshacer.",
+      "previous": "Foto anterior",
+      "next": "Foto siguiente"
+    },
+    "names": {
+      "weight": "Peso",
+      "bodyFat": "Grasa corporal",
+      "fatShort": "Grasa %",
+      "neck": "Cuello",
+      "shoulders": "Hombros",
+      "chest": "Pecho",
+      "waist": "Cintura",
+      "hips": "Caderas",
+      "arms": "Brazos",
+      "thighs": "Muslos",
+      "calves": "Gemelos"
+    },
+    "range": {
+      "label": "Periodo",
+      "threeMonths": "3 meses",
+      "year": "1 año",
+      "all": "Todo"
+    },
+    "chart": {
+      "oneValue": "Con un segundo registro verás la evolución.",
+      "empty": "Todavía no hay datos de esta medida.",
+      "emptyRange": "No hay datos en este periodo.",
+      "accessibility": "Evolución de {{name}}"
+    },
+    "history": {
+      "title": "Historial",
+      "photo": "Ver fotos del {{date}}",
+      "deleteTitle": "Borrar medida",
+      "deleteMessage": "Se borrará {{name}} del {{date}}."
+    },
+    "form": {
+      "newTitle": "Nueva medida",
+      "editTitle": "Editar medida",
+      "date": "Fecha",
+      "today": "Hoy, {{date}}",
+      "photo": "Foto de progreso",
+      "addPhoto": "Añadir foto",
+      "photoHint": "Cámara o galería. Solo la ves tú.",
+      "camera": "Cámara",
+      "gallery": "Galería",
+      "removePhoto": "Quitar",
+      "section": "Medidas",
+      "hint": "Rellena solo lo que quieras.",
+      "saveError": "No se ha podido guardar. Inténtalo de nuevo.",
+      "photoError": "No se ha podido usar la foto.",
+      "cameraDenied": "Da permiso a la cámara en los ajustes del teléfono para hacer fotos."
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Misure",
+    "add": "Aggiungi misura",
+    "photos": {
+      "title": "Foto dei progressi",
+      "seeAll": "Vedi tutte",
+      "addTile": "Aggiungi foto dei progressi",
+      "emptyTitle": "Aggiungi la tua prima foto",
+      "emptyHint": "Sono private e restano sul tuo telefono.",
+      "photoOf": "Foto del {{date}}",
+      "compare": "Confronta",
+      "compareHint": "Scegli due foto",
+      "delete": "Elimina foto",
+      "deleteMessage": "Questa foto verrà eliminata. Non si può annullare.",
+      "previous": "Foto precedente",
+      "next": "Foto successiva"
+    },
+    "names": {
+      "weight": "Peso",
+      "bodyFat": "Grasso corporeo",
+      "fatShort": "Grasso %",
+      "neck": "Collo",
+      "shoulders": "Spalle",
+      "chest": "Petto",
+      "waist": "Vita",
+      "hips": "Fianchi",
+      "arms": "Braccia",
+      "thighs": "Cosce",
+      "calves": "Polpacci"
+    },
+    "range": {
+      "label": "Periodo",
+      "threeMonths": "3 mesi",
+      "year": "1 anno",
+      "all": "Tutto"
+    },
+    "chart": {
+      "oneValue": "Con un secondo valore vedrai l’andamento.",
+      "empty": "Ancora nessun dato per questa misura.",
+      "emptyRange": "Nessun dato in questo periodo.",
+      "accessibility": "Andamento: {{name}}"
+    },
+    "history": {
+      "title": "Cronologia",
+      "photo": "Vedi le foto del {{date}}",
+      "deleteTitle": "Elimina misura",
+      "deleteMessage": "{{name}} del {{date}} verrà eliminato."
+    },
+    "form": {
+      "newTitle": "Nuova misura",
+      "editTitle": "Modifica misura",
+      "date": "Data",
+      "today": "Oggi, {{date}}",
+      "photo": "Foto dei progressi",
+      "addPhoto": "Aggiungi foto",
+      "photoHint": "Fotocamera o galleria. La vedi solo tu.",
+      "camera": "Fotocamera",
+      "gallery": "Galleria",
+      "removePhoto": "Rimuovi",
+      "section": "Misure",
+      "hint": "Compila solo ciò che vuoi.",
+      "saveError": "Impossibile salvare. Riprova.",
+      "photoError": "Impossibile usare la foto.",
+      "cameraDenied": "Consenti la fotocamera nelle impostazioni del telefono per scattare foto."
+    }
+  }
+}

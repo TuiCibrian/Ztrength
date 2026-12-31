@@ -15,6 +15,8 @@ routes:
   - /app/cycle
   - /app/settings
   - /app/notes
+  - /app/measurements
+  - /app/workout/calendar
 sources:
   - components/NavigationMenu.tsx
   - components/navigation/
@@ -68,13 +70,14 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
 - `screen-background`: `ScreenLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
+- `profile-screens`: Measurements (`/app/measurements`) and Calendar (`/app/workout/calendar`) are pushed screens opened from Profile; neither is in the bar or account menu.
 - `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
 
 ## User navigation
 
 - Bottom bar: Home (the house), up to three shortcut slots, and the center button. Accessibility labels are the destination label ("Review" for the check-in slot, which the account menu calls "Weekly Review"), plus the ready text when a review is due.
 - On Android and iOS, tapping a bottom bar button or selecting an account menu item gives subtle selection feedback when supported by the device; web does not vibrate.
-- Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default `both` focus bar (Workouts, Food, Coach — `FOCUS_PRESETS.both`, where slot 3 is `coach`) the menu shows Profile, Progress, Cycle, Weekly Review, Notes and Settings. Switching tracking focus updates uncustomized slots via presets (see [tracking-focus](tracking-focus.md)); hidden areas stay reachable in the account menu.
+- Account menu: opened from the account button on Home (test id `home-account-menu`). It lists only the destinations that are not already on the bottom bar. Labels are in `lang/locales/en-us/userMenu.json`: "Profile", "Progress", "Cycle" (only while cycle tracking is on), "Workouts", "Food", "Coach", "Weekly Review", "Notes", "Settings". With the default `both` focus bar (Workouts, Food, Profile — `FOCUS_PRESETS.both`, where slot 3 is `profile`; an install that still has the first default, Coach, moves to Profile once through `ProfileTabUpgrade`) the menu shows Coach, Progress, Cycle, Weekly Review, Notes and Settings. Switching tracking focus updates uncustomized slots via presets (see [tracking-focus](tracking-focus.md)); hidden areas stay reachable in the account menu.
 - Shortcut slots are chosen in Settings → Basic settings → "Navigation bar" (section title "Navigation bar").
 - Back: tabs go back to Home (`backBehavior="initialRoute"`); from Home the back gesture leaves the app. Pushed screens go back to where they were opened.
 - Web: the browser back button works the same way.

@@ -324,6 +324,42 @@ describe('WorkoutTemplateService', () => {
       expect(result[1].sets).toBe(1);
     });
 
+    it('keeps every set as its own row, in set order', async () => {
+      const templateExercise = createMockWorkoutTemplateExercise({
+        id: 'te-1',
+        exerciseId: 'ex-1',
+      });
+      const work = createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 5,
+        targetWeight: 100,
+        setOrder: 2,
+      });
+      const warmup = createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 10,
+        targetWeight: 40,
+        setOrder: 1,
+        setType: 'warmup',
+      });
+      mockDatabase.get.mockReturnValue({
+        query: jest.fn().mockReturnValue({
+          fetch: jest.fn().mockResolvedValue([createMockExercise({ id: 'ex-1' })]),
+        }),
+      } as any);
+
+      const [result] = await WorkoutTemplateService.convertTemplateExercisesToUI(
+        [templateExercise] as any,
+        [work, warmup] as any
+      );
+
+      expect(result.setRows).toEqual([
+        { reps: 10, weightKg: 40, setType: 'warmup' },
+        { reps: 5, weightKg: 100, setType: 'normal' },
+      ]);
+      expect(result).toMatchObject({ sets: 2, reps: 5, weight: 100 });
+    });
+
     it('should get exercise details from database', async () => {
       const templateExercise = createMockWorkoutTemplateExercise({
         id: 'te-1',
@@ -1195,6 +1231,36 @@ describe('WorkoutTemplateService', () => {
         targetReps: 10,
         templateExerciseId: prepared.exercises[0].id,
       });
+    });
+
+    it('stores each set row with its own numbers, including added load on bodyweight', async () => {
+      const prepared = stubCollections();
+
+      await WorkoutTemplateService.saveTemplate({
+        ...saveData,
+        exercises: [
+          {
+            ...mockExercises[0],
+            isBodyweight: true,
+            setRows: [
+              { reps: 10, weightKg: 0, setType: 'warmup' },
+              { reps: 6, weightKg: 15, setType: 'normal' },
+            ],
+          },
+        ],
+      });
+
+      expect(
+        prepared.sets.map(({ targetReps, targetWeight, setType, setOrder }) => ({
+          targetReps,
+          targetWeight,
+          setType,
+          setOrder,
+        }))
+      ).toEqual([
+        { targetReps: 10, targetWeight: 0, setType: 'warmup', setOrder: 1 },
+        { targetReps: 6, targetWeight: 15, setType: 'normal', setOrder: 2 },
+      ]);
     });
 
     it('should update existing template (soft deletes old sets/schedule)', async () => {

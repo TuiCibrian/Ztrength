@@ -80,7 +80,7 @@ export const MODAL_BUTTON_TEXTS = [
   'Open Scanned Food Details Modal',
   'Open Smart Camera Modal',
   'Open Visual Settings Modal',
-  'Open Add Exercise To Session Modal',
+  'Open Add Exercises Modal',
   'Open Saved For Later Modal',
   'Open External Workout Plan Modal',
   'Open External Food Log Modal',

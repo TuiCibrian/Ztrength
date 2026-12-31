@@ -18,6 +18,7 @@ import { MemphisBackground } from '@/components/skin/MemphisBackground';
 import { SwipeToReturnWrapper } from '@/components/SwipeToReturnWrapper';
 import { BackButton } from '@/components/theme/BackButton';
 import { Modal } from '@/components/theme/Modal';
+import { TextButton } from '@/components/theme/TextButton';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { ScrollCueFadeIn, type ScrollCueVariant, useScrollFade } from '@/hooks/useScrollFade';
@@ -34,6 +35,7 @@ type FullScreenModalProps = {
   title: string;
   subtitle?: string;
   headerRight?: ReactNode;
+  cancelLabel?: string;
   fixedContent?: ReactNode;
   scrollViewKey?: string;
   footer?: ReactNode;
@@ -55,6 +57,7 @@ export function FullScreenModal({
   title,
   subtitle,
   headerRight,
+  cancelLabel,
   fixedContent,
   scrollViewKey,
   children,
@@ -137,15 +140,34 @@ export function FullScreenModal({
                   alignItems: 'center',
                   gap: theme.spacing.gap.sm,
                   minHeight: theme.size['14'],
-                  paddingLeft: closable ? theme.spacing.padding.sm : theme.spacing.padding.base,
+                  paddingLeft:
+                    closable && !cancelLabel
+                      ? theme.spacing.padding.sm
+                      : theme.spacing.padding.base,
                   paddingRight: theme.spacing.padding.base,
                   paddingVertical: theme.spacing.padding.sm,
                 }}
               >
-                {closable ? <BackButton onPress={onClose} /> : null}
-                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: HEADER_TITLE_BASIS }}>
+                {cancelLabel ? (
+                  <View style={{ minWidth: theme.size['20'], alignItems: 'flex-start' }}>
+                    <TextButton
+                      label={cancelLabel}
+                      tone="inherit"
+                      onPress={onClose}
+                      disabled={!closable}
+                    />
+                  </View>
+                ) : null}
+                {!cancelLabel && closable ? <BackButton onPress={onClose} /> : null}
+                <View
+                  style={{
+                    flexGrow: 1,
+                    flexShrink: 1,
+                    flexBasis: cancelLabel ? 0 : HEADER_TITLE_BASIS,
+                  }}
+                >
                   <Text
-                    className="text-lg font-semibold text-text-primary"
+                    className={`text-lg font-semibold text-text-primary ${cancelLabel ? 'text-center' : ''}`}
                     {...(plated ? { style: displayFont } : {})}
                   >
                     {title}
@@ -167,7 +189,21 @@ export function FullScreenModal({
                     </Text>
                   ) : null}
                 </View>
-                {headerRight ? <View style={{ marginLeft: 'auto' }}>{headerRight}</View> : null}
+                {headerRight ? (
+                  <View
+                    style={
+                      cancelLabel
+                        ? {
+                            minWidth: theme.size['20'],
+                            flexDirection: 'row',
+                            justifyContent: 'flex-end',
+                          }
+                        : { marginLeft: 'auto' }
+                    }
+                  >
+                    {headerRight}
+                  </View>
+                ) : null}
               </View>
             </View>
           ) : null}

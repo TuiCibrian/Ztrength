@@ -1,0 +1,19 @@
+{
+  "addExercises": {
+    "title": "Aggiungi esercizio",
+    "create": "Crea",
+    "searchPlaceholder": "Cerca esercizio",
+    "allEquipment": "Tutta l’attrezzatura",
+    "allMuscles": "Tutti i muscoli",
+    "equipment": "Attrezzatura",
+    "muscle": "Muscolo",
+    "clearFilters": "Rimuovi filtri",
+    "recent": "Recenti",
+    "all": "Tutti gli esercizi",
+    "alreadyAdded": "già aggiunto",
+    "add_one": "Aggiungi {{count}} esercizio",
+    "add_other": "Aggiungi {{count}} esercizi",
+    "noMatches": "Nessun esercizio corrisponde a questi filtri.",
+    "error": "Impossibile aggiungere gli esercizi. Riprova."
+  }
+}

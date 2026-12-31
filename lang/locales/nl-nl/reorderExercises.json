@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Herschikken",
+    "done": "Klaar",
+    "handle": "{{name}} verplaatsen",
+    "remove": "{{name}} verwijderen",
+    "removeTitle": "Oefening verwijderen?",
+    "removeMessage": "{{name}} wordt uit deze training verwijderd.",
+    "removeSetsMessage_one": "{{name}} wordt verwijderd en je verliest {{count}} voltooide set.",
+    "removeSetsMessage_other": "{{name}} wordt verwijderd en je verliest {{count}} voltooide sets.",
+    "confirmRemove": "Verwijderen",
+    "menuReorder": "Oefeningen herschikken",
+    "menuRemove": "Oefening verwijderen",
+    "longPressHint": "Houd ingedrukt om te herschikken",
+    "saveError": "Je wijzigingen konden niet worden opgeslagen."
+  }
+}

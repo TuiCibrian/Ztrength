@@ -1,0 +1,33 @@
+{
+  "editProfile": {
+    "title": "Edit profile",
+    "changePhoto": "Change photo",
+    "takePhoto": "Take a photo",
+    "fromGallery": "Choose from gallery",
+    "useIcon": "Use an icon",
+    "removePhoto": "Remove photo",
+    "personal": "Personal details",
+    "training": "Training",
+    "more": "More",
+    "name": "Name",
+    "birthday": "Date of birth",
+    "add": "Add",
+    "sex": "Sex",
+    "hand": "Dominant hand",
+    "height": "Height",
+    "goal": "Goal",
+    "weightGoal": "Weight goal",
+    "activity": "Activity",
+    "experience": "Experience",
+    "aiUpdate": "Update with AI",
+    "appSettings": "App settings",
+    "cameraDenied": "Allow the camera in the phone settings to take a photo",
+    "photoError": "The photo could not be used",
+    "cropTitle": "Adjust photo",
+    "useThisPhoto": "Use photo",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "done": "Done",
+    "clearBirthday": "Remove date of birth"
+  }
+}

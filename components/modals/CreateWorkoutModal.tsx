@@ -1,33 +1,23 @@
 import { ChevronRight, Sparkles } from 'lucide-react-native';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
-import { LoadableContent } from '@/components/LoadableContent';
 import { SkinBox, SkinPressable, useSkinInk } from '@/components/skin/SkinBox';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
-import { ListAddButton } from '@/components/theme/ListAddButton';
-import { OptionsMultiSelector } from '@/components/theme/OptionsMultiSelector/OptionsMultiSelector';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeekdayPicker } from '@/components/theme/WeekdayPicker';
-import {
-  ProgressionRuleSheet,
-  progressionRuleSummary,
-} from '@/components/workout/ProgressionRuleEditor';
+import { RoutineExercisesSection } from '@/components/workout/routine/RoutineExercisesSection';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { WORKOUT_TYPES } from '@/constants/workoutTypes';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
-import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useFormBaseline } from '@/hooks/useFormBaseline';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useOpenSession } from '@/hooks/useOpenSession';
 import { useSettings } from '@/hooks/useSettings';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutForm } from '@/hooks/useWorkoutForm';
 import { workoutDraftSchema } from '@/utils/drafts/schemas';
@@ -35,7 +25,6 @@ import { getWeekdayLabels } from '@/utils/workout';
 import { getWorkoutIcon, WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
-import { AddExerciseModal } from './AddExerciseModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
 
@@ -60,13 +49,8 @@ function CreateWorkoutForm({
 }: CreateWorkoutModalProps) {
   const theme = useTheme();
   const primaryInk = useSkinInk('primary');
-  const { unitsFor } = useExerciseUserSettings();
   const { t } = useTranslation();
   const { isAiConfigured } = useSettings();
-
-  const [addExerciseVisible, setAddExerciseVisible] = useSubModalVisibility(visible);
-  const [ruleExerciseId, setRuleExerciseId] = useState<string | null>(null);
-  const { formatInteger } = useFormatAppNumber();
 
   const handleSaved = () => {
     draft.complete();
@@ -87,10 +71,7 @@ function CreateWorkoutForm({
     focusedField,
     isLoading,
     isSaving,
-    selectedExercises,
     exercises,
-    exerciseMetadata,
-    setExerciseMetadata,
     isEditMode,
     setWorkoutTitle,
     titleError,
@@ -100,12 +81,15 @@ function CreateWorkoutForm({
     setIcon,
     setSelectedPlanIds,
     setFocusedField,
-    setSelectedExercises,
     toggleDay,
-    handleAddExerciseWithMetadata,
+    addExercises,
+    updateRows,
+    setRest,
+    setNotes,
+    setRule,
+    toggleSuperset,
+    applyArrangement,
     handleSave,
-    handleExerciseOrderChange,
-    handleDeleteExercises,
     showConfetti,
   } = useWorkoutForm({ templateId, onSaveSuccess: handleSaved, initialTitle });
   const isDirty = useFormBaseline(draftValue, {
@@ -130,13 +114,8 @@ function CreateWorkoutForm({
 
   const handleStartOver = () => {
     draft.startOver();
-    setRuleExerciseId(null);
     resetForm();
   };
-
-  const ruleExercise = ruleExerciseId
-    ? exercises.find((exercise) => exercise.id === ruleExerciseId)
-    : undefined;
 
   const planAssignment = usePlanAssignment({
     onChange: setSelectedPlanIds,
@@ -257,77 +236,25 @@ function CreateWorkoutForm({
               fontSize: theme.typography.fontSize.sm,
               fontWeight: theme.typography.fontWeight.bold,
               color: theme.colors.text.secondary,
-              marginBottom: theme.spacing.padding.md,
               marginLeft: theme.spacing.margin.xs,
             }}
           >
             {t('createWorkout.exercises')}
           </Text>
 
-          <SkinBox
-            style={{
-              backgroundColor: theme.colors.background.card,
-              borderRadius: theme.borderRadius.lg,
-              padding: theme.spacing.padding.base,
-              borderWidth: theme.borderWidth.thin,
-              borderColor: theme.colors.border.light,
-            }}
-          >
-            <LoadableContent
+          <View className="-mx-4">
+            <RoutineExercisesSection
+              exercises={exercises}
               isLoading={isLoading}
-              loading={
-                <View className="items-center justify-center py-8">
-                  <ActivityIndicator size="large" color={theme.colors.accent.primary} />
-                </View>
-              }
-              content={exercises.length > 0 ? exercises : null}
-              empty={
-                <View className="items-center justify-center py-8">
-                  <Text className="mb-4 text-center text-text-secondary">
-                    {t('createWorkout.noExercisesPlaceholder')}
-                  </Text>
-                  <ListAddButton
-                    label={t('workouts.addExercise.title')}
-                    onPress={() => setAddExerciseVisible(true)}
-                  />
-                </View>
-              }
-            >
-              {(list) => (
-                <>
-                  <OptionsMultiSelector
-                    title={t('createWorkout.exercisesInWorkout')}
-                    options={list.map((exercise) => ({
-                      ...exercise,
-                      description: t('common.joinDot', {
-                        first: exercise.description.replace(/\s*@\s*$/, ''),
-                        second: progressionRuleSummary(
-                          t,
-                          exerciseMetadata.get(exercise.id)?.progression,
-                          (n) => formatInteger(n, { useGrouping: false })
-                        ),
-                      }),
-                    }))}
-                    selectedIds={selectedExercises}
-                    onChange={((ids: any) => setSelectedExercises(ids)) as any}
-                    onOrderChange={handleExerciseOrderChange as any}
-                    onDelete={handleDeleteExercises as any}
-                    onOptionPress={(id) => setRuleExerciseId(String(id))}
-                    isEditable={true}
-                  />
-                  <Text className="mt-2 text-xs text-text-tertiary">
-                    {t('createWorkout.ruleTapHint')}
-                  </Text>
-                  <View style={{ marginTop: theme.spacing.margin.md }}>
-                    <ListAddButton
-                      label={t('workouts.addExercise.title')}
-                      onPress={() => setAddExerciseVisible(true)}
-                    />
-                  </View>
-                </>
-              )}
-            </LoadableContent>
-          </SkinBox>
+              addExercises={addExercises}
+              updateRows={updateRows}
+              setRest={setRest}
+              setNotes={setNotes}
+              setRule={setRule}
+              toggleSuperset={toggleSuperset}
+              applyArrangement={applyArrangement}
+            />
+          </View>
         </View>
 
         <View style={{ marginBottom: theme.spacing.gap.xl }}>
@@ -614,34 +541,8 @@ function CreateWorkoutForm({
           </SkinBox>
         </View>
       </View>
-      {addExerciseVisible ? (
-        <AddExerciseModal
-          visible={addExerciseVisible}
-          onClose={() => setAddExerciseVisible(false)}
-          onAddExercise={handleAddExerciseWithMetadata}
-        />
-      ) : null}
       {planAssignment.modals}
-      {ruleExercise ? (
-        <ProgressionRuleSheet
-          exerciseName={ruleExercise.label}
-          units={unitsFor(ruleExercise.id)}
-          plannedWeightKg={exerciseMetadata.get(ruleExercise.id)?.weight}
-          value={exerciseMetadata.get(ruleExercise.id)?.progression}
-          onChange={(progression) =>
-            setExerciseMetadata((previous) => {
-              const next = new Map(previous);
-              const existing = next.get(ruleExercise.id);
-              if (existing) {
-                next.set(ruleExercise.id, { ...existing, progression });
-              }
-
-              return next;
-            })
-          }
-          onClose={() => setRuleExerciseId(null)}
-        />
-      ) : null}
+      {/* eslint-disable-next-line local/require-sub-modal-cleanup -- useDiscardGuard resets with visible */}
       <DiscardChangesModal {...guard.confirmationProps} />
     </FullScreenModal>
   );

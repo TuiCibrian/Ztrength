@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Maße",
+    "add": "Messung hinzufügen",
+    "photos": {
+      "title": "Fortschrittsfotos",
+      "seeAll": "Alle ansehen",
+      "addTile": "Fortschrittsfoto hinzufügen",
+      "emptyTitle": "Füge dein erstes Foto hinzu",
+      "emptyHint": "Sie sind privat und bleiben auf deinem Handy.",
+      "photoOf": "Foto vom {{date}}",
+      "compare": "Vergleichen",
+      "compareHint": "Wähle zwei Fotos",
+      "delete": "Foto löschen",
+      "deleteMessage": "Dieses Foto wird gelöscht. Das lässt sich nicht rückgängig machen.",
+      "previous": "Vorheriges Foto",
+      "next": "Nächstes Foto"
+    },
+    "names": {
+      "weight": "Gewicht",
+      "bodyFat": "Körperfett",
+      "fatShort": "Fett %",
+      "neck": "Hals",
+      "shoulders": "Schultern",
+      "chest": "Brust",
+      "waist": "Taille",
+      "hips": "Hüfte",
+      "arms": "Arme",
+      "thighs": "Oberschenkel",
+      "calves": "Waden"
+    },
+    "range": {
+      "label": "Zeitraum",
+      "threeMonths": "3 Monate",
+      "year": "1 Jahr",
+      "all": "Alles"
+    },
+    "chart": {
+      "oneValue": "Mit einem zweiten Eintrag siehst du den Verlauf.",
+      "empty": "Noch keine Daten für dieses Maß.",
+      "emptyRange": "Keine Daten in diesem Zeitraum.",
+      "accessibility": "Verlauf: {{name}}"
+    },
+    "history": {
+      "title": "Verlauf",
+      "photo": "Fotos vom {{date}} ansehen",
+      "deleteTitle": "Messung löschen",
+      "deleteMessage": "{{name}} vom {{date}} wird gelöscht."
+    },
+    "form": {
+      "newTitle": "Neue Messung",
+      "editTitle": "Messung bearbeiten",
+      "date": "Datum",
+      "today": "Heute, {{date}}",
+      "photo": "Fortschrittsfoto",
+      "addPhoto": "Foto hinzufügen",
+      "photoHint": "Kamera oder Galerie. Nur du siehst es.",
+      "camera": "Kamera",
+      "gallery": "Galerie",
+      "removePhoto": "Entfernen",
+      "section": "Maße",
+      "hint": "Fülle nur aus, was du möchtest.",
+      "saveError": "Speichern fehlgeschlagen. Versuch es noch einmal.",
+      "photoError": "Das Foto konnte nicht verwendet werden.",
+      "cameraDenied": "Erlaube die Kamera in den Handy-Einstellungen, um Fotos zu machen."
+    }
+  }
+}

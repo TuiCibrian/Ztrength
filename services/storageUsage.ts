@@ -31,7 +31,15 @@ import {
 export type StorageCategorySize = { id: StorageCategoryId; bytes: number };
 export type StorageReport = { categories: StorageCategorySize[]; totalBytes: number };
 
-const USER_PHOTO_DIRECTORIES = ['foods', 'meals', 'exercises', 'food_images', 'drafts'] as const;
+const USER_PHOTO_DIRECTORIES = [
+  'foods',
+  'meals',
+  'exercises',
+  'food_images',
+  'drafts',
+  'profile-photos',
+  'progress-photos',
+] as const;
 const EXERCISE_IMAGE_CACHE_DIRECTORY = 'exercise-images';
 const SENSOR_RECORDING_DIRECTORY = 'ble-workout-data';
 

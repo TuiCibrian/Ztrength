@@ -4,6 +4,7 @@ import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 
 import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
+import { progressPhotoTable } from './progressPhotoSchema';
 import { weeklyReviewSchemaTables } from './weeklyReviewSchema';
 
 export const schema = appSchema({
@@ -11,6 +12,7 @@ export const schema = appSchema({
   tables: [
     tableSchema(nutritionHealthOwnershipTable),
     tableSchema(mealPrepTable),
+    tableSchema(progressPhotoTable),
     ...weeklyReviewSchemaTables.map(tableSchema),
     tableSchema({
       name: 'exercises',
@@ -546,6 +548,7 @@ export const schema = appSchema({
         { name: 'lifting_experience', type: 'string' },
         { name: 'avatar_icon', type: 'string', isOptional: true },
         { name: 'avatar_color', type: 'string', isOptional: true },
+        { name: 'avatar_photo', type: 'string', isOptional: true },
         { name: 'sync_id', type: 'string', isIndexed: true },
         { name: 'external_account_id', type: 'string', isIndexed: true, isOptional: true },
         { name: 'external_account_provider', type: 'string', isOptional: true },

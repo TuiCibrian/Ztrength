@@ -116,11 +116,9 @@ describe('visible create buttons', () => {
     );
   });
 
-  it('the weight card on Profile opens a new weigh-in', () => {
+  it('the body strip on Profile opens the measurements screen', () => {
     const source = read('app/app/(tabs)/profile.tsx');
-    expect(source).toContain(
-      "action: { label: t('profile.logWeight'), onPress: () => setMetricsSheet('weighIn') }"
-    );
-    expect(source).toContain('weighIn: AddUserMetricEntryModal');
+    expect(source).toContain("router.navigate('/app/measurements' as never)");
+    expect(source).toContain('<BodyStrip onPress={openMeasurements} />');
   });
 });

@@ -29,7 +29,6 @@ const PERCENT_HEIGHTS_SIZED_ELSEWHERE: Known = {
   'components/cards/FoodSearchItemCard.tsx': [4, 'picture filling its fixed tile'],
   'components/cards/MealItemCard.tsx': [1, 'photo filling a PHOTO_SIZE box'],
   'components/modals/CoachModal.tsx': [1, 'attached photo filling its 80pt tile'],
-  'components/modals/UserMenuModal.tsx': [3, 'avatar filling its fixed circle'],
   'components/skin/PlatedOptionRow.tsx': [1, 'photo filling its fixed tile'],
   'components/skin/Sticker.tsx': [2, 'photo filling a sticker of set size'],
   'components/theme/ProgressBar.tsx': [

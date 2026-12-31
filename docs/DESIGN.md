@@ -403,14 +403,14 @@ item); a row that acts immediately (Delete, Duplicate, Share) has none, and a pi
 check badge on its current choice instead. A row that shows its current value ("Unrated") passes it as
 `ListRow`'s `value`, which sits before the chevron; `trailing` replaces the chevron, and a value in
 its place reads as a label (the workout's "Effort and details" row did exactly that). `BottomPopUpMenu` renders its items this way, `SettingsCard`
-is a row (stack it inside a `ListGroup`), and Settings, the Profile management list, the account
+is a row (stack it inside a `ListGroup`), and Settings, the account
 menu and the Add Food tracking methods all use it. A menu item's `iconBgColor` is typed `never`, so
 a leftover tint fails the build. A list that IS the sheet or menu (`BottomPopUpMenu`, the
 account menu) is `ListGroup flush`: no surface of its own, rows bleed through the sheet's 24pt
 padding so the press highlight spans the sheet, and each row pads its content by 24 so the icons
 and titles sit on the sheet title's line. Do not draw a rounded group inside a sheet — a card
 inside the sheet's own padding read as inset twice. The rounded `ListGroup` is for lists on a
-screen (Settings, the Profile management list).
+screen (Settings).
 
 Radio controls (`OptionsSelector` and `Chip`) expose `aria-checked` explicitly as well as native
 accessibility state; React Native Web does not translate `accessibilityState.checked` by itself.
@@ -467,8 +467,9 @@ Choose by what is being created, not by which screen you are on. Take the first 
 - Picking an exercise is one search, one set of muscle tabs, one paged list and one "Create '{query}'"
   row: `components/modals/exercisePicker/` (`useExercisePicker`, `ExercisePickerBrowse`,
   `ExercisePickerCreate`). A muscle tab filters in the database through `PICKER_MUSCLE_GROUPS`
-  (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. Add exercise, Add exercise to a session and the goal wizard's exercise
-  step use it; each keeps its own confirmation (sets and reps, a set count, the next wizard step).
+  (`exercisePickerModel.ts`), so every page of a tab holds that tab's exercises. The goal wizard's exercise
+  step uses it. Add exercise (`AddExercisesModal`, in a live workout and in routines) is
+  multi-select with equipment and muscle filters and a Recent section, and asks nothing about sets.
   The library (`ExercisesModal`) browses by accordion and opens the exercise's details, so it shares
   only the create row and the empty state. All lists the groups that have no tab (core, abdomen,
   full body); the tabs narrow it.

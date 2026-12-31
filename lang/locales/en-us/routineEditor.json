@@ -1,0 +1,14 @@
+{
+  "routineEditor": {
+    "menu": {
+      "reorder": "Reorder exercises",
+      "supersetNext": "Superset with next",
+      "removeSuperset": "Remove from superset",
+      "rule": "Progression rule",
+      "notes": "Notes",
+      "remove": "Remove exercise"
+    },
+    "dropSet": "Drop set",
+    "invalidValue": "A value is missing in {{name}}. Check its sets."
+  }
+}

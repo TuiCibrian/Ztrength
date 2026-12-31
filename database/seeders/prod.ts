@@ -273,8 +273,8 @@ export async function seedDatabaseContents(
 
   await SettingsService.setNavSlot(1, 'workouts');
   await SettingsService.setNavSlot(2, 'food');
-  await SettingsService.setNavSlot(3, 'coach');
-  console.log('Set default navigation bar slots: workouts, food, coach');
+  await SettingsService.setNavSlot(3, 'profile');
+  console.log('Set default navigation bar slots: workouts, food, profile');
 
   await SettingsService.setFoodSearchSource(
     defaultFoodSearchSourceForRegion(Localization.getLocales()[0]?.regionCode)

@@ -30,6 +30,7 @@ export type BarChartProps = {
   data: BarChartDataPoint[];
   height?: number;
   barColor?: string;
+  highlightLastColor?: string;
   innerPadding?: number;
   roundedCornerRadius?: number;
   showGridLines?: boolean;
@@ -52,6 +53,7 @@ export function BarChart({
   data,
   height = 192,
   barColor,
+  highlightLastColor,
   innerPadding = 0.2,
   roundedCornerRadius = 4,
   showGridLines = true,
@@ -96,6 +98,12 @@ export function BarChart({
   const xSpan = xMax - xMin || 1;
   const xPadding = xSpan / data.length;
   const paddedXDomain: [number, number] = [xMin - xPadding, xMax + xPadding];
+
+  const lastX = data[data.length - 1].x;
+  const barFill = highlightLastColor
+    ? ({ datum }: { datum?: BarChartDataPoint }) =>
+        datum?.x === lastX ? highlightLastColor : barColorResolved
+    : barColorResolved;
 
   const yDomainFinal: [number, number] = [yMin, yMax];
   const padding = { left: 20, right: 20 };
@@ -194,7 +202,7 @@ export function BarChart({
             cornerRadius={{ top: roundedCornerRadius }}
             style={{
               data: {
-                fill: barColorResolved,
+                fill: barFill,
                 ...(chartSkin
                   ? { stroke: chartSkin.outlineColor, strokeWidth: chartSkin.outlineWidth }
                   : {}),

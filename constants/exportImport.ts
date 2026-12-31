@@ -88,6 +88,7 @@ export const RESTORE_ORDER: string[] = [
   'muscles',
   'exercises',
   'users',
+  'progress_photos',
   'foods',
   'food_portions',
   'supplements',

@@ -1,0 +1,19 @@
+{
+  "addExercises": {
+    "title": "Oefening toevoegen",
+    "create": "Maken",
+    "searchPlaceholder": "Oefening zoeken",
+    "allEquipment": "Alle apparatuur",
+    "allMuscles": "Alle spieren",
+    "equipment": "Apparatuur",
+    "muscle": "Spier",
+    "clearFilters": "Filters wissen",
+    "recent": "Recent",
+    "all": "Alle oefeningen",
+    "alreadyAdded": "al toegevoegd",
+    "add_one": "{{count}} oefening toevoegen",
+    "add_other": "{{count}} oefeningen toevoegen",
+    "noMatches": "Geen oefening past bij deze filters.",
+    "error": "De oefeningen konden niet worden toegevoegd. Probeer het opnieuw."
+  }
+}

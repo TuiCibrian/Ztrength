@@ -135,6 +135,17 @@ export const workoutDraftSchema = z.object({
       setType: z.string().optional(),
       notes: z.string().optional(),
       progression: z.unknown().optional(),
+      setRows: z
+        .array(
+          z.object({
+            reps: z.number(),
+            weightKg: z.number(),
+            setType: z.string(),
+            repsText: z.string().optional(),
+            weightText: z.string().optional(),
+          })
+        )
+        .optional(),
     })
   ),
 });

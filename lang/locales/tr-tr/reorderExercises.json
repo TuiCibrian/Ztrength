@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Yeniden sırala",
+    "done": "Bitti",
+    "handle": "{{name}} öğesini taşı",
+    "remove": "{{name}} öğesini kaldır",
+    "removeTitle": "Egzersiz kaldırılsın mı?",
+    "removeMessage": "{{name}} bu antrenmandan kaldırılacak.",
+    "removeSetsMessage_one": "{{name}} kaldırılacak ve tamamlanmış {{count}} seti kaybedeceksin.",
+    "removeSetsMessage_other": "{{name}} kaldırılacak ve tamamlanmış {{count}} seti kaybedeceksin.",
+    "confirmRemove": "Kaldır",
+    "menuReorder": "Egzersizleri yeniden sırala",
+    "menuRemove": "Egzersizi kaldır",
+    "longPressHint": "Yeniden sıralamak için basılı tut",
+    "saveError": "Değişikliklerin kaydedilemedi."
+  }
+}

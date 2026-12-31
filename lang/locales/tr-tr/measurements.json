@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Ölçüler",
+    "add": "Ölçü ekle",
+    "photos": {
+      "title": "Gelişim fotoğrafları",
+      "seeAll": "Tümünü gör",
+      "addTile": "Gelişim fotoğrafı ekle",
+      "emptyTitle": "İlk fotoğrafını ekle",
+      "emptyHint": "Gizlidir ve telefonunda kalır.",
+      "photoOf": "{{date}} tarihli fotoğraf",
+      "compare": "Karşılaştır",
+      "compareHint": "İki fotoğraf seç",
+      "delete": "Fotoğrafı sil",
+      "deleteMessage": "Bu fotoğraf silinecek. Geri alınamaz.",
+      "previous": "Önceki fotoğraf",
+      "next": "Sonraki fotoğraf"
+    },
+    "names": {
+      "weight": "Kilo",
+      "bodyFat": "Vücut yağı",
+      "fatShort": "Yağ %",
+      "neck": "Boyun",
+      "shoulders": "Omuz",
+      "chest": "Göğüs",
+      "waist": "Bel",
+      "hips": "Kalça",
+      "arms": "Kol",
+      "thighs": "Uyluk",
+      "calves": "Baldır"
+    },
+    "range": {
+      "label": "Dönem",
+      "threeMonths": "3 ay",
+      "year": "1 yıl",
+      "all": "Tümü"
+    },
+    "chart": {
+      "oneValue": "Değişimi görmek için ikinci bir değer ekle.",
+      "empty": "Bu ölçü için henüz veri yok.",
+      "emptyRange": "Bu dönemde veri yok.",
+      "accessibility": "{{name}} değişimi"
+    },
+    "history": {
+      "title": "Geçmiş",
+      "photo": "{{date}} fotoğraflarını gör",
+      "deleteTitle": "Ölçüyü sil",
+      "deleteMessage": "{{date}} tarihli {{name}} silinecek."
+    },
+    "form": {
+      "newTitle": "Yeni ölçü",
+      "editTitle": "Ölçüyü düzenle",
+      "date": "Tarih",
+      "today": "Bugün, {{date}}",
+      "photo": "Gelişim fotoğrafı",
+      "addPhoto": "Fotoğraf ekle",
+      "photoHint": "Kamera veya galeri. Yalnızca sen görürsün.",
+      "camera": "Kamera",
+      "gallery": "Galeri",
+      "removePhoto": "Kaldır",
+      "section": "Ölçüler",
+      "hint": "Sadece istediğini doldur.",
+      "saveError": "Kaydedilemedi. Tekrar dene.",
+      "photoError": "Fotoğraf kullanılamadı.",
+      "cameraDenied": "Fotoğraf çekmek için telefon ayarlarından kameraya izin ver."
+    }
+  }
+}

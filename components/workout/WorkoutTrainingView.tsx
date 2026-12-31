@@ -101,6 +101,8 @@ export function WorkoutTrainingView({
   onFinish,
   onOptions,
   onDiscard,
+  onReorder,
+  onRemoveExercise,
   onSetRest,
   restBar,
   onVoiceTranscript,
@@ -122,6 +124,8 @@ export function WorkoutTrainingView({
   onFinish: () => void;
   onOptions: () => void;
   onDiscard: () => void;
+  onReorder: () => void;
+  onRemoveExercise: (logExerciseId: string) => void;
   onSetRest: (logExerciseId: string, seconds: number) => Promise<boolean>;
   restBar: RestBarState;
   onVoiceTranscript?: (text: string) => boolean | Promise<boolean>;
@@ -511,6 +515,7 @@ export function WorkoutTrainingView({
                 onWhy={() => onAction(block.logExerciseId, 'guidance')}
                 onRevert={() => void controller.revert(block.logExerciseId)}
                 onMenu={() => setMenuBlockId(block.logExerciseId)}
+                onReorder={onReorder}
                 onNotes={() => onAction(block.logExerciseId, 'notes')}
                 onEditRest={
                   blockRest(block).editable ? () => setRestBlockId(block.logExerciseId) : undefined
@@ -535,6 +540,10 @@ export function WorkoutTrainingView({
     setMenuBlockId(null);
     if (kind === 'revert') {
       void controller.revert(block.logExerciseId);
+    } else if (kind === 'reorder') {
+      onReorder();
+    } else if (kind === 'remove') {
+      onRemoveExercise(block.logExerciseId);
     } else if (kind === 'guidance' || kind === 'plates') {
       onAction(block.logExerciseId, kind);
     } else {

@@ -2,11 +2,11 @@ import { Q } from '@nozbe/watermelondb';
 import { type SetStateAction, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
+import { DEFAULT_REST_SECONDS } from '@/constants/restTimer';
 import type { WorkoutType } from '@/constants/workoutTypes';
 import { DEFAULT_WORKOUT_TYPE, isWorkoutType } from '@/constants/workoutTypes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
-import { database } from '@/database';
+import { useSnackbar } from '@/context/SnackbarContext';
 import { findLiveIds } from '@/database/findLiveIds';
 import Exercise from '@/database/models/Exercise';
 import { fetchByIds } from '@/database/queryByIds';
@@ -16,16 +16,23 @@ import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useFormFields } from '@/hooks/useFormFields';
 import type { WorkoutDraft } from '@/utils/drafts/schemas';
 import { handleError } from '@/utils/handleError';
-import { toProgressionRule } from '@/utils/progressionRuleSchema';
+import { normalizeNote } from '@/utils/noteText';
+import { type ProgressionRule, toProgressionRule } from '@/utils/progressionRuleSchema';
 import {
-  createExerciseOption,
-  type ExerciseMetadata,
-  exercisesToWorkoutFormat,
+  addNewExercises,
+  appendExercises,
+  arrangeExercises,
+  ensureRows,
+  type RoutineExercise,
+  toggleSuperset,
+  withRows,
+} from '@/utils/routineExercises';
+import { hasInvalidRow, type RoutineSetRow, rowsFromUniform } from '@/utils/routineSets';
+import {
   extractExerciseMetadata,
-  formatExerciseListRowMeta,
-  transformExercisesToOptions,
+  getExerciseIconConfig,
+  isBodyweightExercise,
   transformScheduleDays,
-  updateMetadataWithGroupIds,
   validateWorkoutTitle,
 } from '@/utils/workout';
 import {
@@ -43,23 +50,12 @@ export interface UseWorkoutFormParams {
   initialTitle?: string;
 }
 
-export interface AddExerciseData {
-  progression?: import('@/utils/progressionRuleSchema').ProgressionRule | null;
-  exerciseId: string;
-  sets: number;
-  reps: number;
-  weight: number;
-  isBodyweight: boolean;
-  restTimeAfter?: number;
-  setType?: string;
-  notes?: string;
-}
+const FALLBACK_SUGGESTION = { weightKg: 0, reps: 10 };
 
 type WorkoutFields = Omit<WorkoutDraft, 'exercises' | 'insights' | 'type'> & {
   insights: WorkoutInsightsType;
   type: WorkoutType;
-  exercises: SelectorOption<string>[];
-  metadata: Map<string, ExerciseMetadata>;
+  exercises: RoutineExercise[];
 };
 
 function blankWorkout(title: string): WorkoutFields {
@@ -72,7 +68,6 @@ function blankWorkout(title: string): WorkoutFields {
     days: [],
     planIds: [],
     exercises: [],
-    metadata: new Map(),
   };
 }
 
@@ -83,7 +78,8 @@ export function useWorkoutForm({
 }: UseWorkoutFormParams = {}) {
   const { t } = useTranslation();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
-  const { units } = useSettings();
+  const { defaultRestSeconds } = useSettings();
+  const { showSnackbar } = useSnackbar();
   const theme = useTheme();
   const isEditMode = !!templateId;
 
@@ -99,13 +95,11 @@ export function useWorkoutForm({
     days: selectedDays,
     planIds: selectedPlanIds,
     exercises,
-    metadata: exerciseMetadata,
   } = form;
   const [titleError, setTitleError] = useState<string | null>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(isEditMode);
   const [isSaving, setIsSaving] = useState(false);
-  const [selectedExercises, setSelectedExercises] = useState<string[]>([]);
 
   const setDescription = useCallback((value: string) => setField('description', value), [setField]);
   const setWorkoutInsights = useCallback(
@@ -119,26 +113,24 @@ export function useWorkoutForm({
     [setField]
   );
   const setExercises = useCallback(
-    (value: SetStateAction<SelectorOption<string>[]>) => setField('exercises', value),
+    (value: SetStateAction<RoutineExercise[]>) => setField('exercises', value),
     [setField]
   );
-  const setExerciseMetadata = useCallback(
-    (value: SetStateAction<Map<string, ExerciseMetadata>>) => setField('metadata', value),
-    [setField]
+  const updateExercise = useCallback(
+    (key: string, update: (exercise: RoutineExercise) => RoutineExercise) =>
+      setExercises((previous) =>
+        previous.map((exercise) => (exercise.key === key ? update(exercise) : exercise))
+      ),
+    [setExercises]
   );
 
-  const draftValue = useMemo<WorkoutDraft>(() => {
-    const { exercises: options, metadata, ...fields } = form;
-
-    return {
-      ...fields,
-      exercises: options.flatMap(({ id }) => {
-        const details = metadata.get(id);
-
-        return details ? [{ id, ...details }] : [];
-      }),
-    };
-  }, [form]);
+  const draftValue = useMemo<WorkoutDraft>(
+    () => ({
+      ...form,
+      exercises: form.exercises.map(({ key, name, ...exercise }) => exercise),
+    }),
+    [form]
+  );
 
   const loadTemplate = useCallback(async () => {
     if (!isEditMode || !templateId) {
@@ -169,11 +161,12 @@ export function useWorkoutForm({
         sets
       );
 
-      setForm((current) => ({
-        ...current,
-        exercises: transformExercisesToOptions(exercisesInWorkout, units),
-        metadata: new Map(exercisesInWorkout.map((ex) => [ex.id, extractExerciseMetadata(ex)])),
-      }));
+      const loaded = exercisesInWorkout.map((item) => {
+        const metadata = extractExerciseMetadata(item);
+
+        return { ...metadata, id: item.id, name: item.label, setRows: ensureRows(metadata) };
+      });
+      setForm((current) => ({ ...current, exercises: appendExercises([], loaded) }));
     } catch (error) {
       handleError(error, 'useWorkoutForm.loadTemplate', {
         snackbarMessage: t('createWorkout.loadError'),
@@ -182,7 +175,7 @@ export function useWorkoutForm({
     } finally {
       setIsLoading(false);
     }
-  }, [isEditMode, templateId, t, units, setForm]);
+  }, [isEditMode, templateId, t, setForm]);
 
   useEffect(() => {
     if (!isEditMode) {
@@ -213,46 +206,75 @@ export function useWorkoutForm({
     [setField]
   );
 
-  const handleAddExerciseWithMetadata = useCallback(
-    async (exerciseData: AddExerciseData) => {
-      try {
-        const exercise = await database.get<Exercise>('exercises').find(exerciseData.exerciseId);
+  const addExercises = useCallback(
+    async (exerciseIds: string[]) => {
+      const ids = [...new Set(exerciseIds)];
+      const records = await fetchByIds<Exercise>(
+        'exercises',
+        'id',
+        ids,
+        Q.where('deleted_at', Q.eq(null))
+      );
+      const recordsById = new Map(records.map((record) => [record.id, record]));
+      const additions = await Promise.all(
+        ids
+          .flatMap((id) => recordsById.get(id) ?? [])
+          .map(async (exercise) => {
+            const suggestion = await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(
+              exercise.id
+            ).catch(() => FALLBACK_SUGGESTION);
+            const isBodyweight = isBodyweightExercise(exercise.equipmentType);
+            const uniform = {
+              sets: 1,
+              reps: suggestion.reps,
+              weight: isBodyweight ? 0 : suggestion.weightKg,
+              setType: 'normal',
+            };
 
-        const newExercise = createExerciseOption(theme, {
-          exercise,
-          sets: exerciseData.sets,
-          reps: exerciseData.reps,
-          weight: exerciseData.weight,
-          isBodyweight: exerciseData.isBodyweight,
-          groupId: undefined,
-          units,
-        });
+            return {
+              ...uniform,
+              id: exercise.id,
+              name: exercise.name ?? '',
+              isBodyweight,
+              restTimeAfter: defaultRestSeconds ?? DEFAULT_REST_SECONDS,
+              setRows: rowsFromUniform(uniform),
+            };
+          })
+      );
 
-        setExerciseMetadata((prev) => {
-          const updated = new Map(prev);
-          updated.set(exerciseData.exerciseId, {
-            sets: exerciseData.sets,
-            reps: exerciseData.reps,
-            weight: exerciseData.weight,
-            isBodyweight: exerciseData.isBodyweight,
-            restTimeAfter: exerciseData.restTimeAfter ?? 60,
-            groupId: undefined,
-            setType: exerciseData.setType ?? 'normal',
-            notes: exerciseData.notes,
-            progression: exerciseData.progression,
-          });
-          return updated;
-        });
-
-        setExercises((prev) => [...prev, newExercise]);
-      } catch (error) {
-        handleError(error, 'useWorkoutForm.addExercise', {
-          snackbarMessage: t('createWorkout.addExerciseError'),
-          consoleMessage: 'Error adding exercise:',
-        });
-      }
+      setExercises((previous) => addNewExercises(previous, additions));
     },
-    [theme, units, t, setExerciseMetadata, setExercises]
+    [defaultRestSeconds, setExercises]
+  );
+
+  const updateRows = useCallback(
+    (key: string, update: (rows: RoutineSetRow[]) => RoutineSetRow[]) =>
+      updateExercise(key, (exercise) => withRows(exercise, update(exercise.setRows))),
+    [updateExercise]
+  );
+  const setRest = useCallback(
+    (key: string, seconds: number) =>
+      updateExercise(key, (exercise) => ({ ...exercise, restTimeAfter: seconds })),
+    [updateExercise]
+  );
+  const setNotes = useCallback(
+    (key: string, notes: string) =>
+      updateExercise(key, (exercise) => ({ ...exercise, notes: normalizeNote(notes) })),
+    [updateExercise]
+  );
+  const setRule = useCallback(
+    (key: string, progression: ProgressionRule | null) =>
+      updateExercise(key, (exercise) => ({ ...exercise, progression })),
+    [updateExercise]
+  );
+  const toggleExerciseSuperset = useCallback(
+    (key: string) => setExercises((previous) => toggleSuperset(previous, key)),
+    [setExercises]
+  );
+  const applyArrangement = useCallback(
+    (arrangement: { orderedIds: string[]; removedIds: string[] }) =>
+      setExercises((previous) => arrangeExercises(previous, arrangement)),
+    [setExercises]
   );
 
   const handleSave = useCallback(async () => {
@@ -262,9 +284,36 @@ export function useWorkoutForm({
       return;
     }
 
+    const unfinished = exercises.find((exercise) =>
+      hasInvalidRow(exercise.setRows, exercise.isBodyweight)
+    );
+    if (unfinished) {
+      showSnackbar('error', t('routineEditor.invalidValue', { name: unfinished.name }));
+      return;
+    }
+
     setIsSaving(true);
     try {
-      const exercisesInWorkout = exercisesToWorkoutFormat(exercises, exerciseMetadata);
+      const exercisesInWorkout = exercises.map(({ key, name, ...exercise }) => {
+        const { icon, iconBgColor, iconColor } = getExerciseIconConfig(
+          theme,
+          exercise.isBodyweight
+        );
+
+        return {
+          ...exercise,
+          label: name,
+          description: '',
+          icon,
+          iconBgColor,
+          iconColor,
+          setRows: exercise.setRows.map(({ reps, weightKg, setType }) => ({
+            reps,
+            weightKg,
+            setType,
+          })),
+        };
+      });
 
       await WorkoutTemplateService.saveTemplate({
         templateId: isEditMode ? templateId : undefined,
@@ -295,7 +344,8 @@ export function useWorkoutForm({
     workoutTitle,
     t,
     exercises,
-    exerciseMetadata,
+    theme,
+    showSnackbar,
     isEditMode,
     templateId,
     description,
@@ -307,75 +357,6 @@ export function useWorkoutForm({
     onSaveSuccess,
     triggerConfetti,
   ]);
-
-  const handleExerciseOrderChange = useCallback(
-    (reorderedExercises: SelectorOption<string>[]) => {
-      setExercises(reorderedExercises);
-      setExerciseMetadata((prev) => updateMetadataWithGroupIds(prev, reorderedExercises));
-    },
-    [setExercises, setExerciseMetadata]
-  );
-
-  const handleDeleteExercises = useCallback(
-    (exerciseIds: string[]) => {
-      setExercises((prev) => prev.filter((exercise) => !exerciseIds.includes(exercise.id)));
-
-      setExerciseMetadata((prev) => {
-        const updated = new Map(prev);
-        exerciseIds.forEach((id) => updated.delete(id));
-        return updated;
-      });
-
-      setSelectedExercises([]);
-    },
-    [setExercises, setExerciseMetadata]
-  );
-
-  const handleUpdateExerciseNotes = useCallback(
-    (exerciseId: string, notes: string | undefined) => {
-      setExerciseMetadata((prev) => {
-        const updated = new Map(prev);
-        const existing = updated.get(exerciseId);
-        if (existing) {
-          updated.set(exerciseId, { ...existing, notes });
-        }
-
-        return updated;
-      });
-
-      setExercises((prev) =>
-        prev.map((ex) => {
-          if (ex.id === exerciseId) {
-            const meta = exerciseMetadata.get(exerciseId);
-            if (meta) {
-              const row = formatExerciseListRowMeta(
-                meta.sets,
-                meta.reps,
-                meta.weight,
-                meta.isBodyweight,
-                units
-              );
-              return {
-                ...ex,
-                description: row.description,
-                hasNotes: Boolean(notes),
-                trailingHighlight: row.trailingHighlight,
-              };
-            }
-
-            return {
-              ...ex,
-              hasNotes: Boolean(notes),
-              trailingHighlight: undefined,
-            };
-          }
-
-          return ex;
-        })
-      );
-    },
-    [exerciseMetadata, units, setExerciseMetadata, setExercises]
-  );
 
   const restoreForm = useCallback(
     async (saved: WorkoutDraft, canApply: () => boolean = () => true) => {
@@ -393,14 +374,13 @@ export function useWorkoutForm({
       }
 
       const recordsById = new Map(records.map((record) => [record.id, record]));
-      const restored = saved.exercises.flatMap(({ id, progression, ...rest }) => {
-        const exercise = recordsById.get(id);
-        const metadata: ExerciseMetadata = {
-          ...rest,
-          progression: toProgressionRule(progression),
-        };
+      const restored = saved.exercises.flatMap(({ progression, ...rest }) => {
+        const exercise = recordsById.get(rest.id);
+        const metadata = { ...rest, progression: toProgressionRule(progression) };
 
-        return exercise ? [{ exercise, metadata }] : [];
+        return exercise
+          ? [{ ...metadata, name: exercise.name ?? '', setRows: ensureRows(metadata) }]
+          : [];
       });
 
       setForm({
@@ -408,20 +388,15 @@ export function useWorkoutForm({
         insights: parseWorkoutInsightsType(saved.insights),
         type: isWorkoutType(saved.type) ? saved.type : DEFAULT_WORKOUT_TYPE,
         planIds: saved.planIds.filter((id) => planIds.has(id)),
-        exercises: restored.map(({ exercise, metadata }) => ({
-          ...createExerciseOption(theme, { exercise, ...metadata, units }),
-          hasNotes: Boolean(metadata.notes),
-        })),
-        metadata: new Map(restored.map(({ exercise, metadata }) => [exercise.id, metadata])),
+        exercises: appendExercises([], restored),
       });
     },
-    [theme, units, setForm]
+    [setForm]
   );
 
   const resetForm = useCallback(() => {
     setForm(blankWorkout(initialTitle ?? ''));
     setTitleError(null);
-    setSelectedExercises([]);
   }, [initialTitle, setForm]);
 
   return {
@@ -438,9 +413,7 @@ export function useWorkoutForm({
     focusedField,
     isLoading,
     isSaving,
-    selectedExercises,
     exercises,
-    exerciseMetadata,
     isEditMode,
 
     titleError,
@@ -451,16 +424,16 @@ export function useWorkoutForm({
     setIcon,
     setSelectedPlanIds,
     setFocusedField,
-    setSelectedExercises,
-    setExercises,
-    setExerciseMetadata,
 
     toggleDay,
-    handleAddExerciseWithMetadata,
+    addExercises,
+    updateRows,
+    setRest,
+    setNotes,
+    setRule,
+    toggleSuperset: toggleExerciseSuperset,
+    applyArrangement,
     handleSave,
-    handleExerciseOrderChange,
-    handleDeleteExercises,
-    handleUpdateExerciseNotes,
     showConfetti,
   };
 }

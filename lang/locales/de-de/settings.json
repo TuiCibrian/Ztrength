@@ -173,7 +173,7 @@
       "confirmExport": "Export bestätigen",
       "confirmImport": "Import bestätigen",
       "exportConfirmationSubtitle": "Schütze die Datei optional mit einer Phrase. Leer lassen für keine Verschlüsselung.",
-      "exportPhotosNotIncluded": "Fotos, die auf diesem Gerät gespeichert sind, sind nicht in der Sicherung enthalten.",
+      "exportPhotoCoverage": "Dein Profilfoto und deine Fortschrittsfotos sind in der Sicherung enthalten. Andere auf diesem Gerät gespeicherte Fotos nicht.",
       "exportConfirmationSubtitleRequired": "Eine Verschlüsselungsphrase ist erforderlich. Gib eine Phrase ein, um dein Backup zu schützen.",
       "importConfirmationSubtitle": "Falls das Backup verschlüsselt ist, gib dieselbe Phrase ein, die beim Export verwendet wurde.",
       "enterEncryptionPhrase": "Verschlüsselungsphrase (optional)",

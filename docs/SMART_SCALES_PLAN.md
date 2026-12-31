@@ -102,7 +102,7 @@ The goal is a mainstream feature: "Musclog works with your scale". Install, add 
 - **Protocols.** Vendor a pinned, allowlisted subset of BLE Scale Sync (BSS) adapters with a deterministic copy-and-transform script. Adapters talk only to an abstract `ConnectionContext` [U], so a ble-plx bridge can drive them unchanged. Upstream improvements arrive by bumping the pinned commit. In parallel, offer upstream a split of the Node-only helpers, which would make the transform trivial. No code from JoyoFit (AGPL) or openScale.
 - **Data.** Weight goes into `user_metrics` as today. Every scale reading also lands in a new encrypted `scale_readings` ledger (method per value, impedance, device, review status), linked from `user_metrics.scale_reading_id`. A body-fat value inferred from BMI is never saved.
 - **Integrity.** One weigh-in-matching rule (`utils/scales/weighInMatch.ts`) dedupes within a session, across re-broadcasts, against the scale's stored history, and against Health Connect/HealthKit copies written by the maker's app. Two existing health-sync bugs (deleted weights come back, edits get overwritten) are fixed first, because a scale would multiply them.
-- **UX.** Devices gains a "What are you adding?" choice. Weigh-ins happen on a full-screen **Weigh in** screen, reached from the Profile weight tile, body metrics history, an opt-in Home action, and the Weekly Review's missing weigh-in. A sleeping scale is never shown as "disconnected"; the status line is "Last weigh-in 3 Dec".
+- **UX.** Devices gains a "What are you adding?" choice. Weigh-ins happen on a full-screen **Weigh in** screen, reached from the Profile body figures, the Measurements screen, an opt-in Home action, and the Weekly Review's missing weigh-in. A sleeping scale is never shown as "disconnected"; the status line is "Last weigh-in 3 Dec".
 - **MVP.** QN-family scales (the user's Renpho) plus the Bluetooth SIG Weight Scale/Body Composition services, in the foreground, on Android and iOS (iOS once permission is granted). Weight plus scale-provided or impedance-based body fat. Background sync, history download, encrypted/keyed scales, households and diagnostics export come later.
 - **InBody is unsupported everywhere checked** (BSS, openScale) [U]. It becomes a capture-and-research target and the test device for the Health Connect/Apple Health duplicate path [A: whether the InBody app writes there].
 
@@ -359,7 +359,7 @@ Modified
 - `services/healthConnectFitness.ts` / `.ios.ts` (§7.4).
 - `app/app/devices/{index,add,[id]}.tsx`, `components/devices/*`, `utils/devices/setupFlow.ts` (kind step; scale branch), `utils/devices/deviceErrors.ts` (neutral codes).
 - `app/app/(tabs)/settings.tsx` (row copy "Devices": "Scales and sensors").
-- `app/app/(tabs)/profile.tsx`, `components/modals/BodyMetricsHistoryModal.tsx`, `components/cards/HistoryBodyMetricCard.tsx`, `components/modals/AddUserMetricEntryModal.tsx` (entry points, source labels).
+- `app/app/(tabs)/profile.tsx`, `app/app/measurements.tsx`, `components/measurements/MeasurementHistory.tsx`, `components/modals/AddUserMetricEntryModal.tsx` (entry points, source labels).
 - `constants/homeActions.ts`, `components/home/homeActions.ts`, `app/app/(tabs)/index.tsx`, `constants/settings.ts`, `SettingsService`, `context/SettingsContext.tsx` (the `weigh_in` action and its persistence chain, AGENTS "Home actions" rule).
 - `app.json` (Bluetooth usage string), `metro.config.js` (iOS stub if permission is withheld), `data/openSourceNotices.json`.
 - Docs: `docs/CURRENT_FEATURES.md`, `docs/FUTURE_FEATURES.md`, `docs/RESEARCH.md` (Smart scales: decisions, evidence levels, Phase 0 numbers), `docs/FIXES.md` (health-sync resurrection fix), `AGENTS.md` (a short "Smart scales" bullet: vendor script only, never hand-edit `vendor/`; BMI-derived values never saved; one matching rule; lazy BleManager; arbiter owns scans), `docs/PREMIUM_APP.md` only if an entitlement is added.
@@ -455,8 +455,8 @@ Then: 3. **Cross-source match on import.** Before inserting a health weight or b
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------- |
 | Settings → **Devices** (existing row, moved from Training to the top-level connections group next to Health) | "Scales and sensors"                                                                       | Native only                             |
 | Devices → _Add device_                                                                                       | New first step **What are you adding?** Smart scale / Motion sensor                        | Always (two kinds now)                  |
-| Profile weight tile                                                                                          | Long-standing tile gets a **Weigh in** button                                              | A scale is saved                        |
-| Body metrics history                                                                                         | Header action _Weigh in_                                                                   | A scale is saved                        |
+| Profile body figures                                                                                         | Gets a **Weigh in** button                                                                 | A scale is saved                        |
+| Measurements screen                                                                                          | Header action _Weigh in_                                                                   | A scale is saved                        |
 | `AddUserMetricEntryModal`                                                                                    | One quiet line under weight: "Have a Bluetooth scale? **Connect it**", dismissible forever | No scale saved, native, never dismissed |
 | Home                                                                                                         | `weigh_in` action, offered in the picker                                                   | A scale is saved (`isAvailable`)        |
 | Weekly Review missing weigh-in                                                                               | Button becomes _Weigh in with your scale_                                                  | A scale is saved                        |
@@ -483,7 +483,7 @@ Unsupported (a scale-like advertisement that no allowlisted adapter matches, suc
 
 **B. Daily weigh-in (MVP)**
 
-1. Tap _Weigh in_ (Home, Profile, history).
+1. Tap _Weigh in_ (Home, Profile, Measurements).
 2. The screen listens for saved scales only (service-UUID-filtered where the adapter allows).
 3. "Step on your scale" → live digits → stable → **Saved: 82.4 kg** (−0.3 kg since 2 Dec), body fat 18.2 % with "Estimated from your scale's reading".
 4. _Undo_ (soft-deletes rows; still blocks re-import via the deleted-match rule) and _Done_.
@@ -717,7 +717,7 @@ Each phase leaves the app working and ships its copy in ten locales. Orchestrati
 
 - **Scope**:
   - Devices kind step, scale setup, Weigh in screen, result, Is this you?, scale detail, supported scales browser.
-  - Entry points (Profile, history, add-entry hint, Home `weigh_in`, Weekly Review).
+  - Entry points (Profile, Measurements, add-entry hint, Home `weigh_in`, Weekly Review).
   - Source labels in history and the metric card; Settings row move and copy; Bluetooth usage string.
   - What's new page; docs.
 - **Supported**: the QN family as allowlisted after Phase 0, plus SIG 181D/181B. Android first; iOS when permission is granted (otherwise iOS with SIG only).

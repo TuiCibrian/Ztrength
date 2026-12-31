@@ -1,189 +1,51 @@
 import { useIsFocused, useRouter } from 'expo-router';
-import {
-  Activity,
-  Bot,
-  BrainCircuit,
-  CheckCircle,
-  Dumbbell,
-  Heart,
-  List,
-  Ruler,
-  Settings,
-  TrendingDown,
-  TrendingUp,
-  User,
-} from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { Settings } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
-import { GenericCard } from '@/components/cards/GenericCard';
-import { StatCard } from '@/components/cards/StatCard';
-import { type PersonalInfo } from '@/components/EditPersonalInfoBody';
-import { ManagementItem } from '@/components/ManagementItem';
 import { MasterLayout } from '@/components/MasterLayout';
-import AddUserMetricEntryModal from '@/components/modals/AddUserMetricEntryModal';
-import BodyMetricsHistoryModal from '@/components/modals/BodyMetricsHistoryModal';
-import {
-  EditFitnessDetailsModal,
-  type FitnessDetails,
-} from '@/components/modals/EditFitnessDetailsModal';
-import { EditPersonalInfoModal } from '@/components/modals/EditPersonalInfoModal';
+import { EditProfileModal } from '@/components/modals/EditProfileModal';
+import ExercisesModal from '@/components/modals/ExercisesModal';
+import { BodyStrip } from '@/components/profile/BodyStrip';
 import { FinishSetupCard } from '@/components/profile/FinishSetupCard';
-import { ProfileIdentityHeader } from '@/components/profile/ProfileIdentityHeader';
+import { ProfileFeed } from '@/components/profile/ProfileFeed';
+import { ProfileIdentity } from '@/components/profile/ProfileIdentity';
+import { ProfilePanel } from '@/components/profile/ProfilePanel';
 import { RestGameHighscoreCard } from '@/components/profile/RestGameHighscoreCard';
-import ShowMoreButton from '@/components/ShowMoreButton';
-import { Sticker } from '@/components/skin/Sticker';
-import { AnimatedContent } from '@/components/theme/AnimatedContent';
+import { TrainingChart } from '@/components/profile/TrainingChart';
+import { WeightPredictionCard } from '@/components/profile/WeightPredictionCard';
 import { IconButton } from '@/components/theme/IconButton';
-import { ListGroup } from '@/components/theme/ListGroup';
 import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
-import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { useAppLock } from '@/context/AppLockContext';
-import { type Gender } from '@/database/models';
-import { UserService } from '@/database/services/UserService';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
+import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useDisplayName } from '@/hooks/useDisplayName';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
-import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
+import { useLocalToday } from '@/hooks/useLocalToday';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
-import { useSettings } from '@/hooks/useSettings';
 import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
-import { useTheme } from '@/hooks/useTheme';
+import { useTrainingWorkouts } from '@/hooks/useTrainingProfile';
 import { useUser } from '@/hooks/useUser';
-import { useUserMetrics } from '@/hooks/useUserMetrics';
-import { useWeightPrediction } from '@/hooks/useWeightPrediction';
-import { asBirthday } from '@/utils/ageGate';
-import { calculateBMIWithStatus } from '@/utils/bmiHelper';
-import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
-import { resolveTrackingToggle } from '@/utils/cycle/trackingToggle';
-import { persistFitnessDetails } from '@/utils/fitnessProfilePersistence';
-import { handleError } from '@/utils/handleError';
-import { aiSetupRoute } from '@/utils/onboardingRoutes';
-import { listCardTone } from '@/utils/skin';
-import { kgToDisplay } from '@/utils/unitConversion';
-
-const getGenderKey = (gender: string): string => {
-  switch (gender) {
-    case 'male':
-      return 'profile.gender.male';
-    case 'female':
-      return 'profile.gender.female';
-    default:
-      return 'profile.gender.other';
-  }
-};
-
-const getTrendIcon = (isGainPhase: boolean, isLosePhase: boolean) => {
-  if (isLosePhase) {
-    return TrendingDown;
-  }
-
-  return TrendingUp;
-};
-
-const getWeightTrendColor = (
-  isGainPhase: boolean,
-  isLosePhase: boolean,
-  theme: ReturnType<typeof useTheme>
-) => {
-  if (isGainPhase) {
-    return theme.colors.status.success;
-  }
-
-  if (isLosePhase) {
-    return theme.colors.status.warning;
-  }
-
-  return theme.colors.accent.primary;
-};
-
-const getBodyFatTrendColor = (
-  isGainPhase: boolean,
-  isLosePhase: boolean,
-  theme: ReturnType<typeof useTheme>
-) => {
-  if (isGainPhase) {
-    return theme.colors.status.warning;
-  }
-
-  if (isLosePhase) {
-    return theme.colors.status.success;
-  }
-
-  return theme.colors.status.warning;
-};
-
-const METRICS_MODALS = {
-  history: BodyMetricsHistoryModal,
-  weighIn: AddUserMetricEntryModal,
-};
+import { countInMonth, weekStreak } from '@/utils/trainingProfile';
 
 export default function ProfileScreen() {
-  const theme = useTheme();
-  const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const router = useRouter();
   const { isLocked } = useAppLock();
   const progressLocked = isLocked('progress');
-  const {
-    isActive: isCycleActive,
-    pausedCycle,
-    deactivateTracking,
-    resumeTracking,
-  } = useMenstrualCycle();
-  const { units, weightUnit, heightUnit, showWeightPrediction } = useSettings();
+  const workoutLocked = isLocked('workout');
   const isSupporter = useSupporterRecord()?.owned === true;
-  const { formatDecimal, formatInteger } = useFormatAppNumber();
-
-  const { user: dbUser, isLoading: isLoadingUser } = useUser();
-  const { metrics, isLoading: isLoadingMetrics } = useUserMetrics();
+  const { user } = useUser();
   const { isSyncing, syncInBackground } = useSyncTracking();
   const { needsSetup, finishSetup } = useNeedsSetup();
-  const displayName = useDisplayName(dbUser?.fullName);
-  const weightPrediction = useWeightPrediction();
-  const [metricsSheet, setMetricsSheet] = useState<keyof typeof METRICS_MODALS | null>(null);
-  const ActiveMetricsModal = metricsSheet ? METRICS_MODALS[metricsSheet] : null;
-  const [isEditPersonalVisible, setIsEditPersonalVisible] = useState(false);
-  const [isEditFitnessVisible, setIsEditFitnessVisible] = useState(false);
-
-  const managementItems = useMemo(() => {
-    const items = [
-      {
-        id: 'personal',
-        titleKey: 'profile.managementItems.editPersonal',
-        descriptionKey: 'profile.managementItems.editPersonalDesc',
-        icon: User,
-        needsProfile: true,
-      },
-      {
-        id: 'fitness',
-        titleKey: 'profile.managementItems.editFitness',
-        descriptionKey: 'profile.managementItems.editFitnessDesc',
-        icon: Dumbbell,
-        needsProfile: true,
-      },
-      {
-        id: 'ai',
-        titleKey: 'profile.managementItems.aiUpdate',
-        descriptionKey: 'profile.managementItems.aiUpdateDesc',
-        icon: Bot,
-        needsProfile: true,
-      },
-      {
-        id: 'preferences',
-        titleKey: 'profile.managementItems.appPreferences',
-        descriptionKey: 'profile.managementItems.appPreferencesDesc',
-        icon: List,
-        needsProfile: false,
-      },
-    ];
-
-    return items.filter((item) => !needsSetup || !item.needsProfile);
-  }, [needsSetup]);
+  const displayName = useDisplayName(user?.fullName);
+  const today = useLocalToday();
+  const weekStartsOn = useDateFnsLocale().options?.weekStartsOn ?? 1;
+  const { data: workouts } = useTrainingWorkouts(!workoutLocked);
+  const [panel, setPanel] = useState<'edit' | 'exercises' | null>(null);
 
   const isFocused = useIsFocused();
   const [hasBeenFocused] = useKeyedState<boolean>(
@@ -197,174 +59,31 @@ export default function ProfileScreen() {
     }
   }, [hasBeenFocused, syncInBackground]);
 
-  const stats: {
-    id: string;
-    titleKey: string;
-    value: string;
-    unit?: string;
-    change?: string;
-    changeType?: 'positive' | 'negative' | 'warning';
-    status?: string;
-    statusColor?: string;
-    icon:
-      | typeof TrendingUp
-      | typeof TrendingDown
-      | typeof CheckCircle
-      | typeof User
-      | typeof Activity
-      | typeof Heart
-      | typeof Ruler;
-    iconColor: string;
-    action?: { label: string; onPress: () => void };
-  }[] = [];
+  const openEdit = () => setPanel('edit');
+  const openMeasurements = () => router.navigate('/app/measurements' as never);
 
-  if (!progressLocked && metrics?.weight !== undefined) {
-    const weightGoal = dbUser?.weightGoal ?? 'maintain';
-    const isGainPhase = weightGoal === 'gain';
-    const isLosePhase = weightGoal === 'lose';
-
-    stats.push({
-      id: 'weight',
-      titleKey: 'profile.stats.weight',
-      value: formatDecimal(metrics.weight, 1),
-      unit: weightUnit,
-      icon: getTrendIcon(isGainPhase, isLosePhase),
-      iconColor: getWeightTrendColor(isGainPhase, isLosePhase, theme),
-      action: { label: t('profile.logWeight'), onPress: () => setMetricsSheet('weighIn') },
-    });
-  }
-
-  if (!progressLocked && metrics?.height !== undefined) {
-    stats.push({
-      id: 'height',
-      titleKey: 'profile.stats.height',
-      value: formatInteger(Math.round(metrics.height)),
-      unit: heightUnit,
-      status: 'Verified',
-      icon: Ruler,
-      iconColor: theme.colors.text.secondary,
-    });
-  }
-
-  if (!progressLocked && metrics?.bodyFat !== undefined) {
-    const weightGoal = dbUser?.weightGoal ?? 'maintain';
-    const isGainPhase = weightGoal === 'gain';
-    const isLosePhase = weightGoal === 'lose';
-
-    stats.push({
-      id: 'bodyFat',
-      titleKey: 'profile.stats.bodyFat',
-      value: formatDecimal(metrics.bodyFat, 1),
-      unit: '%',
-      icon: getTrendIcon(isGainPhase, isLosePhase),
-      iconColor: getBodyFatTrendColor(isGainPhase, isLosePhase, theme),
-    });
-  }
-
-  if (!progressLocked && metrics?.weight !== undefined && metrics?.height !== undefined) {
-    const bmiResult = calculateBMIWithStatus(
-      metrics.weight,
-      metrics.height,
-      weightUnit,
-      heightUnit
-    );
-    const calculatedBMI = bmiResult.bmi;
-    const bmiStatusKey = bmiResult.statusKey;
-    stats.push({
-      id: 'bmi',
-      titleKey: 'profile.stats.bmi',
-      value: formatDecimal(calculatedBMI, 1),
-      status: t(bmiStatusKey),
-      statusColor: theme.colors.status.info,
-      icon: Activity,
-      iconColor: theme.colors.status.info,
-    });
-  }
-
-  if (dbUser && asBirthday(dbUser.dateOfBirth) !== null) {
-    stats.push({
-      id: 'age',
-      titleKey: 'profile.stats.age',
-      value: dbUser.getAge().toString(),
-      icon: Heart,
-      iconColor: theme.colors.text.secondary,
-    });
-  }
-
-  if (dbUser) {
-    const genderKey = getGenderKey(dbUser.gender);
-
-    stats.push({
-      id: 'gender',
-      titleKey: 'profile.stats.gender',
-      value: t(genderKey),
-      icon: User,
-      iconColor: theme.colors.text.secondary,
-    });
-  }
-
-  const getStatUnit = (stat: (typeof stats)[0]) => {
-    if (stat.id === 'weight') {
-      return weightUnit;
+  const renderPanel = () => {
+    if (panel === 'edit') {
+      return <EditProfileModal visible={true} onClose={() => setPanel(null)} />;
     }
 
-    if (stat.id === 'height') {
-      return heightUnit;
+    if (panel === 'exercises') {
+      return <ExercisesModal visible={true} onClose={() => setPanel(null)} />;
     }
 
-    return stat.unit;
-  };
-
-  const handleSavePersonalInfo = async (data: PersonalInfo) => {
-    try {
-      await UserService.updateUserProfile({
-        fullName: data.fullName,
-        email: data.email,
-        gender: data.gender as Gender,
-        handedness: data.handedness ?? 'right',
-        avatarIcon: data.avatarIcon || null,
-        avatarColor: data.avatarColor || null,
-      });
-
-      if (!isLocked('cycle')) {
-        const trackingAction = resolveTrackingToggle({
-          requested: data.trackCycle,
-          isActive: isCycleActive,
-          hasPausedCycle: pausedCycle != null,
-        });
-        if (trackingAction === 'pause') {
-          await deactivateTracking();
-        } else if (trackingAction === 'resume') {
-          await resumeTracking();
-        } else if (trackingAction === 'setup') {
-          router.navigate({
-            pathname: '/app/onboarding/cycle-setup',
-            params: { nextRoute: encodeURIComponent('/app/profile') },
-          } as never);
-        }
-      }
-    } catch (err) {
-      handleError(err, 'profile.handleSavePersonalInfo', {
-        snackbarMessage: t('errors.somethingWentWrong'),
-      });
-    }
-  };
-
-  const handleSaveFitnessDetails = async (data: FitnessDetails) => {
-    try {
-      await persistFitnessDetails(data);
-    } catch (err) {
-      handleError(err, 'profile.handleSaveFitnessDetails', {
-        snackbarMessage: t('errors.somethingWentWrong'),
-      });
-    }
+    return null;
   };
 
   return (
     <MasterLayout>
       <ScreenHeader
-        title={t('profile.header.title')}
+        title={displayName}
         destination="profile"
+        leading={{
+          label: t('profileHome.editProfile'),
+          onPress: openEdit,
+          testID: 'profile-edit',
+        }}
         actions={
           <IconButton
             icon={Settings}
@@ -374,193 +93,60 @@ export default function ProfileScreen() {
           />
         }
       />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {isSyncing ? (
-          <View className="px-4 pt-6">
-            <ProgressIndicator message={t('profile.syncing.healthKit')} />
-          </View>
-        ) : null}
-
-        <ProfileIdentityHeader
-          user={dbUser}
-          isLoading={isLoadingUser}
-          needsSetup={needsSetup}
-          displayName={displayName}
-          isSupporter={isSupporter}
-          onEdit={() => setIsEditPersonalVisible(true)}
-        />
-
-        {needsSetup ? <FinishSetupCard onPress={finishSetup} /> : null}
-
-        <View className="mb-6 px-4">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-text-primary" style={displayFont}>
-              {t('profile.currentStats')}
-            </Text>
-            {!progressLocked ? (
-              <ShowMoreButton
-                onPress={() => setMetricsSheet('history')}
-                label={t('profile.history')}
-              />
-            ) : null}
-          </View>
-          <View className="-mx-1.5 flex-row flex-wrap">
-            {isLoadingMetrics || isLoadingUser ? (
-              [1, 2, 3, 4].map((i) => (
-                <View key={i} className="mb-3 w-1/2 px-1.5">
-                  <SkeletonLoader height={80} borderRadius={12} />
-                </View>
-              ))
-            ) : (
-              <AnimatedContent
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  width: '100%',
-                }}
-              >
-                {stats.length === 0 ? (
-                  <Text className="w-full px-1.5 pt-2 text-sm text-text-secondary">
-                    {t('bodyMetrics.manageMetricData.noEntries')}
-                  </Text>
-                ) : null}
-                {stats.map((stat, index) => (
-                  <View key={stat.id} className="mb-3 w-1/2 px-1.5">
-                    <StatCard
-                      title={t(stat.titleKey)}
-                      value={stat.value}
-                      unit={getStatUnit(stat)}
-                      change={stat.change}
-                      changeType={stat.changeType}
-                      icon={stat.icon}
-                      iconColor={stat.iconColor}
-                      action={stat.action}
-                      tone={listCardTone(index)}
-                    />
-                  </View>
-                ))}
-              </AnimatedContent>
-            )}
-          </View>
-        </View>
-
-        {!progressLocked &&
-        showWeightPrediction &&
-        weightPrediction.shouldShow &&
-        weightPrediction.predictedWeightKg !== null ? (
-          <View className="mb-6 px-4">
-            <GenericCard variant="raised">
-              <View className="flex-row items-center gap-3 p-4">
-                <Sticker
-                  size={40}
-                  tone="lilac"
-                  tilt={-4}
-                  flatClassName="h-10 w-10 items-center justify-center rounded-full"
-                  flatStyle={{ backgroundColor: theme.colors.status.brandBright10 }}
-                  flatInk={theme.colors.status.info}
-                >
-                  {(ink) => <BrainCircuit size={theme.iconSize.md} color={ink} />}
-                </Sticker>
-                <View className="flex-1">
-                  <Text className="text-sm text-text-secondary">
-                    {t('profile.weightPrediction.title')}
-                  </Text>
-                  <View className="flex-row items-baseline gap-1">
-                    <Text className="text-lg font-semibold text-text-primary">
-                      {formatDecimal(kgToDisplay(weightPrediction.predictedWeightKg, units), 1)}
-                    </Text>
-                    <Text className="text-base text-text-secondary">{weightUnit}</Text>
-                  </View>
-                  <Text className="mt-0.5 text-xs text-text-secondary">
-                    {t('profile.weightPrediction.subtitle')}
-                  </Text>
-                </View>
+      <ChartTooltipProvider>
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          <View className="gap-5 pb-24">
+            {isSyncing ? (
+              <View className="px-4 pt-4">
+                <ProgressIndicator message={t('profile.syncing.healthKit')} />
               </View>
-            </GenericCard>
+            ) : null}
+
+            <ProfileIdentity
+              user={user}
+              name={displayName}
+              isSupporter={isSupporter}
+              onEdit={openEdit}
+              stats={
+                workoutLocked
+                  ? null
+                  : {
+                      total: workouts.length,
+                      thisMonth: countInMonth(workouts, today),
+                      streak: weekStreak(workouts, today, weekStartsOn),
+                    }
+              }
+            />
+
+            {progressLocked ? null : <BodyStrip onPress={openMeasurements} />}
+
+            {needsSetup ? <FinishSetupCard onPress={finishSetup} /> : null}
+
+            {workoutLocked ? (
+              <Text className="px-4 text-sm text-text-secondary" testID="profile-locked">
+                {t('profileHome.locked')}
+              </Text>
+            ) : (
+              <TrainingChart workouts={workouts} today={today} weekStartsOn={weekStartsOn} />
+            )}
+
+            <ProfilePanel
+              onStatistics={() => router.navigate('/app/progress')}
+              onExercises={() => setPanel('exercises')}
+              onMeasurements={openMeasurements}
+              onCalendar={() => router.navigate('/app/workout/calendar' as never)}
+            />
+
+            {progressLocked ? null : <WeightPredictionCard />}
+
+            <RestGameHighscoreCard />
+
+            {workoutLocked ? null : <ProfileFeed user={user} today={today} />}
           </View>
-        ) : null}
+        </ScrollView>
+      </ChartTooltipProvider>
 
-        <RestGameHighscoreCard />
-
-        <View className="mb-6 px-4">
-          <Text className="mb-2 text-lg font-semibold text-text-primary" style={displayFont}>
-            {t('profile.management')}
-          </Text>
-          <ListGroup>
-            {managementItems.map((item) => (
-              <ManagementItem
-                key={item.id}
-                title={t(item.titleKey)}
-                description={t(item.descriptionKey)}
-                icon={item.icon}
-                onPress={() => {
-                  if (item.id === 'personal') {
-                    setIsEditPersonalVisible(true);
-                  } else if (item.id === 'fitness') {
-                    setIsEditFitnessVisible(true);
-                  } else if (item.id === 'ai') {
-                    router.navigate(aiSetupRoute('setup', 'profile') as never);
-                  } else if (item.id === 'preferences') {
-                    router.navigate('/app/settings');
-                  }
-                }}
-              />
-            ))}
-          </ListGroup>
-        </View>
-
-        <View className="h-24" />
-      </ScrollView>
-
-      {!progressLocked && ActiveMetricsModal ? (
-        <ActiveMetricsModal visible={true} onClose={() => setMetricsSheet(null)} />
-      ) : null}
-
-      <EditPersonalInfoModal
-        visible={isEditPersonalVisible}
-        onClose={() => setIsEditPersonalVisible(false)}
-        onSave={handleSavePersonalInfo}
-        hideDob
-        initialData={
-          dbUser
-            ? {
-                fullName: dbUser.fullName,
-                email: dbUser.email || '',
-                dob: '',
-                gender: dbUser.gender,
-                handedness: dbUser.handedness,
-                avatarIcon: dbUser.avatarIcon,
-                avatarColor: dbUser.avatarColor,
-                trackCycle: isCycleActive,
-              }
-            : undefined
-        }
-      />
-
-      <EditFitnessDetailsModal
-        visible={isEditFitnessVisible}
-        onClose={() => setIsEditFitnessVisible(false)}
-        onSave={handleSaveFitnessDetails}
-        initialData={
-          dbUser
-            ? {
-                dob:
-                  asBirthday(dbUser.dateOfBirth) !== null
-                    ? formatLocalCalendarDayIso(new Date(dbUser.dateOfBirth as number))
-                    : '',
-                gender: dbUser.gender,
-                units,
-                weight: metrics?.weight?.toString() || '',
-                height: metrics?.height?.toString() || '',
-                fatPercentage: metrics?.bodyFat,
-                weightGoal: dbUser.weightGoal ?? 'maintain',
-                fitnessGoal: dbUser.fitnessGoal,
-                activityLevel: dbUser.activityLevel,
-                experience: dbUser.liftingExperience,
-              }
-            : undefined
-        }
-      />
+      {renderPanel()}
     </MasterLayout>
   );
 }

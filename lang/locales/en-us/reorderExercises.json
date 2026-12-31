@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Reorder",
+    "done": "Done",
+    "handle": "Move {{name}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove exercise?",
+    "removeMessage": "{{name}} will be removed from this workout.",
+    "removeSetsMessage_one": "{{name}} will be removed and you will lose {{count}} completed set.",
+    "removeSetsMessage_other": "{{name}} will be removed and you will lose {{count}} completed sets.",
+    "confirmRemove": "Remove",
+    "menuReorder": "Reorder exercises",
+    "menuRemove": "Remove exercise",
+    "longPressHint": "Long press to reorder",
+    "saveError": "Your changes couldn’t be saved."
+  }
+}

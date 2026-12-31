@@ -1,4 +1,8 @@
-import { mealDraftSchema, mealEstimateDraftSchema } from '@/utils/drafts/schemas';
+import {
+  mealDraftSchema,
+  mealEstimateDraftSchema,
+  workoutDraftSchema,
+} from '@/utils/drafts/schemas';
 
 const baseDraft = {
   mealName: 'Bowl',
@@ -182,5 +186,32 @@ describe('mealDraftSchema favourite flag', () => {
     expect(
       mealDraftSchema.parse({ ...baseDraft, isFavorite: true, ingredients: [] }).isFavorite
     ).toBe(true);
+  });
+});
+
+describe('workoutDraftSchema set rows', () => {
+  const exercise = { id: 'ex-1', sets: 1, reps: 8, weight: 60, isBodyweight: false };
+  const draft = {
+    title: 'Push',
+    description: '',
+    insights: 'none',
+    type: 'strength',
+    days: [],
+    planIds: [],
+  };
+
+  it('restores a draft stored before sets had their own rows', () => {
+    expect(workoutDraftSchema.parse({ ...draft, exercises: [exercise] }).exercises).toEqual([
+      exercise,
+    ]);
+  });
+
+  it('keeps the rows and what was being typed in them', () => {
+    const setRows = [{ reps: 8, weightKg: 60, setType: 'normal', weightText: '60,' }];
+
+    expect(
+      workoutDraftSchema.parse({ ...draft, exercises: [{ ...exercise, setRows }] }).exercises[0]
+        .setRows
+    ).toEqual(setRows);
   });
 });

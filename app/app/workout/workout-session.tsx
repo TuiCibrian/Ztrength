@@ -6,10 +6,14 @@ import { ActivityIndicator, type LayoutChangeEvent, Text, View } from 'react-nat
 import { SessionSensorBar } from '@/components/devices/SessionSensorBar';
 import { SessionSensorPanel } from '@/components/devices/SessionSensorPanel';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
-import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
+import { AddExercisesModal } from '@/components/modals/AddExercisesModal';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
 import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import { EndWorkoutModal } from '@/components/modals/EndWorkoutModal';
+import {
+  ReorderExercisesModal,
+  type ReorderExercisesResult,
+} from '@/components/modals/ReorderExercisesModal';
 import { ReplaceExerciseModal } from '@/components/modals/ReplaceExerciseModal';
 import { WorkoutOptionsModal } from '@/components/modals/WorkoutOptionsModal';
 import WorkoutSessionOverviewModal from '@/components/modals/WorkoutSessionOverviewModal';
@@ -40,6 +44,8 @@ import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import type { Units } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useVoiceCommands } from '@/context/VoiceCommandContext';
+import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
+import { WorkoutService } from '@/database/services/WorkoutService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -64,7 +70,6 @@ import { localRouterStore } from '@/services/localModels/modelStore';
 import { hasWorkoutVoiceHead, routeWorkoutVoiceSentence } from '@/services/workoutVoiceRouter';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
-import { inBackground } from '@/utils/inBackground';
 import { formatDuration } from '@/utils/workout';
 import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 import { getFirstUnloggedInEffectiveOrder } from '@/utils/workoutSupersetOrder';
@@ -83,6 +88,8 @@ import {
 
 type SessionPanel =
   | 'add'
+  | 'reorder'
+  | 'removeExercise'
   | 'swap'
   | 'notes'
   | 'more'
@@ -310,6 +317,40 @@ export default function WorkoutSessionScreen() {
     }
 
     setPanel(action === 'warmup' ? null : action);
+  };
+
+  const arrangeExercises = async (arrangement: ReorderExercisesResult): Promise<boolean> => {
+    if (!workoutLog) {
+      return false;
+    }
+
+    const removed = new Set(arrangement.removedIds);
+    try {
+      const recording = session.currentSetData?.set.logExerciseId;
+      if (ble.isRecording && recording && removed.has(recording)) {
+        await ble.stopRecording();
+      }
+
+      await WorkoutService.arrangeSessionExercises(workoutLog.id, arrangement);
+    } catch (error) {
+      handleError(error, 'workout-session.arrangeExercises', {
+        snackbarMessage: t('reorderExercises.saveError'),
+      });
+
+      return false;
+    }
+
+    for (const logExerciseId of removed) {
+      controller.clearValueDrafts(logExerciseId);
+    }
+
+    if (selectedLogExerciseId && removed.has(selectedLogExerciseId)) {
+      selectExercise(undefined);
+    }
+
+    await refresh();
+
+    return true;
   };
 
   const onAddSet = async (logExerciseId: string) => {
@@ -550,14 +591,60 @@ export default function WorkoutSessionScreen() {
   if (workoutLog) {
     if (panel === 'add') {
       modal = (
-        <AddExerciseToSessionModal
+        <AddExercisesModal
           visible
           onClose={close}
-          workoutLogId={workoutLog.id}
-          onAdded={() => {
-            inBackground(refresh(), 'WorkoutSessionScreen.refresh');
-            close();
+          onAdd={async (ids) => {
+            await WorkoutLogExerciseService.addExercises(workoutLog.id, ids);
+            await refresh();
           }}
+        />
+      );
+    } else if (panel === 'reorder') {
+      modal = (
+        <ReorderExercisesModal
+          visible
+          onClose={close}
+          items={buildSessionBlocks(sets).map((block) => {
+            const exercise = exercises.find((candidate) => candidate.id === block.exerciseId);
+
+            return {
+              id: block.logExerciseId,
+              name: exercise?.name ?? '',
+              exercise,
+              groupId: block.focus.groupId,
+              performedSets: block.rows.filter((row) => isPerformedWorkoutSet(row.set)).length,
+            };
+          })}
+          onDone={arrangeExercises}
+        />
+      );
+    } else if (panel === 'removeExercise' && actionSet) {
+      const blocks = buildSessionBlocks(sets);
+      const name = actionExerciseModel?.name ?? '';
+      const count = sets.filter(
+        (set) => set.logExerciseId === actionSet.logExerciseId && isPerformedWorkoutSet(set)
+      ).length;
+      modal = (
+        <ConfirmationModal
+          visible
+          onClose={close}
+          onConfirm={async () => {
+            await arrangeExercises({
+              orderedIds: blocks
+                .map((block) => block.logExerciseId)
+                .filter((id) => id !== actionSet.logExerciseId),
+              removedIds: [actionSet.logExerciseId],
+            });
+          }}
+          title={t('reorderExercises.removeTitle')}
+          message={
+            count > 0
+              ? t('reorderExercises.removeSetsMessage', { name, count })
+              : t('reorderExercises.removeMessage', { name })
+          }
+          confirmLabel={t('reorderExercises.confirmRemove')}
+          variant="destructive"
         />
       );
     } else if (panel === 'swap') {
@@ -813,6 +900,11 @@ export default function WorkoutSessionScreen() {
         onFinish={() => setPanel('end')}
         onOptions={() => setPanel('more')}
         onDiscard={() => setPanel('discard')}
+        onReorder={() => setPanel('reorder')}
+        onRemoveExercise={(logExerciseId) => {
+          setActionLogExerciseId(logExerciseId);
+          setPanel('removeExercise');
+        }}
         onSetRest={actions.setRest}
         restBar={restBar}
         onVoiceTranscript={workoutVoiceAvailable ? handleVoiceTranscript : undefined}

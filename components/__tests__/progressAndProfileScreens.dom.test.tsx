@@ -4,24 +4,13 @@
 import { act, render, screen } from '@testing-library/react';
 import React from 'react';
 
-import ProfileScreen from '@/app/app/(tabs)/profile';
 import ProgressScreen from '@/app/app/(tabs)/progress';
 import { useAppLock } from '@/context/AppLockContext';
-import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
 import { useProgressData } from '@/hooks/useProgressData';
-import { useUser } from '@/hooks/useUser';
-import { useUserMetrics } from '@/hooks/useUserMetrics';
-import { useWeightPrediction } from '@/hooks/useWeightPrediction';
-
-const mockRouterNavigate = jest.fn();
-const mockDeactivateTracking = jest.fn();
-const mockResumeTracking = jest.fn();
-const mockEditFitnessModalPropsSpy = jest.fn();
-const mockPersonalInfoSaveRef: { fn?: (data: any) => Promise<void> } = {};
 
 jest.mock('expo-router', () => ({
   useIsFocused: () => true,
-  useRouter: () => ({ navigate: mockRouterNavigate }),
+  useRouter: () => ({ navigate: jest.fn() }),
 }));
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -39,7 +28,6 @@ jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => require('@/theme').THEMES['kinetic-depth'],
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => ({}) }));
-jest.mock('@/hooks/useDisplayName', () => ({ useDisplayName: (n?: string) => n || 'User' }));
 jest.mock('@/hooks/useAppSafeAreaInsets', () => ({
   useAppSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -66,10 +54,6 @@ jest.mock('@/hooks/useSyncTracking', () => ({
 jest.mock('@/hooks/useMuscleLoad', () => ({
   useMuscleLoad: () => ({ load: new Map(), sets: [], isLoading: false }),
 }));
-jest.mock('@/hooks/useSupporter', () => ({ useSupporterRecord: () => null }));
-jest.mock('@/hooks/useNeedsSetup', () => ({
-  useNeedsSetup: () => ({ needsSetup: false, finishSetup: jest.fn() }),
-}));
 jest.mock('@/context/AppLockContext', () => ({
   useAppLock: jest.fn(() => ({ isLocked: () => false })),
 }));
@@ -78,16 +62,6 @@ jest.mock('@/context/ChartTooltipContext', () => ({
   useChartTooltip: () => ({ dismissAll: jest.fn() }),
 }));
 jest.mock('@/hooks/useProgressData', () => ({ useProgressData: jest.fn() }));
-jest.mock('@/hooks/useUser', () => ({ useUser: jest.fn() }));
-jest.mock('@/hooks/useUserMetrics', () => ({ useUserMetrics: jest.fn() }));
-jest.mock('@/hooks/useWeightPrediction', () => ({ useWeightPrediction: jest.fn() }));
-jest.mock('@/hooks/useMenstrualCycle', () => ({ useMenstrualCycle: jest.fn() }));
-jest.mock('@/database/services/UserService', () => ({
-  UserService: { updateUserProfile: jest.fn().mockResolvedValue(undefined) },
-}));
-jest.mock('@/utils/fitnessProfilePersistence', () => ({
-  persistFitnessDetails: jest.fn().mockResolvedValue(undefined),
-}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/utils/inBackground', () => ({ inBackground: jest.fn() }));
 jest.mock('@/utils/progressEmptyPeriod', () => ({ emptyProgressSections: () => [] }));
@@ -114,11 +88,6 @@ jest.mock('@/components/theme/SkeletonLoader', () => ({ SkeletonLoader: () => nu
 jest.mock('@/components/theme/ProgressIndicator', () => ({ ProgressIndicator: () => null }));
 jest.mock('@/components/theme/ListGroup', () => ({
   ListGroup: ({ children }: any) => <div>{children}</div>,
-}));
-jest.mock('@/components/ManagementItem', () => ({ ManagementItem: () => null }));
-jest.mock('@/components/ShowMoreButton', () => ({
-  __esModule: true,
-  default: ({ label, onPress }: any) => <button onClick={onPress}>{label}</button>,
 }));
 jest.mock('@/components/BottomPopUpMenu', () => ({ BottomPopUpMenu: () => null }));
 jest.mock('@/components/modals/DataSettingsModal', () => ({ DataSettingsModal: () => null }));
@@ -191,42 +160,7 @@ jest.mock('@/components/charts/LineChart', () => ({ LineChart: () => null }));
 jest.mock('@/components/cards/GenericCard', () => ({
   GenericCard: ({ children }: any) => <div>{children}</div>,
 }));
-jest.mock('@/components/cards/StatCard', () => ({
-  StatCard: ({ title, action }: any) => (
-    <div data-testid={`stat-${title}`}>
-      {action ? <button onClick={action.onPress}>{action.label}</button> : null}
-    </div>
-  ),
-}));
 jest.mock('@/components/skin/Sticker', () => ({ Sticker: () => null }));
-jest.mock('@/components/profile/FinishSetupCard', () => ({ FinishSetupCard: () => null }));
-jest.mock('@/components/profile/ProfileIdentityHeader', () => ({
-  ProfileIdentityHeader: () => null,
-}));
-jest.mock('@/components/profile/RestGameHighscoreCard', () => ({
-  RestGameHighscoreCard: () => null,
-}));
-jest.mock('@/components/modals/BodyMetricsHistoryModal', () => ({
-  __esModule: true,
-  default: () => <div data-testid="body-metrics-history-modal" />,
-}));
-jest.mock('@/components/modals/AddUserMetricEntryModal', () => ({
-  __esModule: true,
-  default: () => <div data-testid="add-metric-modal" />,
-}));
-jest.mock('@/components/modals/EditFitnessDetailsModal', () => ({
-  EditFitnessDetailsModal: (props: any) => {
-    mockEditFitnessModalPropsSpy(props);
-    return null;
-  },
-}));
-jest.mock('@/components/modals/EditPersonalInfoModal', () => ({
-  EditPersonalInfoModal: ({ onSave }: any) => {
-    mockPersonalInfoSaveRef.fn = onSave;
-    return null;
-  },
-}));
-
 const sampleProgressData = {
   weightHistory: [],
   weightTrendHistory: [],
@@ -250,7 +184,7 @@ const sampleProgressData = {
   supplementIntakeSeries: [],
 };
 
-describe('ProgressScreen and ProfileScreen bug fixes', () => {
+describe('ProgressScreen bug fixes', () => {
   const originalRic = globalThis.requestIdleCallback;
   const originalCic = globalThis.cancelIdleCallback;
 
@@ -329,82 +263,5 @@ describe('ProgressScreen and ProfileScreen bug fixes', () => {
     expect(screen.queryByTestId('mood-calories-chart')).toBeNull();
     expect(screen.queryByTestId('mood-volume-chart')).toBeNull();
     expect(screen.queryByTestId('mood-macros-chart')).toBeNull();
-  });
-
-  it('preserves dbUser fields in EditFitnessDetailsModal when metrics is null, and enforces progress/cycle locks on ProfileScreen', async () => {
-    const dbUser = {
-      fullName: 'Ada',
-      email: 'ada@example.com',
-      dateOfBirth: new Date(1995, 4, 10).getTime(),
-      gender: 'female',
-      handedness: 'right',
-      avatarIcon: 'person',
-      avatarColor: 'emerald',
-      weightGoal: 'lose',
-      fitnessGoal: 'strength',
-      activityLevel: 4,
-      liftingExperience: 'advanced',
-      getAge: () => 30,
-    };
-    jest.mocked(useUser).mockReturnValue({ user: dbUser, isLoading: false } as never);
-    jest.mocked(useUserMetrics).mockReturnValue({ metrics: null, isLoading: false } as never);
-    jest.mocked(useWeightPrediction).mockReturnValue({
-      shouldShow: true,
-      predictedWeightKg: 62,
-    } as never);
-    jest.mocked(useMenstrualCycle).mockReturnValue({
-      isActive: true,
-      pausedCycle: null,
-      deactivateTracking: mockDeactivateTracking,
-      resumeTracking: mockResumeTracking,
-    } as never);
-
-    const { rerender } = render(<ProfileScreen />);
-
-    const lastModalProps = mockEditFitnessModalPropsSpy.mock.calls.at(-1)?.[0];
-    expect(lastModalProps.initialData).toEqual(
-      expect.objectContaining({
-        dob: '1995-05-10',
-        gender: 'female',
-        weightGoal: 'lose',
-        fitnessGoal: 'strength',
-        activityLevel: 4,
-        experience: 'advanced',
-        weight: '',
-        height: '',
-      })
-    );
-
-    // Now lock progress and cycle while metrics exist
-    jest.mocked(useUserMetrics).mockReturnValue({
-      metrics: { weight: 65, height: 170, bodyFat: 20, bmi: 22.5 },
-      isLoading: false,
-    } as never);
-    jest.mocked(useAppLock).mockReturnValue({
-      isLocked: (area: string) => area === 'progress' || area === 'cycle',
-    } as never);
-
-    rerender(<ProfileScreen />);
-
-    expect(screen.queryByTestId('stat-profile.stats.weight')).toBeNull();
-    expect(screen.queryByTestId('stat-profile.stats.height')).toBeNull();
-    expect(screen.queryByTestId('stat-profile.stats.bodyFat')).toBeNull();
-    expect(screen.queryByTestId('stat-profile.stats.bmi')).toBeNull();
-    expect(screen.queryByText('profile.history')).toBeNull();
-    expect(screen.queryByText('profile.weightPrediction.title')).toBeNull();
-    expect(screen.getByTestId('stat-profile.stats.age')).toBeTruthy();
-
-    await act(async () => {
-      await mockPersonalInfoSaveRef.fn?.({
-        fullName: 'Ada',
-        email: 'ada@example.com',
-        dob: '',
-        gender: 'female',
-        handedness: 'right',
-        trackCycle: false,
-      });
-    });
-    expect(mockDeactivateTracking).not.toHaveBeenCalled();
-    expect(mockResumeTracking).not.toHaveBeenCalled();
   });
 });

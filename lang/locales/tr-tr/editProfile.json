@@ -1,0 +1,33 @@
+{
+  "editProfile": {
+    "title": "Profili düzenle",
+    "changePhoto": "Fotoğrafı değiştir",
+    "takePhoto": "Fotoğraf çek",
+    "fromGallery": "Galeriden seç",
+    "useIcon": "Simge kullan",
+    "removePhoto": "Fotoğrafı kaldır",
+    "personal": "Kişisel bilgiler",
+    "training": "Antrenman",
+    "more": "Daha fazla",
+    "name": "Ad",
+    "birthday": "Doğum tarihi",
+    "add": "Ekle",
+    "sex": "Cinsiyet",
+    "hand": "Baskın el",
+    "height": "Boy",
+    "goal": "Hedef",
+    "weightGoal": "Kilo hedefi",
+    "activity": "Aktivite",
+    "experience": "Deneyim",
+    "aiUpdate": "Yapay zekâ ile güncelle",
+    "appSettings": "Uygulama ayarları",
+    "cameraDenied": "Fotoğraf çekmek için telefon ayarlarından kameraya izin ver",
+    "photoError": "Fotoğraf kullanılamadı",
+    "cropTitle": "Fotoğrafı ayarla",
+    "useThisPhoto": "Fotoğrafı kullan",
+    "zoomIn": "Yakınlaştır",
+    "zoomOut": "Uzaklaştır",
+    "done": "Tamam",
+    "clearBirthday": "Doğum tarihini kaldır"
+  }
+}

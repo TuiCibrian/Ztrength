@@ -322,6 +322,65 @@ export default class WorkoutLog extends Model {
   }
 
   @writer
+  async addAdHocExercises(
+    entries: { exerciseId: string; weightKg: number; reps: number }[]
+  ): Promise<void> {
+    if (this.completedAt) {
+      throw new Error('Cannot add exercises to a completed workout');
+    }
+
+    if (entries.length === 0) {
+      return;
+    }
+
+    const now = Date.now();
+    const allSets = await this.getAllSets();
+    const maxSetOrder =
+      allSets.length > 0 ? Math.max(...allSets.map((s: WorkoutLogSet) => s.setOrder ?? 0)) : 0;
+
+    const logExercises = await this.logExercises.fetch();
+    const maxExerciseOrder =
+      logExercises.length > 0 ? Math.max(...logExercises.map((le) => le.exerciseOrder ?? 0)) : 0;
+
+    const logExercisesCollection =
+      this.collections.get<WorkoutLogExercise>('workout_log_exercises');
+    const logSetsCollection = this.collections.get<WorkoutLogSet>('workout_log_sets');
+
+    const prepared = entries.flatMap(({ exerciseId, weightKg, reps }, index) => {
+      const logExercise = logExercisesCollection.prepareCreate((le) => {
+        le.workoutLogId = this.id;
+        le.exerciseId = exerciseId;
+        le.exerciseOrder = maxExerciseOrder + index + 1;
+        le.createdAt = now;
+        le.updatedAt = now;
+      });
+
+      const set = logSetsCollection.prepareCreate((logSet) => {
+        logSet.logExerciseId = logExercise.id;
+        logSet.reps = reps;
+        logSet.weight = weightKg;
+        logSet.partials = 0;
+        logSet.restTimeAfter = 60;
+        writeSetEffort(logSet, null);
+        logSet.difficultyLevel = undefined;
+        logSet.completionStatus = 'planned';
+        logSet.setType = 'normal';
+        logSet.setOrder = maxSetOrder + index + 1;
+        logSet.createdAt = now;
+        logSet.updatedAt = now;
+      });
+
+      return [logExercise, set];
+    });
+
+    const updatedLog = this.prepareUpdate((log) => {
+      log.updatedAt = now;
+    });
+
+    await this.collection.database.batch(...prepared, updatedLog);
+  }
+
+  @writer
   async removeSet(setId: string): Promise<void> {
     if (this.completedAt) {
       throw new Error('Cannot remove sets from a completed workout');

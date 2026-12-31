@@ -1,6 +1,7 @@
 import { type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
+import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
 import { fetchSearchPage, nameSearch } from '@/database/likeSearch';
 import Exercise from '@/database/models/Exercise';
@@ -25,6 +26,7 @@ import {
 } from '@/utils/activeWorkoutStorage';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
 import { handleError } from '@/utils/handleError';
+import { inBackground } from '@/utils/inBackground';
 import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
 import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
@@ -945,10 +947,6 @@ export class WorkoutService {
       }
 
       await database.write(async () => {
-        const preparedUpdates: (WorkoutLogExercise | WorkoutLogSet)[] = [];
-
-        const now = Date.now();
-
         const orderedIds = orderedLogExercises.map((e) => e.id);
 
         const logExercisesMap = await fetchMapByIds<WorkoutLogExercise>(
@@ -965,16 +963,6 @@ export class WorkoutService {
           return { groupId, logEx };
         });
 
-        resolvedOrder.forEach(({ groupId, logEx }, index) => {
-          preparedUpdates.push(
-            logEx.prepareUpdate((record) => {
-              record.exerciseOrder = index + 1;
-              record.groupId = groupId;
-              record.updatedAt = now;
-            })
-          );
-        });
-
         const allSets = await fetchByIds<WorkoutLogSet>(
           'workout_log_sets',
           'log_exercise_id',
@@ -982,32 +970,7 @@ export class WorkoutService {
           Q.where('deleted_at', Q.eq(null))
         );
 
-        const setsByLogExId = new Map<string, WorkoutLogSet[]>();
-        for (const set of allSets) {
-          const sets = setsByLogExId.get(set.logExerciseId);
-          if (sets) {
-            sets.push(set);
-          } else {
-            setsByLogExId.set(set.logExerciseId, [set]);
-          }
-        }
-
-        for (const sets of setsByLogExId.values()) {
-          sets.sort((a, b) => a.setOrder - b.setOrder);
-        }
-
-        let currentSetOrder = 1;
-        for (const { id } of orderedLogExercises) {
-          const sets = setsByLogExId.get(id) || [];
-          for (const set of sets) {
-            preparedUpdates.push(
-              set.prepareUpdate((record) => {
-                record.setOrder = currentSetOrder++;
-                record.updatedAt = now;
-              })
-            );
-          }
-        }
+        const preparedUpdates = this.prepareExerciseOrder(resolvedOrder, allSets, Date.now());
 
         if (preparedUpdates.length > 0) {
           await database.batch(...preparedUpdates);
@@ -1019,6 +982,117 @@ export class WorkoutService {
       }
 
       throw new Error('Failed to reorder workout log exercises: Unknown error');
+    }
+  }
+
+  private static prepareExerciseOrder(
+    order: { logEx: WorkoutLogExercise; groupId?: string }[],
+    sets: WorkoutLogSet[],
+    now: number
+  ): (WorkoutLogExercise | WorkoutLogSet)[] {
+    const setsByLogExId = new Map<string, WorkoutLogSet[]>();
+    for (const set of [...sets].sort((a, b) => a.setOrder - b.setOrder)) {
+      const rows = setsByLogExId.get(set.logExerciseId);
+      if (rows) {
+        rows.push(set);
+      } else {
+        setsByLogExId.set(set.logExerciseId, [set]);
+      }
+    }
+
+    const exerciseUpdates = order.map(({ logEx, groupId }, index) =>
+      logEx.prepareUpdate((record) => {
+        record.exerciseOrder = index + 1;
+        record.groupId = groupId;
+        record.updatedAt = now;
+      })
+    );
+
+    let currentSetOrder = 1;
+    const setUpdates = order
+      .flatMap(({ logEx }) => setsByLogExId.get(logEx.id) ?? [])
+      .map((set) =>
+        set.prepareUpdate((record) => {
+          record.setOrder = currentSetOrder++;
+          record.updatedAt = now;
+        })
+      );
+
+    return [...exerciseUpdates, ...setUpdates];
+  }
+
+  static async arrangeSessionExercises(
+    workoutLogId: string,
+    { orderedIds, removedIds }: { orderedIds: string[]; removedIds: string[] }
+  ): Promise<void> {
+    const removedSetIds: string[] = [];
+
+    await database.write(async () => {
+      const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+      if (workoutLog.deletedAt) {
+        throw new Error('Workout log has been deleted');
+      }
+
+      if (workoutLog.completedAt) {
+        throw new Error('Workout log is already completed');
+      }
+
+      const logExercises = await database
+        .get<WorkoutLogExercise>('workout_log_exercises')
+        .query(Q.where('workout_log_id', workoutLogId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      const byId = new Map(logExercises.map((logEx) => [logEx.id, logEx]));
+      const unknown = [...orderedIds, ...removedIds].find((id) => !byId.has(id));
+      if (unknown) {
+        throw new Error(`Workout log exercise ${unknown} not found`);
+      }
+
+      const removed = new Set(removedIds);
+      const named = [...new Set(orderedIds)].filter((id) => !removed.has(id));
+      const unnamed = logExercises
+        .filter((logEx) => !removed.has(logEx.id) && !named.includes(logEx.id))
+        .sort((a, b) => a.exerciseOrder - b.exerciseOrder);
+      const kept = [...named.map((id) => byId.get(id)!), ...unnamed];
+      const sets = await fetchByIds<WorkoutLogSet>(
+        'workout_log_sets',
+        'log_exercise_id',
+        logExercises.map((logEx) => logEx.id),
+        Q.where('deleted_at', Q.eq(null))
+      );
+      const removedSets = sets.filter((set) => removed.has(set.logExerciseId));
+      removedSetIds.push(...removedSets.map((set) => set.id));
+
+      const groupSizes = new Map<string, number>();
+      for (const { groupId } of kept) {
+        if (groupId) {
+          groupSizes.set(groupId, (groupSizes.get(groupId) ?? 0) + 1);
+        }
+      }
+
+      await commitPrepared(database, [...logExercises, ...sets], () => {
+        const now = Date.now();
+
+        return [
+          ...removedSets.map((set) => prepareSoftDelete(set, now)),
+          ...[...removed].map((id) => prepareSoftDelete(byId.get(id)!, now)),
+          ...this.prepareExerciseOrder(
+            kept.map((logEx) => ({
+              logEx,
+              groupId:
+                logEx.groupId && groupSizes.get(logEx.groupId)! > 1 ? logEx.groupId : undefined,
+            })),
+            sets.filter((set) => !removed.has(set.logExerciseId)),
+            now
+          ),
+        ];
+      });
+    });
+
+    if (removedSetIds.length > 0) {
+      inBackground(
+        deleteBleDataPointsFiles(removedSetIds),
+        'WorkoutService.arrangeSessionExercises'
+      );
     }
   }
 

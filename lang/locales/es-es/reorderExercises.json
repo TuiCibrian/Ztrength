@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Reordenar",
+    "done": "Listo",
+    "handle": "Mover {{name}}",
+    "remove": "Quitar {{name}}",
+    "removeTitle": "¿Quitar ejercicio?",
+    "removeMessage": "Se quitará {{name}} de este entrenamiento.",
+    "removeSetsMessage_one": "Se quitará {{name}} y perderás {{count}} serie hecha.",
+    "removeSetsMessage_other": "Se quitará {{name}} y perderás {{count}} series hechas.",
+    "confirmRemove": "Quitar",
+    "menuReorder": "Reordenar ejercicios",
+    "menuRemove": "Quitar ejercicio",
+    "longPressHint": "Mantén pulsado para reordenar",
+    "saveError": "No se han podido guardar los cambios."
+  }
+}

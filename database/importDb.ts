@@ -35,6 +35,7 @@ import {
 import { flushWebDatabase } from './flushWebDatabase';
 import { findImportedCurrentUserSyncId, markImportedProfileOnboarded } from './importCurrentUser';
 import { restoreLegacyV1Database } from './legacyV1Import';
+import { RestoredPhotos } from './personalPhotoBackup';
 import { createPreRestoreBackup } from './preMigrationBackup';
 import { prepareLocalCreateFromRaw } from './prepareLocalCreateFromRaw';
 import { validateExportDump, type ValidationResult } from './schemaToZod';
@@ -142,6 +143,20 @@ async function prepareSavedForLaterItemCreate(
 const CYCLE_PAYLOAD_TABLES = new Set(['cycle_periods', 'cycle_day_logs', 'cycle_contexts']);
 
 export async function restoreDatabase(dump: string, decryptionPhrase?: string): Promise<void> {
+  const photos = new RestoredPhotos();
+  try {
+    await restoreDump(photos, dump, decryptionPhrase);
+  } catch (error) {
+    await photos.discardUncommitted();
+    throw error;
+  }
+}
+
+async function restoreDump(
+  photos: RestoredPhotos,
+  dump: string,
+  decryptionPhrase?: string
+): Promise<void> {
   let jsonString = dump;
   if (decryptionPhrase && decryptionPhrase.trim()) {
     jsonString = await decrypt(jsonString, decryptionPhrase.trim());
@@ -236,6 +251,10 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
       if (typeof raw.timezone === 'string' && raw.timezone) {
         const instantMs = Number(raw.started_at ?? raw.date ?? raw.created_at ?? Date.now());
         raw.timezone = normalizeTimezoneToOffset(raw.timezone, new Date(instantMs));
+      }
+
+      if (!(await photos.restore(tableName, raw))) {
+        continue;
       }
 
       if (tableName === 'workout_templates') {
@@ -405,6 +424,8 @@ export async function restoreDatabase(dump: string, decryptionPhrase?: string): 
   await waitForBootMigrations();
 
   await createPreRestoreBackup();
+
+  photos.commit();
 
   // Phase 2: Wipe the database completely before restoring.
   // unsafeResetDatabase() clears both the underlying adapter (LokiJS on web, SQLite on

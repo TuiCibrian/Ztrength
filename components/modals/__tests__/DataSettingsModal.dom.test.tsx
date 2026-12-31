@@ -235,7 +235,7 @@ describe('DataSettingsModal', () => {
 
     expect(
       screen.getByTestId('centered-settings.advancedSettings.confirmExport').textContent
-    ).toContain('settings.advancedSettings.exportPhotosNotIncluded');
+    ).toContain('settings.advancedSettings.exportPhotoCoverage');
   });
 
   it('gates local backups and optical transfer behind unlock when a protected area is locked', async () => {

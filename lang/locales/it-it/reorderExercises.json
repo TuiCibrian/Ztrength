@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Riordina",
+    "done": "Fine",
+    "handle": "Sposta {{name}}",
+    "remove": "Rimuovi {{name}}",
+    "removeTitle": "Rimuovere l’esercizio?",
+    "removeMessage": "{{name}} verrà rimosso da questo allenamento.",
+    "removeSetsMessage_one": "{{name}} verrà rimosso e perderai {{count}} serie completata.",
+    "removeSetsMessage_other": "{{name}} verrà rimosso e perderai {{count}} serie completate.",
+    "confirmRemove": "Rimuovi",
+    "menuReorder": "Riordina esercizi",
+    "menuRemove": "Rimuovi esercizio",
+    "longPressHint": "Tieni premuto per riordinare",
+    "saveError": "Impossibile salvare le modifiche."
+  }
+}

@@ -10,7 +10,7 @@ import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { type EnrichedWorkoutLogSet, WorkoutService } from '@/database/services/WorkoutService';
-import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { transformWorkoutToDetailData, type WorkoutDetailData } from '@/utils/workoutDetail';
 
 import { useDateFnsLocale } from './useDateFnsLocale';
@@ -36,16 +36,21 @@ const WORKOUT_LOG_SET_COLUMNS = [
 export interface UsePastWorkoutDetailParams {
   visible: boolean;
   workoutId?: string;
+  openMenu?: boolean;
 }
 
-export function usePastWorkoutDetail({ visible, workoutId }: UsePastWorkoutDetailParams) {
+export function usePastWorkoutDetail({
+  visible,
+  workoutId,
+  openMenu = false,
+}: UsePastWorkoutDetailParams) {
   const { t, i18n } = useTranslation();
   const appNumberLocale = i18n.resolvedLanguage ?? i18n.language;
   const { units } = useSettings();
   const { unitsFor } = useExerciseUserSettings();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
-  const [isMenuVisible, setIsMenuVisible] = useSubModalVisibility(visible);
+  const [isMenuVisible, setIsMenuVisible] = useSubModalState(visible, openMenu);
   const [workout, setWorkout] = useState<WorkoutDetailData | null>(null);
   const [rawSets, setRawSets] = useState<EnrichedWorkoutLogSet[] | null>(null);
   const [logExercises, setLogExercises] = useState<WorkoutLogExercise[]>([]);

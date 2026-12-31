@@ -1,9 +1,8 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { Dumbbell, User } from 'lucide-react-native';
 
-import type { SelectorOption } from '@/components/theme/OptionsMultiSelector/utils';
 import type { Units } from '@/constants/settings';
-import Exercise, { type EquipmentType } from '@/database/models/Exercise';
+import { type EquipmentType } from '@/database/models/Exercise';
 import Schedule from '@/database/models/Schedule';
 import type { ExerciseInWorkout } from '@/database/services/WorkoutTemplateService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
@@ -11,6 +10,7 @@ import { Theme } from '@/theme';
 
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import type { ProgressionRule } from './progressionRuleSchema';
+import type { RoutineSetRow } from './routineSets';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnit } from './units';
 import { dayNameToIndex } from './weekdays';
@@ -94,34 +94,6 @@ export function formatExerciseDescription(
   return i18n.t('workouts.addExercise.exerciseDescription', { sets, reps });
 }
 
-export function formatExerciseListRowMeta(
-  sets: number,
-  reps: number,
-  weight?: number,
-  isBodyweight?: boolean,
-  units?: Units,
-  appNumberLocale: string = i18n.resolvedLanguage ?? i18n.language ?? DEFAULT_LANG
-): { description: string; trailingHighlight?: string } {
-  if (weight !== undefined && weight > 0 && !isBodyweight && units) {
-    const displayWeight = kgToDisplay(weight, units);
-    const rounded = displayWeight % 1 === 0 ? displayWeight : Math.round(displayWeight * 10) / 10;
-    const unit = getWeightUnit(units);
-    const weightStr =
-      rounded % 1 === 0
-        ? formatAppInteger(appNumberLocale, Math.round(rounded))
-        : formatAppDecimal(appNumberLocale, rounded, 1);
-
-    return {
-      description: i18n.t('workouts.addExercise.exerciseDescriptionLead', { sets, reps }),
-      trailingHighlight: `${weightStr}${unit}`,
-    };
-  }
-
-  return {
-    description: i18n.t('workouts.addExercise.exerciseDescription', { sets, reps }),
-  };
-}
-
 export interface ExerciseMetadata {
   sets: number;
   reps: number;
@@ -132,45 +104,7 @@ export interface ExerciseMetadata {
   setType?: string;
   notes?: string;
   progression?: ProgressionRule | null;
-}
-
-export interface CreateExerciseOptionParams {
-  exercise: Exercise;
-  sets: number;
-  reps: number;
-  weight: number;
-  isBodyweight: boolean;
-  groupId?: string;
-  units?: Units;
-}
-
-export function createExerciseOption(
-  theme: Theme,
-  params: CreateExerciseOptionParams
-): SelectorOption<string> {
-  const { exercise, sets, reps, weight, isBodyweight, groupId, units } = params;
-
-  const isBodyweightType = isBodyweightExercise(exercise.equipmentType) || isBodyweight;
-  const iconConfig = getExerciseIconConfig(theme, isBodyweightType);
-  const row = formatExerciseListRowMeta(
-    sets,
-    reps,
-    weight,
-    isBodyweightType,
-    units,
-    i18n.resolvedLanguage ?? i18n.language
-  );
-
-  return {
-    id: exercise.id,
-    label: exercise.name ?? '',
-    description: row.description,
-    trailingHighlight: row.trailingHighlight,
-    icon: iconConfig.icon,
-    iconBgColor: iconConfig.iconBgColor,
-    iconColor: iconConfig.iconColor,
-    groupId,
-  };
+  setRows?: RoutineSetRow[];
 }
 
 export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMetadata {
@@ -184,90 +118,8 @@ export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMe
     setType: exercise.setType,
     notes: exercise.notes,
     progression: exercise.progression,
+    setRows: exercise.setRows,
   };
-}
-
-export function updateMetadataWithGroupIds(
-  currentMetadata: Map<string, ExerciseMetadata>,
-  reorderedExercises: SelectorOption<string>[]
-): Map<string, ExerciseMetadata> {
-  const updated = new Map(currentMetadata);
-
-  reorderedExercises.forEach((ex) => {
-    const existing = updated.get(ex.id);
-    if (existing) {
-      updated.set(ex.id, { ...existing, groupId: ex.groupId });
-    } else {
-      updated.set(ex.id, {
-        sets: 3,
-        reps: 10,
-        weight: 0,
-        isBodyweight: false,
-        restTimeAfter: 60,
-        groupId: ex.groupId,
-        setType: 'normal',
-        notes: undefined,
-      });
-    }
-  });
-
-  return updated;
-}
-
-export function exercisesToWorkoutFormat(
-  exercises: SelectorOption<string>[],
-  metadata: Map<string, ExerciseMetadata>
-): ExerciseInWorkout[] {
-  return exercises.map((ex) => {
-    const meta = metadata.get(ex.id) || {
-      sets: 3,
-      reps: 10,
-      weight: 0,
-      isBodyweight: false,
-      restTimeAfter: 60,
-      groupId: undefined,
-      setType: 'normal',
-      notes: undefined,
-    };
-
-    return {
-      id: ex.id,
-      label: ex.label,
-      description: ex.description,
-      icon: ex.icon,
-      iconBgColor: ex.iconBgColor,
-      iconColor: ex.iconColor,
-      groupId: ex.groupId || meta.groupId,
-      notes: meta.notes,
-      sets: meta.sets,
-      reps: meta.reps,
-      weight: meta.weight,
-      isBodyweight: meta.isBodyweight,
-      restTimeAfter: meta.restTimeAfter,
-      setType: meta.setType,
-      progression: meta.progression,
-    };
-  });
-}
-
-export function transformExercisesToOptions(
-  exercisesInWorkout: ExerciseInWorkout[],
-  units: Units
-): SelectorOption<string>[] {
-  return exercisesInWorkout.map((ex) => {
-    const row = formatExerciseListRowMeta(ex.sets, ex.reps, ex.weight, ex.isBodyweight, units);
-    return {
-      id: ex.id,
-      label: ex.label,
-      description: row.description,
-      hasNotes: Boolean(ex.notes),
-      trailingHighlight: row.trailingHighlight,
-      icon: ex.icon,
-      iconBgColor: ex.iconBgColor,
-      iconColor: ex.iconColor,
-      groupId: ex.groupId,
-    };
-  });
 }
 
 export function transformScheduleDays(schedule: Schedule[]): number[] {

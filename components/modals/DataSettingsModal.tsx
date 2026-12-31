@@ -557,7 +557,7 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
           debouncedRequireExportEncryption
             ? t('settings.advancedSettings.exportConfirmationSubtitleRequired')
             : t('settings.advancedSettings.exportConfirmationSubtitle')
-        }\n\n${t('settings.advancedSettings.exportPhotosNotIncluded')}`}
+        }\n\n${t('settings.advancedSettings.exportPhotoCoverage')}`}
         footer={
           <View className="flex-row" style={{ gap: theme.spacing.gap.md }}>
             <Button

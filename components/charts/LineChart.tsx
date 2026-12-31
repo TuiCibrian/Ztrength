@@ -377,7 +377,7 @@ export function LineChart({
                 position: 'absolute',
                 left: `${label.positionPercent}%`,
                 width: 40,
-                marginLeft: -20,
+                marginLeft: getXAxisLabelEdgeMargin(label.positionPercent, 20) - 20,
                 alignItems: 'center',
               }}
             >
@@ -387,7 +387,6 @@ export function LineChart({
                   fontWeight: '500',
                   color: theme.colors.text.tertiary,
                   textAlign: 'center',
-                  marginLeft: getXAxisLabelEdgeMargin(label.positionPercent, 20),
                 }}
                 numberOfLines={1}
               >

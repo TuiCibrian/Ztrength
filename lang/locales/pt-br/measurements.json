@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Medidas",
+    "add": "Adicionar medida",
+    "photos": {
+      "title": "Fotos de progresso",
+      "seeAll": "Ver todas",
+      "addTile": "Adicionar foto de progresso",
+      "emptyTitle": "Adicione sua primeira foto",
+      "emptyHint": "Elas são privadas e ficam no seu celular.",
+      "photoOf": "Foto de {{date}}",
+      "compare": "Comparar",
+      "compareHint": "Escolha duas fotos",
+      "delete": "Excluir foto",
+      "deleteMessage": "Esta foto será excluída. Não dá para desfazer.",
+      "previous": "Foto anterior",
+      "next": "Próxima foto"
+    },
+    "names": {
+      "weight": "Peso",
+      "bodyFat": "Gordura corporal",
+      "fatShort": "Gordura %",
+      "neck": "Pescoço",
+      "shoulders": "Ombros",
+      "chest": "Peito",
+      "waist": "Cintura",
+      "hips": "Quadril",
+      "arms": "Braços",
+      "thighs": "Coxas",
+      "calves": "Panturrilhas"
+    },
+    "range": {
+      "label": "Período",
+      "threeMonths": "3 meses",
+      "year": "1 ano",
+      "all": "Tudo"
+    },
+    "chart": {
+      "oneValue": "Com um segundo registro você verá a evolução.",
+      "empty": "Ainda não há dados desta medida.",
+      "emptyRange": "Não há dados neste período.",
+      "accessibility": "Evolução de {{name}}"
+    },
+    "history": {
+      "title": "Histórico",
+      "photo": "Ver fotos de {{date}}",
+      "deleteTitle": "Excluir medida",
+      "deleteMessage": "{{name}} de {{date}} será excluído."
+    },
+    "form": {
+      "newTitle": "Nova medida",
+      "editTitle": "Editar medida",
+      "date": "Data",
+      "today": "Hoje, {{date}}",
+      "photo": "Foto de progresso",
+      "addPhoto": "Adicionar foto",
+      "photoHint": "Câmera ou galeria. Só você vê.",
+      "camera": "Câmera",
+      "gallery": "Galeria",
+      "removePhoto": "Remover",
+      "section": "Medidas",
+      "hint": "Preencha só o que quiser.",
+      "saveError": "Não foi possível salvar. Tente de novo.",
+      "photoError": "Não foi possível usar a foto.",
+      "cameraDenied": "Permita a câmera nas configurações do celular para tirar fotos."
+    }
+  }
+}

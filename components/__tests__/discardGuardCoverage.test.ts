@@ -8,6 +8,7 @@ function source(relativePath: string): string {
 }
 
 const GUARDED_FORMS = [
+  'components/modals/AddMeasurementModal.tsx',
   'components/modals/CreateWorkoutModal.tsx',
   'components/modals/CreateExerciseModal.tsx',
   'components/modals/CreateCustomFoodModal.tsx',
@@ -18,6 +19,7 @@ const GUARDED_FORMS = [
   'components/modals/CreateEditPlanModal.tsx',
   'components/modals/RetrospectiveNutritionModal.tsx',
   'components/modals/DynamicMealCreatorModal.tsx',
+  'components/modals/EditProfileModal.tsx',
 ];
 
 const GUARDED_FULL_SCREEN_SHEETS = ['components/freshStart/FreshStartSheet.tsx'];

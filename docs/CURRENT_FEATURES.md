@@ -30,15 +30,18 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Organize workouts into named plans with weekly weekday assignments or ordered rotating cycles; workouts can belong to multiple plans, while standalone routines remain in an Unplanned section
 - Browse a built-in template library, including a five-session cable superset program
 - Browse 873 built-in exercises with localized names and instructions, muscle-group filters, and two-frame technique photos
-- Frequent tab in the exercise pickers (Add exercise, add to a session, exercise goals): the exercises you did most in the last 90 days, with recent sessions counting more, so the lifts you repeat are one tap away; with no finished workout yet the tab says when it will fill
+- Add several exercises at once (in a live workout or a routine): search, equipment and muscle filters, a "Recent" list and one "Add" button; each starts with one set and you fill in the sets afterwards
+- Frequent tab when picking the exercise for a goal: the exercises you did most in the last 90 days, with recent sessions counting more; with no finished workout yet the tab says when it will fill
 - Forgiving exercise search: find an exercise by abbreviation (DB, RDL, OHP), plural or misspelled plural ("flys"), accent-less spelling, compound spelling ("pullups"), its name in any of the app's languages, or your own "Also known as" names added on the exercise screen
 - Create a missing exercise from where it is missed: the add-exercise, swap and exercise-goal pickers offer to create the name you searched for, then pick it
+- Routine editor with one card per exercise and a set table (reps, weight and normal, warm-up or drop set per row), rest, notes, progression rule and "Superset with next"
 - Start an empty workout straight from the Today card on the Workouts tab, and build a template with its exercises directly under the name
 - Editing a finished workout saves from a "Save changes" button at the bottom, and each set's weight is a stepper you can type into (one decimal in pounds, up to two in kilograms) instead of a long converted number; a weight you do not touch is saved exactly as it was
 - Per-exercise estimated-1RM trend chart with a plain-language read of the change across logged sessions
 - Built-in programs and AI-generated routines create complete named workout plans based on your equipment and goals
 - "Build with ChatGPT or Claude" on the Create workout screen (no AI provider needed): Musclog copies short instructions, and ChatGPT or Claude either designs a new plan with you or converts a routine you already have (notes, a spreadsheet, a photo, another app) without interviewing you first. The instructions link to the public exercise list, plan format and example on musclog.app; for an assistant that can't open links, "Assistant can't open web links?" shares those as files or copies the format. It ends with an "Open in Musclog" link that opens the plan straight on the review screen (when the phone opens the link in a browser instead of the app, the page counts down 5 seconds and then forwards to Musclog by itself, with a button as fallback; the same plan also comes back as pasted JSON, a pasted link or the `musclog-workout-plan.json` file). A review screen shows the workouts, sets and reps, recognises the exercises you created by their name, and lists any exercise Musclog doesn't have before anything is saved; creating it makes a normal plan (pinned to weekdays when the file names them, otherwise rotating) with suggested starting weights from your profile
-- Drag-and-drop exercise reordering during or after a session
+- Reorder or remove exercises in a live workout or a routine (long press the exercise, or ⋮ → Reorder exercises): drag to move, and supersets move as one
+- Calendar of the days you trained (Profile → Calendar), opening each workout
 - Superset / exercise grouping via shared group ID
 - Rest timer with a configurable default rest, optional auto-start (or a "Start rest" button), a bar under the workout that opens into a large countdown, a "Get ready" state before the end whose lead time is yours to pick (off / 10 / 20 / 30 s), a haptic countdown with a standard or strong firmness, and a rest-over alert whose sound can be turned off (it keeps the vibration)
 - Without a gym profile, barbell targets move in standard plate pairs and dumbbell or machine targets keep your own numbers (12 kg dumbbells progress to 14.5, never jumping to 15)
@@ -197,12 +200,14 @@ The source of truth for user-facing features that ship today, grouped by area.
 
 - Track weight, body fat %, BMI, and FFMI
 - Custom body measurements: waist, chest, arms, hips, thighs, calves, neck, shoulders, and any custom metric
+- Measurements screen (Profile): add weight, body fat and tape measurements for a date, see a chart over 3 months, 1 year or all, and edit or delete any day
+- Progress photos: add them with a measurement, browse by month and compare two side by side; they stay in the app's private storage, are never sent to AI and are included only in a backup you export yourself
 - Full metric history with trend visualization
 - Automatic metric/imperial unit conversion throughout
 - Adding a body-metrics entry saves only the metrics you changed (weight, body fat, height, mood) instead of all four; Health Connect and Apple Health imports no longer bring back a weight you deleted or replace one you edited.
 - Weight projection from your logged trend and calorie target (optional; a calculation, not an AI request)
 - The weigh-in field starts at your latest reading, and the number can be typed (one decimal in kg or lb) as well as stepped by 0.1
-- Log a weigh-in straight from the Weight card on Profile ("Log weight")
+- Profile shows your weight, height, BMI and body fat; tap them to open Measurements
 - A weigh-in is recorded for a day; history shows a time only for entries that have one, such as those from a health app or a scale
 - A weight or height typed in onboarding, the profile editor, Add entry, a voice weigh-in or the comeback setup must be 30–300 kg or 100–250 cm (the same limits as AI setup, shown in your unit); anything else is refused under the field and nothing is saved
 
@@ -312,8 +317,9 @@ The source of truth for user-facing features that ship today, grouped by area.
 - Support Musclog (optional, Android; iOS from the first App Store release; Settings → Help & feedback): three one-time purchases (about 1, 3 and 5 EUR, shown at the store's own price) that all give the same supporter badge on Profile and on the app icon of every theme, with a switch for the icon. They add no features and are separate from Musclog Iron. Restore brings the badge back after a reinstall or on another phone with the same store account; it does not travel in backups or between app stores, survives "Delete all data", and a payment waiting for approval is checked again when the app opens. Not sold on the web
 - Help & feedback: report a bug or request a feature (opens the matching GitHub issue form with the app version, platform and language pre-filled) or email support (version and device added to the message). Nothing about you or your data is included
 - Store rating: the app asks for a Play/App Store rating after the 3rd just-finished workout or Weekly Review decision, at most 3 times and at least 120 days apart (the OS may still decide not to show it), and never on web. Settings → Help & feedback has "Rate Musclog" on Android and web, which opens the Google Play listing
-- Set name, email, gender, date of birth (optional), and avatar
-- Fitness profile: weight, height, body fat %, goal type, activity level, experience level
+- Edit profile in one form: photo (camera, gallery or an icon), name, date of birth (optional), sex, dominant hand, height, goal, weight goal, activity and experience
+- Profile shows workout counts, a weekly streak, a training chart (duration, volume or reps), shortcuts to statistics, exercises, measurements and calendar, and your finished workouts
+- Fitness profile: weight, height, body fat %, goal type, activity level, experience level (weight and body fat are logged in Measurements)
 - Language selection and full multilingual support for English, Spanish, Dutch, Brazilian Portuguese, Russian, German, French, Italian, Polish and Turkish, including the built-in exercise catalogue (German, French, Italian, Polish and Turkish are new in the unreleased next version, with machine-translated exercise names and descriptions)
 - Metric or imperial units applied consistently throughout the app
 - Energy shown in kilocalories or kilojoules (Settings → Basic settings → Energy unit). Display only: data, goals and every calculation stay in kilocalories (1 kcal = 4.184 kJ), and a calorie field typed in kJ that is left untouched keeps the exact stored kilocalories

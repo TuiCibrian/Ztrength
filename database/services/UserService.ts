@@ -61,6 +61,31 @@ export class UserService {
     return await database.get<User>('users').find(user.id);
   }
 
+  static async setAvatarPhoto(stored: string | null): Promise<User> {
+    const user = await this.getCurrentUser();
+
+    if (!user) {
+      throw new Error('No user found. Please initialize user profile first.');
+    }
+
+    const previous = await database.write(async () => {
+      const photo = user.avatarPhoto;
+      await user.update((u) => {
+        u.avatarPhoto = stored;
+        u.updatedAt = Date.now();
+      });
+
+      return photo;
+    });
+
+    if (previous && previous !== stored) {
+      const { deletePersonalPhoto } = await import('@/utils/personalPhotoFiles');
+      await deletePersonalPhoto('avatar', previous);
+    }
+
+    return user;
+  }
+
   static async initializeUser(initialData: {
     fullName: string;
     dateOfBirth?: number | null;

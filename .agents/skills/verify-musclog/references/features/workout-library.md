@@ -23,6 +23,11 @@ sources:
   - utils/workoutPlanGrouping.ts
   - components/modals/CreateWorkoutModal.tsx
   - hooks/useWorkoutForm.ts
+  - components/workout/routine/*.tsx
+  - utils/routineSets.ts
+  - utils/routineExercises.ts
+  - components/modals/AddExercisesModal.tsx
+  - components/modals/ReorderExercisesModal.tsx
   - components/modals/CreateWorkoutOptionsModal.tsx
   - components/modals/CreateEditPlanModal.tsx
   - components/modals/WorkoutPlanPickerModal.tsx
@@ -64,10 +69,13 @@ tests:
   - components/modals/__tests__/ExternalWorkoutPlanModal.dom.test.tsx
   - data/__tests__/workoutTemplatesData.test.ts
   - components/modals/__tests__/CreateWorkoutModal.dom.test.tsx
+  - components/workout/routine/__tests__/RoutineExercisesSection.dom.test.tsx
+  - utils/__tests__/routineSets.test.ts
+  - utils/__tests__/routineExercises.test.ts
   - components/cards/__tests__/WorkoutCard.test.ts
   - database/repositories/__tests__/WorkoutTodayRepository.test.ts
   - utils/__tests__/workoutAI.test.ts
-testIds: [workout-today]
+testIds: [workout-today, routine-add-exercise, routine-menu-reorder, routine-menu-superset, routine-menu-rule, routine-menu-notes, routine-menu-remove, routine-set-remove]
 tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules]
 related: [workout-session, workout-history, exercise-library, ai-coach, sharing-and-transfer, navigation]
 runtime: [web]
@@ -95,6 +103,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
+- `routine-editor`: one card per exercise with a set table (set type Normal, Warm-up or Drop set; weight; reps), "Add set" (copies the last), rest, notes, progression rule, and from the ⋮ menu "Reorder exercises", "Superset with next" / "Remove from superset" and "Remove exercise". "Add exercise" picks several at once, each starting with one set.
 - `generate-with-ai`: "Generate with AI" opens `GenerateWorkoutWithAiModal` (cloud AI only). "Generate plan" stays disabled, with a line saying why, until the preferences have at least 10 characters (`data/rules/training.json` → `planGeneration`).
 - `browse-templates`: "Browse templates" opens bundled expert programs from `data/workoutTemplatesData.json`; "Create workouts" turns a program into one workout per day.
 - `external-plan`: "Build with ChatGPT or Claude" copies instructions for designing or converting a routine and imports the `musclog-workout-plan` document that comes back. The same file picker also accepts a full workout or plan file from the public Workout Builder, no AI account required. The preview does not save until confirmed. Workout documents marked `source: "musclog"` by the Programs site or the app’s export use a neutral review without AI wording. Untagged or unrecognized sources retain the AI review wording.
@@ -126,7 +135,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 1. Start a saved workout. Open Workouts, tap the card's Start button. The session screen opens with the planned sets (see [workout-session](workout-session.md)).
 2. Preview. Tap the card's heading (not its Start button). The preview opens with its exercises; its start action begins the session.
-3. Create from scratch. Header menu → "Create workout" → "Create from empty template" → name the workout → add exercises and sets → save. The workout appears in the list.
+3. Create from scratch. Header menu → "Create workout" → "Create from empty template" → name the workout → "Add exercise" → fill each set's weight and reps → save. The workout appears in the list.
 4. Browse a program. Header menu → "Create workout" → "Browse templates" → pick a program. Its preview shows duration, exercises and sets. "Create workouts" (after "Create workouts from template" confirmation) adds one workout per day of the program. Bundled programs create rotating plans and name workouts by day ("Day 1", …).
 5. Make a weekly plan. "New workout plan" → name → Schedule type "Weekly" → tick workouts → choose weekdays on the plan. The workouts are due on those days.
 6. Switch a plan to rotating. Edit the plan → Schedule type "Rotating". Confirm "Switch and clear days" in the dialog. Weekday assignments are cleared.
@@ -142,7 +151,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 ## Programmatic interaction
 
 - Route: `/app/workout/workouts`. On web the exported page is `dist/app/workout/workouts.html`; seed data first (the verification helpers under `.agents/skills/verify-musclog/`).
-- `testID`: `workout-today` (the Today card). The rest of the screen has no test ids; locate controls by visible text from `lang/locales/en-us/workouts.json`.
+- `testID`s: `workout-today` (the Today card); in the editor `routine-add-exercise` and the menu items `routine-menu-*`, plus per-row ids such as `routine-weight-<key>-<i>` and `routine-reps-<key>-<i>`. Otherwise locate controls by visible text from `lang/locales/en-us/workouts.json`.
 - Preview deep link: `previewTemplateId` query parameter (see the route above).
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `app/app/test/progression-flow.tsx` drives a workout through a seeded progression flow.
 - Fixtures: `/app/test/modals` has "Open Assistant Files Sheet" and "Open Workout Share Sheet".
@@ -165,6 +174,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 
 - Screen: `app/app/(tabs)/workout/workouts.tsx` (orchestrator only).
 - Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`, `components/workout/useWorkoutTodayActions.ts`, `components/workout/WorkoutTodayModals.tsx` (shared with the full Today card on Home under `workout` focus).
+- Routine editor: `components/workout/routine/` (`RoutineExercisesSection`, `RoutineExerciseCard`, `RoutineNotesSheet`), `hooks/useWorkoutForm.ts`, `utils/routineSets.ts`, `utils/routineExercises.ts`; sets are saved per row in `workout_template_sets`.
 - Plan assignment (shared with `CreateWorkoutModal`): `components/workout/usePlanAssignment.tsx`.
 - Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`), `database/services/WorkoutPlanService.ts` (`savePlan` changes the plan and memberships; `setArchived` toggles archive state).
 - External plan: `utils/aiWorkoutPlan/` (contract, parser, instructions, `toTemplate.ts`), `components/modals/ExternalWorkoutPlanModal.tsx`, `components/modals/AssistantFilesSheet.tsx`.
@@ -175,6 +185,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 ## Gotchas
 
 - Intended: for someone with no profile (setup skipped) the suggested loads of bundled programs assume the values in `data/rules/training.json` → `assumedProfile` and age 30, so they are a light starting point, not a statement about the person.
+- Intended: a routine keeps each set's own reps, weight and type; a missing value on save names the exercise ("A value is missing in {{name}}. Check its sets.").
 - Intended: a plan is the only membership store. A workout can be in several plans. Templates carry no `plan_id`.
 - Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.

@@ -1,45 +1,39 @@
 ---
 id: profile
 title: Profile
-summary: "The Profile tab: name and avatar, current weight, height, body fat and BMI, and the entry points to edit personal info and fitness details."
+summary: "The Profile tab: photo, training stats, body figures, weekly chart, shortcuts and a workout feed, plus one Edit profile form."
 area: body
 platforms: [android, ios, web]
 status: shipped
-keywords: [profile, avatar, name, birthday, age, units, fitness details, bmi, account]
+keywords: [profile, avatar, photo, name, birthday, height, bmi, streak, feed, edit profile, account]
 routes:
   - /app/profile
 sources:
   - app/app/(tabs)/profile.tsx
+  - components/profile/*.ts*
+  - components/modals/EditProfileModal.tsx
+  - hooks/useEditProfileForm.ts
+  - hooks/useTrainingProfile.ts
   - hooks/useNeedsSetup.ts
-  - components/cards/StatCard.tsx
-  - components/profile/RestGameHighscoreCard.tsx
-  - components/profile/ProfileIdentityHeader.tsx
-  - components/profile/FinishSetupCard.tsx
-  - components/BodyMeasureInput.tsx
-  - hooks/useWeightPrediction.ts
-  - components/modals/EditPersonalInfoModal.tsx
-  - components/modals/EditFitnessDetailsModal.tsx
-  - components/EditPersonalInfoBody.tsx
-  - components/AvatarSelector.tsx
-  - components/EditFitnessDetailsBody.tsx
-  - components/EditPhysicalStatsBody.tsx
-  - components/BirthdayNotes.tsx
-  - utils/fitnessProfilePersistence.ts
-  - utils/bodyLimits.ts
-  - hooks/useBodyField.ts
+  - database/repositories/TrainingProfileRepository.ts
   - database/services/UserService.ts
   - database/models/User.ts
+  - utils/trainingProfile.ts
+  - utils/editProfile.ts
+  - utils/personalPhotoPicker.ts
+  - utils/personalPhotoFiles.ts
+  - hooks/useWeightPrediction.ts
 tests:
-  - components/__tests__/editPersonalInfoHandedness.dom.test.tsx
-  - components/cards/__tests__/StatCard.dom.test.tsx
-  - components/profile/__tests__/RestGameHighscoreCard.dom.test.tsx
-  - utils/__tests__/fitnessProfilePersistence.test.ts
-  - components/modals/__tests__/EditFitnessDetailsModal.dom.test.tsx
-  - components/__tests__/progressAndProfileScreens.dom.test.tsx
-testIds: [profile-finish-setup]
-tables: [users]
+  - components/modals/__tests__/EditProfileModal.dom.test.tsx
+  - components/profile/__tests__/*.tsx
+  - utils/__tests__/editProfile.test.ts
+  - utils/__tests__/trainingProfile.test.ts
+  - utils/__tests__/avatarCrop.test.ts
+  - utils/__tests__/personalPhotos.test.ts
+testIds: [profile-finish-setup, profile-edit, profile-avatar, profile-body-strip, profile-training-chart, profile-chart-range, profile-locked, profile-feed, profile-feed-more, edit-profile-name, edit-profile-photo, edit-profile-save]
+tables: [users, workout_logs]
 settings: [show_weight_prediction]
-related: [body-metrics, goals, settings, cycle-tracking, ai-providers, health-integrations, appearance]
+related: [body-metrics, workout-history, exercise-library, progress-analytics, settings, app-lock, cycle-tracking, ai-providers]
 runtime: []
 ---
 
@@ -47,86 +41,67 @@ runtime: []
 
 ## Overview
 
-The Profile tab shows who the person is in the app and their current body figures. It has the name, the goal and the avatar at the top, a "Current stats" grid (weight, height, body fat, BMI, and age and gender when known), an optional weight prediction card, and a Management list that opens the editors for personal info and fitness details. The Weight card also opens a new weigh-in ("Log weight"); the other stat cards only show the latest values.
+The Profile tab shows the person and their training: photo, name, workout counts and goal, a strip of body figures, a weekly training chart, four shortcuts and the finished workouts. One form, "Edit profile", changes who they are.
 
 ## Availability
 
-- Platforms: Android, iOS and web; `app/app/(tabs)/profile.tsx` has no `.web.tsx` sibling and no `Platform.OS` branch.
-- Health sync is native only: the screen runs a background sync on mount and shows "Syncing with HealthKit..." while it runs (`profile.syncing.healthKit`).
-- The weight prediction card appears only when `show_weight_prediction` is on and a prediction exists.
-- The rest game highscore card is rendered on this screen (`components/profile/RestGameHighscoreCard.tsx`).
-- The "Update with AI" management row is always listed; it opens the AI setup route for the profile.
-- Age appears only when the stored birthday is a real answer (`asBirthday`); with no birthday the Age card is hidden.
-- App lock: while the `progress` scope is locked, Weight, Height, Body fat, BMI, the History button and the weight prediction card are hidden; while `cycle` is locked, saving personal info leaves cycle tracking unchanged (see [app-lock](app-lock.md)).
+- Platforms: Android, iOS and web. "Take a photo" appears only with a camera.
+- Health sync is native only: after the screen is first focused it syncs in the background and shows "Syncing with HealthKit..." (`profile.syncing.healthKit`).
+- The weight prediction card needs `show_weight_prediction` and a prediction.
+- App lock: a `progress` lock hides the body strip, the prediction and Height in the form; a `workout` lock hides the streak figures, the feed and the chart ("Your workouts are locked."); a `cycle` lock hides the cycle switch (see [app-lock](app-lock.md)).
 
 ## Sub-features
 
-- `header-and-avatar`: the name (or "Loading..."), the goal line ("Goal:" with the goal label), and the avatar with an edit control (accessibility label "Edit profile").
-- `current-stats`: six stat cards, each titled by `profile.stats.*`: Weight, Height, Body fat, BMI, Age, Gender. BMI shows a status word (for example "Normal weight").
-- `log-weight`: the Weight card shows "Log weight" and opens the add-entry sheet on Weight, prefilled with the latest weigh-in.
-- `history`: "History" button opens the body metrics history sheet ([body-metrics](body-metrics.md)).
-- `weight-prediction`: card titled "Weight prediction" with the predicted weight and its unit.
-- `edit-personal-info`: "Edit personal info" (name, email, birthday, gender, handedness, avatar, colour, cycle tracking question). Colour choices have localized accessibility labels and expose which choice is selected.
-- `edit-fitness-details`: "Edit fitness details" (units, body stats, fitness goal, eating phase, activity level, lifting experience).
-- `update-with-ai`: "Update with AI" opens AI setup. When you choose to recalculate nutrition and accept the plan, Musclog saves the goal and its check-ins and returns to Profile, even with Workouts selected. If saving fails, the plan stays available to retry.
-- `app-preferences`: "App preferences" opens Settings.
+- `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal.
+- `body-strip`: Weight, Height, BMI and Body fat ("–" when missing); tap opens Measurements.
+- `training-chart`: "... this week", a range (3 months by week, 1 year or All by month) and Duration, Volume or Reps.
+- `dashboard`: "Statistics" (Progress), "Exercises" (library), "Measurements", "Calendar".
+- `cards`: weight prediction and the rest game highscore.
+- `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)).
+- `edit-profile`: "Change photo" ("Take a photo", "Choose from gallery", "Use an icon", "Remove photo"); "Personal details" (Name, Date of birth, Sex, Dominant hand, Height); "Training" (Goal, Weight goal, Activity, Experience); "More" (menstrual cycle, "Update with AI", "App settings").
 
 ## User navigation
 
-- Bottom bar → Profile (the "Profile" destination; route `/app/profile`). The account menu also lists Profile (`userMenu.profile`).
-- Header: "Profile" title; the settings icon (accessibility label "Settings") opens `/app/settings`.
-- Edit icon on the avatar card (accessibility label "Edit profile") → "Edit personal info" sheet.
-- Management rows: "Edit personal info" → personal sheet; "Edit fitness details" → fitness sheet; "Update with AI" → AI setup; "App preferences" → Settings.
-- History button next to "Current stats" → body metrics history.
-- Weight card ("Log weight") → add-entry sheet. The card is shown once there is a weight.
-- Leave a sheet with its close control; leave the tab with the bottom bar.
+- Bottom bar → Profile, or the account menu. Route `/app/profile`.
+- Header: "Edit profile" (`profile-edit`) and the settings icon (`/app/settings`). With Profile on the bottom bar (the default) "Edit profile" sits left of a centered name; otherwise the back arrow and name come first and "Edit profile" moves beside the settings icon. Tapping the photo also opens Edit profile.
+- Leave the form with "Cancel"; save with "Save" (`edit-profile-save`).
 
 ## User journeys
 
-1. Change name and avatar. Profile → edit icon → Edit personal info → change "Full name" or tap "Choose avatar" / "Choose color" → "Save changes". The name and avatar update on the card.
-2. Add or clear a birthday. In the personal sheet tap "Date of birth" (placeholder "MM/DD/YYYY") and pick a date; "Clear" or leaving it unset keeps it empty. Age appears in Current stats only when a birthday is stored. A birthday that implies an age under 16 shows the birthday notes and can still be saved.
-3. Change handedness. "Handedness" offers "Right", "Left" and "Both"; "Save changes" stores it. "Left" moves the voice button of a live workout to the left side and mirrors the rest game.
-4. Track the menstrual cycle. The personal sheet asks "Track menstrual cycle?" with the description "Sync your performance and nutrition with your hormonal phases." Turning it on with no cycle set up opens cycle setup; turning it off pauses tracking; turning it back on resumes it.
-5. Edit body stats. Profile → Management → "Edit fitness details" → Units ("Imperial" or "Metric") → Body stats: "Current weight", "Height", "Body fat percentage" ("Not set, tap to enter") → "Save changes". Values are stored in metric and shown in the chosen units. Profile stat cards update. Current weight and Height may be left blank to save goals/strategy without measurements; when a value is entered, a weight outside 30–300 kg or a height outside 100–250 cm shows the range under the field, and "Save changes" does not save it; after that tap the same range is also printed above the button (one line per field, "Current weight" or "Height"), so it is visible when the field is scrolled off screen.
-6. Edit goals and strategy in the same sheet. "Fitness goal" (Hypertrophy, Strength, Endurance, Weight loss, General fitness), "Eating phase" (Cut, Maintain, Bulk), "Activity level" (Sedentary to Super active) and "Lifting experience" are saved with the same button.
-7. Cancel. Closing either sheet without "Save changes" changes nothing.
-8. Empty profile. Before the user record loads a skeleton shows; with no user (setup skipped) the name reads the username generated when setup was skipped (`guest_username`; "Guest" only if none is stored), a "Your profile is empty" card offers "Finish setup" (`profile-finish-setup`), the edit button is hidden and Management keeps only "App preferences". A stat with no measurement is left out rather than made up.
+1. Change the photo. Edit profile → "Change photo" → gallery or camera → crop (system cropper; "Adjust photo" on web) → "Save". The photo shows on Profile, Home and the account menu.
+2. Change name, birthday, height or training fields, then "Save". Height outside 100–250 cm is refused. A birthday implying under 16 shows notes and can be saved.
+3. Cancel with unsaved changes asks "Discard your changes?".
+4. Cycle. Turning the switch on with no cycle set up opens cycle setup after saving.
+5. No profile (setup skipped). "Finish setup" (`profile-finish-setup`) is offered; "Edit profile" still works and its first save creates the profile with what the form shows.
+6. Change weight or body fat: tap the body strip and add a measurement (see [body-metrics](body-metrics.md)).
 
 ## Programmatic interaction
 
-- The profile screen's only `testID` is `profile-finish-setup`; its editors have none. Use visible text from `lang/locales/en-us/profile.json`, `editPersonalInfo.json` and `editFitnessDetails.json`: "Profile", "Current stats", "History", "Management", "Edit personal info", "Edit fitness details", "Save changes".
-- The user is one row in `users` (`full_name`, `email`, `date_of_birth`, gender and the other profile fields); read it through `UserService`, not raw SQL.
-- Existing automation: `components/__tests__/editPersonalInfoHandedness.dom.test.tsx` renders the personal editor; no end-to-end flow drives the Profile tab.
+- `testID`s listed in the frontmatter; panel buttons are `profile-panel-statistics|exercises|measurements|calendar`, chart chips `profile-metric-duration|volume|reps`, feed cards `profile-feed-<id>`, form fields `edit-profile-<field>`.
+- Labels are in `lang/locales/en-us/`. The user is one row in `users`; the photo is named in `avatar_photo`.
 
 ## Verification
 
-- After saving personal info, `users.full_name` (and avatar, email, birthday) match what was typed; the Profile header shows the new name after save.
-- After saving fitness details, `users` and the active body values match the typed values; weight and height read back in the chosen units.
-- Birthday cleared: the Age stat disappears; the stored `date_of_birth` is empty.
-- Turning "Track menstrual cycle?" off pauses tracking (history kept), and the cycle tab state follows it.
-- The Profile tab survives reload with the same values.
-- Imperial and metric: the stat cards and the editors show the same figure in the chosen unit; storage stays metric.
-- Tests: `editPersonalInfoHandedness.dom.test.tsx` covers handedness in the personal form; `fitnessProfilePersistence.test.ts` covers saving fitness details. No test covers the avatar, the birthday rules or the stat grid.
+- After "Save", `users` holds the typed values and Profile shows them after a reload.
+- A new photo sets `users.avatar_photo`; removing it clears the column and deletes the file.
+- Imperial and metric show the same figures; storage stays metric.
+- With a `progress` or `workout` lock, the hidden parts above do not render.
 
 ## Implementation references
 
-- Screen: `app/app/(tabs)/profile.tsx`.
-- Editors: `components/modals/EditPersonalInfoModal.tsx` with `components/EditPersonalInfoBody.tsx`; `components/modals/EditFitnessDetailsModal.tsx` with `components/EditFitnessDetailsBody.tsx`; `components/EditPhysicalStatsBody.tsx`; `components/BirthdayNotes.tsx`.
-- Saving: `utils/fitnessProfilePersistence.ts` (`persistFitnessDetails`, the single profile writer), `database/services/UserService.ts`.
-- Model: `database/models/User.ts`.
-- Age and birthday rules: `utils/ageGate.ts` (`asBirthday`).
-- Avatar: `utils/avatarUtils.ts`.
+- Screen: `app/app/(tabs)/profile.tsx`; parts in `components/profile/`.
+- Form: `components/modals/EditProfileModal.tsx`, `hooks/useEditProfileForm.ts`, `utils/editProfile.ts`.
+- Data: `database/repositories/TrainingProfileRepository.ts`, `hooks/useTrainingProfile.ts`, `utils/trainingProfile.ts`, `database/services/UserService.ts`.
 
 ## Gotchas
 
-- Intended: the birthday is optional and never invented. Age is computed only from a real answer; the calorie maths assumes 30 when none is stored (never shown), which is why the Age card is hidden without one.
-- Intended: a birthday implying an age under 16 is stated with notes and can be saved; it is not blocked.
-- Intended: only the Weight card is tappable; other measurements are logged through body metrics.
-- Observed: the Profile screen runs a background health sync on every mount (`syncInBackground`); on native this can show the HealthKit message briefly.
-- Observed: whether the avatar and colour choice apply on web was not confirmed.
+- Intended: the birthday is optional and never invented.
+- Intended: the streak counts weeks with a finished workout; an empty current week does not break it.
+- Intended: the form has no weight or body fat field; those are measurements.
+- Observed: `EditPersonalInfoModal`, `EditFitnessDetailsModal` and `BodyMetricsHistoryModal` are no longer opened from Profile; only the test fixture imports them, so units are changed in Settings.
 
 ## Verification status
 
-- Source: inspected the screen, the two editors, their body components, the persistence helper and the user model.
-- Tests: one handedness dom test, one persistence unit test and one highscore card dom test exist; no test covers the stat grid or the avatar.
+- Source: read for the screen, the form, the data and the photo helpers.
+- Tests: dom tests for the screen, form, avatar and feed card, and unit tests for the helpers.
 - Runtime: not exercised.

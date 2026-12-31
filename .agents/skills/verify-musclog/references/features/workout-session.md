@@ -19,7 +19,10 @@ sources:
   - components/workout/session/
   - components/modals/EndWorkoutModal.tsx
   - components/modals/ReplaceExerciseModal.tsx
-  - components/modals/AddExerciseToSessionModal.tsx
+  - components/modals/AddExercisesModal.tsx
+  - components/modals/ReorderExercisesModal.tsx
+  - utils/exerciseReorder.ts
+  - database/services/WorkoutService.ts
   - components/modals/SessionFeedbackModal.tsx
   - components/modals/WorkoutSettingsModal.tsx
   - components/modals/WorkoutOptionsModal.tsx
@@ -47,6 +50,11 @@ sources:
   - utils/workoutSummaryHaptic.ts
   - utils/workoutCalculator.ts
 tests:
+  - components/modals/__tests__/AddExercisesModal.dom.test.tsx
+  - components/modals/__tests__/ReorderExercisesModal.dom.test.tsx
+  - utils/__tests__/exerciseReorder.test.ts
+  - database/services/__tests__/addExercisesToSession.integration.test.ts
+  - database/services/__tests__/arrangeSessionExercises.integration.test.ts
   - hooks/__tests__/useWorkoutSessionController.test.ts
   - utils/__tests__/workoutSummaryHaptic.test.ts
   - database/services/__tests__/WorkoutSessionService.test.ts
@@ -65,7 +73,7 @@ tests:
   - hooks/__tests__/useWorkTimer.test.ts
   - utils/__tests__/activeWorkoutStorage.test.ts
   - utils/__tests__/workoutCalculator.test.ts
-testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more, inline-session-header, session-timer-toggle, session-stat-duration, session-stat-volume, session-stat-sets, exercise-menu, exercise-notes, exercise-rest, rest-duration-minus, rest-duration-value, rest-duration-plus]
+testIds: [session-rest-timer, session-work-timer, session-voice-button, voice-log-set-sheet, voice-log-set-save, set-adjustment-notice, set-adjustment-revert, replace-now, replace-reason-step, progression-why, guidance-why, rest-timer-settings, exercise-actions-more, inline-session-header, session-timer-toggle, session-stat-duration, session-stat-volume, session-stat-sets, exercise-menu, exercise-notes, exercise-rest, rest-duration-minus, rest-duration-value, rest-duration-plus, add-exercises-submit, reorder-done]
 settings: [workout_autonomy, auto_start_rest_timer, rest_timer_haptics, rest_game, workout_view, default_rest_seconds]
 tables: [workout_logs, workout_log_exercises, workout_log_sets]
 related: [workout-library, workout-history, exercise-library, notifications, weekly-review, devices-bluetooth]
@@ -95,7 +103,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `inline` view (the default, setting `workout_view`): the list view. Exercises run edge to edge with a photo, name, menu button, note line, rest line and a row per set. Type weight and reps, tap the check to log. "Previous" repeats the previous numbers. Done rows are green.
 - `guided` view: one exercise at a time with large steppers and "Complete set" (`GuidedCompleteButton`). Its top bar has the "Inline" / "Guided" switch. From the list view it is opened in Workout options ("Guided view").
 - `inline-header`: pause, workout name, a clock button (`session-timer-toggle`) and "Finish" (accessible name "Finish workout"). Below it: duration, volume and sets. Warm-ups are not counted.
-- `exercise-menu`: the menu button (`exercise-menu`) opens "Why these weights", "Use the plan's" (only when it can be reverted), add or remove warm-up, "Swap exercise" (not once every set is resolved), "Notes" and "Plate calculator" (bar-loaded exercises only). Item ids are `exercise-menu-` plus `guidance`, `revert`, `warmup`, `swap`, `notes` or `plates`.
+- `exercise-menu`: the menu button (`exercise-menu`) opens "Why these weights", "Use the plan's" (only when it can be reverted), add or remove warm-up, "Swap exercise" (not once every set is resolved), "Notes", "Plate calculator" (bar-loaded exercises only), "Reorder exercises" and "Remove exercise". Item ids are `exercise-menu-` plus `guidance`, `revert`, `warmup`, `swap`, `notes`, `plates`, `reorder` or `remove`.
 - `exercise-rest`: the rest line (`exercise-rest`) opens a sheet (`RestDurationSheet`) that changes the rest of the planned working sets of that exercise, in this session only (`WorkoutLogExerciseService.setPendingRest`).
 - `fueling-tip`: the "Fueling insight" card at the end of the Inline list compares carbs logged before the workout with body weight; no weigh-in, no card.
 - `rest-timer`: starts after each completed set when `auto_start_rest_timer` is on, otherwise "Start rest" is offered. Shows "Skip rest" and a heads-up before it ends. In the list view the bar shows only while resting (−15, time and +15, with "Skip" below them; tap the time for the full panel), after the clock button opens it, or always when auto-start is off.
@@ -105,7 +113,8 @@ The live screen where a person does a workout: for each exercise they see the pl
 - `progression-why`: "Why?" explains a target; "Why these targets?" sheet.
 - `warm-ups`: "Add warm-up sets" / "Remove warm-ups". Warm-up sets are marked W and do not count as working sets.
 - `replace-exercise`: "Replace" swaps an exercise for a substitute; the change stays in this session.
-- `add-exercise`: "Add exercise" adds an exercise to the running session. In the list view it sits at the end, with "Options" (Workout options) and "Discard workout".
+- `add-exercise`: "Add exercise" picks one or more exercises (`AddExercisesModal`, see [exercise-library](exercise-library.md)); each gets one planned set with a suggested weight and reps. In the list view the button sits at the end, with "Options" (Workout options) and "Discard workout".
+- `reorder-remove`: "Reorder" (long press an exercise header in the list view, or "Reorder exercises" in its menu) drags exercises or removes them; a superset moves as one. Nothing is saved until "Done".
 - `add-set`: "Add set" under an exercise (both views) copies its last working set. Once every set is done, Guided offers "Add set to {name}" for the last exercise.
 - `remove-set`: a set added that way and not yet done has "Remove set" in "Effort and details", in place of "Skip set".
 - `create-exercise`: searching in the add or swap sheet for a name that is not listed offers `Create "{name}"`; the new exercise comes back selected.
@@ -144,7 +153,8 @@ The live screen where a person does a workout: for each exercise they see the pl
 7. Rest. After a set the rest bar counts down. "Skip rest" ends it early. With auto-start off, tap "Start rest".
 8. Starting target explained. An app-changed weight is marked, and the exercise shows one change line (for example "Up to … from last time's …"). Tap "Use the plan's" to restore the plan's numbers. "Why these weights" in the menu explains it; a "Needs attention" link shows only in that state.
 9. Swap an exercise. Exercise menu → "Swap exercise" (Guided: "Swap") → pick a substitute → "Replace" confirm. Only the rest of this session changes; the saved workout keeps its exercise.
-10. Add an exercise. "Add exercise" → choose one → sets are added to the session. If it does not exist yet, search its name, tap `Create "{name}"`, pick the muscle and save.
+10. Add exercises. "Add exercise" → tap one or more → "Add {{count}} exercises" → each appears with one planned set. If one does not exist yet, search its name, tap `Create "{name}"`, pick the muscle and save.
+10a. Reorder or remove. Long press an exercise → drag by its handle or name, or tap the red minus → "Done". Removing an exercise with completed sets asks "Remove exercise?" first.
 11. One more set. "Add set" → a planned row appears with the last working set's weight and reps. "Remove set" in "Effort and details" takes it back while it is not done.
 12. Warm-ups. "Add warm-up sets" adds warm-up rows before the working sets; "Remove warm-ups" deletes them.
 13. Finish. "Finish" in the header (Guided: "Finish workout") → "Finish and save" → the summary opens. The summary shows the sets and what changes next time.
@@ -174,9 +184,9 @@ The live screen where a person does a workout: for each exercise they see the pl
 ## Implementation references
 
 - Screens: `app/app/workout/workout-session.tsx`, `app/app/workout/workout-summary.tsx`.
-- Views: `components/workout/WorkoutTrainingView.tsx`, `components/workout/session/` (`InlineSessionHeader`, `InlineExerciseCard`, `InlineSetRow`, `ExerciseMenuSheet`, `RestDurationSheet`, `GuidedExerciseView`, `RestTimerBar`, `WorkTimerBar`, `SetDetailsSheet`, `ProgressionWhySheet`, `SessionTopBar`, `RestGame`).
+- Views: `components/workout/WorkoutTrainingView.tsx`, `components/workout/session/` (`InlineSessionHeader`, `InlineExerciseCard`, `InlineSetRow`, `ExerciseMenuSheet`, `RestDurationSheet`, `GuidedExerciseView`, `RestTimerBar`, `WorkTimerBar`, `SetDetailsSheet`, `ProgressionWhySheet`, `SessionTopBar`, `RestGame`); `components/modals/AddExercisesModal.tsx`, `components/modals/ReorderExercisesModal.tsx`.
 - Controller: `hooks/useWorkoutSessionController.ts` (`discard`, rest clock, completion).
-- Logic: `database/services/WorkoutSessionService.ts` (`saveSet`), `database/services/WorkoutProgressionService.ts` (start targets), `database/services/WorkoutLogExerciseService.ts` (swap, add exercise, add and remove set, warm-ups), `utils/setAdjustment.ts`, `utils/restTimer.ts`, `utils/workTimer.ts`.
+- Logic: `database/services/WorkoutSessionService.ts` (`saveSet`), `database/services/WorkoutProgressionService.ts` (start targets), `database/services/WorkoutLogExerciseService.ts` (swap, `addExercises`, add and remove set, warm-ups), `database/services/WorkoutService.ts` (`arrangeSessionExercises`, the one writer for reorder and removal), `utils/setAdjustment.ts`, `utils/restTimer.ts`, `utils/workTimer.ts`.
 
 ## Gotchas
 
@@ -191,7 +201,7 @@ The live screen where a person does a workout: for each exercise they see the pl
 - Intended: rest-over and work-over alerts are the only time-sensitive notifications and are not silenced by quiet hours.
 - Bug: `WorkoutService.getWorkoutWithDetails` must pass each exercise's `progressionJson` into the enriched sets, otherwise every set after the first reads as rule-free (`docs/FIXES.md`).
 - Observed: "Finish and discard" in the End workout sheet has no second confirmation. "Discard workout" at the end of the list asks first ("Discard workout?").
-- Observed: `components/modals/ReplaceExerciseModal.tsx` and `components/modals/AddExerciseToSessionModal.tsx` are the session's swap and add sheets; the workout library uses other pickers.
+- Intended: removing an exercise also removes its sets and their sensor data files, and a superset left with one exercise stops being a superset.
 
 ## Verification status
 

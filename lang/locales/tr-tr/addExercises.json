@@ -1,0 +1,19 @@
+{
+  "addExercises": {
+    "title": "Egzersiz ekle",
+    "create": "Oluştur",
+    "searchPlaceholder": "Egzersiz ara",
+    "allEquipment": "Tüm ekipman",
+    "allMuscles": "Tüm kaslar",
+    "equipment": "Ekipman",
+    "muscle": "Kas",
+    "clearFilters": "Filtreleri temizle",
+    "recent": "Son kullanılanlar",
+    "all": "Tüm egzersizler",
+    "alreadyAdded": "zaten eklendi",
+    "add_one": "{{count}} egzersiz ekle",
+    "add_other": "{{count}} egzersiz ekle",
+    "noMatches": "Bu filtrelere uyan egzersiz yok.",
+    "error": "Egzersizler eklenemedi. Tekrar dene."
+  }
+}

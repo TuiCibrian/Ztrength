@@ -37,6 +37,8 @@ sources:
   - services/storageUsage.ts
   - utils/storageUsage.ts
   - constants/exportImport.ts
+  - database/personalPhotoBackup.ts
+  - utils/personalPhotoFiles.ts
   - hooks/useDiscardGuard.ts
   - hooks/useDebouncedValue.ts
   - hooks/usePaginatedDataLog.ts
@@ -78,9 +80,11 @@ tests:
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
   - components/modals/__tests__/DataSettingsModal.dom.test.tsx
   - database/__tests__/importDbRestore.test.ts
+  - utils/__tests__/personalPhotos.test.ts
+  - database/services/__tests__/personalPhotos.integration.test.ts
   - database/__tests__/importDbAsyncStorageOrder.test.ts
 settings: [require_export_encryption, advanced_data_management]
-tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings]
+tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, progress_photos, users]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
 runtime: []
 ---
@@ -95,7 +99,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Platforms: Android, iOS and web share the same screen. Storage is native only (`isStorageUsageSupported`, `services/storageUsage.ts`); the web build hides the Storage row. Safety backups on web are stored in IndexedDB (`database/webBackupPayloadStore.ts`), native copies live in the documents directory.
 - The row "Manage local backups" and "Storage" are in the Advanced data group of Settings.
-- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export. Export confirmation warns that local photos are not included in the backup.
+- Export encryption: a passphrase is optional by default. The setting "Require export encryption" makes it mandatory (`settings.advancedSettings.requireExportEncryption`). "Include deleted records" adds soft-deleted rows to an export. A manual export includes the profile photo and the progress photos inside the file; other local photos (meals, foods) are not included.
 - No subscription or AI provider is needed.
 - Sensitive values (weight, body fat, nutrition logs and cycle data) are stored encrypted in the database. A backup carries them encrypted; the person sees no difference in the screens.
 - Excluded from backups: the keys in `ASYNC_STORAGE_EXCLUDED_KEYS` (`constants/exportImport.ts`), including encryption keys, the AI API keys and device-local download states. Those are not in the file and must be set again after a restore.
@@ -104,6 +108,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 ## Sub-features
 
 - `export-backup`: "Export fitness data" (`settings.advancedSettings.exportFitnessData`, "Download a full backup (JSON)"). Optional passphrase.
+- `personal-photos`: the manual export embeds the profile photo and progress photos; a restore writes them back to the app's private storage, and a progress photo with no file in the backup is skipped. Automatic safety copies and Optical transfer do not carry them.
 - `restore-backup`: "Import fitness data" ("Restore from a backup file"). Accepts a Musclog backup and a 1.x JSON backup (`database/legacyV1Import.ts`, converted through the same migration).
 - `local-backups`: "Manage local backups" ("View and restore automatic safety backups") lists the safety copies, with "Export backup" and "Restore database".
 - `import-workouts`: "Import workouts" ("From Strong, Hevy or FitNotes") with a file picker or pasted text. Past imports can be undone.
@@ -169,6 +174,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - Intended: form drafts (`formDraft.*`) are never part of a backup and a restore removes them; draft photos under `drafts/` count as your photos in Storage.
 - Intended: the record editors in Settings → Data (`DataLogModal`) open `GenericEditModal`, except the food library, whose Edit opens the Edit food form (`CreateCustomFoodModal` with a stored food, see [food-database](food-database.md)); closing one after a change asks "Discard your changes?" ("What you typed here has not been saved."), with "Keep editing" or "Discard". The check is `useDiscardGuard` over `isFormDirty` (undefined, null and "" are the same blank; 0 and false are real values) and the confirmation is `DiscardChangesModal`. Saving never asks.
 - Intended: a restore or clear always writes a safety copy first (`createPreRestoreBackup` throws if it cannot, and the restore stops).
+- Intended: body photos stay in the app's private storage; Android Auto Backup copies only shared preferences, and they are never sent to AI.
 - Intended: safety copies are written to the documents directory, not the cache the system may empty.
 - Intended: a passphrase is optional unless the setting requires one; a backup without one is not private.
 - Intended: encryption keys and API keys are never in a backup; a restored phone needs them entered again.

@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Mensurations",
+    "add": "Ajouter une mesure",
+    "photos": {
+      "title": "Photos de progression",
+      "seeAll": "Tout voir",
+      "addTile": "Ajouter une photo de progression",
+      "emptyTitle": "Ajoute ta première photo",
+      "emptyHint": "Elles sont privées et restent sur ton téléphone.",
+      "photoOf": "Photo du {{date}}",
+      "compare": "Comparer",
+      "compareHint": "Choisis deux photos",
+      "delete": "Supprimer la photo",
+      "deleteMessage": "Cette photo sera supprimée. Action irréversible.",
+      "previous": "Photo précédente",
+      "next": "Photo suivante"
+    },
+    "names": {
+      "weight": "Poids",
+      "bodyFat": "Masse grasse",
+      "fatShort": "Gras %",
+      "neck": "Cou",
+      "shoulders": "Épaules",
+      "chest": "Poitrine",
+      "waist": "Tour de taille",
+      "hips": "Hanches",
+      "arms": "Bras",
+      "thighs": "Cuisses",
+      "calves": "Mollets"
+    },
+    "range": {
+      "label": "Période",
+      "threeMonths": "3 mois",
+      "year": "1 an",
+      "all": "Tout"
+    },
+    "chart": {
+      "oneValue": "Ajoute une deuxième valeur pour voir l’évolution.",
+      "empty": "Pas encore de données pour cette mesure.",
+      "emptyRange": "Aucune donnée sur cette période.",
+      "accessibility": "Évolution : {{name}}"
+    },
+    "history": {
+      "title": "Historique",
+      "photo": "Voir les photos du {{date}}",
+      "deleteTitle": "Supprimer la mesure",
+      "deleteMessage": "{{name}} du {{date}} sera supprimé."
+    },
+    "form": {
+      "newTitle": "Nouvelle mesure",
+      "editTitle": "Modifier la mesure",
+      "date": "Date",
+      "today": "Aujourd’hui, {{date}}",
+      "photo": "Photo de progression",
+      "addPhoto": "Ajouter une photo",
+      "photoHint": "Appareil photo ou galerie. Toi seul la vois.",
+      "camera": "Appareil photo",
+      "gallery": "Galerie",
+      "removePhoto": "Retirer",
+      "section": "Mensurations",
+      "hint": "Ne remplis que ce que tu veux.",
+      "saveError": "Impossible d’enregistrer. Réessaie.",
+      "photoError": "Impossible d’utiliser la photo.",
+      "cameraDenied": "Autorise l’appareil photo dans les réglages du téléphone pour prendre des photos."
+    }
+  }
+}

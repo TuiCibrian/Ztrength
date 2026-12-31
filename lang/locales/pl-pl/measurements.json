@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Pomiary",
+    "add": "Dodaj pomiar",
+    "photos": {
+      "title": "Zdjęcia postępów",
+      "seeAll": "Zobacz wszystkie",
+      "addTile": "Dodaj zdjęcie postępów",
+      "emptyTitle": "Dodaj pierwsze zdjęcie",
+      "emptyHint": "Są prywatne i zostają na Twoim telefonie.",
+      "photoOf": "Zdjęcie z {{date}}",
+      "compare": "Porównaj",
+      "compareHint": "Wybierz dwa zdjęcia",
+      "delete": "Usuń zdjęcie",
+      "deleteMessage": "To zdjęcie zostanie usunięte. Nie można tego cofnąć.",
+      "previous": "Poprzednie zdjęcie",
+      "next": "Następne zdjęcie"
+    },
+    "names": {
+      "weight": "Waga",
+      "bodyFat": "Tkanka tłuszczowa",
+      "fatShort": "Tłuszcz %",
+      "neck": "Szyja",
+      "shoulders": "Barki",
+      "chest": "Klatka",
+      "waist": "Talia",
+      "hips": "Biodra",
+      "arms": "Ramiona",
+      "thighs": "Uda",
+      "calves": "Łydki"
+    },
+    "range": {
+      "label": "Okres",
+      "threeMonths": "3 miesiące",
+      "year": "1 rok",
+      "all": "Wszystko"
+    },
+    "chart": {
+      "oneValue": "Dodaj drugą wartość, aby zobaczyć zmiany.",
+      "empty": "Brak danych dla tego pomiaru.",
+      "emptyRange": "Brak danych w tym okresie.",
+      "accessibility": "Zmiany: {{name}}"
+    },
+    "history": {
+      "title": "Historia",
+      "photo": "Zobacz zdjęcia z {{date}}",
+      "deleteTitle": "Usuń pomiar",
+      "deleteMessage": "{{name}} z {{date}} zostanie usunięty."
+    },
+    "form": {
+      "newTitle": "Nowy pomiar",
+      "editTitle": "Edytuj pomiar",
+      "date": "Data",
+      "today": "Dzisiaj, {{date}}",
+      "photo": "Zdjęcie postępów",
+      "addPhoto": "Dodaj zdjęcie",
+      "photoHint": "Aparat lub galeria. Tylko Ty je widzisz.",
+      "camera": "Aparat",
+      "gallery": "Galeria",
+      "removePhoto": "Usuń",
+      "section": "Pomiary",
+      "hint": "Wypełnij tylko to, co chcesz.",
+      "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+      "photoError": "Nie udało się użyć zdjęcia.",
+      "cameraDenied": "Zezwól na aparat w ustawieniach telefonu, aby robić zdjęcia."
+    }
+  }
+}

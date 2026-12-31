@@ -8,7 +8,14 @@ status: shipped
 keywords: [past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout]
 routes:
   - /app/workout/workouts
+  - /app/workout/calendar
+  - /app/profile
 sources:
+  - app/app/workout/calendar.tsx
+  - components/workout/calendar/*.ts*
+  - components/profile/ProfileFeed.tsx
+  - components/profile/ProfileFeedCard.tsx
+  - database/repositories/TrainingProfileRepository.ts
   - components/modals/EditWorkoutMetadataModal.tsx
   - components/modals/WorkoutMusclesModal.tsx
   - components/modals/PastWorkoutsHistoryModal.tsx
@@ -25,6 +32,8 @@ sources:
   - hooks/usePastWorkoutDetail.ts
   - utils/workoutDetail.ts
 tests:
+  - components/workout/calendar/__tests__/
+  - components/profile/__tests__/ProfileFeedCard.dom.test.tsx
   - components/modals/__tests__/EditPastWorkoutDataModal.dom.test.tsx
   - components/modals/__tests__/PastWorkoutDetailDelete.dom.test.tsx
   - database/services/__tests__/WorkoutImportService.test.ts
@@ -33,9 +42,9 @@ tests:
   - utils/__tests__/workoutHistory.test.ts
   - components/modals/__tests__/WorkoutSessionHistoryModalPreview.dom.test.tsx
   - utils/__tests__/workoutDetail.test.ts
-testIds: [workout-notes]
+testIds: [workout-notes, profile-feed, profile-feed-more, calendar-older]
 tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises]
-related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics]
+related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics, profile]
 runtime: []
 ---
 
@@ -59,6 +68,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
+- `profile-feed`: Profile lists finished workouts, five at a time with "See more": date, duration, volume (distance for cardio), records and up to three exercises. Tap opens the detail; the ⋮ opens it with its menu.
+- `calendar`: Profile → "Calendar" shows months with the days trained, four at a time with "See earlier months". A day with one workout opens its detail; with several, a list first.
 - `session-detail`: `PastWorkoutDetailModal` shows total time, estimated volume (a sum of estimated one-rep maxes, not tonnage), calories, and per-exercise sets with weight, reps, partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Share is inside this view.
 - `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact.
 - `delete`: the session menu (`PastWorkoutBottomMenu`, "Manage this workout") has Delete, which asks "Delete this workout?" first and then removes the session. It is offered wherever the session is opened from the history list or Home; the coach chat and the post-workout summary open the same detail without it.
@@ -71,6 +82,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - Workouts tab → header menu → "Workout history" (`workouts.history.title`). The modal opens over the Workouts screen.
 - Home also opens the same history modal (`PastWorkoutsHistoryModal` in `app/app/(tabs)/index.tsx`).
+- Profile → the "Workouts" feed, or Profile → Dashboard → "Calendar" (`/app/workout/calendar`). Both are hidden or locked while workouts are locked.
 - Settings → Data → "Import workouts" opens the import. Settings is reached from the bottom bar's Settings destination.
 - In the history list, tap a session to open its detail; the menu on a session has Delete. Back closes the sheet.
 - Visible names: "Workout history", "Search sessions...", "Filter workouts", "Apply filters", "Reset", "Load more", "Import workouts", "Choose a file", "Paste text instead", "Undo import", "Import {{count}} sessions".
@@ -96,7 +108,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 ## Programmatic interaction
 
 - Route: `/app/workout/workouts`; the history and import open as modals from there or Settings → Data. On web the page is `dist/app/workout/workouts.html`.
-- `testID`s: only `workout-notes` (the session notes block in `PastWorkoutDetailModal`); for everything else use accessible names and visible text from `lang/locales/en-us/pastWorkoutHistory.json` and `workoutImport.json`.
+- `testID`s: `workout-notes` (session notes in `PastWorkoutDetailModal`), `profile-feed`, `profile-feed-<id>`, `profile-feed-menu-<id>`, `profile-feed-more`, `calendar-older`, `calendar-day-<yyyy-MM-dd>`; otherwise use visible text from `lang/locales/en-us/pastWorkoutHistory.json` and `workoutImport.json`.
 - The fixtures `tests/fixtures/strong-export.csv` (used by the app-store screenshot suite) is a real Strong export for file-picker tests.
 - `components/modals/ImportWorkoutsModal.tsx` is referenced only by the test modal fixture (`app/app/test/modals.tsx`); the Settings and What's new entries use `WorkoutImportModal`.
 
@@ -112,7 +124,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 ## Implementation references
 
-- Screens and modals: `components/modals/PastWorkoutsHistoryModal.tsx` (list), `components/modals/PastWorkoutDetailModal.tsx` (detail), `components/modals/EditPastWorkoutDataModal.tsx` (edit), `components/modals/PastWorkoutBottomMenu.tsx`, `components/modals/PastWorkoutsHistoryFilterMenu.tsx`, `components/modals/WorkoutSessionHistoryModal.tsx`.
+- Screens and modals: `components/modals/PastWorkoutsHistoryModal.tsx` (list), `components/modals/PastWorkoutDetailModal.tsx` (detail), `components/modals/EditPastWorkoutDataModal.tsx` (edit), `components/modals/PastWorkoutBottomMenu.tsx`, `components/modals/PastWorkoutsHistoryFilterMenu.tsx`, `components/modals/WorkoutSessionHistoryModal.tsx`, `app/app/workout/calendar.tsx`, `components/profile/ProfileFeed.tsx`.
 - Import: `components/modals/WorkoutImportModal.tsx` (wizard), `database/services/WorkoutImportService.ts` (`commit`, undo), `utils/workoutImport/` (`csv.ts`, `sources.ts`, `rows.ts`, `sessions.ts`, `exerciseMatch.ts`, `foreignExerciseNames.ts`, `importKey.ts`, `commitPlan.ts`).
 - Identity: `workout_logs.import_key` (a hash of the file's own date text and workout name).
 

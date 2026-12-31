@@ -34,6 +34,7 @@ import NutritionHealthOwnership from './models/NutritionHealthOwnership';
 import NutritionLog from './models/NutritionLog';
 import NutritionTargetPeriod from './models/NutritionTargetPeriod';
 import PeriodLog from './models/PeriodLog';
+import ProgressPhoto from './models/ProgressPhoto';
 import SavedForLaterGroup from './models/SavedForLaterGroup';
 import SavedForLaterItem from './models/SavedForLaterItem';
 import ScaleReading from './models/ScaleReading';
@@ -107,5 +108,6 @@ export const database = new Database({
     ChatMessage,
     DebugDump,
     Supplement,
+    ProgressPhoto,
   ],
 });

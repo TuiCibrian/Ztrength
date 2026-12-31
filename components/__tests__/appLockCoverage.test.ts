@@ -39,9 +39,11 @@ describe('each lockable area gates all of its screens', () => {
     ['app/app/(tabs)/nutrition/food.tsx', 'area="nutrition"'],
     ['app/app/(tabs)/weekly-review.tsx', 'area={WEEKLY_REVIEW_LOCK_AREAS}'],
     ['app/app/year-in-review.tsx', 'area={YEAR_IN_REVIEW_LOCK_AREAS}'],
+    ['app/app/measurements.tsx', 'area="progress"'],
     ['app/app/(tabs)/workout/workouts.tsx', 'area="workout"'],
     ['app/app/workout/workout-session.tsx', 'area="workout"'],
     ['app/app/workout/workout-summary.tsx', 'area="workout"'],
+    ['app/app/workout/calendar.tsx', 'area="workout"'],
   ];
 
   it.each(gated)('%s is wrapped in <AreaLockGate %s>', (file, prop) => {

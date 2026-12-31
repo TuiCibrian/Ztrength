@@ -60,7 +60,7 @@ export async function exportDatabase(
   options: ExportDatabaseOptions = {}
 ): Promise<void> {
   try {
-    const dbDump = await dumpDatabase(encryptionPhrase, options);
+    const dbDump = await dumpDatabase(encryptionPhrase, { ...options, embedPhotos: true });
     if (!cacheDirectory) {
       throw new Error('Cache directory is not available');
     }

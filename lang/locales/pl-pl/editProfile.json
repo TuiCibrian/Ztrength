@@ -1,0 +1,33 @@
+{
+  "editProfile": {
+    "title": "Edytuj profil",
+    "changePhoto": "Zmień zdjęcie",
+    "takePhoto": "Zrób zdjęcie",
+    "fromGallery": "Wybierz z galerii",
+    "useIcon": "Użyj ikony",
+    "removePhoto": "Usuń zdjęcie",
+    "personal": "Dane osobowe",
+    "training": "Trening",
+    "more": "Więcej",
+    "name": "Imię",
+    "birthday": "Data urodzenia",
+    "add": "Dodaj",
+    "sex": "Płeć",
+    "hand": "Dominująca ręka",
+    "height": "Wzrost",
+    "goal": "Cel",
+    "weightGoal": "Cel wagowy",
+    "activity": "Aktywność",
+    "experience": "Doświadczenie",
+    "aiUpdate": "Zaktualizuj z AI",
+    "appSettings": "Ustawienia aplikacji",
+    "cameraDenied": "Zezwól na aparat w ustawieniach telefonu, aby zrobić zdjęcie",
+    "photoError": "Nie udało się użyć zdjęcia",
+    "cropTitle": "Dopasuj zdjęcie",
+    "useThisPhoto": "Użyj zdjęcia",
+    "zoomIn": "Przybliż",
+    "zoomOut": "Oddal",
+    "done": "Gotowe",
+    "clearBirthday": "Usuń datę urodzenia"
+  }
+}

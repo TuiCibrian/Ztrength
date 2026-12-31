@@ -46,9 +46,9 @@ Tracking focus lets a person choose whether they want to track Workouts, Nutriti
 
 ## Sub-features
 
-- `both`: "Workouts & Nutrition" — nav slots `workouts`, `food`, `coach`; Home actions `start_workout`, `track_food`; `home_heatmaps: none`.
-- `workout`: "Workouts" — nav slots `workouts`, `progress`, `coach`; Home actions `start_workout`, `log_cardio`; `home_heatmaps: workouts`.
-- `nutrition`: "Nutrition" — nav slots `food`, `progress`, `coach`; Home actions `track_food`, `scan_barcode`; `home_heatmaps: nutrition`.
+- `both`: "Workouts & Nutrition" — nav slots `workouts`, `food`, `profile`; Home actions `start_workout`, `track_food`; `home_heatmaps: none`.
+- `workout`: "Workouts" — nav slots `workouts`, `progress`, `profile`; Home actions `start_workout`, `log_cardio`; `home_heatmaps: workouts`.
+- `nutrition`: "Nutrition" — nav slots `food`, `progress`, `profile`; Home actions `track_food`, `scan_barcode`; `home_heatmaps: nutrition`.
 - `custom-preserving-patch`: `focusSwitchPatch` updates only the nav slots, Home actions, and `home_heatmaps` that still equal the previous focus's preset; customized fields stay untouched. A slot's preset is skipped when the new value already sits in another slot of the result, so a bar the person arranged themselves never shows a tab twice.
 - `activity-counts`: "had a week" for Weekly Review (`hasWeeklyActivity(activity, focus)` in `utils/weeklyReviewEmptyState.ts`) counts workouts only when the focus tracks workouts, food only when it tracks nutrition, and weigh-ins always. The one-time welcome uses the same check.
 - `soft-hide`: Food and Workouts stay reachable from the account menu (`UserMenuModal`), history is never touched, and switching back restores untouched defaults.

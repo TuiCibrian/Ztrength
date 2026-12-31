@@ -4,7 +4,7 @@ import type Exercise from '@/database/models/Exercise';
 import type { ExercisePicker } from './useExercisePicker';
 
 type ExercisePickerCreateProps = {
-  picker: ExercisePicker;
+  picker: Pick<ExercisePicker, 'newName' | 'setNewName' | 'setCreated'>;
   onCreated: (exercise: Exercise) => void;
 };
 

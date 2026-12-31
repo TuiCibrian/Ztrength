@@ -1,0 +1,19 @@
+{
+  "addExercises": {
+    "title": "Add exercise",
+    "create": "Create",
+    "searchPlaceholder": "Search exercise",
+    "allEquipment": "All equipment",
+    "allMuscles": "All muscles",
+    "equipment": "Equipment",
+    "muscle": "Muscle",
+    "clearFilters": "Clear filters",
+    "recent": "Recent",
+    "all": "All exercises",
+    "alreadyAdded": "already added",
+    "add_one": "Add {{count}} exercise",
+    "add_other": "Add {{count}} exercises",
+    "noMatches": "No exercises match these filters.",
+    "error": "Couldn't add the exercises. Try again."
+  }
+}

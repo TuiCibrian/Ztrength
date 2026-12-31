@@ -28,6 +28,7 @@ import { LegacyWorkoutTemplateIdRepair } from '@/database/services/LegacyWorkout
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionHealthOwnershipMigration } from '@/database/services/NutritionHealthOwnershipMigration';
 import { NutritionService } from '@/database/services/NutritionService';
+import { ProfileTabUpgrade } from '@/database/services/ProfileTabUpgrade';
 import { SettingsService } from '@/database/services/SettingsService';
 import { SilverLookUpgrade } from '@/database/services/SilverLookUpgrade';
 import { TimezoneMigrationService } from '@/database/services/TimezoneMigrationService';
@@ -223,6 +224,11 @@ const BOOT_MIGRATIONS: BootMigration[] = [
     tag: 'SilverLookUpgrade.run',
     runOnce: true,
     run: () => SilverLookUpgrade.run(),
+  },
+  {
+    tag: 'ProfileTabUpgrade.run',
+    runOnce: true,
+    run: () => ProfileTabUpgrade.run(),
   },
   {
     tag: 'coachPersonaWelcome.replaceRetiredName',

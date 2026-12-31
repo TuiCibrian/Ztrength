@@ -69,7 +69,7 @@ export async function exportDatabase(
   encryptionPhrase?: string,
   options: ExportDatabaseOptions = {}
 ): Promise<void> {
-  const dbDump = await dumpDatabase(encryptionPhrase, options);
+  const dbDump = await dumpDatabase(encryptionPhrase, { ...options, embedPhotos: true });
   downloadTextFile(getExportFileName(), dbDump, 'application/json');
 }
 

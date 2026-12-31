@@ -1,0 +1,17 @@
+{
+  "reorderExercises": {
+    "title": "Zmień kolejność",
+    "done": "Gotowe",
+    "handle": "Przesuń: {{name}}",
+    "remove": "Usuń: {{name}}",
+    "removeTitle": "Usunąć ćwiczenie?",
+    "removeMessage": "Ćwiczenie {{name}} zostanie usunięte z tego treningu.",
+    "removeSetsMessage_one": "Ćwiczenie {{name}} zostanie usunięte i stracisz {{count}} wykonaną serię.",
+    "removeSetsMessage_other": "Ćwiczenie {{name}} zostanie usunięte i stracisz wykonane serie: {{count}}.",
+    "confirmRemove": "Usuń",
+    "menuReorder": "Zmień kolejność ćwiczeń",
+    "menuRemove": "Usuń ćwiczenie",
+    "longPressHint": "Przytrzymaj, aby zmienić kolejność",
+    "saveError": "Nie udało się zapisać zmian."
+  }
+}

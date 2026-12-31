@@ -5,8 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MealPhotoDetailsModal } from '@/components/camera/MealPhotoDetailsModal';
 import { useHasCamera } from '@/components/CameraView';
 import { CycleDaySheet } from '@/components/cycle/CycleDaySheet';
-import { AddExerciseModal } from '@/components/modals/AddExerciseModal';
-import { AddExerciseToSessionModal } from '@/components/modals/AddExerciseToSessionModal';
+import { AddExercisesModal } from '@/components/modals/AddExercisesModal';
 import { AddFoodItemToMealModal } from '@/components/modals/AddFoodItemToMealModal';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
 import { AddMealModal } from '@/components/modals/AddMealModal';
@@ -419,7 +418,7 @@ export default function ModalsTestScreen() {
   const [isThemePickerVisible, setIsThemePickerVisible] = useState(false);
   const [isVisualSettingsVisible, setIsVisualSettingsVisible] = useState(false);
 
-  const [isAddExerciseToSessionVisible, setIsAddExerciseToSessionVisible] = useState(false);
+  const [isAddExercisesVisible, setIsAddExercisesVisible] = useState(false);
 
   const [isSavedForLaterVisible, setIsSavedForLaterVisible] = useState(false);
 
@@ -1963,16 +1962,16 @@ export default function ModalsTestScreen() {
 
           <View className="mb-6">
             <Text className="mb-2 text-lg font-semibold text-text-primary">
-              Add Exercise To Session Modal
+              Add Exercises Modal
             </Text>
             <Text className="mb-4 text-sm text-text-secondary">
-              Modal for adding exercises to an active workout session with sets configuration.
+              Modal for picking one or several exercises to add to a workout.
             </Text>
             <Button
-              label="Open Add Exercise To Session Modal"
+              label="Open Add Exercises Modal"
               variant="accent"
               width="full"
-              onPress={() => setIsAddExerciseToSessionVisible(true)}
+              onPress={() => setIsAddExercisesVisible(true)}
             />
           </View>
 
@@ -2375,13 +2374,10 @@ export default function ModalsTestScreen() {
         selectedDate={testDatePickerSelection}
       />
 
-      <AddExerciseModal
+      <AddExercisesModal
         visible={isAddExerciseVisible}
         onClose={() => setIsAddExerciseVisible(false)}
-        onAddExercise={(data) => {
-          console.log('Exercise added:', data);
-          setIsAddExerciseVisible(false);
-        }}
+        onAdd={async (exerciseIds) => console.log('Exercises added:', exerciseIds)}
       />
 
       <ThirdPartyNoticesModal
@@ -2835,10 +2831,10 @@ export default function ModalsTestScreen() {
         onClose={() => setIsVisualSettingsVisible(false)}
       />
 
-      <AddExerciseToSessionModal
-        visible={isAddExerciseToSessionVisible}
-        onClose={() => setIsAddExerciseToSessionVisible(false)}
-        workoutLogId="test-workout-log-id"
+      <AddExercisesModal
+        visible={isAddExercisesVisible}
+        onClose={() => setIsAddExercisesVisible(false)}
+        onAdd={async () => {}}
       />
 
       <SavedForLaterModal

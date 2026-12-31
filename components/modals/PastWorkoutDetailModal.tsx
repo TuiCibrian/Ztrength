@@ -596,6 +596,7 @@ type PastWorkoutDetailModalProps = {
   allowDelete?: boolean;
   onDeleted?: () => void;
   onSetsSaved?: () => void;
+  openMenu?: boolean;
 };
 
 export default function PastWorkoutDetailModal({
@@ -605,6 +606,7 @@ export default function PastWorkoutDetailModal({
   allowDelete = true,
   onDeleted,
   onSetsSaved,
+  openMenu,
 }: PastWorkoutDetailModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -631,6 +633,7 @@ export default function PastWorkoutDetailModal({
   } = usePastWorkoutDetail({
     visible,
     workoutId,
+    openMenu,
   });
 
   const { isSaving: isSavingSets, error: saveError, saveSets } = useEditWorkoutSets();

@@ -1,0 +1,68 @@
+{
+  "measurements": {
+    "title": "Measurements",
+    "add": "Add measurement",
+    "photos": {
+      "title": "Progress photos",
+      "seeAll": "See all",
+      "addTile": "Add progress photo",
+      "emptyTitle": "Add your first photo",
+      "emptyHint": "They are private and stay on your phone.",
+      "photoOf": "Photo from {{date}}",
+      "compare": "Compare",
+      "compareHint": "Choose two photos",
+      "delete": "Delete photo",
+      "deleteMessage": "This photo will be deleted. This cannot be undone.",
+      "previous": "Previous photo",
+      "next": "Next photo"
+    },
+    "names": {
+      "weight": "Weight",
+      "bodyFat": "Body fat",
+      "fatShort": "Fat %",
+      "neck": "Neck",
+      "shoulders": "Shoulders",
+      "chest": "Chest",
+      "waist": "Waist",
+      "hips": "Hips",
+      "arms": "Arms",
+      "thighs": "Thighs",
+      "calves": "Calves"
+    },
+    "range": {
+      "label": "Period",
+      "threeMonths": "3 months",
+      "year": "1 year",
+      "all": "All"
+    },
+    "chart": {
+      "oneValue": "Log a second value to see the trend.",
+      "empty": "No data for this measurement yet.",
+      "emptyRange": "No data in this period.",
+      "accessibility": "{{name}} over time"
+    },
+    "history": {
+      "title": "History",
+      "photo": "See photos from {{date}}",
+      "deleteTitle": "Delete measurement",
+      "deleteMessage": "{{name}} from {{date}} will be deleted."
+    },
+    "form": {
+      "newTitle": "New measurement",
+      "editTitle": "Edit measurement",
+      "date": "Date",
+      "today": "Today, {{date}}",
+      "photo": "Progress photo",
+      "addPhoto": "Add photo",
+      "photoHint": "Camera or gallery. Only you can see it.",
+      "camera": "Camera",
+      "gallery": "Gallery",
+      "removePhoto": "Remove",
+      "section": "Measurements",
+      "hint": "Fill in only what you want.",
+      "saveError": "Could not save. Try again.",
+      "photoError": "Could not use the photo.",
+      "cameraDenied": "Allow the camera in your phone settings to take photos."
+    }
+  }
+}

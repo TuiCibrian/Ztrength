@@ -58,3 +58,35 @@ describe('ScreenHeader on the memphis skin', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 });
+
+describe('ScreenHeader with a leading action', () => {
+  const header = (
+    <ScreenHeader
+      title="Alex"
+      destination="profile"
+      leading={{ label: 'Edit profile', onPress: jest.fn(), testID: 'leading' }}
+    />
+  );
+  const leadingComesBeforeTitle = ({ getByRole, getByTestId }: ReturnType<typeof render>) =>
+    Boolean(
+      getByTestId('leading').compareDocumentPosition(getByRole('heading')) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+  it('puts it left of the title on a bottom bar destination', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    mockedNav.mockReturnValue({
+      rawSlots: { 1: 'workouts', 2: 'food', 3: 'profile' },
+    } as ReturnType<typeof useNavigationItems>);
+
+    expect(leadingComesBeforeTitle(render(header))).toBe(true);
+  });
+
+  it('moves it after the title when the back button takes its place', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const view = render(header);
+
+    expect(view.getByTestId('screen-header-back')).toBeTruthy();
+    expect(leadingComesBeforeTitle(view)).toBe(false);
+  });
+});

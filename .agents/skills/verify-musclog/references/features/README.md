@@ -41,13 +41,13 @@ The block between the markers is generated from page frontmatter by `npm run fea
 
 ### Body, progress and cycle
 
-- [body-metrics](body-metrics.md): Logging and reviewing weight, body fat, height, circumferences and other body measurements, plus the daily mood entry. Also: weight, body fat, measurements, weigh-in, history, mood.
+- [body-metrics](body-metrics.md): The Measurements screen for weight, body fat and tape measurements with progress photos, plus weigh-ins, mood and steps. Also: weight, body fat, measurements, progress photos, weigh-in, history, mood, compare.
 - [comeback-mode](comeback-mode.md): An attendance-based restart after a break from training or food logging, with eased loads, optional short workouts, and weekly check-ins. Also: comeback, restart, break, back after a break, return to training, ease back in, lapse.
 - [cycle-tracking](cycle-tracking.md): Private, encrypted record of period dates, daily observations and life context, with optional predictions, reminders, a widget and exports. Also: period, menstrual, cycle, period tracker, ovulation, fertile window, pill reminder.
 - [fresh-start](fresh-start.md): A seasonal Home card, from 26 December to the first Monday of January, for picking a weekly workout and food-logging rhythm you can keep. Also: new year, fresh start, resolution, weekly plan, habit, workouts per week, food days, reminder.
 - [goals](goals.md): Nutrition targets and exercise goals (a lift's 1RM target or weekly workout consistency), managed in one Goals management sheet. Also: goal, target, 1rm, one rep max, consistency, calories, macros, weight goal, goal wizard.
 - [notes](notes.md): Free-text scratchpad for jotting down meals or thoughts, with an optional hand-off to the coach to log the food. Also: scratchpad, jot, memo, track this.
-- [profile](profile.md): The Profile tab: name and avatar, current weight, height, body fat and BMI, and the entry points to edit personal info and fitness details. Also: profile, avatar, name, birthday, age, units, fitness details, bmi, account.
+- [profile](profile.md): The Profile tab: photo, training stats, body figures, weekly chart, shortcuts and a workout feed, plus one Edit profile form. Also: profile, avatar, photo, name, birthday, height, bmi, streak, feed, edit profile, account.
 - [progress-analytics](progress-analytics.md): One scrolling Progress screen of charts and cards for body weight, nutrition, workouts, muscle load and strength levels over a chosen date range. Also: progress, charts, trends, analytics, weight trend, muscle load, strength levels.
 - [weekly-review](weekly-review.md): Once a week, a look back at training and nutrition with a decision for next week's workouts and an apply or keep choice for nutrition targets. Also: weekly review, check-in, recap, training week, next week, targets, lighter week, repeat week.
 - [year-in-review](year-in-review.md): A swipeable yearly story of training, food and weight, with an optional share image, offered in December and January. Also: year review, yearly recap, wrapped, year in review, share.

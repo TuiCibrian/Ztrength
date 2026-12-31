@@ -23,6 +23,7 @@ export interface UserProfileUpdate {
   liftingExperience?: LiftingExperience;
   avatarIcon?: AvatarIcon | null;
   avatarColor?: AvatarColor | null;
+  avatarPhoto?: string | null;
   externalAccountId?: string | null;
   externalAccountProvider?: string | null;
 }
@@ -41,6 +42,7 @@ export default class User extends Model {
   @field('lifting_experience') declare liftingExperience: LiftingExperience;
   @field('avatar_icon') avatarIcon?: AvatarIcon;
   @field('avatar_color') avatarColor?: AvatarColor;
+  @field('avatar_photo') avatarPhoto?: string | null;
   @field('sync_id') declare syncId: string;
   @field('external_account_id') externalAccountId?: string;
   @field('external_account_provider') externalAccountProvider?: string;
@@ -109,6 +111,10 @@ export default class User extends Model {
 
       if (data.avatarColor !== undefined && data.avatarColor !== null) {
         user.avatarColor = data.avatarColor;
+      }
+
+      if (data.avatarPhoto !== undefined) {
+        user.avatarPhoto = data.avatarPhoto;
       }
 
       if (data.externalAccountId !== undefined) {

@@ -1,135 +1,123 @@
 ---
 id: body-metrics
-title: Body metrics
-summary: Logging and reviewing weight, body fat, height, circumferences and other body measurements, plus the daily mood entry.
+title: Body metrics and measurements
+summary: The Measurements screen for weight, body fat and tape measurements with progress photos, plus weigh-ins, mood and steps.
 area: body
 platforms: [android, ios, web]
 status: shipped
-keywords: [weight, body fat, measurements, weigh-in, history, mood]
+keywords: [weight, body fat, measurements, progress photos, weigh-in, history, mood, compare]
 gates: [show_daily_mood_prompt]
+routes:
+  - /app/measurements
 sources:
+  - app/app/measurements.tsx
+  - components/measurements/*.ts*
+  - components/modals/AddMeasurementModal.tsx
+  - components/modals/ProgressPhotosModal.tsx
+  - hooks/useMeasurementForm.ts
+  - hooks/useMeasurementHistory.ts
+  - hooks/useProgressPhotos.ts
+  - utils/measurementForm.ts
+  - utils/measurementSeries.ts
+  - database/services/ProgressPhotoService.ts
+  - database/models/ProgressPhoto.ts
+  - utils/personalPhotoFiles.ts
   - components/modals/AddUserMetricEntryModal.tsx
   - components/modals/BodyMetricsHistoryModal.tsx
-  - components/modals/BodyMetricsHistoryFilterMenu.tsx
-  - components/theme/SegmentedControl.tsx
-  - utils/historyPeriod.ts
-  - utils/calendarDate.ts
   - components/modals/DataLogModal.tsx
   - components/modals/dataLogModals.tsx
-  - components/modals/DataLogItemCard.tsx
-  - components/cards/HistoryBodyMetricCard.tsx
   - components/cards/HomeMoodPrompt.tsx
   - database/models/UserMetric.ts
   - database/services/UserMetricService.ts
-  - hooks/useUserMetrics.ts
-  - hooks/useUserMetricDataLogs.ts
   - hooks/useDailySteps.ts
   - utils/userMetricEntry.ts
   - utils/bodyLimits.ts
   - utils/unitConversion.ts
 tests:
+  - components/modals/__tests__/AddMeasurementModal.dom.test.tsx
+  - utils/__tests__/measurementForm.test.ts
+  - utils/__tests__/measurementSeries.test.ts
+  - database/services/__tests__/personalPhotos.integration.test.ts
   - database/services/__tests__/UserMetricService.integration.test.ts
   - database/services/__tests__/UserMetricServiceScale.integration.test.ts
   - components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx
   - components/modals/__tests__/BodyMetricsHistoryModal.skin.dom.test.tsx
-  - utils/__tests__/historyPeriod.test.ts
-  - hooks/__tests__/useUserMetricDataLogs.test.ts
   - utils/__tests__/userMetricEntry.test.ts
   - hooks/__tests__/useDailySteps.test.ts
-tables: [user_metrics, user_metrics_notes]
+testIds: [measurements-add, measurements-add-photo, measurements-see-all-photos, measurements-range, measurements-load-more, measurement-save, measurement-date, measurement-photo-add, progress-photos-compare, photo-compare]
+tables: [user_metrics, user_metrics_notes, progress_photos]
 settings: [show_daily_mood_prompt, show_home_steps]
-related: [profile, progress-analytics, devices-bluetooth, health-integrations, home, goals]
+related: [profile, progress-analytics, devices-bluetooth, health-integrations, home, data-management, app-lock]
 runtime: []
 ---
 
-# Body metrics
+# Body metrics and measurements
 
 ## Overview
 
-Where a person records how their body changes: weigh-ins, body fat, height, tape measurements and a few derived or device-fed figures, each with a calendar day (entries from a health sync or a scale also carry a time). The history screen shows the entries as a list with trend notes and charts; the Profile screen shows the latest weight, height and body fat. Weight and body fat are encrypted at rest; the metric type, date and timezone are plaintext so history can be queried.
+Where a person records how their body changes: weight, body fat and tape measurements, with optional progress photos, a chart and a day-by-day history. Mood and daily steps are metric rows too. Weight and body fat are encrypted at rest; type, date and timezone are plaintext.
 
 ## Availability
 
-- Platforms: the entry and history screens run on Android, iOS and web (`UserMetricService` is shared; no `.web.tsx` sibling is involved).
-- Health sync is native only: `UserMetricService` calls `mirrorToHealthPlatform` and `hooks/useDailySteps.ts` reads a value written by the Health Connect / HealthKit sync. Web has no health platform.
-- No permission is needed to log a value by hand.
-- The mood prompt on Home is hidden when `show_daily_mood_prompt` is off (`SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE`).
-- The daily steps row on Home is hidden when `show_home_steps` is off (`SHOW_HOME_STEPS_SETTING_TYPE`).
-- Units: values are stored in metric; display follows the account's units through `utils/unitConversion.ts`.
+- Platforms: Android, iOS and web. Health sync is native only.
+- Units are stored in metric and shown in the account's units.
+- The Measurements screen and its modals sit behind the `progress` lock.
+- The mood prompt follows `show_daily_mood_prompt`; the Home steps stat follows `show_home_steps`.
 
 ## Sub-features
 
-- Metrics row menu: the three-dot shortcut still opens the row’s options; with Plated style on it uses the shared neutral overflow key.
-- `log-weight`, `log-body-fat`, `log-height`: the add-entry sheet has three metric choices (Weight, Body fat, Height). A weight outside 30–300 kg or a height outside 100–250 cm is not saved: the sheet jumps to it and shows the range.
-- `history`: list of every entry, newest first by default, with a trend note per entry (baseline, no change, increased, decreased).
-- `history-filters`: sort order (newest or oldest first) and trend filter (all, increased, decreased, no change).
-- `charts`: the Body metrics charts with 30D, 3M, 6M, 1Y and ALL periods, for the metric chosen from its selector (Weight, Body fat, BMI, FFMI). The period selector stays visible when the chosen period holds no entries. Both 30D and the 30-day data filter include today and the previous 29 calendar dates. The list groups measurements by the day in the recorded time zone.
-- `data-log`: `DataLogModal` lists entries for any metric type through `UserMetricDataModal`, with query-backed date-range filters (`DataLogFilterSheet`: all time, 7/30/90 days) and `metricType` filtering alongside client-side search over translated metric names.
-- `mood`: the Home mood prompt saves a `mood` metric row.
-- `daily-steps`: a `daily_steps` row per day, written by the platform sync; tapping the steps stat on Home opens the history filtered to that type.
+- `measurements`: weight, body fat, chest, waist, hips, arms, thighs, calves, neck and shoulders, one chip each.
+- `chart`: the chosen type over 3 months, 1 year (default) or All.
+- `history`: one row per day, "Edit" or "Delete"; a camera icon opens that day's photos.
+- `progress-photos`: the three latest on the screen, "See all" by month, "Compare" two, full-screen viewer with date and delete (no share).
+- `add-weigh-in`: the older add sheet (Weight, Body fat, Height), used by the Weekly Review.
+- `mood` and `daily-steps`: Home mood prompt; steps from the health sync.
 
 ## User navigation
 
-- Profile tab → "Current stats" → "History" button → Body metrics history sheet (`bodyMetrics.header.title`, "Body metrics").
-- Profile tab → Weight card ("Log weight") → the add-entry sheet directly.
-- In that sheet the header button "New metric" opens the add-entry sheet.
-- Home → mood prompt ("How do you feel today?") when enabled.
-- Home → steps stat (`home.dailyStats.*`) → metric history for `daily_steps`.
-- Route: none of its own; the screens are modals over the current route.
-- Leave: close the sheet with its back control; a saved entry closes the add sheet.
+- Profile → the body figures, or Profile → Dashboard → "Measurements". Route `/app/measurements`; `?add=1` opens "New measurement".
+- The header + (`measurements-add`) adds; the photo tile (`measurements-add-photo`) opens the same form.
+- Weekly Review → "Log weight for {{date}}". Home → mood prompt; Home steps stat → history of `daily_steps`.
 
 ## User journeys
 
-1. Log a weigh-in. Profile → History → New metric. Choose "Weight". The field starts at the latest weigh-in (70 kg, 15% or 170 cm with none); tap the number to type it, or step by 0.1 (1 for height). Adjust the date if needed and press "Save entry", which is disabled until a value is changed or typed. The history shows the new entry at the top and the Profile weight stat updates.
-2. Log body fat. Same sheet, choose "Body fat" from the selector, enter the percentage, save. The entry appears with the body fat label.
-3. Log height. Choose "Height" and save; Profile height updates.
-4. Filter history. Open the filter control in history, choose a trend or sort order, press "Apply". Press "Reset" to clear.
-5. Empty history. With no entries the history shows "No history data available" (`bodyMetrics.noHistoryDataAvailable`).
-6. Failed save. If saving fails the sheet stays open and shows a snackbar error (`bodyMetrics.addEntry.errorSaving`).
-7. Mood. In Plated style, only the choices are raised; the current mood is a plain label. On Home answer "How do you feel today?"; the value is saved as a `mood` entry and appears in the mood history.
-8. Steps. On Home tap the steps stat; the history opens with only `daily_steps` rows. Steps come from the health sync, not from manual entry.
-9. Older entries. The chart opens on 30D. If that period has no entries for the chosen metric, the card says "No entries in this period" (`bodyMetrics.emptyPeriod.title`), names the latest entry ("Last entry: {{value}} on {{date}}") and offers "Show all time"; the 30D/3M/6M/1Y/ALL selector stays on the card, so a wider period can be picked instead. With ALL selected and no entries at all, the card reads "No data available".
+1. Add measurements. + → pick the date (today or earlier) → fill only what you want → optional "Progress photo" (Camera or Gallery) → "Save". An existing entry of that type on that day is updated.
+2. Edit a day. History row → "Edit"; its photo can be replaced or removed.
+3. Delete a day. History row → "Delete" → confirm "Delete measurement": every value of that day for that row goes.
+4. Compare. "See all" → "Compare" → choose two photos.
+5. Delete a photo. Viewer → delete → "This photo will be deleted. This cannot be undone."
+6. Empty. "No data for this measurement yet." with an add button; one value shows "Log a second value to see the trend."; an empty range shows "No data in this period.".
+7. Mood and steps. Answer "How do you feel today?"; tap the Home steps stat for its history.
 
 ## Programmatic interaction
 
-- No `testID` or `data-testid` values in the add-entry, history or filter components. Locate controls by visible text from `lang/locales/en-us/bodyMetrics.json`: "New metric", "Save entry", "Weight", "Body fat", "History", "Apply", "Reset".
-- Stored values are readable through the `user_metrics` table; weight and body fat are ciphertext in `value`, so read them through the app or the encryption helpers, not raw SQL.
-- Existing automation: `components/modals/__tests__/AddUserMetricEntryModal.dom.test.tsx` renders the add sheet in jsdom; no end-to-end flow drives it.
+- Route `/app/measurements`. `testID`s in the frontmatter, plus `measurement-pill-<type>`, `measurement-field-<type>`, `measurement-row-<id>`, `measurement-photos-<id>`, `progress-photo-<id>`.
+- Weight and body fat are ciphertext in `user_metrics.value`; read them through the app.
 
 ## Verification
-- On a short screen, use the down arrow above the fixed buttons in the body measurement entry form to reach the end. Check that the arrow disappears there.
 
-- After saving a weight, the history has one more live row whose `type` is `weight` and whose `deleted_at` is empty; the stored `value` is encrypted (not the typed number).
-- Deleting an entry sets `deleted_at` on its row (soft delete); the entry leaves the list.
-- Profile weight and height update to the latest entry after a reload.
-- Entries survive reload and app restart.
-- Imperial mode: entering pounds stores kilograms; the history shows pounds. Check both unit systems when changing display code.
-- Tests: `UserMetricService.integration.test.ts` covers create, update and encryption round trips; `UserMetricServiceScale.integration.test.ts` covers scale-fed rows; `userMetricEntry.test.ts` covers entry rules; `useDailySteps.test.ts` covers the steps hook. No test covers the mood prompt or the history filter menu.
+- Saving adds or updates one live `user_metrics` row per filled field; a photo adds a `progress_photos` row and a file.
+- Deleting sets `deleted_at`; deleting a photo also erases its file at once.
+- Profile's body figures follow the latest values after a reload.
+- With a `progress` lock the screen shows the locked state.
+- Imperial mode stores kilograms and centimetres.
 
 ## Implementation references
 
-- Entry sheet: `components/modals/AddUserMetricEntryModal.tsx`.
-- History: `components/modals/BodyMetricsHistoryModal.tsx`, `components/modals/BodyMetricsHistoryFilterMenu.tsx`, `components/cards/HistoryBodyMetricCard.tsx`.
-- Periods: the pill `SegmentedControl` in `components/modals/BodyMetricsHistoryModal.tsx` and `utils/historyPeriod.ts` (`historyPeriodRange`; ALL returns no range, so the service reads without a date filter).
-- Data log: `components/modals/dataLogModals.tsx` (`UserMetricDataModal`), `components/modals/DataLogModal.tsx`, `hooks/useUserMetricDataLogs.ts`.
-- Data: `database/models/UserMetric.ts`, `database/services/UserMetricService.ts` (`getMetricsHistory`, `createMetric`, `encryptMetrics`), `hooks/useUserMetrics.ts`.
-- Encryption: `database/encryptionHelpers.ts` (`encryptUserMetricFields`).
-- Mood prompt: `components/cards/HomeMoodPrompt.tsx`.
-- Steps: `hooks/useDailySteps.ts`, `services/dailyStepsRefresh.ts`.
-- Units: `utils/unitConversion.ts`, `utils/userMetricEntry.ts`.
+- Screen: `app/app/measurements.tsx`, `components/measurements/`.
+- Form and photos: `components/modals/AddMeasurementModal.tsx`, `ProgressPhotosModal.tsx`, `hooks/useMeasurementForm.ts`, `utils/measurementForm.ts` (limits from `data/rules/nutrition.json` `bodyLimits`).
+- Data: `database/services/UserMetricService.ts`, `database/services/ProgressPhotoService.ts`, `utils/personalPhotoFiles.ts`.
+- Older sheets: `components/modals/AddUserMetricEntryModal.tsx`, `DataLogModal.tsx`, `dataLogModals.tsx`.
 
 ## Gotchas
 
-- Intended: weight and body fat are encrypted, so a raw-SQL check sees ciphertext. `UserMetricService` decrypts through the model.
-- Intended: the add sheet has no time field, because `user_metrics.date` is a calendar day (local midnight). History treats midnight in the recorded timezone as date-only and shows a time for other entries (`hasTimeOfDay`); if the recorded timezone is unavailable, it uses the device timezone. New manual and voice entries store the offset at midnight on the selected day. For compatibility with older entries, a device-midnight entry whose stamp is at most an hour off the device’s offset on that day also counts as date-only.
-- Intended: of two entries on one day, the one saved or edited last is listed first (`getMetricsHistory` breaks date ties by `updated_at`).
-- Intended: the add sheet offers only Weight, Body fat and Height; circumferences and other types are recorded through the data-log path.
-- Observed: the chart metric selector in `BodyMetricsHistoryModal` offers BMI and FFMI, which are derived values with no add path; no manual entry for them was found in the add sheet.
-- Observed: steps are read-only in the history; no manual entry path was found in the add sheet.
-- Observed: whether the steps stat shows on web when no health sync runs was not confirmed.
+- Intended: body photos stay in the app's private storage, are never sent to AI and only the manual export includes them.
+- Intended: `user_metrics.date` is a calendar day; only health and scale entries show a time.
+- Intended: height is not a measurement here; change it in Edit profile.
+- Observed: `BodyMetricsHistoryModal` (with its BMI and FFMI chart) is now imported only by the test fixture.
 
 ## Verification status
 
-- Source: inspected the entry, history, data-log, model, service and Home mood and steps code.
-- Tests: service integration tests, one dom test for the add sheet and one for the history period selector and empty state exist; the filter menu, the mood prompt and the steps tap path have no automated test.
+- Source: read for the screen, form, photos, service and Home mood and steps.
+- Tests: dom test for the measurement form, unit tests for form and series, integration tests for metrics and photos.
 - Runtime: not exercised.

@@ -1,0 +1,33 @@
+{
+  "editProfile": {
+    "title": "Profiel bewerken",
+    "changePhoto": "Foto wijzigen",
+    "takePhoto": "Foto maken",
+    "fromGallery": "Uit galerij kiezen",
+    "useIcon": "Pictogram gebruiken",
+    "removePhoto": "Foto verwijderen",
+    "personal": "Persoonlijke gegevens",
+    "training": "Training",
+    "more": "Meer",
+    "name": "Naam",
+    "birthday": "Geboortedatum",
+    "add": "Toevoegen",
+    "sex": "Geslacht",
+    "hand": "Voorkeurshand",
+    "height": "Lengte",
+    "goal": "Doel",
+    "weightGoal": "Gewichtsdoel",
+    "activity": "Activiteit",
+    "experience": "Ervaring",
+    "aiUpdate": "Bijwerken met AI",
+    "appSettings": "App-instellingen",
+    "cameraDenied": "Sta de camera toe in de telefooninstellingen om een foto te maken",
+    "photoError": "De foto kon niet worden gebruikt",
+    "cropTitle": "Foto aanpassen",
+    "useThisPhoto": "Foto gebruiken",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "done": "Klaar",
+    "clearBirthday": "Geboortedatum verwijderen"
+  }
+}

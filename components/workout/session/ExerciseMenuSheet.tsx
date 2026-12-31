@@ -1,11 +1,22 @@
-import { CircleHelp, Disc, Flame, Repeat, StickyNote, Undo2 } from 'lucide-react-native';
+import {
+  ArrowUpDown,
+  CircleHelp,
+  Disc,
+  Flame,
+  Repeat,
+  StickyNote,
+  Trash2,
+  Undo2,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
+import { useTheme } from '@/hooks/useTheme';
 
 import type { SessionExerciseAction } from './ExerciseHeader';
 
-export type ExerciseMenuAction = SessionExerciseAction | 'guidance' | 'plates' | 'revert';
+export type ExerciseMenuAction =
+  SessionExerciseAction | 'guidance' | 'plates' | 'revert' | 'reorder' | 'remove';
 
 export function ExerciseMenuSheet({
   name,
@@ -25,6 +36,7 @@ export function ExerciseMenuSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const item = (
     action: ExerciseMenuAction,
     title: string,
@@ -55,6 +67,11 @@ export function ExerciseMenuSheet({
     ...(canSwap ? [item('swap', t('trainingFlow.exerciseMenu.swap'), Repeat)] : []),
     item('notes', t('trainingFlow.actions.notes'), StickyNote),
     ...(hasPlates ? [item('plates', t('trainingFlow.exerciseMenu.plates'), Disc)] : []),
+    item('reorder', t('reorderExercises.menuReorder'), ArrowUpDown),
+    {
+      ...item('remove', t('reorderExercises.menuRemove'), Trash2),
+      iconColor: theme.colors.status.error,
+    },
   ];
 
   return <BottomPopUpMenu visible onClose={onClose} title={name} items={items} />;

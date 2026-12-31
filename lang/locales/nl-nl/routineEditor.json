@@ -1,0 +1,14 @@
+{
+  "routineEditor": {
+    "menu": {
+      "reorder": "Oefeningen herordenen",
+      "supersetNext": "Superset met de volgende",
+      "removeSuperset": "Uit superset halen",
+      "rule": "Progressieregel",
+      "notes": "Notities",
+      "remove": "Oefening verwijderen"
+    },
+    "dropSet": "Dropset",
+    "invalidValue": "Er ontbreekt een waarde bij {{name}}. Controleer de sets."
+  }
+}

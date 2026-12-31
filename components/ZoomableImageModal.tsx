@@ -1,7 +1,7 @@
-import { Share2, X } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Share2, Trash2, X } from 'lucide-react-native';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -31,11 +31,27 @@ type ZoomableImageModalProps = {
   visible: boolean;
   onClose: () => void;
   uri: string;
+  shareable?: boolean;
+  caption?: string;
+  onDelete?: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
+  children?: ReactNode;
 };
 
 const SPRING = { damping: 20, stiffness: 220 } as const;
 
-export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModalProps) {
+export function ZoomableImageModal({
+  visible,
+  onClose,
+  uri,
+  shareable = true,
+  caption,
+  onDelete,
+  onPrevious,
+  onNext,
+  children,
+}: ZoomableImageModalProps) {
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const insets = useAppSafeAreaInsets();
@@ -60,6 +76,10 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
     dismissProgress.set(0);
     imageW.set(0);
     imageH.set(0);
+    if (!uri) {
+      return;
+    }
+
     let live = true;
     Image.getSize(
       uri,
@@ -221,15 +241,55 @@ export function ZoomableImageModal({ visible, onClose, uri }: ZoomableImageModal
             accessibilityLabel={t('imageViewer.close')}
             testID="image-viewer-close"
           />
-          <IconButton
-            icon={Share2}
-            variant="media"
-            onPress={handleShare}
-            disabled={isSharing}
-            accessibilityLabel={t('imageViewer.save')}
-            testID="image-viewer-save"
-          />
+          {shareable ? (
+            <IconButton
+              icon={Share2}
+              variant="media"
+              onPress={handleShare}
+              disabled={isSharing}
+              accessibilityLabel={t('imageViewer.save')}
+              testID="image-viewer-save"
+            />
+          ) : null}
+          {onDelete ? (
+            <IconButton
+              icon={Trash2}
+              variant="media"
+              onPress={onDelete}
+              accessibilityLabel={t('measurements.photos.delete')}
+              testID="image-viewer-delete"
+            />
+          ) : null}
         </View>
+
+        {caption ? (
+          <View style={[styles.footer, { bottom: insets.bottom + 16 }]} pointerEvents="box-none">
+            <View style={styles.side}>
+              {onPrevious ? (
+                <IconButton
+                  icon={ChevronLeft}
+                  variant="media"
+                  onPress={onPrevious}
+                  accessibilityLabel={t('measurements.photos.previous')}
+                  testID="image-viewer-previous"
+                />
+              ) : null}
+            </View>
+            <Text style={styles.caption}>{caption}</Text>
+            <View style={styles.side}>
+              {onNext ? (
+                <IconButton
+                  icon={ChevronRight}
+                  variant="media"
+                  onPress={onNext}
+                  accessibilityLabel={t('measurements.photos.next')}
+                  testID="image-viewer-next"
+                />
+              ) : null}
+            </View>
+          </View>
+        ) : null}
+        {children}
       </GestureHandlerRootView>
     </Modal>
   );
@@ -249,4 +309,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  footer: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  side: { width: 44, alignItems: 'center' },
+  caption: { flex: 1, color: '#fff', textAlign: 'center', fontWeight: '600' },
 });

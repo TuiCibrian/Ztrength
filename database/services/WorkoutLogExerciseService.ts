@@ -2,12 +2,15 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
+import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
+import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import type { SubstitutionReason } from '@/utils/exerciseSubstitution';
+import { handleError } from '@/utils/handleError';
 import { normalizeNote } from '@/utils/noteText';
 import { clampRestSeconds } from '@/utils/restTimer';
 import { writeSetEffort } from '@/utils/setEffort';
@@ -62,7 +65,26 @@ function prepareInsertedSets(
   ];
 }
 
+async function suggestStartingSet(exerciseId: string) {
+  try {
+    const { weightKg, reps } =
+      await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(exerciseId);
+
+    return { exerciseId, weightKg, reps };
+  } catch (error) {
+    handleError(error, 'WorkoutLogExerciseService.addExercises', { showSnackbar: false });
+
+    return { exerciseId, weightKg: 0, reps: 10 };
+  }
+}
+
 export class WorkoutLogExerciseService {
+  static async addExercises(workoutLogId: string, exerciseIds: string[]): Promise<void> {
+    const entries = await Promise.all(exerciseIds.map(suggestStartingSet));
+    const log = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+    await log.addAdHocExercises(entries);
+  }
+
   static async replaceLogExercise(
     logExerciseId: string,
     newExerciseId: string,

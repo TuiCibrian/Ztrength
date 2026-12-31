@@ -54,7 +54,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 - Cycle tracking (`cycle`): periods, symptoms and predictions. Hint: "Periods, symptoms and predictions".
 - Workouts (`workout`): plans, sessions and workout history.
 - Nutrition (`nutrition`): food diary, meals and weekly targets.
-- Progress (`progress`): charts, trends and body measurements.
+- Progress (`progress`): charts, trends, body measurements and progress photos.
 - Background cover: while the app is in the background with any lock on, the screen shows a blank cover in the app switcher.
 
 ## User navigation
@@ -86,7 +86,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 - A locked screen (for example Progress) shows its locked title and no records until the prompt succeeds.
 - After 30 seconds in the background the area locks again; under 30 seconds it does not.
 - Whole app on: the app switcher shows the blank cover, not the content.
-- Which screens each scope gates: `components/__tests__/appLockCoverage.test.ts` lists them (cycle, progress, food diary, weekly review and year in review, workout screens). It also checks the lock overlay is drawn inside `components/theme/Modal.tsx` and `Modal.ios.tsx`.
+- Which screens each scope gates: `components/__tests__/appLockCoverage.test.ts` lists them (cycle, progress, measurements, food diary, weekly review and year in review, workout screens and the calendar). It also checks the lock overlay is drawn inside `components/theme/Modal.tsx` and `Modal.ios.tsx`.
 - Covered by Jest: `utils/__tests__/appLockState.test.ts` (background grace and scope rules), `utils/__tests__/appLockScopeChange.test.ts` (authenticate before a change, credential refusal), `components/lock/__tests__/lockPending.test.ts` (locked until settings are known). `components/home/__tests__/HomeLockGating.dom.test.tsx`, `components/__tests__/progressAndProfileScreens.dom.test.tsx`, and `components/modals/__tests__/DataSettingsModal.dom.test.tsx` cover per-area lock gating on Home, Progress, Profile, and Settings → Backups and data. Nothing tests the device prompt itself.
 
 ## Implementation references
@@ -103,7 +103,7 @@ App lock keeps Musclog's records behind the phone's own screen lock. A person ca
 - Intended: until the stored scopes are read, every scope counts as locked and the neutral cover is shown. The lock prompt is never triggered by the cover itself.
 - Intended: a whole-app lock makes the per-area switches read "covered" rather than being turned off in storage.
 - Intended: the grace period is 30 seconds and is measured from the last backgrounding, not from the last unlock.
-- Intended: per-area locks also hide their records on shared surfaces: Home replaces locked workout or nutrition summaries and recent lists with an inline Unlock card, omits locked heatmaps and comeback offers, and asks to unlock before opening a locked action or modal; Progress omits charts from locked `nutrition`, `workout` or `cycle` areas; Profile hides body stats, BMI, weight prediction and history while `progress` is locked and skips cycle toggles while `cycle` is locked; and Settings → Backups and data asks to unlock when any area is locked before exporting, opening local backups or starting Optical Transfer. Profile identity and the AI coach stay open.
+- Intended: per-area locks also hide their records on shared surfaces: Home replaces locked workout or nutrition summaries and recent lists with an inline Unlock card, omits locked heatmaps and comeback offers, and asks to unlock before opening a locked action or modal; Progress omits charts from locked `nutrition`, `workout` or `cycle` areas; Profile hides the body figures and weight prediction and Edit profile hides Height while `progress` is locked, the training chart and workout feed are hidden while `workout` is locked, and the cycle switch is hidden while `cycle` is locked; the Measurements screen and photos sit behind `progress`; and Settings → Backups and data asks to unlock when any area is locked before exporting, opening local backups or starting Optical Transfer. Profile identity and the AI coach stay open.
 - Observed: `isAppLockSupported` is a constant per platform, so a person cannot reach the lock on web to check it; test it on a device.
 - Observed: on Android the cover and the lock draw both at the app root and inside each native modal, because a native modal is its own window (`components/theme/Modal.tsx`).
 

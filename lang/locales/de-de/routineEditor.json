@@ -1,0 +1,14 @@
+{
+  "routineEditor": {
+    "menu": {
+      "reorder": "Übungen neu anordnen",
+      "supersetNext": "Supersatz mit der nächsten",
+      "removeSuperset": "Aus Supersatz entfernen",
+      "rule": "Progressionsregel",
+      "notes": "Notizen",
+      "remove": "Übung entfernen"
+    },
+    "dropSet": "Drop-Satz",
+    "invalidValue": "Bei {{name}} fehlt ein Wert. Prüfe die Sätze."
+  }
+}

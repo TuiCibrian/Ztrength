@@ -7,9 +7,10 @@ import { isUnderMinimumAppAge, MINIMUM_APP_AGE } from '@/utils/ageGate';
 type BirthdayNotesProps = {
   birthday: Date | null;
   onClear: () => void;
+  clearLabel?: string;
 };
 
-export function BirthdayNotes({ birthday, onClear }: BirthdayNotesProps) {
+export function BirthdayNotes({ birthday, onClear, clearLabel }: BirthdayNotesProps) {
   const { t } = useTranslation();
 
   if (!birthday) {
@@ -23,7 +24,7 @@ export function BirthdayNotes({ birthday, onClear }: BirthdayNotesProps) {
           {t('common.ageGate.minimumApp', { age: MINIMUM_APP_AGE })}
         </Text>
       ) : null}
-      <TextButton label={t('common.clear')} tone="muted" onPress={onClear} />
+      <TextButton label={clearLabel ?? t('common.clear')} tone="muted" onPress={onClear} />
     </>
   );
 }

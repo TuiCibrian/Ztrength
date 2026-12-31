@@ -1,0 +1,14 @@
+{
+  "routineEditor": {
+    "menu": {
+      "reorder": "Egzersizleri yeniden sırala",
+      "supersetNext": "Sonrakiyle süperset",
+      "removeSuperset": "Süpersetten çıkar",
+      "rule": "İlerleme kuralı",
+      "notes": "Notlar",
+      "remove": "Egzersizi kaldır"
+    },
+    "dropSet": "Düşen set",
+    "invalidValue": "{{name}} için bir değer eksik. Setleri kontrol et."
+  }
+}
