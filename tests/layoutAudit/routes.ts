@@ -131,8 +131,10 @@ export const AUDIT_FLOWS: AuditFlow[] = [
       'workout-session (get ready)',
       'workout-session (rest over)',
       'workout-session (set details)',
+      'workout-session (exercise menu)',
       'workout-session (why)',
       'workout-session (notes)',
+      'workout-session (rest duration)',
       'workout-session (workout options)',
       'workout-session (end workout)',
       'workout-summary',
@@ -617,12 +619,15 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/whatsNew/WhatsNewModal.tsx': { flow: 'whats-new (tour intro)' },
   'components/workout/ExerciseNotesSheet.tsx': { flow: 'workout-session (notes)' },
   'components/workout/PlateCalculatorSheet.tsx': {
-    unaudited: 'not scripted yet: a barbell lift’s “Why?” → plates, which needs an active gym',
+    unaudited:
+      'not scripted yet: a barbell lift’s menu → Plate calculator, which needs an active gym',
   },
   'components/workout/WorkoutReminderExplainerSheet.tsx': {
     unaudited: 'opened only by tapping a workout reminder notification, which web never delivers',
   },
+  'components/workout/session/ExerciseMenuSheet.tsx': { flow: 'workout-session (exercise menu)' },
   'components/workout/session/ProgressionWhySheet.tsx': { flow: 'workout-session (why)' },
+  'components/workout/session/RestDurationSheet.tsx': { flow: 'workout-session (rest duration)' },
   'components/workout/session/SetDetailsSheet.tsx': { flow: 'workout-session (set details)' },
   'components/workout/session/VoiceLogSetSheet.tsx': {
     unaudited:

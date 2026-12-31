@@ -24,18 +24,20 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   });
   await page.goto(`${app}/test/progression-flow?locale=${locale}&theme=${theme}`);
   await page.getByTestId('seed-progression').click();
-  await expect(page.getByTestId('session-rest-timer')).toBeVisible({ timeout: 120000 });
+  await expect(page.getByTestId('inline-session-header')).toBeVisible({ timeout: 120000 });
+  await expect(page.getByTestId('session-rest-timer')).toHaveCount(0);
   const sessionURL = page.url();
   const previous = page.locator('[data-testid$="-previous"]');
   await expect(previous).toHaveCount(3);
-  await expect(previous.first()).toContainText('60 × 12');
+  await expect(previous.first()).toContainText('60 kg × 12');
   expect(await previous.first().evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(
     true
   );
   const weights = page.locator('input[data-testid$="-weight"]');
   await expect(weights).toHaveCount(3);
   await weights.first().fill(comma ? '62,5' : '62.5');
-  await page.getByRole('radio', { name: copy.trainingFlow.guided, exact: true }).click();
+  await page.getByRole('button', { name: copy.trainingFlow.options, exact: true }).click();
+  await page.getByText(copy.trainingFlow.guidedView.title, { exact: true }).click();
   await expect(page.locator('input[data-testid$="-weight"]').first()).toHaveValue(
     comma ? '62,5' : '62.5'
   );
@@ -51,7 +53,11 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   await page.getByRole('button', { name: copy.trainingFlow.complete, exact: true }).first().click();
   await weights.nth(1).fill(comma ? '63,5' : '63.5');
   await page.reload();
-  await expect(page.getByTestId('session-rest-timer')).toContainText(copy.trainingFlow.rest);
+  await expect(
+    page
+      .getByTestId('session-rest-timer')
+      .getByRole('button', { name: copy.trainingFlow.skipRest, exact: true })
+  ).toBeVisible();
   await expect(weights.nth(1)).toHaveValue(comma ? '63,5' : '63.5');
   await page.getByTestId('set-adjustment-revert').first().click();
   await expect(weights.nth(1)).toHaveValue('60');
@@ -113,9 +119,11 @@ test('logs, switches views, restores timer and drafts, undoes targets, reviews i
   await expect(
     page.getByRole('button', { name: copy.trainingFlow.reopen, exact: true })
   ).toHaveCount(3);
-  await expect(
-    page.getByRole('button', { name: copy.trainingFlow.actions.swap, exact: true })
-  ).toBeDisabled();
+  await page.getByTestId('exercise-menu').first().click();
+  await expect(page.getByTestId('exercise-menu-notes')).toBeVisible();
+  await expect(page.getByTestId('exercise-menu-swap')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('exercise-menu-notes')).toBeHidden();
   await page.getByRole('button', { name: copy.trainingFlow.finish, exact: true }).click();
   await page
     .getByRole('button', { name: (comma ? nlEnd : enEnd).endWorkout.finishAndSave, exact: true })

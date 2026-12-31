@@ -71,6 +71,8 @@ export type Relief = {
   well: { fill: string; shade: string; rim: string };
   selected: string;
   progress: readonly [string, string];
+  quiet: { page: string; bar: string; mark: string };
+  done: { row: string; soft: string; mark: string; ink: string };
 };
 
 export type MetalSkin = SkinShape & {

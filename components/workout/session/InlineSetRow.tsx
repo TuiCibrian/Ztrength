@@ -4,9 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
-import { reliefInk, ReliefPressable } from '@/components/skin/ReliefSurface';
 import { NumericTextField } from '@/components/theme/NumericTextField';
-import { TextButton } from '@/components/theme/TextButton';
 import type { Units } from '@/constants/settings';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -17,7 +15,6 @@ import { adjustedFields } from '@/utils/setAdjustment';
 import { isPlated, isRelief } from '@/utils/skin';
 import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
 
-import { RirQuickPick } from './RirQuickPick';
 import type { SessionSetRowModel } from './sessionModel';
 import { draftFromPrevious, type SetDraftField } from './setDraft';
 import {
@@ -27,6 +24,9 @@ import {
   type SetTableColumn,
 } from './setTableLayout';
 
+const CHECK_TILE = 28;
+const ROW_HEIGHT = 44;
+
 function useCompactSetTable() {
   const { width, fontScale } = useWindowDimensions();
   return isCompactSetTable(width, fontScale);
@@ -34,30 +34,36 @@ function useCompactSetTable() {
 
 export function SetTableHeader({ weightUnit }: { weightUnit: string }) {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const { locale } = useFormatAppNumber();
   const compact = useCompactSetTable();
-  const label = 'text-xs font-medium text-text-tertiary';
+  const heading = (text: string, width?: number) => (
+    <Text
+      className={`text-center text-xs font-semibold text-text-tertiary ${width ? '' : 'min-w-0 flex-1'}`}
+      style={width ? { width } : undefined}
+      numberOfLines={1}
+    >
+      {text.toLocaleUpperCase(locale)}
+    </Text>
+  );
   const cells: Record<SetTableColumn, ReactNode> = {
-    set: (
-      <Text className={label} style={{ width: SET_TABLE_COLUMNS.set, textAlign: 'center' }}>
-        {t('trainingFlow.columns.set')}
-      </Text>
-    ),
-    previous: <Text className={`${label} flex-1`}>{t('trainingFlow.columns.previous')}</Text>,
+    set: heading(t('trainingFlow.columns.set'), SET_TABLE_COLUMNS.set),
+    previous: heading(t('trainingFlow.columns.previous')),
     spacer: <View className="flex-1" />,
-    weight: (
-      <Text className={label} style={{ width: SET_TABLE_COLUMNS.weight, textAlign: 'center' }}>
-        {weightUnit}
-      </Text>
+    weight: heading(weightUnit, SET_TABLE_COLUMNS.weight),
+    reps: heading(t('trainingFlow.columns.reps'), SET_TABLE_COLUMNS.reps),
+    check: (
+      <View className="items-center" style={{ width: SET_TABLE_COLUMNS.check }}>
+        <Check size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
+      </View>
     ),
-    reps: (
-      <Text className={label} style={{ width: SET_TABLE_COLUMNS.reps, textAlign: 'center' }}>
-        {t('trainingFlow.columns.reps')}
-      </Text>
-    ),
-    check: <View style={{ width: SET_TABLE_COLUMNS.check }} />,
   };
   return (
-    <View className="flex-row items-center gap-2 px-1" accessibilityElementsHidden>
+    <View
+      className="flex-row items-center gap-1 px-3"
+      style={{ minHeight: 28 }}
+      accessibilityElementsHidden
+    >
       {entryLineColumns(compact).map((column) => (
         <Fragment key={column}>{cells[column]}</Fragment>
       ))}
@@ -70,24 +76,24 @@ export function InlineSetRow({
   draft,
   values,
   units,
+  weightUnit,
   isCurrent,
   busy,
   invalidField,
   onEdit,
   onComplete,
-  onSkip,
   onDetails,
 }: {
   row: SessionSetRowModel;
   draft?: Partial<SessionDraft>;
   values: SessionDraft;
   units: Units;
+  weightUnit: string;
   isCurrent: boolean;
   busy: boolean;
   invalidField?: SetDraftField | null;
   onEdit: (patch: Partial<SessionDraft>) => void;
   onComplete: () => void;
-  onSkip: () => void;
   onDetails: () => void;
 }) {
   const { t } = useTranslation();
@@ -95,6 +101,7 @@ export function InlineSetRow({
   const displayFont = useDisplayFont();
   const { skin } = theme;
   const plated = isPlated(skin);
+  const relief = isRelief(skin) ? skin.relief : null;
   const { locale, formatInteger } = useFormatAppNumber();
   const compact = useCompactSetTable();
   const { set, workingNumber, prescription } = row;
@@ -121,13 +128,9 @@ export function InlineSetRow({
       ? t('workoutSession.warmup.badge')
       : t('trainingFlow.setLabel', { number: formatInteger(workingNumber) });
 
-  let surface = 'border-transparent';
-  if (done) {
-    surface = 'border-transparent bg-accent-primary/10';
-  } else if (isCurrent) {
-    surface = isRelief(skin) ? 'border-accent-primary' : 'border-accent-primary bg-bg-primary';
-  }
+  const softInk = done && relief ? relief.done.soft : theme.colors.text.tertiary;
 
+  const boxed = plated ? !done : false;
   const input = (field: 'weight' | 'reps', label: string, width: number) => (
     <NumericTextField
       size="cell"
@@ -142,58 +145,53 @@ export function InlineSetRow({
       integer={field === 'reps'}
       marked={marked(field)}
       invalid={invalidField === field}
-      surface={!done}
+      surface={boxed}
     />
   );
 
+  const previousText = previous
+    ? `${formatDisplayWeightKg(locale, units, previous.weightKg)} ${weightUnit} × ${formatInteger(previous.reps, { useGrouping: false })}`
+    : '–';
+  const previousLabel = (
+    <Text className="text-center text-sm font-medium tabular-nums" style={{ color: softInk }}>
+      {compact ? `${t('trainingFlow.columns.previous')}: ${previousText}` : previousText}
+    </Text>
+  );
   const previousCell =
     previous && editable ? (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${setName}, ${t('trainingFlow.usePrevious')}`}
+        accessibilityLabel={`${setName}, ${t('trainingFlow.usePrevious')}, ${previousText}`}
         onPress={() => onEdit(draftFromPrevious(values, previous, units, locale))}
-        className="min-w-0 flex-1 justify-center"
-        style={{ minHeight: 44 }}
+        className="min-w-0 flex-1 justify-center active:opacity-70"
+        style={{ minHeight: ROW_HEIGHT }}
         testID={`set-${set.id}-previous`}
       >
-        <Text className="text-sm tabular-nums text-text-secondary">
-          {`${compact ? t('trainingFlow.columns.previous') + ': ' : ''}${formatDisplayWeightKg(locale, units, previous.weightKg)} × ${formatInteger(previous.reps, { useGrouping: false })}`}
-        </Text>
+        {previousLabel}
       </Pressable>
     ) : (
-      <Text className="min-w-0 flex-1 text-sm text-text-secondary">
-        {previous
-          ? `${formatDisplayWeightKg(locale, units, previous.weightKg)} × ${formatInteger(previous.reps, { useGrouping: false })}`
-          : '–'}
-      </Text>
+      <View className="min-w-0 flex-1 justify-center">{previousLabel}</View>
     );
 
-  const checkButton = isRelief(skin) ? (
-    <ReliefPressable
-      surface={done ? 'primary' : 'raised'}
-      accessibilityRole="button"
-      accessibilityLabel={checkLabel}
-      accessibilityState={{ disabled: busy, checked: done }}
-      disabled={busy}
-      onPress={onComplete}
-      testID={`set-${set.id}-complete`}
-      className="items-center justify-center"
-      style={{ width: SET_TABLE_COLUMNS.check, height: 44 }}
-    >
-      {skipped ? (
-        <SkipForward size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-      ) : (
-        <Check
-          size={theme.iconSize.md}
-          strokeWidth={3}
-          color={done ? reliefInk(skin.relief, 'primary') : theme.colors.text.tertiary}
-        />
-      )}
-    </ReliefPressable>
-  ) : plated ? (
+  let markFill = relief ? relief.quiet.mark : theme.colors.background.ink10;
+  let markInk = theme.colors.text.secondary;
+  if (done) {
+    markFill = relief ? relief.done.mark : theme.colors.accent.primary;
+    markInk = relief ? relief.done.ink : theme.colors.text.onAccent;
+  }
+
+  const MarkIcon = skipped ? SkipForward : Check;
+  let keyTone: 'primary' | 'yellow' | 'dark' = 'dark';
+  if (done) {
+    keyTone = 'primary';
+  } else if (isCurrent && !skipped) {
+    keyTone = 'yellow';
+  }
+
+  const checkButton = plated ? (
     <PlatedKey
-      face={40}
-      tone={done ? 'primary' : skipped ? 'dark' : isCurrent ? 'yellow' : 'dark'}
+      face={36}
+      tone={keyTone}
       radius={theme.borderRadius.tag}
       accessibilityLabel={checkLabel}
       accessibilityState={{ disabled: busy, checked: done }}
@@ -202,13 +200,7 @@ export function InlineSetRow({
       testID={`set-${set.id}-complete`}
       style={{ width: SET_TABLE_COLUMNS.check, alignItems: 'center', opacity: busy ? 0.5 : 1 }}
     >
-      {(ink) =>
-        skipped ? (
-          <SkipForward size={theme.iconSize.md} color={ink} />
-        ) : (
-          <Check size={theme.iconSize.md} strokeWidth={3} color={ink} />
-        )
-      }
+      {(ink) => <MarkIcon size={theme.iconSize.md} strokeWidth={3} color={ink} />}
     </PlatedKey>
   ) : (
     <Pressable
@@ -218,18 +210,16 @@ export function InlineSetRow({
       disabled={busy}
       onPress={onComplete}
       testID={`set-${set.id}-complete`}
-      className={`items-center justify-center rounded-control ${done ? 'bg-accent-primary' : 'border border-border-default bg-bg-cardElevated'}`}
-      style={{ width: SET_TABLE_COLUMNS.check, height: 44 }}
+      className="items-center justify-center active:opacity-70"
+      style={{ width: SET_TABLE_COLUMNS.check, height: ROW_HEIGHT }}
+      hitSlop={{ right: 12 }}
     >
-      {skipped ? (
-        <SkipForward size={theme.iconSize.md} color={theme.colors.text.tertiary} />
-      ) : (
-        <Check
-          size={theme.iconSize.md}
-          strokeWidth={3}
-          color={done ? theme.colors.text.onAccent : theme.colors.text.tertiary}
-        />
-      )}
+      <View
+        className="items-center justify-center rounded-inner"
+        style={{ width: CHECK_TILE, height: CHECK_TILE, backgroundColor: markFill }}
+      >
+        <MarkIcon size={theme.iconSize.sm} strokeWidth={2.5} color={markInk} />
+      </View>
     </Pressable>
   );
 
@@ -243,31 +233,28 @@ export function InlineSetRow({
 
   return (
     <View
-      className={`rounded-control border px-1 py-1 ${surface}`}
-      style={
-        plated && isCurrent && editable
-          ? { borderColor: skin.tones.yellow.fill, borderWidth: skin.outline.regular }
-          : undefined
-      }
+      className={`px-3 ${done && !relief ? 'bg-accent-primary/10' : ''}`}
+      style={done && relief ? { backgroundColor: relief.done.row } : undefined}
       testID={`set-${set.id}`}
     >
-      <View className="flex-row items-center gap-2">
+      <View className="flex-row items-center gap-1" style={{ minHeight: ROW_HEIGHT }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${setName}, ${t('trainingFlow.details')}`}
           onPress={onDetails}
-          className="items-center justify-center rounded-control"
-          style={{ width: SET_TABLE_COLUMNS.set, height: 44 }}
-          hitSlop={{ left: 6, right: 6 }}
+          className="items-center justify-center active:opacity-70"
+          style={{ width: SET_TABLE_COLUMNS.set, minHeight: ROW_HEIGHT }}
+          hitSlop={{ left: 12 }}
+          testID={`set-${set.id}-details`}
         >
           <Text
-            className={`text-base font-semibold tabular-nums ${workingNumber == null ? 'text-text-secondary' : 'text-text-primary'}`}
+            className={`text-base font-semibold tabular-nums ${workingNumber == null ? 'text-status-warning' : 'text-text-primary'}`}
             style={displayFont}
           >
             {setLabel}
           </Text>
           {values.rir?.trim() ? (
-            <Text className="text-xs font-semibold text-text-tertiary">
+            <Text className="text-xs font-semibold" style={{ color: softInk }}>
               {t('trainingFlow.rir', { value: values.rir })}
             </Text>
           ) : null}
@@ -278,27 +265,13 @@ export function InlineSetRow({
             <Fragment key={column}>{entryCells[column]}</Fragment>
           ))}
       </View>
-      {compact ? <View className="flex-row items-center gap-2">{previousCell}</View> : null}
+      {compact ? <View className="flex-row items-center">{previousCell}</View> : null}
       {set.setNote ? (
-        <Pressable accessibilityRole="button" onPress={onDetails} className="px-2 py-2">
-          <Text className="text-sm text-text-secondary">{set.setNote}</Text>
+        <Pressable accessibilityRole="button" onPress={onDetails} className="px-1 pb-2 pt-1">
+          <Text className="text-sm" style={{ color: softInk }}>
+            {set.setNote}
+          </Text>
         </Pressable>
-      ) : null}
-      {isCurrent && editable ? (
-        <View className="gap-1 px-1 pb-2 pt-1">
-          <RirQuickPick
-            value={values.rir}
-            onChange={(rir) => onEdit({ rir })}
-            testID={`set-${set.id}-rir-quick`}
-          />
-          <TextButton
-            label={t('trainingFlow.skipSet')}
-            tone="muted"
-            disabled={busy}
-            onPress={onSkip}
-            testID={`set-${set.id}-skip`}
-          />
-        </View>
       ) : null}
     </View>
   );

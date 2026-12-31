@@ -1,190 +1,210 @@
+import { MoreVertical, Plus, Timer, TriangleAlert } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { SkinBox } from '@/components/skin/SkinBox';
-import { SkinSurface } from '@/components/skin/SkinSurface';
+import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { QuietButton } from '@/components/theme/QuietButton';
+import { TextButton } from '@/components/theme/TextButton';
+import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
-import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import type Exercise from '@/database/models/Exercise';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import type { GuidanceState } from '@/utils/progressionProjection';
+import { adjustedFields } from '@/utils/setAdjustment';
 import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { isPlannedWorkoutSet } from '@/utils/workoutSetCompletion';
 
-import {
-  ExerciseActionChips,
-  ExerciseThumbnail,
-  type SessionExerciseAction,
-  useExerciseCategory,
-} from './ExerciseHeader';
-import { ExerciseNotes, type SessionNote } from './ExerciseNotes';
-import { GuidanceSummary } from './GuidanceSummary';
+import { ExerciseThumbnail } from './ExerciseHeader';
+import { InlineExerciseNotes, type SessionNote } from './ExerciseNotes';
 import { InlineSetRow, SetTableHeader } from './InlineSetRow';
-import { canRevertStartAdjustment, type SessionBlock } from './sessionModel';
+import { canRevertStartAdjustment, GUIDANCE_STATE_KEYS, type SessionBlock } from './sessionModel';
 import type { SetDraftField } from './setDraft';
+
+function TargetNotice({
+  block,
+  state,
+  units,
+  busy,
+  onWhy,
+  onRevert,
+}: {
+  block: SessionBlock;
+  state: GuidanceState;
+  units: Units;
+  busy: boolean;
+  onWhy: () => void;
+  onRevert: () => void;
+}) {
+  const { t } = useTranslation();
+  const message = useAdjustmentMessage(block.focus.adjustment, units);
+  const changed = adjustedFields(block.focus.adjustment);
+  const canRevert = canRevertStartAdjustment(block);
+  const announces =
+    isPlannedWorkoutSet(block.focus) && (changed.weight || changed.reps || canRevert);
+
+  if (state !== 'attention' && !announces) {
+    return null;
+  }
+
+  return (
+    <View className="pb-1">
+      {state === 'attention' ? (
+        <TextButton
+          label={t(GUIDANCE_STATE_KEYS.attention)}
+          icon={TriangleAlert}
+          onPress={onWhy}
+          testID="guidance-why"
+        />
+      ) : null}
+      {announces && message ? (
+        <Text className="text-sm text-text-secondary" testID="set-adjustment-notice">
+          {message}
+        </Text>
+      ) : null}
+      {announces && canRevert ? (
+        <TextButton
+          label={t('workoutSession.adjustment.usePlan')}
+          disabled={busy}
+          onPress={onRevert}
+          testID="set-adjustment-revert"
+        />
+      ) : null}
+    </View>
+  );
+}
 
 export function InlineExerciseCard({
   block,
   exercise,
   state,
   units,
-  isCurrent,
   currentSetId,
   drafts,
   valuesFor,
   notes,
-  warmup,
+  restSeconds,
   busy,
   problem,
   onWhy,
   onRevert,
-  onAction,
+  onMenu,
+  onNotes,
+  onEditRest,
   onEdit,
   onComplete,
-  onSkip,
   onDetails,
   onAddSet,
-  showHint = false,
 }: {
   block: SessionBlock;
   exercise: Exercise;
   state: GuidanceState;
   units: Units;
-  isCurrent: boolean;
   currentSetId?: string;
   drafts: Record<string, Partial<SessionDraft>>;
   valuesFor: (setId: string) => SessionDraft;
   notes: SessionNote[];
-  warmup: 'add' | 'remove' | null;
+  restSeconds: number;
   busy: boolean;
   problem?: { setId: string; field: SetDraftField } | null;
   onWhy: () => void;
   onRevert: () => void;
-  onAction: (action: SessionExerciseAction) => void;
+  onMenu: () => void;
+  onNotes: () => void;
+  onEditRest?: () => void;
   onEdit: (setId: string, patch: Partial<SessionDraft>) => void;
   onComplete: (setId: string) => void;
-  onSkip: (setId: string) => void;
   onDetails: (setId: string) => void;
   onAddSet: () => void;
-  showHint?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const displayFont = useDisplayFont();
-  const { skin } = theme;
-  const plated = isPlated(skin);
-  const { formatInteger } = useFormatAppNumber();
-  const category = useExerciseCategory(exercise);
-  const allDone = block.doneCount === block.rows.length;
+  const durationLabel = useDurationLabel();
+  const plated = isPlated(theme.skin);
+  const weightUnit = t(getWeightUnitI18nKey(units));
+
   return (
-    <SurfaceColorProvider color={theme.colors.background.card}>
-      <SkinBox
-        className={`gap-3 rounded-card border bg-bg-card p-4 ${isCurrent ? 'border-accent-primary' : 'border-border-light'}`}
-        testID={`exercise-card-${block.logExerciseId}`}
-      >
-        <View className="flex-row items-center gap-3">
-          <ExerciseThumbnail exercise={exercise} />
-          <View className="min-w-0 flex-1">
-            <Text
-              className="text-base font-semibold text-text-primary"
-              numberOfLines={2}
-              style={displayFont}
-            >
-              {exercise.name}
-            </Text>
-            {category ? (
-              <Text className="text-sm text-text-secondary" numberOfLines={1}>
-                {category}
-              </Text>
-            ) : null}
-          </View>
-          {plated ? (
-            <SkinSurface
-              tone={allDone ? 'primary' : isCurrent ? 'yellow' : 'dark'}
-              plate="sm"
-              radius={theme.borderRadius.tag}
-              faceStyle={{ paddingHorizontal: 8, paddingVertical: 4 }}
-            >
-              <Text
-                className="text-xs font-semibold tabular-nums"
-                style={[
-                  displayFont,
-                  { color: skin.tones[allDone ? 'primary' : isCurrent ? 'yellow' : 'dark'].ink },
-                ]}
-              >
-                {t('trainingFlow.blockProgress', {
-                  done: formatInteger(block.doneCount),
-                  total: formatInteger(block.rows.length),
-                })}
-              </Text>
-            </SkinSurface>
-          ) : (
-            <View
-              className={`rounded-tag px-2.5 py-1 ${allDone ? 'bg-accent-primary' : 'bg-bg-tint'}`}
-            >
-              <Text
-                className={`text-xs font-semibold tabular-nums ${allDone ? 'text-text-on-accent' : 'text-text-secondary'}`}
-              >
-                {t('trainingFlow.blockProgress', {
-                  done: formatInteger(block.doneCount),
-                  total: formatInteger(block.rows.length),
-                })}
-              </Text>
-            </View>
-          )}
-        </View>
+    <SkinBox
+      className={plated ? 'mx-3 py-3' : 'pb-1 pt-4'}
+      testID={`exercise-card-${block.logExerciseId}`}
+    >
+      <View className="flex-row items-center gap-3 pl-4 pr-1">
+        <ExerciseThumbnail exercise={exercise} size={44} round />
+        <Text
+          className="min-w-0 flex-1 text-base font-semibold text-text-primary"
+          style={displayFont}
+        >
+          {exercise.name}
+        </Text>
+        <IconButton
+          icon={MoreVertical}
+          variant="ghost"
+          size="lg"
+          accessibilityLabel={t('trainingFlow.exerciseMenu.open', { name: exercise.name })}
+          onPress={onMenu}
+          testID="exercise-menu"
+        />
+      </View>
 
-        <GuidanceSummary
+      <View className="px-4">
+        <InlineExerciseNotes notes={notes} onPress={onNotes} />
+        <View className="-mt-1">
+          <TextButton
+            icon={Timer}
+            tone="muted"
+            label={t('trainingFlow.restValue', { duration: durationLabel(restSeconds) })}
+            disabled={busy || !onEditRest}
+            onPress={onEditRest}
+            testID="exercise-rest"
+          />
+        </View>
+        <TargetNotice
+          block={block}
           state={state}
-          rule={block.rule}
-          adjustment={block.focus.adjustment}
           units={units}
+          busy={busy}
           onWhy={onWhy}
-          canRevert={canRevertStartAdjustment(block)}
           onRevert={onRevert}
-          flat
         />
+      </View>
 
-        <ExerciseNotes notes={notes} onPress={() => onAction('notes')} />
-
-        <ExerciseActionChips
-          warmup={warmup}
-          onAction={onAction}
-          disabled={busy}
-          canSwap={!allDone}
+      <SetTableHeader weightUnit={weightUnit} />
+      {block.rows.map((row) => (
+        <InlineSetRow
+          key={row.set.id}
+          row={row}
+          draft={drafts[row.set.id]}
+          values={valuesFor(row.set.id)}
+          units={units}
+          weightUnit={weightUnit}
+          isCurrent={row.set.id === currentSetId}
+          busy={busy}
+          invalidField={problem?.setId === row.set.id ? problem.field : null}
+          onEdit={(draft) => onEdit(row.set.id, draft)}
+          onComplete={() => onComplete(row.set.id)}
+          onDetails={() => onDetails(row.set.id)}
         />
+      ))}
 
-        <View className="gap-1.5">
-          <SetTableHeader weightUnit={t(getWeightUnitI18nKey(units))} />
-          {block.rows.map((row) => (
-            <InlineSetRow
-              key={row.set.id}
-              row={row}
-              draft={drafts[row.set.id]}
-              values={valuesFor(row.set.id)}
-              units={units}
-              isCurrent={row.set.id === currentSetId}
-              busy={busy}
-              invalidField={problem?.setId === row.set.id ? problem.field : null}
-              onEdit={(draft) => onEdit(row.set.id, draft)}
-              onComplete={() => onComplete(row.set.id)}
-              onSkip={() => onSkip(row.set.id)}
-              onDetails={() => onDetails(row.set.id)}
-            />
-          ))}
-          {showHint ? (
-            <Text className="px-1 pt-1 text-xs text-text-tertiary">
-              {t('trainingFlow.setTapHint')}
-            </Text>
-          ) : null}
-        </View>
-
-        <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
-      </SkinBox>
-    </SurfaceColorProvider>
+      <View className="px-4 pb-1 pt-2">
+        {plated ? (
+          <ListAddButton label={t('trainingFlow.addSet')} disabled={busy} onPress={onAddSet} />
+        ) : (
+          <QuietButton
+            label={t('trainingFlow.addSet')}
+            icon={Plus}
+            fullWidth
+            disabled={busy}
+            onPress={onAddSet}
+          />
+        )}
+      </View>
+    </SkinBox>
   );
 }

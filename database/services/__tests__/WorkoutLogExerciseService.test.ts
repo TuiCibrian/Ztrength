@@ -741,4 +741,30 @@ describe('WorkoutLogExerciseService', () => {
       expect(mockDatabase.batch).not.toHaveBeenCalled();
     });
   });
+
+  describe('setPendingRest', () => {
+    const setRecord = (fields: Record<string, unknown>) => {
+      const row: any = { restTimeAfter: 60, deletedAt: null, ...fields };
+      row.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
+        updater(row);
+        return row;
+      });
+      return row;
+    };
+
+    it('changes only the working sets still to do, within the rest limits', async () => {
+      const performed = setRecord({ id: 'a', completionStatus: 'performed' });
+      const warmup = setRecord({ id: 'w', completionStatus: 'planned', setType: 'warmup' });
+      const pending = setRecord({ id: 'b', completionStatus: 'planned' });
+      installTables({
+        workout_log_sets: [performed, warmup, pending],
+      });
+
+      expect(await WorkoutLogExerciseService.setPendingRest('le-1', 99999)).toBe(1);
+
+      expect(performed.restTimeAfter).toBe(60);
+      expect(warmup.restTimeAfter).toBe(60);
+      expect(pending.restTimeAfter).toBe(600);
+    });
+  });
 });

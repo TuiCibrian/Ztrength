@@ -128,6 +128,9 @@ export function useSessionExerciseActions({
   const removeSet = (setId: string) =>
     runSaving('removeSet', () => WorkoutLogExerciseService.removeExtraSet(setId));
 
+  const setRest = (id: string, seconds: number) =>
+    runSaving('setRest', () => WorkoutLogExerciseService.setPendingRest(id, seconds));
+
   const saveSetNote = async (setId: string, note: string) => {
     await WorkoutSessionService.saveSetNote(setId, note);
     await refresh();
@@ -156,5 +159,5 @@ export function useSessionExerciseActions({
     await refresh();
   };
 
-  return { replaceExercise, warmups, addSet, removeSet, saveSetNote, saveNotes };
+  return { replaceExercise, warmups, addSet, removeSet, setRest, saveSetNote, saveNotes };
 }

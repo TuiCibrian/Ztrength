@@ -41,7 +41,7 @@ export function useWorkoutSessionController(
   sets: EnrichedWorkoutLogSet[],
   options: { autoRest: boolean; defaultRest: number; refresh: () => Promise<void> | void }
 ) {
-  const [view, setView] = useState<'inline' | 'guided'>('guided');
+  const [view, setView] = useState<'inline' | 'guided'>('inline');
   const [drafts, setDrafts] = useState<Record<string, Partial<SessionDraft>>>({});
   // The latest drafts, readable from a handler without going through a state updater: persisting
   // from inside an updater is a side effect React may run twice.

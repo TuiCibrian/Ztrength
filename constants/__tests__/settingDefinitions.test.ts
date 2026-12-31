@@ -37,7 +37,7 @@ describe('SETTINGS', () => {
       defaultRestSeconds: DEFAULT_REST_SECONDS,
       activeGymId: null,
       showHomeSteps: true,
-      workoutView: 'guided',
+      workoutView: 'inline',
       reviewWeekday: 1,
       notificationsWeeklyReview: false,
     });
@@ -57,7 +57,7 @@ describe('SETTINGS', () => {
       [SETTINGS.defaultRestSeconds.type, 'abc'],
     ]);
     expect(readSetting(map, SETTINGS.autoStartRestTimer)).toBe(false);
-    expect(readSetting(map, SETTINGS.workoutView)).toBe('guided');
+    expect(readSetting(map, SETTINGS.workoutView)).toBe('inline');
     expect(readSetting(map, SETTINGS.reviewWeekday)).toBe(1);
     expect(readSetting(map, SETTINGS.activeGymId)).toBeNull();
     expect(readSetting(map, SETTINGS.defaultRestSeconds)).toBe(DEFAULT_REST_SECONDS);

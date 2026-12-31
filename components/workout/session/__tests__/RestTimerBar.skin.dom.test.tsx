@@ -25,6 +25,13 @@ jest.mock('@/components/workout/session/RestGame', () => ({
   useRestGameAvailable: () => false,
 }));
 jest.mock('@/components/theme/Chip', () => ({ Chip: () => null }));
+jest.mock('@/components/theme/Button', () => ({
+  Button: ({ accessibilityLabel, onPress }: { accessibilityLabel: string; onPress: () => void }) =>
+    require('react').createElement('button', {
+      'aria-label': accessibilityLabel,
+      onClick: onPress,
+    }),
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('lucide-react-native', () => ({
   Timer: () => null,
@@ -94,5 +101,51 @@ describe('RestTimerBar skin', () => {
     );
 
     expect(getComputedStyle(getByRole('button')).flexBasis).toBe(basis);
+  });
+
+  it('shows one row with both steps and skip while a condensed rest runs', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-silver']);
+    const onAdjust = jest.fn();
+    const onStop = jest.fn();
+    const { getByRole } = render(
+      <RestTimerBar
+        condensed
+        remaining={72}
+        restId={1}
+        total={90}
+        defaultRest={90}
+        expanded={false}
+        onToggleExpanded={jest.fn()}
+        onStart={jest.fn()}
+        onStop={onStop}
+        onAdjust={onAdjust}
+      />
+    );
+
+    fireEvent.click(getByRole('button', { name: 'trainingFlow.minus15' }));
+    fireEvent.click(getByRole('button', { name: 'trainingFlow.plus15' }));
+    fireEvent.click(getByRole('button', { name: 'trainingFlow.skipRest' }));
+    expect(onAdjust.mock.calls).toEqual([[-15], [15]]);
+    expect(onStop).toHaveBeenCalledTimes(1);
+    expect(getByRole('button', { name: 'trainingFlow.rest 1:12' })).toBeTruthy();
+  });
+
+  it('draws nothing while hidden', () => {
+    jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-silver']);
+    const { container } = render(
+      <RestTimerBar
+        visible={false}
+        remaining={0}
+        restId={1}
+        total={0}
+        defaultRest={90}
+        expanded={false}
+        onToggleExpanded={jest.fn()}
+        onStart={jest.fn()}
+        onStop={jest.fn()}
+        onAdjust={jest.fn()}
+      />
+    );
+    expect(container.innerHTML).toBe('');
   });
 });

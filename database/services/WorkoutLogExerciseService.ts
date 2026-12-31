@@ -9,6 +9,7 @@ import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import type { SubstitutionReason } from '@/utils/exerciseSubstitution';
 import { normalizeNote } from '@/utils/noteText';
+import { clampRestSeconds } from '@/utils/restTimer';
 import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
 import {
@@ -322,6 +323,28 @@ export class WorkoutLogExerciseService {
       );
 
       return true;
+    });
+  }
+
+  static async setPendingRest(logExerciseId: string, seconds: number): Promise<number> {
+    const restTimeAfter = clampRestSeconds(seconds);
+    return await database.write(async () => {
+      const sets = await database
+        .get<WorkoutLogSet>('workout_log_sets')
+        .query(Q.where('log_exercise_id', logExerciseId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      const pending = sets.filter((set) => isPlannedWorkoutSet(set) && !isWarmupSet(set));
+      const now = Date.now();
+      await commitPrepared(database, pending, () =>
+        pending.map((set) =>
+          set.prepareUpdate((record) => {
+            record.restTimeAfter = restTimeAfter;
+            record.updatedAt = now;
+          })
+        )
+      );
+
+      return pending.length;
     });
   }
 

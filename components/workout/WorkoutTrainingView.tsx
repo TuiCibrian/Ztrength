@@ -1,4 +1,4 @@
-import { CheckCircle, Flag } from 'lucide-react-native';
+import { CheckCircle, Flag, Plus } from 'lucide-react-native';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type LayoutChangeEvent, Text, View } from 'react-native';
@@ -10,12 +10,14 @@ import {
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { QuietButton } from '@/components/theme/QuietButton';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type Exercise from '@/database/models/Exercise';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useActiveGym } from '@/hooks/useActiveGym';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import type { RestBarState } from '@/hooks/useRestBarState';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useUser } from '@/hooks/useUser';
@@ -23,8 +25,10 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { useWorkoutSessionController } from '@/hooks/useWorkoutSessionController';
 import { useWorkTimer } from '@/hooks/useWorkTimer';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { isBarLoadedEquipment } from '@/utils/gym';
 import { weightInputStep } from '@/utils/loadIncrement';
 import { resolveRestSeconds } from '@/utils/restTimer';
+import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { warmupOfferFor, type WarmupSetPrescription } from '@/utils/warmupSets';
 import {
@@ -32,7 +36,6 @@ import {
   isRemovableExtraSet,
   isResolvedWorkoutSet,
   isSkippedWorkoutSet,
-  isWorkingSet,
 } from '@/utils/workoutSetCompletion';
 import {
   getFirstUnloggedInEffectiveOrder,
@@ -40,12 +43,21 @@ import {
 } from '@/utils/workoutSupersetOrder';
 
 import type { SessionExerciseAction } from './session/ExerciseHeader';
+import { type ExerciseMenuAction, ExerciseMenuSheet } from './session/ExerciseMenuSheet';
 import type { SessionNote } from './session/ExerciseNotes';
 import { FirstSessionTip } from './session/FirstSessionTip';
 import { GuidedCompleteButton, GuidedExerciseView } from './session/GuidedExerciseView';
 import { InlineExerciseCard } from './session/InlineExerciseCard';
+import { RestDurationSheet } from './session/RestDurationSheet';
 import { RestTimerBar } from './session/RestTimerBar';
-import { buildSessionBlocks, guidanceStateFor, type SessionBlock } from './session/sessionModel';
+import {
+  blockRest,
+  buildSessionBlocks,
+  canRevertStartAdjustment,
+  guidanceStateFor,
+  type SessionBlock,
+  sessionTotals,
+} from './session/sessionModel';
 import { SessionVoiceRow } from './session/SessionVoiceRow';
 import { SetDetailsSheet } from './session/SetDetailsSheet';
 import {
@@ -72,7 +84,7 @@ type Controller = ReturnType<typeof useWorkoutSessionController>;
 
 const SESSION_MAX_WIDTH = 720;
 
-export type TrainingViewAction = 'guidance' | SessionExerciseAction;
+export type TrainingViewAction = 'guidance' | 'plates' | SessionExerciseAction;
 
 export function WorkoutTrainingView({
   sets,
@@ -87,6 +99,10 @@ export function WorkoutTrainingView({
   onSaveSetNote,
   onAddExercise,
   onFinish,
+  onOptions,
+  onDiscard,
+  onSetRest,
+  restBar,
   onVoiceTranscript,
   sessionFrameHeight = 0,
   controls,
@@ -104,6 +120,10 @@ export function WorkoutTrainingView({
   onSaveSetNote: (setId: string, note: string) => Promise<void>;
   onAddExercise: () => void;
   onFinish: () => void;
+  onOptions: () => void;
+  onDiscard: () => void;
+  onSetRest: (logExerciseId: string, seconds: number) => Promise<boolean>;
+  restBar: RestBarState;
   onVoiceTranscript?: (text: string) => boolean | Promise<boolean>;
   sessionFrameHeight?: number;
   controls?: ReactNode;
@@ -123,9 +143,8 @@ export function WorkoutTrainingView({
   const { gym } = useActiveGym();
   const { user } = useUser();
   const { unitsFor, get } = useExerciseUserSettings();
-  const [timerChoice, setTimerChoice] = useState<{ restId: number; expanded: boolean } | null>(
-    null
-  );
+  const [menuBlockId, setMenuBlockId] = useState<string | null>(null);
+  const [restBlockId, setRestBlockId] = useState<string | null>(null);
   const [detailsSetId, setDetailsSetId] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ setId: string; field: SetDraftField } | null>(null);
   const [voiceListening, setVoiceListening] = useState(false);
@@ -133,7 +152,8 @@ export function WorkoutTrainingView({
   const [bottomBarsHeight, setBottomBarsHeight] = useState(0);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const cardPositions = useRef(new Map<string, number>());
-  const insightsHeight = useRef(0);
+  const leadHeight = useRef(0);
+  const scrolledBlock = useRef<string | undefined>(undefined);
 
   const blocks = useMemo(() => buildSessionBlocks(sets), [sets]);
   const exerciseById = useMemo(() => new Map(exercises.map((ex) => [ex.id, ex])), [exercises]);
@@ -172,7 +192,6 @@ export function WorkoutTrainingView({
     );
   };
 
-  const isCurrentBlock = (block: SessionBlock) => block === currentBlock && !allResolved;
   const valuesFor = (setId: string) => {
     const set = sets.find((row) => row.id === setId)!;
     const units = unitsFor(set.exerciseId);
@@ -287,36 +306,31 @@ export function WorkoutTrainingView({
   };
 
   const currentBlockId = currentBlock?.logExerciseId;
-  const nextSetId = next?.id;
+  const inline = controller.view === 'inline';
   useEffect(() => {
-    if (controller.view !== 'inline' || !currentBlockId || (!nextSetId && !selectedLogExerciseId)) {
+    if (!inline || allResolved || !currentBlockId) {
       return;
     }
 
+    const alreadyThere = scrolledBlock.current === currentBlockId;
+    scrolledBlock.current = currentBlockId;
     const y = cardPositions.current.get(currentBlockId);
-    if (y != null) {
-      scroll.current?.scrollTo({ y: Math.max(0, insightsHeight.current + y - 8), animated: true });
+    if (y != null && (!alreadyThere || selectedLogExerciseId)) {
+      scroll.current?.scrollTo({ y: Math.max(0, leadHeight.current + y), animated: true });
     }
-  }, [nextSetId, controller.view, currentBlockId, selectedLogExerciseId]);
+  }, [inline, allResolved, currentBlockId, selectedLogExerciseId]);
 
-  const resting = controller.restSeconds > 0;
-  const timerExpanded =
-    timerChoice?.restId === controller.restId
-      ? timerChoice.expanded
-      : resting && controller.view === 'guided';
-
-  const workingDone = sets.filter(isWorkingSet);
-  const volumeKg = workingDone.reduce((sum, set) => sum + set.weight * set.reps, 0);
+  const { workingSets, volumeKg } = sessionTotals(sets);
   let summaryText: string | null = null;
-  if (allResolved && workingDone.length > 0) {
+  if (allResolved && workingSets > 0) {
     summaryText =
       volumeKg > 0
         ? t('trainingFlow.allDoneSummary', {
-            sets: formatInteger(workingDone.length),
+            sets: formatInteger(workingSets),
             volume: formatDisplayWeightKg(locale, accountUnits, volumeKg),
             unit: t(getWeightUnitI18nKey(accountUnits)),
           })
-        : t('trainingFlow.allDoneSets', { sets: formatInteger(workingDone.length) });
+        : t('trainingFlow.allDoneSets', { sets: formatInteger(workingSets) });
   }
 
   const finish = (
@@ -337,8 +351,33 @@ export function WorkoutTrainingView({
     : undefined;
   const lastBlock = blocks.find((block) => block.logExerciseId === lastSet?.logExerciseId);
   const lastExercise = lastBlock ? exerciseById.get(lastBlock.exerciseId) : undefined;
-  const showsGuidedSummary = controller.view === 'guided' && allResolved && !selectedLogExerciseId;
-  const finishButton = (
+  const showsGuidedSummary = !inline && allResolved && !selectedLogExerciseId;
+  const inlineActions = (
+    <View className="gap-3 px-4 pt-6">
+      <Button
+        label={t('trainingFlow.addExercise')}
+        icon={Plus}
+        size="md"
+        width="full"
+        onPress={onAddExercise}
+      />
+      <View className="flex-row flex-wrap gap-3">
+        <View className="grow basis-[100px]">
+          <QuietButton label={t('trainingFlow.options')} fullWidth onPress={onOptions} />
+        </View>
+        <View className="grow basis-[190px]">
+          <QuietButton
+            label={t('trainingFlow.discard')}
+            tone="danger"
+            fullWidth
+            disabled={controller.busy}
+            onPress={onDiscard}
+          />
+        </View>
+      </View>
+    </View>
+  );
+  const guidedActions = (
     <View className="gap-3 pt-2">
       {allResolved ? (
         <SkinBox
@@ -366,7 +405,7 @@ export function WorkoutTrainingView({
           onPress={() => onAddSet(lastBlock.logExerciseId)}
         />
       ) : null}
-      {controller.view === 'inline' || allResolved ? (
+      {allResolved ? (
         <ListAddButton label={t('trainingFlow.addExercise')} onPress={onAddExercise} />
       ) : null}
       {allResolved ? null : finish}
@@ -375,7 +414,7 @@ export function WorkoutTrainingView({
 
   let body: ReactNode;
   let pinnedAction: ReactNode = null;
-  if (controller.view === 'guided' && currentBlock) {
+  if (!inline && currentBlock) {
     const exercise = exerciseById.get(currentBlock.exerciseId);
     const row =
       currentBlock.rows.find((candidate) => candidate.set.id === currentBlock.focus.id) ??
@@ -441,8 +480,8 @@ export function WorkoutTrainingView({
     ) : null;
   } else {
     body = (
-      <View className="gap-4">
-        {blocks.map((block, index) => {
+      <View className={isPlated(theme.skin) ? 'gap-4' : 'gap-2'}>
+        {blocks.map((block) => {
           const exercise = exerciseById.get(block.exerciseId);
           if (!exercise) {
             return null;
@@ -460,23 +499,27 @@ export function WorkoutTrainingView({
                 exercise={exercise}
                 state={guidanceStateFor(block, { equipmentType: exercise.equipmentType, gym })}
                 units={unitsFor(block.exerciseId)}
-                isCurrent={isCurrentBlock(block)}
                 currentSetId={next?.id}
                 drafts={controller.drafts}
                 valuesFor={valuesFor}
                 notes={notesFor(block)}
-                warmup={warmupFor(block)}
+                restSeconds={resolveRestSeconds(
+                  blockRest(block).restTimeAfter,
+                  controller.defaultRest
+                )}
                 busy={controller.busy}
                 onWhy={() => onAction(block.logExerciseId, 'guidance')}
                 onRevert={() => void controller.revert(block.logExerciseId)}
-                onAction={(kind) => action(block, kind)}
+                onMenu={() => setMenuBlockId(block.logExerciseId)}
+                onNotes={() => onAction(block.logExerciseId, 'notes')}
+                onEditRest={
+                  blockRest(block).editable ? () => setRestBlockId(block.logExerciseId) : undefined
+                }
                 onEdit={editDraft}
                 problem={problem}
                 onComplete={complete}
-                onSkip={skip}
                 onDetails={setDetailsSetId}
                 onAddSet={() => onAddSet(block.logExerciseId)}
-                showHint={index === 0}
               />
             </View>
           );
@@ -484,6 +527,20 @@ export function WorkoutTrainingView({
       </View>
     );
   }
+
+  const menuBlock = blocks.find((block) => block.logExerciseId === menuBlockId);
+  const menuExercise = menuBlock ? exerciseById.get(menuBlock.exerciseId) : undefined;
+  const restBlock = blocks.find((block) => block.logExerciseId === restBlockId);
+  const menuAction = (block: SessionBlock, kind: ExerciseMenuAction) => {
+    setMenuBlockId(null);
+    if (kind === 'revert') {
+      void controller.revert(block.logExerciseId);
+    } else if (kind === 'guidance' || kind === 'plates') {
+      onAction(block.logExerciseId, kind);
+    } else {
+      action(block, kind);
+    }
+  };
 
   const detailsSet = detailsSetId ? sets.find((set) => set.id === detailsSetId) : undefined;
   const detailsRow = detailsSet
@@ -515,7 +572,7 @@ export function WorkoutTrainingView({
   ) : null;
 
   let pinnedFooter: ReactNode = null;
-  if (pinnedAction || allResolved) {
+  if (pinnedAction || (allResolved && !inline)) {
     pinnedFooter = (
       <SessionVoiceRow handedness={user?.handedness} voice={voiceControl}>
         {pinnedAction}
@@ -537,27 +594,25 @@ export function WorkoutTrainingView({
         bottomOffset={16}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingHorizontal: 16,
+          paddingHorizontal: inline ? 0 : 16,
           paddingBottom: 32,
           width: '100%',
           maxWidth: SESSION_MAX_WIDTH,
           alignSelf: 'center',
         }}
       >
-        <View className="pt-3">
-          <FirstSessionTip view={controller.view} />
-        </View>
         <View
           onLayout={(event) => {
-            insightsHeight.current = event.nativeEvent.layout.height;
+            leadHeight.current = event.nativeEvent.layout.height;
           }}
-          className="pt-3"
+          className={inline ? 'px-4' : 'gap-3 pt-3'}
         >
+          <FirstSessionTip view={controller.view} />
           {controls}
-          {controller.view === 'inline' ? children : null}
         </View>
         {body}
-        {finishButton}
+        {inline ? inlineActions : guidedActions}
+        {inline ? <View className="px-4 pt-6">{children}</View> : null}
       </KeyboardAwareScrollView>
       {pinnedFooter ? (
         <View
@@ -581,23 +636,53 @@ export function WorkoutTrainingView({
         )}
         <RestTimerBar
           restId={controller.restId}
-          onOpenWorkTimer={workTimer.mode === 'closed' ? workTimer.open : undefined}
+          visible={restBar.visible}
+          condensed={inline}
+          onOpenWorkTimer={
+            workTimer.mode === 'closed'
+              ? () => {
+                  restBar.resetIdle();
+                  workTimer.open();
+                }
+              : undefined
+          }
           remaining={controller.restSeconds}
           total={controller.restTotal}
           defaultRest={controller.defaultRest}
-          expanded={timerExpanded}
-          onToggleExpanded={() =>
-            setTimerChoice({ restId: controller.restId, expanded: !timerExpanded })
-          }
-          onStart={() =>
+          expanded={restBar.expanded}
+          onToggleExpanded={restBar.toggleExpanded}
+          onStart={() => {
+            restBar.resetIdle();
             void controller.startRest(
               resolveRestSeconds(currentBlock?.focus.restTimeAfter, controller.defaultRest)
-            )
-          }
+            );
+          }}
           onStop={() => void controller.stopRest()}
           onAdjust={(delta) => void controller.adjustRest(delta)}
         />
       </View>
+      {menuBlock && menuExercise ? (
+        <ExerciseMenuSheet
+          name={menuExercise.name ?? ''}
+          warmup={warmupFor(menuBlock)}
+          canSwap={menuBlock.doneCount < menuBlock.rows.length}
+          canRevert={canRevertStartAdjustment(menuBlock)}
+          hasPlates={isBarLoadedEquipment(menuExercise.equipmentType)}
+          onAction={(kind) => menuAction(menuBlock, kind)}
+          onClose={() => setMenuBlockId(null)}
+        />
+      ) : null}
+      {restBlock ? (
+        <RestDurationSheet
+          key={restBlock.logExerciseId}
+          initialSeconds={resolveRestSeconds(
+            blockRest(restBlock).restTimeAfter,
+            controller.defaultRest
+          )}
+          onSave={(seconds) => onSetRest(restBlock.logExerciseId, seconds)}
+          onClose={() => setRestBlockId(null)}
+        />
+      ) : null}
       {detailsSet && detailsRow ? (
         <SetDetailsSheet
           key={detailsSet.id}

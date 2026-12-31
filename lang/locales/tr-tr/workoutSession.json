@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "Seans nasıl çalışır",
-      "inline": "Ağırlığını ve tekrarını yaz, sonra seti kaydetmek için ✓'e dokun. Bu sayıları tekrarlamak için “Geçen sefer”e dokun.",
+      "inline": "Ağırlığını ve tekrarını yaz, sonra seti kaydetmek için ✓'e dokun.",
       "guided": "Ağırlığı ve tekrarı − ve + ile ayarla, sonra Seti tamamla'ya dokun.",
       "common": "Dinlenme zamanlayıcısı her setten sonra başlar. Isınma setleri W ile işaretlenir ve hacmine ya da rekorlarına sayılmaz.",
       "dismiss": "Anladım"
@@ -215,13 +215,12 @@
     "done": "Bitti",
     "columns": {
       "set": "Set",
-      "previous": "Geçen sefer",
+      "previous": "Önceki",
       "reps": "Tekrar"
     },
     "warmupShort": "W",
     "removeWarmups": "Isınmaları kaldır",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Tekrarlamak için “Geçen sefer”e, efor, kısmi tekrar ya da atlamak için set numarasına dokun.",
+    "setTapHint": "Tekrarlamak için “Önceki”e, efor, kısmi tekrar ya da atlamak için set numarasına dokun.",
     "previousExercise": "Önceki egzersiz",
     "nextExercise": "Sonraki egzersiz",
     "exerciseOf": "Egzersiz {{current}} / {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Kaçırdın",
       "streak": "Seri: {{count}}",
       "highscore": "En yüksek skor: {{count}}"
-    }
+    },
+    "finishShort": "Bitir",
+    "stats": {
+      "duration": "Süre",
+      "volume": "Hacim",
+      "sets": "Setler"
+    },
+    "duration": {
+      "seconds": "{{seconds}} sn",
+      "minutes": "{{minutes}} dk",
+      "minutesSeconds": "{{minutes}} dk {{seconds}} sn",
+      "hoursMinutes": "{{hours}} sa {{minutes}} dk"
+    },
+    "notesPlaceholder": "Buraya not ekle…",
+    "restValue": "Dinlenme: {{duration}}",
+    "restSheetTitle": "Setler arası dinlenme",
+    "restSheetHint": "Bu egzersizin kalan setlerine, yalnızca bu antrenmanda uygulanır.",
+    "skipRestShort": "Atla",
+    "exerciseMenu": {
+      "open": "{{name}} seçenekleri",
+      "why": "Neden bu ağırlıklar",
+      "addWarmup": "Isınma ekle",
+      "swap": "Egzersizi değiştir",
+      "plates": "Plaka hesaplayıcı"
+    },
+    "options": "Seçenekler",
+    "discard": "Antrenmanı sil",
+    "guidedView": {
+      "title": "Yönlendirmeli görünüm",
+      "description": "Büyük düğmelerle, her seferinde bir egzersiz"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Haftalık değerlendirme",

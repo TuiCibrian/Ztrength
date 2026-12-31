@@ -48,6 +48,8 @@ const METAL_RELIEF = Object.freeze({
     well: Object.freeze({ fill: '#15171b', shade: '#08090b', rim: '#2b2e33' }),
     selected: '#d9dee5',
     progress: Object.freeze(['#9aa2ad', '#f3f5f8']),
+    quiet: Object.freeze({ page: '#2a2e35', bar: '#3a3f48', mark: '#343942' }),
+    done: Object.freeze({ row: '#1f4a35', soft: '#b9d6c6', mark: '#2f9a63', ink: '#ffffff' }),
   }),
   light: Object.freeze({
     edge: RELIEF_EDGE,
@@ -76,6 +78,8 @@ const METAL_RELIEF = Object.freeze({
     well: Object.freeze({ fill: '#e4e8ef', shade: '#aeb7c6', rim: '#ffffff' }),
     selected: '#3f4752',
     progress: Object.freeze(['#808995', '#3b434e']),
+    quiet: Object.freeze({ page: '#f0f2f5', bar: '#cfd5dc', mark: '#c3cad3' }),
+    done: Object.freeze({ row: '#c3e6d2', soft: '#2d5741', mark: '#1f7d50', ink: '#ffffff' }),
   }),
 });
 

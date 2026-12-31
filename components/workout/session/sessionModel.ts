@@ -10,7 +10,7 @@ import {
 import { sameLoad } from '@/utils/sameLoad';
 import { isStartAdjustment } from '@/utils/setAdjustment';
 import { parseSetPrescription, type SetPrescription } from '@/utils/setPrescription';
-import { isPlannedWorkoutSet, isWarmupSet } from '@/utils/workoutSetCompletion';
+import { isPlannedWorkoutSet, isWarmupSet, isWorkingSet } from '@/utils/workoutSetCompletion';
 
 export const GUIDANCE_STATE_KEYS = {
   rule: 'progression.states.rule',
@@ -69,6 +69,29 @@ export function buildSessionBlocks(sets: readonly EnrichedWorkoutLogSet[]): Sess
       workingCount: working,
     };
   });
+}
+
+export function sessionTotals(sets: readonly EnrichedWorkoutLogSet[]): {
+  workingSets: number;
+  volumeKg: number;
+} {
+  const done = sets.filter(isWorkingSet);
+  return {
+    workingSets: done.length,
+    volumeKg: done.reduce((sum, set) => sum + set.weight * set.reps, 0),
+  };
+}
+
+export function blockRest(block: Pick<SessionBlock, 'rows' | 'focus'>): {
+  restTimeAfter: number | undefined;
+  editable: boolean;
+} {
+  const working = block.rows.map((row) => row.set).filter((set) => !isWarmupSet(set));
+  const pending = working.find(isPlannedWorkoutSet);
+  return {
+    restTimeAfter: (pending ?? working.at(-1) ?? block.focus).restTimeAfter,
+    editable: pending !== undefined,
+  };
 }
 
 export function guidanceStateFor(

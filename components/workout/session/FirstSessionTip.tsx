@@ -54,7 +54,7 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
   return (
     <SkinBox
       tone="info"
-      className="mb-3 gap-2 p-4"
+      className="my-3 gap-2 p-4"
       style={{
         backgroundColor: theme.colors.background.cardElevated,
         borderRadius: theme.borderRadius.xl,
@@ -82,6 +82,16 @@ export function FirstSessionTip({ view }: { view: 'inline' | 'guided' }) {
       >
         {t(view === 'inline' ? 'workoutSession.firstTip.inline' : 'workoutSession.firstTip.guided')}
       </Text>
+      {view === 'inline' ? (
+        <Text
+          style={{
+            color: infoInk ?? theme.colors.text.secondary,
+            fontSize: theme.typography.fontSize.sm,
+          }}
+        >
+          {t('trainingFlow.setTapHint')}
+        </Text>
+      ) : null}
       <Text
         style={{
           color: infoInk ?? theme.colors.text.secondary,

@@ -2,6 +2,7 @@ import { APP_URL } from '@/tests/helpers/screenshotSession';
 import {
   clickTopmost,
   closeOverlay,
+  escapeRegExp,
   type FlowContext,
   type FlowRunner,
 } from '@/tests/layoutAudit/flowKit';
@@ -24,7 +25,13 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await page.waitForURL(/workout-session/, { timeout: 30000 });
   await ctx.settle(2000);
 
-  await clickTopmost(page.getByText(tf('guided'), { exact: true }));
+  await clickTopmost(page.getByRole('button', { name: tf('options'), exact: true }));
+  await ctx.settle(800);
+  await clickTopmost(
+    page.getByText(ctx.copy('workoutSession', ['trainingFlow', 'guidedView', 'title']), {
+      exact: true,
+    })
+  );
   await ctx.settle(800);
   await ctx.screen('workout-session (guided)');
 
@@ -32,12 +39,7 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await ctx.settle(800);
   await ctx.screen('workout-session (inline)');
 
-  await clickTopmost(
-    page.getByRole('button', {
-      name: ctx.copy('workoutSession', ['trainingFlow', 'actions', 'warmup']),
-      exact: true,
-    })
-  );
+  await addWarmup(ctx);
   await ctx.settle(800);
   const completeIds = await page
     .locator('[data-testid^="set-"][data-testid$="-complete"]')
@@ -48,8 +50,9 @@ export const workoutFlow: FlowRunner = async (ctx) => {
 
   await clickTopmost(page.getByTestId(completeIds[0]));
   await ctx.settle(800);
-  const skip = page.getByTestId(completeIds[1].replace(/-complete$/, '-skip'));
-  await clickTopmost((await skip.count()) > 0 ? skip : page.locator('[data-testid$="-skip"]'));
+  await clickTopmost(page.getByTestId(completeIds[1].replace(/-complete$/, '-details')));
+  await ctx.settle(800);
+  await clickTopmost(page.getByRole('button', { name: tf('skipSet'), exact: true }));
   await ctx.settle(800);
   await clickTopmost(page.getByTestId(completeIds[completeIds.length - 4]));
   await page.waitForTimeout(800);
@@ -77,15 +80,37 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await ctx.overlay('workout-summary (session feedback)');
 };
 
+async function addWarmup(ctx: FlowContext): Promise<void> {
+  const { page } = ctx;
+  const menus = page.getByTestId('exercise-menu');
+  const count = await menus.count();
+  for (let index = 0; index < count; index++) {
+    await clickTopmost(menus.nth(index));
+    await ctx.settle(800);
+    const warmup = page.getByTestId('exercise-menu-warmup');
+    if ((await warmup.count()) > 0) {
+      await clickTopmost(warmup);
+      return;
+    }
+
+    await closeOverlay(ctx);
+  }
+
+  throw new Error('no exercise offered warm-up sets');
+}
+
 async function restTimerSteps(ctx: FlowContext, tf: (key: string) => string): Promise<void> {
   const { page } = ctx;
   const bar = page.getByTestId('session-rest-timer');
   const label = async () => (await bar.innerText()).replace(/\s+/g, ' ');
-  if (!(await label()).includes(tf('skipRest'))) {
+  if ((await bar.getByRole('button', { name: tf('skipRest'), exact: true }).count()) === 0) {
     throw new Error(`no rest was running after the sets were completed (bar: ${await label()})`);
   }
 
-  await clickTopmost(bar.getByRole('button').first());
+  const clockName = new RegExp(
+    `^(${escapeRegExp(tf('rest'))}|${escapeRegExp(tf('getReady'))}) \\d+:\\d{2}`
+  );
+  await clickTopmost(bar.getByRole('button', { name: clockName }));
   await page.waitForTimeout(600);
   await ctx.screen('workout-session (rest panel)');
 
@@ -115,14 +140,12 @@ async function restTimerSteps(ctx: FlowContext, tf: (key: string) => string): Pr
     ctx.skip('workout-session (get ready)', `the rest never showed "${getReady}"`);
   }
 
-  await page
-    .waitForFunction(
-      ({ testId, ready }) =>
-        document.querySelector(`[data-testid="${testId}"]`)?.textContent?.includes(ready) ?? false,
-      { testId: 'session-rest-timer', ready: tf('restReady') },
-      { timeout: 30000 }
-    )
-    .catch(() => undefined);
+  await bar.waitFor({ state: 'detached', timeout: 30000 }).catch(() => undefined);
+  if ((await bar.count()) === 0) {
+    await clickTopmost(page.getByTestId('session-timer-toggle'));
+    await ctx.settle(800);
+  }
+
   await ctx.screen('workout-session (rest over)');
 }
 
@@ -133,29 +156,20 @@ async function sessionSheets(ctx: FlowContext, tf: (key: string) => string): Pro
       'workout-session (set details)',
       () => clickTopmost(page.getByRole('button', { name: new RegExp(tf('details')) })),
     ],
-    ['workout-session (why)', () => clickTopmost(page.getByTestId('guidance-why'))],
+    ['workout-session (exercise menu)', () => clickTopmost(page.getByTestId('exercise-menu'))],
     [
-      'workout-session (notes)',
-      () =>
-        clickTopmost(
-          page.getByRole('button', {
-            name: ctx.copy('workoutSession', ['trainingFlow', 'actions', 'notes']),
-            exact: true,
-          })
-        ),
+      'workout-session (why)',
+      async () => {
+        await clickTopmost(page.getByTestId('exercise-menu'));
+        await ctx.settle(800);
+        await clickTopmost(page.getByTestId('exercise-menu-guidance'));
+      },
     ],
+    ['workout-session (notes)', () => clickTopmost(page.getByTestId('exercise-notes'))],
+    ['workout-session (rest duration)', () => clickTopmost(page.getByTestId('exercise-rest'))],
     [
       'workout-session (workout options)',
-      async () => {
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page
-          .getByRole('button', {
-            name: ctx.copy('workoutSession', ['trainingFlow', 'actions', 'more']),
-            exact: true,
-          })
-          .first()
-          .click();
-      },
+      () => clickTopmost(page.getByRole('button', { name: tf('options'), exact: true })),
     ],
   ];
 

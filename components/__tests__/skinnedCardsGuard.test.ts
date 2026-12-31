@@ -51,10 +51,6 @@ const DRAWS_ITS_OWN: Record<string, [number, string]> = {
   'components/theme/PickerButton.tsx': [1, BRANCHES],
   'components/theme/StepperInlineInput.tsx': [1, BRANCHES],
   'components/theme/ToggleInput.tsx': [1, BRANCHES],
-  'components/workout/session/InlineSetRow.tsx': [
-    2,
-    'the dense set table, where plates would not fit',
-  ],
 };
 
 function sourceFiles(dir: string, out: string[] = []): string[] {

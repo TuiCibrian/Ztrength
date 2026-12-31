@@ -3,7 +3,6 @@ import path from 'path';
 
 import devicesCopy from '../lang/locales/en-us/devices.json';
 import startWorkoutCopy from '../lang/locales/en-us/startWorkout.json';
-import workoutSessionCopy from '../lang/locales/en-us/workoutSession.json';
 import { clickTopmost } from './layoutAudit/flowKit';
 import {
   APP_URL,
@@ -103,7 +102,6 @@ async function startLegDay(page: Page) {
     card.getByRole('button', { name: startWorkoutCopy.startWorkout.start, exact: true })
   );
   await page.waitForURL(/workout-session/, { timeout: WAIT_MS });
-  await clickTopmost(page.getByText(workoutSessionCopy.trainingFlow.inline, { exact: true }));
   await page.getByTestId('session-sensor-bar').waitFor({ state: 'visible', timeout: WAIT_MS });
 }
 

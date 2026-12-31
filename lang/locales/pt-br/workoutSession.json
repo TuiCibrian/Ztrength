@@ -70,9 +70,9 @@
     },
     "firstTip": {
       "title": "Como funciona uma sessão",
-      "inline": "Digite peso e repetições e toque em ✓ para registrar a série. Toque em “Da última vez” para repetir esses números.",
+      "inline": "Digite peso e repetições e toque em ✓ para registrar a série.",
       "guided": "Ajuste peso e repetições com − e +, e toque em Concluir série.",
-      "common": "O timer de descanso começa após cada série. Séries de aquecimento são marcadas com W e não contam para seu volume nem recordes.",
+      "common": "O timer de descanso começa após cada série. Séries de aquecimento são marcadas com A e não contam para seu volume nem recordes.",
       "dismiss": "Entendi"
     }
   },
@@ -215,13 +215,12 @@
     "done": "Concluído",
     "columns": {
       "set": "Série",
-      "previous": "Última vez",
+      "previous": "Anterior",
       "reps": "Reps"
     },
     "warmupShort": "A",
     "removeWarmups": "Remover aquecimento",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Toque em “Última vez” para repeti-la, ou no número de uma série para esforço, repetições parciais ou para pulá-la.",
+    "setTapHint": "Toque em “Anterior” para repeti-la, ou no número de uma série para esforço, repetições parciais ou para pulá-la.",
     "previousExercise": "Exercício anterior",
     "nextExercise": "Próximo exercício",
     "exerciseOf": "Exercício {{current}} de {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Errou",
       "streak": "Sequência: {{count}}",
       "highscore": "Recorde: {{count}}"
-    }
+    },
+    "finishShort": "Finalizar",
+    "stats": {
+      "duration": "Duração",
+      "volume": "Volume",
+      "sets": "Séries"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Adicione notas aqui…",
+    "restValue": "Descanso: {{duration}}",
+    "restSheetTitle": "Descanso entre séries",
+    "restSheetHint": "Vale para as séries que faltam deste exercício, só neste treino.",
+    "skipRestShort": "Pular",
+    "exerciseMenu": {
+      "open": "Opções de {{name}}",
+      "why": "Por que esses pesos",
+      "addWarmup": "Adicionar aquecimento",
+      "swap": "Trocar exercício",
+      "plates": "Calcular anilhas"
+    },
+    "options": "Opções",
+    "discard": "Descartar treino",
+    "guidedView": {
+      "title": "Visão guiada",
+      "description": "Um exercício por vez, com botões grandes"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Revisão semanal",

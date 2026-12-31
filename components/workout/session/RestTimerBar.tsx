@@ -4,9 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { SkinSurface } from '@/components/skin/SkinSurface';
+import { Button } from '@/components/theme/Button';
 import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { Chip } from '@/components/theme/Chip';
+import { QuietButton } from '@/components/theme/QuietButton';
 import { RestGame, useRestGameAvailable } from '@/components/workout/session/RestGame';
+import { MAX_CHROME_FONT_SCALE } from '@/constants/fontScale';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
@@ -36,6 +39,8 @@ export function RestTimerBar({
   onStop,
   onAdjust,
   onOpenWorkTimer,
+  visible = true,
+  condensed = false,
 }: {
   remaining: number;
   restId: number;
@@ -47,6 +52,8 @@ export function RestTimerBar({
   onStop: () => void;
   onAdjust: (deltaSeconds: number) => void;
   onOpenWorkTimer?: () => void;
+  visible?: boolean;
+  condensed?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -73,32 +80,84 @@ export function RestTimerBar({
     }
   }, [remaining, total, restTimerHaptics, restHapticStrength, restHeadsUpSeconds]);
 
+  if (!visible) {
+    return null;
+  }
+
   const fraction = resting && total > 0 ? Math.min(1, remaining / total) : 0;
   const tone = phase === 'getReady' ? 'text-status-warning' : 'text-text-primary';
   const label = resting
     ? t(phase === 'getReady' ? 'trainingFlow.getReady' : 'trainingFlow.rest')
     : t('trainingFlow.restReady');
 
-  return (
-    <View className="border-t border-border-light bg-bg-card" testID="session-rest-timer">
-      {plated ? (
-        <SkinSurface tone="dark" plate="none" outline="regular" tier="rect" radius={0}>
-          <View
-            style={{
-              height: 4,
-              width: `${fraction * 100}%`,
-              backgroundColor: skin.tones.primary.fill,
-            }}
-          />
-        </SkinSurface>
-      ) : (
-        <View className="h-1 w-full bg-bg-tint">
-          <View
-            className={phase === 'getReady' ? 'bg-status-warning' : 'bg-accent-primary'}
-            style={{ height: '100%', width: `${fraction * 100}%` }}
+  const progressLine = plated ? (
+    <SkinSurface tone="dark" plate="none" outline="regular" tier="rect" radius={0}>
+      <View
+        style={{
+          height: 4,
+          width: `${fraction * 100}%`,
+          backgroundColor: skin.tones.primary.fill,
+        }}
+      />
+    </SkinSurface>
+  ) : (
+    <View className="h-1 w-full bg-bg-tint">
+      <View
+        className={phase === 'getReady' ? 'bg-status-warning' : 'bg-accent-primary'}
+        style={{ height: '100%', width: `${fraction * 100}%` }}
+      />
+    </View>
+  );
+
+  if (condensed && resting && !expanded) {
+    return (
+      <View className="bg-bg-cardElevated" testID="session-rest-timer">
+        {progressLine}
+        <View className="gap-3 px-4 py-3">
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <QuietButton
+              ground="bar"
+              label={t('trainingFlow.minus15Short')}
+              accessibilityLabel={t('trainingFlow.minus15')}
+              onPress={() => onAdjust(-15)}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${label} ${clock(remaining)}`}
+              accessibilityState={{ expanded }}
+              onPress={onToggleExpanded}
+              className="min-h-11 grow items-center justify-center"
+            >
+              <Text
+                className={`text-3xl font-bold tabular-nums ${tone}`}
+                style={plated ? [displayFont, { paddingRight: 4 }] : undefined}
+                maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
+              >
+                {clock(remaining)}
+              </Text>
+            </Pressable>
+            <QuietButton
+              ground="bar"
+              label={t('trainingFlow.plus15Short')}
+              accessibilityLabel={t('trainingFlow.plus15')}
+              onPress={() => onAdjust(15)}
+            />
+          </View>
+          <Button
+            label={t('trainingFlow.skipRestShort')}
+            accessibilityLabel={t('trainingFlow.skipRest')}
+            size="sm"
+            width="full"
+            onPress={onStop}
           />
         </View>
-      )}
+      </View>
+    );
+  }
+
+  return (
+    <View className="border-t border-border-light bg-bg-card" testID="session-rest-timer">
+      {progressLine}
       <View className="flex-row flex-wrap items-center gap-3 px-4 py-2">
         <Pressable
           accessibilityRole="button"

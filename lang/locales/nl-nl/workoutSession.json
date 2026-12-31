@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "Zo werkt een training",
-      "inline": "Typ je gewicht en herhalingen en tik op ✓ om de set te loggen. Tik op “Vorige keer” om die cijfers te herhalen.",
+      "inline": "Typ je gewicht en herhalingen en tik op ✓ om de set te loggen.",
       "guided": "Pas gewicht en herhalingen aan met − en +, en tik op Set voltooien.",
       "common": "De rusttimer start na elke set. Opwarmsets zijn gemarkeerd met W en tellen niet mee voor je volume of records.",
       "dismiss": "Begrepen"
@@ -215,13 +215,12 @@
     "done": "Klaar",
     "columns": {
       "set": "Set",
-      "previous": "Vorige keer",
+      "previous": "Vorige",
       "reps": "Herh."
     },
     "warmupShort": "W",
     "removeWarmups": "Opwarmsets verwijderen",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Tik op ‘Vorige keer’ om die te herhalen, of op een setnummer voor inspanning, gedeeltelijke herhalingen of om de set over te slaan.",
+    "setTapHint": "Tik op ‘Vorige’ om die te herhalen, of op een setnummer voor inspanning, gedeeltelijke herhalingen of om de set over te slaan.",
     "previousExercise": "Vorige oefening",
     "nextExercise": "Volgende oefening",
     "exerciseOf": "Oefening {{current}} van {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Mis",
       "streak": "Reeks: {{count}}",
       "highscore": "Highscore: {{count}}"
-    }
+    },
+    "finishShort": "Afronden",
+    "stats": {
+      "duration": "Duur",
+      "volume": "Volume",
+      "sets": "Sets"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} u {{minutes}} min"
+    },
+    "notesPlaceholder": "Voeg hier notities toe…",
+    "restValue": "Rust: {{duration}}",
+    "restSheetTitle": "Rust tussen sets",
+    "restSheetHint": "Geldt voor de resterende sets van deze oefening, alleen in deze training.",
+    "skipRestShort": "Overslaan",
+    "exerciseMenu": {
+      "open": "Opties voor {{name}}",
+      "why": "Waarom deze gewichten",
+      "addWarmup": "Warming-up toevoegen",
+      "swap": "Oefening wisselen",
+      "plates": "Schijven berekenen"
+    },
+    "options": "Opties",
+    "discard": "Training weggooien",
+    "guidedView": {
+      "title": "Begeleide weergave",
+      "description": "Eén oefening tegelijk, met grote knoppen"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Weekoverzicht",

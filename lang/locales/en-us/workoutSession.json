@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "How a session works",
-      "inline": "Type your weight and reps, then tap ✓ to log the set. Tap “Last time” to repeat those numbers.",
+      "inline": "Type your weight and reps, then tap ✓ to log the set.",
       "guided": "Adjust weight and reps with − and +, then tap Complete set.",
       "common": "The rest timer starts after each set. Warm-up sets are marked W and don’t count toward your volume or records.",
       "dismiss": "Got it"
@@ -215,13 +215,12 @@
     "done": "Done",
     "columns": {
       "set": "Set",
-      "previous": "Last time",
+      "previous": "Previous",
       "reps": "Reps"
     },
     "warmupShort": "W",
     "removeWarmups": "Remove warm-ups",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Tap “Last time” to repeat it, or a set number for effort, partial reps or to skip it.",
+    "setTapHint": "Tap “Previous” to repeat it, or a set number for effort, partial reps or to skip it.",
     "previousExercise": "Previous exercise",
     "nextExercise": "Next exercise",
     "exerciseOf": "Exercise {{current}} of {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Miss",
       "streak": "Streak: {{count}}",
       "highscore": "High score: {{count}}"
-    }
+    },
+    "finishShort": "Finish",
+    "stats": {
+      "duration": "Duration",
+      "volume": "Volume",
+      "sets": "Sets"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Add notes here…",
+    "restValue": "Rest: {{duration}}",
+    "restSheetTitle": "Rest between sets",
+    "restSheetHint": "Applies to the sets you have left in this exercise, only in this workout.",
+    "skipRestShort": "Skip",
+    "exerciseMenu": {
+      "open": "Options for {{name}}",
+      "why": "Why these weights",
+      "addWarmup": "Add warm-up",
+      "swap": "Swap exercise",
+      "plates": "Plate calculator"
+    },
+    "options": "Options",
+    "discard": "Discard workout",
+    "guidedView": {
+      "title": "Guided view",
+      "description": "One exercise at a time, with large buttons"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Weekly Review",

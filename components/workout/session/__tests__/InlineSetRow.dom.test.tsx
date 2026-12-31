@@ -7,9 +7,13 @@ jest.mock('lucide-react-native', () => ({ Check: () => null, SkipForward: () => 
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     skin: {},
-    iconSize: { md: 16 },
+    iconSize: { sm: 16, md: 18 },
     borderRadius: { tag: 4 },
-    colors: { text: { tertiary: '#000', onAccent: '#fff' } },
+    colors: {
+      background: { ink10: '#eee' },
+      accent: { primary: '#0a0' },
+      text: { secondary: '#333', tertiary: '#000', onAccent: '#fff' },
+    },
   }),
 }));
 jest.mock('@/hooks/useDisplayFont', () => ({ useDisplayFont: () => undefined }));
@@ -21,8 +25,6 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
 }));
 jest.mock('@/utils/skin', () => ({ isPlated: () => false, isRelief: () => false }));
 jest.mock('@/components/theme/NumericTextField', () => ({ NumericTextField: () => null }));
-jest.mock('@/components/theme/TextButton', () => ({ TextButton: () => null }));
-jest.mock('../RirQuickPick', () => ({ RirQuickPick: () => null }));
 
 const baseSet = {
   id: 's1',
@@ -41,18 +43,18 @@ function rowFor(completionStatus: string) {
   } as any;
 }
 
-function renderRow(completionStatus: string, onComplete = jest.fn()) {
+function renderRow(completionStatus: string, onComplete = jest.fn(), onDetails = jest.fn()) {
   render(
     <InlineSetRow
       row={rowFor(completionStatus)}
       values={{ weight: '60', reps: '10' } as any}
-      units="kg"
+      units="metric"
+      weightUnit="kg"
       isCurrent={false}
       busy={false}
       onEdit={jest.fn()}
       onComplete={onComplete}
-      onSkip={jest.fn()}
-      onDetails={jest.fn()}
+      onDetails={onDetails}
     />
   );
   return onComplete;
@@ -79,5 +81,12 @@ describe('InlineSetRow check button', () => {
     expect(screen.getByTestId('set-s1-complete').getAttribute('aria-label')).toBe(
       'trainingFlow.reopen'
     );
+  });
+
+  it('opens the set details from the set number', () => {
+    const onDetails = jest.fn();
+    renderRow('planned', jest.fn(), onDetails);
+    fireEvent.click(screen.getByTestId('set-s1-details'));
+    expect(onDetails).toHaveBeenCalledTimes(1);
   });
 });

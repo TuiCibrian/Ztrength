@@ -5,7 +5,13 @@ import {
 } from '@/utils/progressionRuleSchema';
 import { serializeSetPrescription } from '@/utils/setPrescription';
 
-import { buildSessionBlocks, canRevertStartAdjustment, guidanceStateFor } from '../sessionModel';
+import {
+  blockRest,
+  buildSessionBlocks,
+  canRevertStartAdjustment,
+  guidanceStateFor,
+  sessionTotals,
+} from '../sessionModel';
 
 const set = (fields: Partial<EnrichedWorkoutLogSet>): EnrichedWorkoutLogSet =>
   ({
@@ -54,6 +60,37 @@ describe('buildSessionBlocks', () => {
       set({ id: 'a2', setOrder: 2, completionStatus: 'performed' }),
     ]);
     expect(block.focus.id).toBe('a2');
+  });
+});
+
+describe('sessionTotals', () => {
+  it('counts only performed working sets, never warm-ups, planned or skipped ones', () => {
+    expect(
+      sessionTotals([
+        set({ id: 'w', setType: 'warmup', completionStatus: 'performed', weight: 20 }),
+        set({ id: 'a', completionStatus: 'performed', weight: 65, reps: 8 }),
+        set({ id: 'b', completionStatus: 'skipped' }),
+        set({ id: 'c' }),
+      ])
+    ).toEqual({ workingSets: 1, volumeKg: 520 });
+  });
+});
+
+describe('blockRest', () => {
+  it('reads the rest of the next working set and allows a change while one is left', () => {
+    const [block] = buildSessionBlocks([
+      set({ id: 'w', setOrder: 1, setType: 'warmup', restTimeAfter: 45 }),
+      set({ id: 'a', setOrder: 2, completionStatus: 'performed', restTimeAfter: 60 }),
+      set({ id: 'b', setOrder: 3, restTimeAfter: 120 }),
+    ]);
+    expect(blockRest(block)).toEqual({ restTimeAfter: 120, editable: true });
+  });
+
+  it('refuses a change once every working set is resolved', () => {
+    const [block] = buildSessionBlocks([
+      set({ id: 'a', completionStatus: 'performed', restTimeAfter: 60 }),
+    ]);
+    expect(blockRest(block)).toEqual({ restTimeAfter: 60, editable: false });
   });
 });
 

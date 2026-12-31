@@ -1,6 +1,6 @@
-export const SET_TABLE_COLUMNS = { set: 32, weight: 66, reps: 50, check: 48 } as const;
+export const SET_TABLE_COLUMNS = { set: 40, weight: 60, reps: 48, check: 44 } as const;
 
-export const COMPACT_SET_TABLE_WIDTH = 400;
+export const COMPACT_SET_TABLE_WIDTH = 320;
 
 export type SetTableColumn = 'set' | 'previous' | 'spacer' | 'weight' | 'reps' | 'check';
 

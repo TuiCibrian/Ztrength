@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "Jak działa sesja",
-      "inline": "Wpisz ciężar i powtórzenia, potem stuknij ✓, aby zapisać serię. Stuknij „Ostatnio”, aby powtórzyć te wartości.",
+      "inline": "Wpisz ciężar i powtórzenia, potem stuknij ✓, aby zapisać serię.",
       "guided": "Zmieniaj ciężar i powtórzenia przyciskami − i +, potem stuknij Zakończ serię.",
       "common": "Timer odpoczynku startuje po każdej serii. Serie rozgrzewkowe są oznaczone W i nie wliczają się do objętości ani rekordów.",
       "dismiss": "Rozumiem"
@@ -215,13 +215,12 @@
     "done": "Gotowe",
     "columns": {
       "set": "Seria",
-      "previous": "Ostatnio",
+      "previous": "Poprzednio",
       "reps": "Powt."
     },
     "warmupShort": "W",
     "removeWarmups": "Usuń rozgrzewkę",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Stuknij „Ostatnio”, aby powtórzyć serię, albo numer serii, aby ocenić wysiłek, dodać częściowe powtórzenia lub pominąć.",
+    "setTapHint": "Stuknij „Poprzednio”, aby powtórzyć serię, albo numer serii, aby ocenić wysiłek, dodać częściowe powtórzenia lub pominąć.",
     "previousExercise": "Poprzednie ćwiczenie",
     "nextExercise": "Następne ćwiczenie",
     "exerciseOf": "Ćwiczenie {{current}} z {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Pudło",
       "streak": "Seria: {{count}}",
       "highscore": "Najlepszy wynik: {{count}}"
-    }
+    },
+    "finishShort": "Zakończ",
+    "stats": {
+      "duration": "Czas",
+      "volume": "Objętość",
+      "sets": "Serie"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Dodaj notatki tutaj…",
+    "restValue": "Odpoczynek: {{duration}}",
+    "restSheetTitle": "Odpoczynek między seriami",
+    "restSheetHint": "Dotyczy pozostałych serii tego ćwiczenia, tylko w tym treningu.",
+    "skipRestShort": "Pomiń",
+    "exerciseMenu": {
+      "open": "Opcje: {{name}}",
+      "why": "Dlaczego takie ciężary",
+      "addWarmup": "Dodaj rozgrzewkę",
+      "swap": "Zamień ćwiczenie",
+      "plates": "Kalkulator talerzy"
+    },
+    "options": "Opcje",
+    "discard": "Odrzuć trening",
+    "guidedView": {
+      "title": "Widok prowadzony",
+      "description": "Jedno ćwiczenie naraz, z dużymi przyciskami"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Przegląd tygodnia",

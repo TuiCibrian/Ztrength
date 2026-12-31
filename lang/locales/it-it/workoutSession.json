@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "Come funziona una sessione",
-      "inline": "Scrivi peso e ripetizioni, poi tocca ✓ per registrare la serie. Tocca “Ultima volta” per ripetere quei valori.",
+      "inline": "Scrivi peso e ripetizioni, poi tocca ✓ per registrare la serie.",
       "guided": "Regola peso e ripetizioni con − e +, poi tocca Completa serie.",
       "common": "Il timer di recupero parte dopo ogni serie. Le serie di riscaldamento sono contrassegnate con R e non contano per il volume né per i record.",
       "dismiss": "Ho capito"
@@ -215,13 +215,12 @@
     "done": "Fatto",
     "columns": {
       "set": "Serie",
-      "previous": "Ultima volta",
+      "previous": "Precedente",
       "reps": "Ripetizioni"
     },
     "warmupShort": "R",
     "removeWarmups": "Rimuovi riscaldamento",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Tocca “Ultima volta” per ripeterla, oppure il numero di una serie per sforzo, ripetizioni parziali o per saltarla.",
+    "setTapHint": "Tocca “Precedente” per ripeterla, oppure il numero di una serie per sforzo, ripetizioni parziali o per saltarla.",
     "previousExercise": "Esercizio precedente",
     "nextExercise": "Esercizio successivo",
     "exerciseOf": "Esercizio {{current}} di {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Mancato",
       "streak": "Serie: {{count}}",
       "highscore": "Record: {{count}}"
-    }
+    },
+    "finishShort": "Termina",
+    "stats": {
+      "duration": "Durata",
+      "volume": "Volume",
+      "sets": "Serie"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Aggiungi note qui…",
+    "restValue": "Recupero: {{duration}}",
+    "restSheetTitle": "Recupero tra le serie",
+    "restSheetHint": "Vale per le serie che restano di questo esercizio, solo in questo allenamento.",
+    "skipRestShort": "Salta",
+    "exerciseMenu": {
+      "open": "Opzioni per {{name}}",
+      "why": "Perché questi pesi",
+      "addWarmup": "Aggiungi riscaldamento",
+      "swap": "Cambia esercizio",
+      "plates": "Calcola dischi"
+    },
+    "options": "Opzioni",
+    "discard": "Scarta allenamento",
+    "guidedView": {
+      "title": "Vista guidata",
+      "description": "Un esercizio alla volta, con pulsanti grandi"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Revisione settimanale",

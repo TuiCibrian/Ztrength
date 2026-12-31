@@ -58,9 +58,9 @@ describe('NumericTextField', () => {
   });
 
   it('outlines its surface instead of relying on a fill that can match the sheet', () => {
-    expect(source).toMatch(/surface \? theme\.colors\.background\.ink10/);
+    expect(source).toMatch(/drawn \? theme\.colors\.background\.ink10/);
     expect(source).toMatch(
-      /focused && surface\)\s*\{\s*borderColor = theme\.colors\.accent\.primary/
+      /focused && drawn\)\s*\{\s*borderColor = theme\.colors\.accent\.primary/
     );
     expect(source).toMatch(/size === 'field' \? theme\.colors\.background\.card :/);
     expect(source).toMatch(/borderWidth: theme\.borderWidth\.thin,/);

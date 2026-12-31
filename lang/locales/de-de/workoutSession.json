@@ -70,7 +70,7 @@
     },
     "firstTip": {
       "title": "So funktioniert eine Einheit",
-      "inline": "Gib Gewicht und Wdh. ein und tippe dann auf ✓, um den Satz zu speichern. Tippe auf „Letztes Mal“, um dieselben Werte zu übernehmen.",
+      "inline": "Gib Gewicht und Wdh. ein und tippe dann auf ✓, um den Satz zu speichern.",
       "guided": "Passe Gewicht und Wdh. mit − und + an und tippe dann auf Satz abschließen.",
       "common": "Der Pausentimer startet nach jedem Satz. Aufwärmsätze sind mit W markiert und zählen nicht zu Volumen oder Rekorden.",
       "dismiss": "Verstanden"
@@ -215,13 +215,12 @@
     "done": "Fertig",
     "columns": {
       "set": "Satz",
-      "previous": "Letztes Mal",
+      "previous": "Vorher",
       "reps": "Wdh."
     },
     "warmupShort": "W",
     "removeWarmups": "Aufwärmsätze entfernen",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Tippe auf „Letztes Mal“, um ihn zu wiederholen, oder auf eine Satznummer für Anstrengung, Teilwdh. oder zum Überspringen.",
+    "setTapHint": "Tippe auf „Vorher“, um ihn zu wiederholen, oder auf eine Satznummer für Anstrengung, Teilwdh. oder zum Überspringen.",
     "previousExercise": "Vorherige Übung",
     "nextExercise": "Nächste Übung",
     "exerciseOf": "Übung {{current}} von {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Verfehlt",
       "streak": "Serie: {{count}}",
       "highscore": "Highscore: {{count}}"
-    }
+    },
+    "finishShort": "Beenden",
+    "stats": {
+      "duration": "Dauer",
+      "volume": "Volumen",
+      "sets": "Sätze"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Notizen hinzufügen…",
+    "restValue": "Pause: {{duration}}",
+    "restSheetTitle": "Pause zwischen Sätzen",
+    "restSheetHint": "Gilt für die verbleibenden Sätze dieser Übung, nur in diesem Training.",
+    "skipRestShort": "Weiter",
+    "exerciseMenu": {
+      "open": "Optionen für {{name}}",
+      "why": "Warum diese Gewichte",
+      "addWarmup": "Aufwärmen hinzufügen",
+      "swap": "Übung tauschen",
+      "plates": "Scheibenrechner"
+    },
+    "options": "Optionen",
+    "discard": "Training verwerfen",
+    "guidedView": {
+      "title": "Geführte Ansicht",
+      "description": "Eine Übung nach der anderen, mit großen Tasten"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Wochenrückblick",

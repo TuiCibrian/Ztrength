@@ -65,6 +65,7 @@ export function NumericTextField({
   const weight =
     size === 'hero' ? theme.typography.fontWeight.bold : theme.typography.fontWeight.semibold;
   const showPlaceholder = placeholder != null && value === '' && !focused;
+  const drawn = surface || (focused && size !== 'hero');
   const accent = isPlated(skin) ? skin.tones.primary.fill : theme.colors.accent.primary;
 
   const field = (
@@ -150,7 +151,7 @@ export function NumericTextField({
   }
 
   if (isRelief(skin)) {
-    const sunken = surface || size === 'hero';
+    const sunken = drawn || size === 'hero';
     let outline: string | undefined;
     if (invalid) {
       outline = theme.colors.status.error;
@@ -180,15 +181,15 @@ export function NumericTextField({
     );
   }
 
-  let borderColor = surface ? theme.colors.background.ink10 : 'transparent';
+  let borderColor = drawn ? theme.colors.background.ink10 : 'transparent';
   if (invalid) {
     borderColor = theme.colors.status.error;
-  } else if (focused && surface) {
+  } else if (focused && drawn) {
     borderColor = theme.colors.accent.primary;
   }
 
   let fill = 'transparent';
-  if (surface) {
+  if (drawn) {
     fill = size === 'field' ? theme.colors.background.card : theme.colors.background.cardElevated;
   }
 

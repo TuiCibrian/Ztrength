@@ -19,12 +19,14 @@ import { Button } from '@/components/theme/Button';
 import { ExerciseNotesSheet } from '@/components/workout/ExerciseNotesSheet';
 import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet';
 import { RestAlertsPrompt } from '@/components/workout/RestAlertsPrompt';
+import { InlineSessionHeader } from '@/components/workout/session/InlineSessionHeader';
 import { ProgressionWhySheet } from '@/components/workout/session/ProgressionWhySheet';
 import { useClockFormat } from '@/components/workout/session/RestTimerBar';
 import {
   buildSessionBlocks,
   canRevertStartAdjustment,
   guidanceStateFor,
+  sessionTotals,
 } from '@/components/workout/session/sessionModel';
 import { SessionTopBar } from '@/components/workout/session/SessionTopBar';
 import { liveWeightKg } from '@/components/workout/session/setDraft';
@@ -44,6 +46,7 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useLocalModel } from '@/hooks/useLocalModel';
+import { useRestBarState } from '@/hooks/useRestBarState';
 import { useSessionBleTracking } from '@/hooks/useSessionBleTracking';
 import {
   type SessionExerciseTarget,
@@ -85,6 +88,7 @@ type SessionPanel =
   | 'more'
   | 'settings'
   | 'end'
+  | 'discard'
   | 'overview'
   | 'guidance'
   | 'editor'
@@ -132,6 +136,7 @@ export default function WorkoutSessionScreen() {
   const session = useActiveWorkout(params.workoutLogId);
   const { workoutLog, sets, exercises, logExercises, refresh, setCurrentLogExercise } = session;
   const {
+    units,
     autoStartRestTimer,
     defaultRestSeconds,
     bleGenerateChartPayload,
@@ -184,6 +189,12 @@ export default function WorkoutSessionScreen() {
     autoRest: autoStartRestTimer,
     defaultRest: defaultRestSeconds,
     refresh,
+  });
+  const restBar = useRestBarState({
+    view: controller.view,
+    resting: controller.restSeconds > 0,
+    restId: controller.restId,
+    autoStart: autoStartRestTimer,
   });
   const saveError = controller.error;
   useEffect(() => {
@@ -284,6 +295,12 @@ export default function WorkoutSessionScreen() {
   const selectExercise = (id: string | undefined) => {
     setSelectedLogExerciseId(id);
     setCurrentLogExercise(id ?? null);
+  };
+
+  const discard = async () => {
+    if (await controller.discard()) {
+      router.replace('/app/workout/workouts');
+    }
   };
 
   const onAction = (logExerciseId: string, action: TrainingViewAction) => {
@@ -652,6 +669,9 @@ export default function WorkoutSessionScreen() {
           onWorkoutSettings={() => setPanel('settings')}
           onEndWorkout={() => setPanel('end')}
           onAddExercise={() => setPanel('add')}
+          onGuidedView={
+            controller.view === 'inline' ? () => void controller.changeView('guided') : undefined
+          }
         />
       );
     } else if (panel === 'overview') {
@@ -672,11 +692,20 @@ export default function WorkoutSessionScreen() {
           visible
           onClose={close}
           onFinishAndSave={finish}
-          onFinishAndDiscard={async () => {
-            if (await controller.discard()) {
-              router.replace('/app/workout/workouts');
-            }
-          }}
+          onFinishAndDiscard={discard}
+        />
+      );
+    } else if (panel === 'discard') {
+      modal = (
+        <ConfirmationModal
+          visible
+          onClose={close}
+          onConfirm={discard}
+          title={t('workouts.interruptedSession.discardConfirmTitle')}
+          message={t('workouts.interruptedSession.discardConfirmMessage')}
+          confirmLabel={t('workouts.interruptedSession.discardConfirm')}
+          cancelLabel={t('workouts.interruptedSession.discardCancel')}
+          variant="destructive"
         />
       );
     } else if (panel === 'plates' && target) {
@@ -734,6 +763,7 @@ export default function WorkoutSessionScreen() {
   }
 
   const done = sets.filter(isResolvedWorkoutSet).length;
+  const totals = sessionTotals(sets);
   let content;
   if (session.isLoading) {
     content = (
@@ -753,15 +783,17 @@ export default function WorkoutSessionScreen() {
       <View className="gap-4 p-6">
         <Text className="text-text-secondary">{t('createWorkout.noExercisesPlaceholder')}</Text>
         <Button label={t('freeTraining.addExercise.title')} onPress={() => setPanel('add')} />
-        <Button
-          label={t('trainingFlow.finish')}
-          variant="outline"
-          platedTone="lilac"
-          stickerTone="primary"
-          size="md"
-          width="auto"
-          onPress={() => setPanel('end')}
-        />
+        {controller.view === 'guided' ? (
+          <Button
+            label={t('trainingFlow.finish')}
+            variant="outline"
+            platedTone="lilac"
+            stickerTone="primary"
+            size="md"
+            width="auto"
+            onPress={() => setPanel('end')}
+          />
+        ) : null}
       </View>
     );
   } else {
@@ -779,6 +811,10 @@ export default function WorkoutSessionScreen() {
         onSaveSetNote={actions.saveSetNote}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
+        onOptions={() => setPanel('more')}
+        onDiscard={() => setPanel('discard')}
+        onSetRest={actions.setRest}
+        restBar={restBar}
         onVoiceTranscript={workoutVoiceAvailable ? handleVoiceTranscript : undefined}
         sessionFrameHeight={sessionFrameHeight}
         controls={
@@ -805,16 +841,32 @@ export default function WorkoutSessionScreen() {
     <ScreenLayout>
       <AreaLockGate area="workout">
         <View className="flex-1" onLayout={handleSessionFrameLayout}>
-          <SessionTopBar
-            title={workoutLog?.workoutName || t('freeTraining.title')}
-            duration={duration}
-            done={done}
-            total={sets.length}
-            view={controller.view}
-            onViewChange={(value) => void controller.changeView(value)}
-            onPause={() => router.push('/app/workout/workouts')}
-            onMore={() => setPanel('more')}
-          />
+          {controller.view === 'inline' ? (
+            <InlineSessionHeader
+              title={workoutLog?.workoutName || t('freeTraining.title')}
+              elapsedSeconds={time.hours * 3600 + time.minutes * 60 + time.seconds}
+              volumeKg={totals.volumeKg}
+              workingSets={totals.workingSets}
+              units={units}
+              timerOpen={restBar.visible}
+              showTimer={sets.length > 0}
+              busy={viewController.busy}
+              onPause={() => router.push('/app/workout/workouts')}
+              onTimer={restBar.pressClock}
+              onFinish={() => setPanel('end')}
+            />
+          ) : (
+            <SessionTopBar
+              title={workoutLog?.workoutName || t('freeTraining.title')}
+              duration={duration}
+              done={done}
+              total={sets.length}
+              view={controller.view}
+              onViewChange={(value) => void controller.changeView(value)}
+              onPause={() => router.push('/app/workout/workouts')}
+              onMore={() => setPanel('more')}
+            />
+          )}
           {content}
         </View>
         {modal}

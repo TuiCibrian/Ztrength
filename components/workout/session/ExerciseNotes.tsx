@@ -1,6 +1,6 @@
 import { Pin, StickyNote } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { SkinPressable } from '@/components/skin/SkinBox';
 import { useTheme } from '@/hooks/useTheme';
@@ -35,5 +35,51 @@ export function ExerciseNotes({ notes, onPress }: { notes: SessionNote[]; onPres
         );
       })}
     </SkinPressable>
+  );
+}
+
+export function InlineExerciseNotes({
+  notes,
+  onPress,
+}: {
+  notes: SessionNote[];
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        notes.length
+          ? `${t('workoutSession.notes.edit')}, ${notes.map((note) => note.text).join(', ')}`
+          : t('workoutSession.notes.add')
+      }
+      onPress={onPress}
+      hitSlop={{ top: 6 }}
+      className="gap-1 pb-1 pt-2 active:opacity-70"
+      style={{ minHeight: 34 }}
+      testID="exercise-notes"
+    >
+      {notes.length ? (
+        notes.map((note) => (
+          <View key={`${note.kind}:${note.text}`} className="flex-row items-start gap-2">
+            {note.kind === 'pinned' ? (
+              <View className="pt-1">
+                <Pin size={theme.iconSize.xs} color={theme.colors.text.tertiary} />
+              </View>
+            ) : null}
+            <Text className="min-w-0 flex-1 text-sm font-medium text-text-primary">
+              {note.text}
+            </Text>
+          </View>
+        ))
+      ) : (
+        <Text className="text-sm font-medium text-text-tertiary">
+          {t('trainingFlow.notesPlaceholder')}
+        </Text>
+      )}
+    </Pressable>
   );
 }

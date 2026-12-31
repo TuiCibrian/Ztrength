@@ -41,7 +41,15 @@ export function useExerciseCategory(exercise: Exercise | undefined) {
     : '';
 }
 
-export function ExerciseThumbnail({ exercise, size = 52 }: { exercise: Exercise; size?: number }) {
+export function ExerciseThumbnail({
+  exercise,
+  size = 52,
+  round = false,
+}: {
+  exercise: Exercise;
+  size?: number;
+  round?: boolean;
+}) {
   const theme = useTheme();
   const source = useExerciseImageSource(exercise.imageUrl);
   return (
@@ -51,7 +59,7 @@ export function ExerciseThumbnail({ exercise, size = 52 }: { exercise: Exercise;
       style={{
         width: size,
         height: size,
-        borderRadius: theme.borderRadius.md,
+        borderRadius: round ? size / 2 : theme.borderRadius.md,
         backgroundColor: theme.colors.background.cardElevated,
       }}
     />

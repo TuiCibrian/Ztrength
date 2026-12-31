@@ -1,4 +1,4 @@
-import { List, Plus, Settings, Square } from 'lucide-react-native';
+import { List, Plus, RectangleVertical, Settings, Square } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
@@ -11,6 +11,7 @@ type WorkoutOptionsModalProps = {
   onWorkoutSettings?: () => void;
   onEndWorkout?: () => void;
   onAddExercise?: () => void;
+  onGuidedView?: () => void;
 };
 
 export function WorkoutOptionsModal({
@@ -20,6 +21,7 @@ export function WorkoutOptionsModal({
   onWorkoutSettings,
   onEndWorkout,
   onAddExercise,
+  onGuidedView,
 }: WorkoutOptionsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -43,6 +45,17 @@ export function WorkoutOptionsModal({
       description: t('workoutOptions.previewWorkoutDesc'),
       onPress: () => onPreviewWorkout?.(),
     },
+    ...(onGuidedView
+      ? [
+          {
+            icon: RectangleVertical,
+            iconColor: theme.colors.text.primary,
+            title: t('trainingFlow.guidedView.title'),
+            description: t('trainingFlow.guidedView.description'),
+            onPress: () => onGuidedView(),
+          },
+        ]
+      : []),
     ...(onWorkoutSettings
       ? [
           {

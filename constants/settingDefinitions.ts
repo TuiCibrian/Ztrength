@@ -375,7 +375,7 @@ export const SETTINGS = {
     parseSpeechLocalModelChoice
   ),
   workoutView: choiceSetting<WorkoutView>(WORKOUT_VIEW_SETTING_TYPE, (raw) =>
-    raw === 'inline' ? 'inline' : 'guided'
+    raw === 'guided' ? 'guided' : 'inline'
   ),
   reviewWeekday: {
     type: REVIEW_WEEKDAY_SETTING_TYPE,

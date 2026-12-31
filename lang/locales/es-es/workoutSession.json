@@ -70,9 +70,9 @@
     },
     "firstTip": {
       "title": "Cómo funciona una sesión",
-      "inline": "Escribe peso y repeticiones y toca ✓ para registrar la serie. Toca «La última vez» para repetir esos números.",
+      "inline": "Escribe peso y repeticiones y toca ✓ para registrar la serie.",
       "guided": "Ajusta peso y repeticiones con − y +, y toca Completar serie.",
-      "common": "El temporizador de descanso empieza tras cada serie. Las series de calentamiento llevan una W y no cuentan para tu volumen ni tus récords.",
+      "common": "El temporizador de descanso empieza tras cada serie. Las series de calentamiento llevan una C y no cuentan para tu volumen ni tus récords.",
       "dismiss": "Entendido"
     }
   },
@@ -215,13 +215,12 @@
     "done": "Hecho",
     "columns": {
       "set": "Serie",
-      "previous": "Última vez",
+      "previous": "Anterior",
       "reps": "Reps"
     },
     "warmupShort": "C",
     "removeWarmups": "Quitar calentamiento",
-    "blockProgress": "{{done}}/{{total}}",
-    "setTapHint": "Toca «Última vez» para repetirla, o el número de una serie para el esfuerzo, las repeticiones parciales o para saltarla.",
+    "setTapHint": "Toca «Anterior» para repetirla, o el número de una serie para el esfuerzo, las repeticiones parciales o para saltarla.",
     "previousExercise": "Ejercicio anterior",
     "nextExercise": "Siguiente ejercicio",
     "exerciseOf": "Ejercicio {{current}} de {{total}}",
@@ -259,7 +258,39 @@
       "miss": "Fallaste",
       "streak": "Racha: {{count}}",
       "highscore": "Récord: {{count}}"
-    }
+    },
+    "finishShort": "Terminar",
+    "stats": {
+      "duration": "Duración",
+      "volume": "Volumen",
+      "sets": "Series"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutes": "{{minutes}} min",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "notesPlaceholder": "Añade notas aquí…",
+    "restValue": "Descanso: {{duration}}",
+    "restSheetTitle": "Descanso entre series",
+    "restSheetHint": "Se aplica a las series que te quedan de este ejercicio, solo en este entrenamiento.",
+    "skipRestShort": "Omitir",
+    "exerciseMenu": {
+      "open": "Opciones de {{name}}",
+      "why": "Por qué estos pesos",
+      "addWarmup": "Añadir calentamiento",
+      "swap": "Cambiar ejercicio",
+      "plates": "Calcular discos"
+    },
+    "options": "Opciones",
+    "discard": "Descartar entrenamiento",
+    "guidedView": {
+      "title": "Vista guiada",
+      "description": "Un ejercicio cada vez, con botones grandes"
+    },
+    "minus15Short": "−15",
+    "plus15Short": "+15"
   },
   "weeklyReview": {
     "title": "Revisión semanal",
