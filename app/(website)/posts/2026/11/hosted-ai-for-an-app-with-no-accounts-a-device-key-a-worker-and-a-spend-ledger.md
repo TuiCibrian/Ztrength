@@ -367,7 +367,7 @@ He is not a drawing I exported. Loggy is generated from a **library of parts**: 
 
 The animation is a handful of CSS rules, and its header comment is the spec: the dumbbell arm presses overhead and back, the upper body dips with each rep while the shoes and the kettlebell stay planted, the sweat drops pulse at the top, the rosette swings on its ribbons, the leaf sways and the two sparkles twinkle in alternating phase. Every layer opens and ends on the still's own frame, which is how the still and the moving version can be the same image at rest, and is what you get when "reduce motion" is on.
 
-His green also follows your theme, which is why the pose reads correctly in every palette. And since you will ask: his artwork is dedicated to the public domain, like all of Loggy, and the earlier post about [how he started as a kettlebell](/blog/2026/11/my-mascot-was-a-kettlebell-named-loggy-until-i-remembered-what-a-log-is) explains why he is a log at all.
+His green also follows your theme, which is why the pose reads correctly in every palette. And since you will ask: his artwork is dedicated to the public domain, like all of Loggy.
 
 He opens the one-time announcement tour that introduces Iron, and the tour tells you in its first lines that it will not show a banner like that again.
 
