@@ -68,7 +68,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 ## Sub-features
 
 - `training-decision`: "Keep progressing", "Repeat last session" or "Lighter week" for the next training week. The lighter option's copy is "About 10% lighter loads and a third fewer sets, to recover." Each choice applies to workouts started until the date shown ("Applies to workouts started until {{date}}.").
-- `training-recap`: "Workouts", "Working sets", "Estimated volume" (the shown volume value from performed working sets via `shownVolumeKg`, in account units, not stored `total_volume`), and "Personal records" ("Heaviest weight", "Most reps", "Most volume").
+- `training-recap`: "Workouts", "Working sets", "Volume" (the shown volume value from performed working sets via `shownVolumeKg`, in account units, not stored `total_volume`), and "Personal records" ("Heaviest weight", "Most reps", "Most volume").
 - `comeback-checkin`: the latest closed adaptive comeback week appears on the current review (including when a reminder opens it by day), not on saved or earlier reviews. It shows the attendance window and target, optional barrier and recovery actions, and a feeling rating or acknowledgement; acknowledging a week with nothing logged records no feeling. Late ratings do not undo a week earned through attendance (see [comeback-mode](comeback-mode.md)).
 - `nutrition-recommendation`: "Recommended" targets for calories, protein, net carbs, fat and fiber, with "Apply targets starting tomorrow", "Keep current targets" and "Edit recommendation".
 - `targets-editor`: "Edit recommendation" sheet, with a warning when a change is large or below the calorie floor.
@@ -131,7 +131,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 ## Gotchas
 
 - Intended: the "Food logged" and "Weigh-ins" figures in the Weekly Review's stats show the reviewed week's real counts (for example 1/7) even before a recommendation exists, not 0/7.
-- Intended: the training recap volume is shown volume (`shownVolumeKg` over performed working sets with the latest body weight), not stored `total_volume`; the visible label stays "Estimated volume".
+- Intended: the training recap volume is shown volume (`shownVolumeKg` over performed working sets with the latest body weight), not stored `total_volume`; the visible label is "Volume".
 - Intended: training decisions and nutrition apply are separate. A decision made in one half never changes the other.
 - Intended: a decision is only possible while its window is open; the window runs from the decision to the next review. A late review gets a shorter window and `decide` refuses once it has ended. Keeping targets on an old review stays possible.
 - Intended: "Reviewing never delays progression" (copy). The review chooses next week's start; it does not stop the app's own progression rules.

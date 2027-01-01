@@ -8,7 +8,7 @@ import type { Units } from '@/constants/settings';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 function Stat({ label, value, testID }: { label: string; value: string; testID: string }) {
@@ -108,7 +108,7 @@ export function InlineSessionHeader({
         </Pressable>
         <Stat
           label={t('trainingFlow.stats.volume')}
-          value={`${formatDisplayWeightKg(locale, units, volumeKg)} ${t(getWeightUnitI18nKey(units))}`}
+          value={`${formatDisplayVolumeKg(locale, units, volumeKg)} ${t(getWeightUnitI18nKey(units))}`}
           testID="session-stat-volume"
         />
         <Stat

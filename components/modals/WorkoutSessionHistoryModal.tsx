@@ -34,7 +34,7 @@ import {
   trackingFields,
   weightFieldKind,
 } from '@/utils/exerciseTracking';
-import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { displayWeightKgNumeric, formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { WORKOUT_TIME_BUDGETS } from '@/utils/shortSession';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -375,7 +375,7 @@ export function WorkoutSessionHistoryModal({
   }, [isPreview, templateSets, sets, exercises, bodyWeightKg]);
 
   const totalVolumeDisplay = useMemo(
-    () => formatDisplayWeightKg(locale, units, totalVolume),
+    () => formatDisplayVolumeKg(locale, units, totalVolume),
     [locale, units, totalVolume]
   );
 

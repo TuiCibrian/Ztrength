@@ -43,7 +43,7 @@ import AiServiceClient from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
 import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
-import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { displayWeightKgNumeric, formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
@@ -186,7 +186,7 @@ export default function WorkoutSummaryScreen() {
         const volumeKg = shownVolumeKg(sets, { bodyWeightKg });
         const formattedVolume =
           volumeKg > 0
-            ? formatDisplayWeightKg(i18n.resolvedLanguage ?? i18n.language, units, volumeKg)
+            ? formatDisplayVolumeKg(i18n.resolvedLanguage ?? i18n.language, units, volumeKg)
             : '0';
         const volumeStr = `${formattedVolume} ${weightUnit}`;
 

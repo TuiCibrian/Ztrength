@@ -24,6 +24,7 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { formatAppGroupedInteger } from '@/utils/formatAppNumber';
 import {
   type GoalVerdict,
   TRAINING_DECISIONS,
@@ -156,7 +157,10 @@ export function TrainingReviewSection({
             },
             {
               key: 'volume',
-              value: formatInteger(Math.round(kgToDisplay(training.volume, units))),
+              value: formatAppGroupedInteger(
+                locale,
+                Math.round(kgToDisplay(training.volume, units))
+              ),
               unit: weightUnit,
               label: t('weeklyReview.stats.volume'),
               valueColor: theme.colors.text.primary,

@@ -27,7 +27,7 @@ import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
 import { useWorkoutSessionController } from '@/hooks/useWorkoutSessionController';
 import { useWorkTimer } from '@/hooks/useWorkTimer';
 import { setTrackingType } from '@/utils/exerciseTracking';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { weightInputStep } from '@/utils/loadIncrement';
 import { resolveRestSeconds } from '@/utils/restTimer';
@@ -424,7 +424,7 @@ export function WorkoutTrainingView({
       volumeKg > 0
         ? t('trainingFlow.allDoneSummary', {
             sets: formatInteger(workingSets),
-            volume: formatDisplayWeightKg(locale, accountUnits, volumeKg),
+            volume: formatDisplayVolumeKg(locale, accountUnits, volumeKg),
             unit: t(getWeightUnitI18nKey(accountUnits)),
           })
         : t('trainingFlow.allDoneSets', { sets: formatInteger(workingSets) });

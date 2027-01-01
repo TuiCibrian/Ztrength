@@ -266,11 +266,11 @@ describe('WorkoutSessionHistoryModal summary', () => {
       />
     );
 
-    expect(await screen.findByText('1395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+    expect(await screen.findByText('1,395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('workoutHistory.share'));
     await waitFor(() => expect(mockShareText).toHaveBeenCalled());
     const message = String(mockShareText.mock.calls[0][0]);
-    expect(message).toContain('workoutDetail.volume: 1395');
+    expect(message).toContain('workoutDetail.volume: 1,395');
     expect(message).not.toContain('211');
   });
 });
@@ -383,7 +383,7 @@ describe('WorkoutSessionHistoryModal volume from tracking types', () => {
       ]
     );
 
-    expect(await screen.findByText('1000 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+    expect(await screen.findByText('1,000 workoutSession.kg workoutHistory.volume')).toBeTruthy();
     legacy.unmount();
   });
 
@@ -483,7 +483,7 @@ describe('WorkoutSessionHistoryModal preview volume', () => {
       />
     );
 
-    expect(await screen.findByText('1395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+    expect(await screen.findByText('1,395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
   });
 
   it('previews bodyweight added weight with the account body weight', async () => {

@@ -52,7 +52,7 @@ function renderHeader(showTimer: boolean, paused = false) {
     <InlineSessionHeader
       title="Day 1"
       elapsedSeconds={720}
-      volumeKg={520}
+      volumeKg={1520}
       workingSets={1}
       units="metric"
       timerOpen={false}
@@ -69,7 +69,7 @@ describe('InlineSessionHeader', () => {
   it('shows the session totals and reports each action', () => {
     const { onDurationPress, onPause, onTimer, onFinish } = renderHeader(true);
     expect(screen.getByTestId('session-stat-duration').textContent).toBe('720s');
-    expect(screen.getByTestId('session-stat-volume').textContent).toContain('520');
+    expect(screen.getByTestId('session-stat-volume').textContent).toContain('1,520');
     expect(screen.getByTestId('session-stat-sets').textContent).toBe('1');
 
     fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.pauseTimer' }));
