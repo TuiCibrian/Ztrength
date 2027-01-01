@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepository';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useMenstrualCycle } from '@/hooks/useMenstrualCycle';
@@ -37,14 +38,19 @@ export function useCycleInsights(): { insights: Insight[]; sessions: InsightSess
         return;
       }
 
+      const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(logs);
+      if (cancelled) {
+        return;
+      }
+
       const inLighterWeek = (at: number) => lighter.some((w) => at >= w.from && at < w.until);
       setWorkouts(
         logs
-          .filter((l) => (l.totalVolume ?? 0) > 0 && !inLighterWeek(l.startedAt))
+          .filter((l) => (volumeByLog.get(l.id) ?? 0) > 0 && !inLighterWeek(l.startedAt))
           .map((l) => ({
             id: l.id,
             date: localDayStartFromUtcMs(l.startedAt),
-            volume: l.totalVolume ?? 0,
+            volume: volumeByLog.get(l.id) ?? 0,
             workoutKey: l.templateId ?? l.workoutName,
           }))
       );

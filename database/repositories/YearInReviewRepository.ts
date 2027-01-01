@@ -8,10 +8,12 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { fetchMapByIds } from '@/database/queryByIds';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { toWorkoutLogSetSnapshot } from '@/database/workoutLogSetSnapshot';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { nutritionHeatmapDays, nutritionMealEntries } from '@/utils/activityHeatmapData';
 import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
+import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import { storedWeightToKg } from '@/utils/unitConversion';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 import {
@@ -105,14 +107,17 @@ export class YearInReviewRepository {
   private static async readWorkouts(
     readStart: number,
     readEnd: number
-  ): Promise<Pick<YearInReviewInput, 'workouts' | 'personalRecords'>> {
+  ): Promise<Pick<YearInReviewInput, 'workouts' | 'personalRecords' | 'bodyWeightKg'>> {
     const { logs, logExercises, sets } = await fetchCompletedSetHistory({
       startedTo: readEnd,
       oldestFirst: true,
     });
     const logExerciseById = new Map(logExercises.map((le) => [le.id, le]));
-    const exercises = await fetchMapByIds<Exercise>('exercises', 'id', [
-      ...new Set(logExercises.map((le) => le.exerciseId)),
+    const [exercises, bodyWeightKg] = await Promise.all([
+      fetchMapByIds<Exercise>('exercises', 'id', [
+        ...new Set(logExercises.map((le) => le.exerciseId)),
+      ]),
+      UserMetricService.getUserBodyWeightKgForVolume(),
     ]);
 
     const setsByLog = new Map<string, LoggedSet[]>();
@@ -134,6 +139,13 @@ export class YearInReviewRepository {
           weightKg: snapshot.weight,
           reps: snapshot.reps,
           isWorkingSet: isWorkingSet(snapshot),
+          trackingType: parseExerciseTrackingType(exercise?.trackingType),
+          equipmentType: exercise?.equipmentType ?? null,
+          durationS: snapshot.durationS ?? null,
+          distanceM: snapshot.distanceM ?? null,
+          repsInReserve: snapshot.repsInReserve ?? null,
+          setType: snapshot.setType ?? 'normal',
+          completionStatus: snapshot.completionStatus ?? null,
         },
       };
 
@@ -180,7 +192,7 @@ export class YearInReviewRepository {
       });
     }
 
-    return { workouts, personalRecords: findPersonalRecords(allSessions) };
+    return { workouts, personalRecords: findPersonalRecords(allSessions), bodyWeightKg };
   }
 
   private static async readNutrition(

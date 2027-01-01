@@ -38,5 +38,76 @@
     "olderMonths": "Frühere Monate anzeigen",
     "trainedDay_one": "{{date}}: {{count}} Training",
     "trainedDay_other": "{{date}}: {{count}} Trainings"
+  },
+  "stats": {
+    "title": "Statistiken",
+    "period": {
+      "d30": "30 Tage",
+      "m3": "3 Monate",
+      "y1": "1 Jahr",
+      "all": "Alle"
+    },
+    "legend": {
+      "d30": "Letzte 30 Tage",
+      "d30Previous": "Die 30 Tage davor",
+      "m3": "Letzte 3 Monate",
+      "m3Previous": "Die 3 Monate davor",
+      "y1": "Letztes Jahr",
+      "y1Previous": "Das Jahr davor",
+      "all": "Gesamt"
+    },
+    "totals": {
+      "workouts": "Trainings",
+      "duration": "Dauer",
+      "volume": "Volumen",
+      "sets": "Sätze"
+    },
+    "diff": {
+      "more": "{{value}} mehr",
+      "less": "{{value}} weniger",
+      "same": "Wie zuvor"
+    },
+    "radar": {
+      "title": "Muskelverteilung",
+      "a11y": "Radar der Muskelverteilung",
+      "a11yEntry": "{{muscle}} {{value}} Sätze pro Woche",
+      "a11yEntryPrevious": "{{muscle}} {{value}} Sätze pro Woche, zuvor {{previous}}",
+      "openSets": "Sätze pro Muskel für diesen Zeitraum öffnen",
+      "empty": "Keine Sätze in diesem Zeitraum.",
+      "unassigned": "Diesen Übungen ist kein Muskel zugeordnet."
+    },
+    "muscles": {
+      "chest": "Brust",
+      "back": "Rücken",
+      "shoulders": "Schultern",
+      "legs": "Beine",
+      "arms": "Arme",
+      "abs": "Bauch"
+    },
+    "mainExercises": {
+      "title": "Hauptübungen",
+      "times_one": "{{value}} Mal",
+      "times_other": "{{value}} Mal",
+      "empty": "Keine Übungen in diesem Zeitraum."
+    },
+    "share": {
+      "title": "Statistiken teilen",
+      "action": "Bild teilen",
+      "hint": "Zeigt deine Summen und die Muskelverteilung. Ohne Namen oder Körperdaten."
+    },
+    "progress": {
+      "title": "Körper- und Ernährungsfortschritt",
+      "description": "Messungen, Ernährung und Diagramme"
+    },
+    "empty": {
+      "title": "Noch keine Trainings",
+      "description": "Beende ein Training, um hier deine Statistiken zu sehen.",
+      "button": "Zu den Trainings"
+    },
+    "emptyPeriod": "Keine Trainings in diesem Zeitraum.",
+    "error": {
+      "title": "Statistiken konnten nicht geladen werden",
+      "description": "Beim Lesen deiner Trainings ist ein Fehler aufgetreten. Versuche es erneut."
+    }
   }
 }

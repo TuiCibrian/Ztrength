@@ -482,6 +482,32 @@ it('counts flagged fasts as food days and points the review at the days it is mi
   }
 });
 
+it('shows shown workout volume for the reviewed week instead of stored total_volume', async () => {
+  await goal();
+  const period = weeklyReviewPeriod();
+  const w = await workout();
+  await database.write(async () => {
+    await w.log.update((r) => {
+      r.completedAt = period.start + 60 * 60 * 1000;
+      r.totalVolume = 211.8;
+    });
+    await database.batch(
+      ...w.sets.slice(0, 2).map((set, index) =>
+        set.prepareUpdate((r) => {
+          r.completionStatus = 'performed';
+          r.weight = index === 0 ? 90 : 82.5;
+          r.reps = index === 0 ? 10 : 6;
+          r.repsInReserve = 0;
+        })
+      )
+    );
+  });
+
+  const overview = await WeeklyReviewService.overview();
+
+  expect(overview.training.volume).toBe(90 * 10 + 82.5 * 6);
+});
+
 describe('trackingFocus gating in loadStatus and overview', () => {
   const withFocus = async (
     trackingFocus: 'both' | 'workout' | 'nutrition',

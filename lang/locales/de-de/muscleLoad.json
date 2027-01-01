@@ -75,5 +75,54 @@
       "triceps": "Trizeps",
       "upperBack": "Oberer Rücken"
     }
+  },
+  "muscleSets": {
+    "title": "Sätze pro Muskel",
+    "period": {
+      "30d": "30 Tage",
+      "3m": "3 Monate",
+      "1y": "1 Jahr",
+      "all": "Alle"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} bis {{to}}",
+      "moreThan": "Mehr als {{value}}"
+    },
+    "weekly": {
+      "title": "Wochenschnitt",
+      "total_one": "{{value}} Satz",
+      "total_few": "{{value}} Sätze",
+      "total_many": "{{value}} Sätze",
+      "total_other": "{{value}} Sätze"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} Sätze pro Woche. Übungen ansehen"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} Satz pro Woche",
+      "weekly_few": "{{value}} Sätze pro Woche",
+      "weekly_many": "{{value}} Sätze pro Woche",
+      "weekly_other": "{{value}} Sätze pro Woche",
+      "total_one": "{{value}} Satz in diesem Zeitraum",
+      "total_few": "{{value}} Sätze in diesem Zeitraum",
+      "total_many": "{{value}} Sätze in diesem Zeitraum",
+      "total_other": "{{value}} Sätze in diesem Zeitraum",
+      "sets_one": "{{value}} Satz",
+      "sets_few": "{{value}} Sätze",
+      "sets_many": "{{value}} Sätze",
+      "sets_other": "{{value}} Sätze",
+      "empty": "Keine Übungen fügen in diesem Zeitraum Sätze hinzu.",
+      "note": "Zählt absolvierte Sätze aus abgeschlossenen Trainings. Aufwärmsätze zählen nicht; sekundäre Muskeln zählen als halber Satz."
+    },
+    "note": "Tippe auf einen Muskel oder eine Gruppe, um zu sehen, welche Übungen Sätze hinzufügen.",
+    "empty": {
+      "title": "Keine Sätze in diesem Zeitraum",
+      "description": "Schließe ein Training mit Arbeitssätzen ab, um deine Muskelkarte zu sehen."
+    },
+    "error": {
+      "title": "Deine Trainings konnten nicht geladen werden",
+      "description": "Dein Verlauf befindet sich noch auf diesem Gerät. Versuche es erneut."
+    }
   }
 }

@@ -75,5 +75,54 @@
       "triceps": "Triceps",
       "upperBack": "Haut du dos"
     }
+  },
+  "muscleSets": {
+    "title": "Séries par muscle",
+    "period": {
+      "30d": "30 jours",
+      "3m": "3 mois",
+      "1y": "1 an",
+      "all": "Tout"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} à {{to}}",
+      "moreThan": "Plus de {{value}}"
+    },
+    "weekly": {
+      "title": "Moyenne par semaine",
+      "total_one": "{{value}} série",
+      "total_few": "{{value}} séries",
+      "total_many": "{{value}} séries",
+      "total_other": "{{value}} séries"
+    },
+    "bars": {
+      "a11y": "{{muscle}} : {{value}} séries par semaine. Voir les exercices"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} série par semaine",
+      "weekly_few": "{{value}} séries par semaine",
+      "weekly_many": "{{value}} séries par semaine",
+      "weekly_other": "{{value}} séries par semaine",
+      "total_one": "{{value}} série sur cette période",
+      "total_few": "{{value}} séries sur cette période",
+      "total_many": "{{value}} séries sur cette période",
+      "total_other": "{{value}} séries sur cette période",
+      "sets_one": "{{value}} série",
+      "sets_few": "{{value}} séries",
+      "sets_many": "{{value}} séries",
+      "sets_other": "{{value}} séries",
+      "empty": "Aucun exercice n'ajoute de séries ici sur cette période.",
+      "note": "Compte les séries réalisées des séances terminées. Les échauffements ne comptent pas ; les muscles secondaires comptent pour une demi-série."
+    },
+    "note": "Touchez un muscle ou un groupe pour voir quels exercices ajoutent des séries.",
+    "empty": {
+      "title": "Aucune série sur cette période",
+      "description": "Terminez une séance avec des séries de travail pour voir votre carte musculaire."
+    },
+    "error": {
+      "title": "Impossible de charger vos séances",
+      "description": "Votre historique est toujours sur cet appareil. Réessayez."
+    }
   }
 }

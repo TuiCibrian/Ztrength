@@ -576,6 +576,8 @@ export function serializeAppLockScopes(scopes: readonly AppLockScope[]): string 
 
 export const YEAR_REVIEW_DISMISSED_YEAR_SETTING_TYPE = 'year_review_dismissed_year';
 
+export const MONTH_REPORT_DISMISSED_MONTH_SETTING_TYPE = 'month_report_dismissed_month';
+
 export const TRACKING_FOCUS_SETTING_TYPE = 'tracking_focus';
 
 export const SETUP_NUDGES_DISMISSED_SETTING_TYPE = 'setup_nudges_dismissed';

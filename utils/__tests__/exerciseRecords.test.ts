@@ -305,6 +305,30 @@ describe('detectExerciseRecords', () => {
     expect(records[0].type).toBe('volume');
   });
 
+  it('shows weight times reps for the volume of legacy record sets', () => {
+    const single = detectExerciseRecords({
+      exercise: { trackingType: null, equipmentType: 'barbell' },
+      exerciseId: 'ex-1',
+      exerciseName: 'Bench Press',
+      currentSets: [set('s1', { weight: 90, reps: 10 })],
+      historicalSets: [],
+    });
+    expect(single[0].type).toBe('volume');
+    expect(single[0].newRecord.volume).toBe(90 * 10);
+
+    const improved = detectExerciseRecords({
+      exercise: { trackingType: null, equipmentType: 'barbell' },
+      exerciseId: 'ex-1',
+      exerciseName: 'Bench Press',
+      currentSets: [set('s2', { weight: 100, reps: 10 })],
+      historicalSets: [set('h1', { weight: 90, reps: 10, workoutStartedAt: 1000 })],
+    });
+    const volumeRecord = improved.find((record) => record.type === 'volume');
+    expect(volumeRecord).toBeDefined();
+    expect(volumeRecord?.newRecord.volume).toBe(100 * 10);
+    expect(volumeRecord?.previousBest.volume).toBe(90 * 10);
+  });
+
   it('returns one record per record set for an explicit exercise', () => {
     const records = detectExerciseRecords({
       exercise: { trackingType: 'weight_reps', equipmentType: 'barbell' },

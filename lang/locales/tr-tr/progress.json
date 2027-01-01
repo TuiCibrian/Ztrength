@@ -158,5 +158,47 @@
       "before": "Öncesindeki günler",
       "other": "Diğer günler"
     }
+  },
+  "monthReport": {
+    "title": "Aylık rapor",
+    "inProgress": "Devam ediyor",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "workouts": "Antrenmanlar",
+    "duration": "Süre",
+    "volume": "Hacim",
+    "streak": "Seri",
+    "average": "Ortalama {{value}}",
+    "weeks_one": "{{count}} hafta",
+    "weeks_other": "{{count}} hafta",
+    "moreThan": "{{month}} ayına göre {{value}} daha fazla",
+    "lessThan": "{{month}} ayına göre {{value}} daha az",
+    "sameAs": "{{month}} ayıyla aynı",
+    "trainedDays": "Antrenman yaptığın günler",
+    "records": "Ayın rekorları",
+    "noRecords": "Bu ay yeni rekor yok",
+    "recordBefore": "{{type}} · Önce: {{value}}",
+    "trainedDay_one": "{{date}}: {{count}} antrenman",
+    "trainedDay_other": "{{date}}: {{count}} antrenman",
+    "unnamedWorkout": "Antrenman",
+    "emptyTitle": "Bu ay antrenman yok",
+    "emptyDescription": "Bu ay tamamlanmış antrenman yok.",
+    "goToCurrentMonth": "Bu aya git",
+    "loadFailed": "Aylık rapor yüklenemedi.",
+    "shareSheetTitle": "Ayını paylaş",
+    "shareAction": "Görseli paylaş",
+    "homeCard": {
+      "title": "{{month}} ayı raporun",
+      "body": "Geçen ay ne çalıştığına bak.",
+      "open": "Raporu gör",
+      "dismiss": "Kapat"
+    },
+    "statistics": {
+      "title": "Aylık raporlar",
+      "subtitle": "Raporunu görmek için bir aya dokun",
+      "empty": "Henüz özetlenecek antrenman yok",
+      "loadFailed": "Aylar yüklenemedi",
+      "openMonth": "{{month}} ayı raporunu aç"
+    }
   }
 }

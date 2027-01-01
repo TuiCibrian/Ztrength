@@ -43,11 +43,20 @@ async function addMuscle(name: string, deleted = false): Promise<string> {
   return id;
 }
 
-async function addExercise(name: string, mechanicType = 'compound'): Promise<string> {
+async function addExercise(
+  name: string,
+  mechanicType = 'compound',
+  trackingType: string | null = null
+): Promise<string> {
   let id = '';
   await database.write(async () => {
     const exercise = await database.get<Exercise>('exercises').create((record) => {
-      Object.assign(record._raw, { name, mechanic_type: mechanicType, muscle_group: 'chest' });
+      Object.assign(record._raw, {
+        name,
+        mechanic_type: mechanicType,
+        muscle_group: 'chest',
+        ...(trackingType ? { tracking_type: trackingType } : {}),
+      });
     });
     id = exercise.id;
   });
@@ -111,6 +120,8 @@ async function addSet(
     setType?: string;
     reps?: number;
     weight?: number;
+    durationS?: number;
+    distanceM?: number;
     deleted?: boolean;
   } = {}
 ) {
@@ -120,6 +131,8 @@ async function addSet(
         log_exercise_id: blockId,
         reps: values.reps ?? 8,
         weight: values.weight ?? 60,
+        ...(values.durationS !== undefined ? { duration_s: values.durationS } : {}),
+        ...(values.distanceM !== undefined ? { distance_m: values.distanceM } : {}),
         completion_status: values.status ?? 'performed',
         set_type: values.setType ?? 'working',
         deleted_at: values.deleted ? NOW : null,
@@ -231,6 +244,22 @@ describe('MuscleLoadRepository.fetchRecentSets', () => {
     const [set] = await MuscleLoadRepository.fetchRecentSets(NOW);
 
     expect(set.muscles).toEqual([{ name: 'pectoralis_major', role: 'primary' }]);
+  });
+
+  it('carries the tracking type and stored time and distance for the set detail', async () => {
+    const chest = await addMuscle('pectoralis_major');
+    const run = await addExercise('Run', 'compound', 'distance_duration');
+    await link(run, chest, 'primary');
+    const block = await addBlock(await addSession(RECENT), run);
+    await addSet(block, { reps: 0, weight: 0, durationS: 1500, distanceM: 5000 });
+
+    const [set] = await MuscleLoadRepository.fetchRecentSets(NOW);
+
+    expect(set).toMatchObject({
+      trackingType: 'distance_duration',
+      durationS: 1500,
+      distanceM: 5000,
+    });
   });
 
   it('returns nothing when there are no sessions', async () => {

@@ -6,6 +6,7 @@ import type Muscle from '@/database/models/Muscle';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
+import { type ExerciseTrackingType, parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import { MUSCLE_LOAD_WINDOW_DAYS, type MuscleLoadSet } from '@/utils/muscleLoad';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
@@ -14,6 +15,9 @@ export type MuscleLoadSetDetail = MuscleLoadSet & {
   exerciseName: string;
   reps: number;
   weightKg: number;
+  durationS: number | null;
+  distanceM: number | null;
+  trackingType: ExerciseTrackingType | null;
   workoutName: string;
 };
 
@@ -84,6 +88,9 @@ export class MuscleLoadRepository {
         exerciseName: exercise?.name ?? logExercise.exerciseId,
         reps: set.reps,
         weightKg: set.weight,
+        durationS: typeof set.durationS === 'number' ? set.durationS : null,
+        distanceM: typeof set.distanceM === 'number' ? set.distanceM : null,
+        trackingType: parseExerciseTrackingType(exercise?.trackingType),
         workoutName: log.workoutName,
       });
     }

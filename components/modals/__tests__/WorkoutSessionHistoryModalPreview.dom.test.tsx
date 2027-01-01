@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import { WorkoutSessionHistoryModal } from '@/components/modals/WorkoutSessionHistoryModal';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
@@ -23,8 +23,9 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
     formatNumber: (n: number) => String(n),
   }),
 }));
+const mockShareText = jest.fn();
 jest.mock('@/hooks/useNativeShareText', () => ({
-  useNativeShareText: () => ({ shareText: jest.fn() }),
+  useNativeShareText: () => ({ shareText: mockShareText }),
 }));
 jest.mock('@/hooks/useSessionTotalTime', () => ({
   useSessionTotalTime: () => ({ hours: 0, minutes: 0, seconds: 0 }),
@@ -61,10 +62,12 @@ jest.mock('@/components/theme/IconButton', () => ({
   IconButton: ({
     accessibilityLabel,
     accessibilityHint,
+    onPress,
   }: {
     accessibilityLabel: string;
     accessibilityHint?: string;
-  }) => <button aria-label={accessibilityLabel} data-hint={accessibilityHint} />,
+    onPress?: () => void;
+  }) => <button aria-label={accessibilityLabel} data-hint={accessibilityHint} onClick={onPress} />,
 }));
 jest.mock('@/components/modals/PastWorkoutsHistoryModal', () => ({
   __esModule: true,
@@ -208,5 +211,318 @@ describe('WorkoutSessionHistoryModal summary', () => {
     );
 
     expect((await screen.findByText('Push day')).textContent).toBe('Push day');
+  });
+
+  it('shows 1395 kg and shares it for 90x10 and 82.5x6 instead of stored estimated volume', async () => {
+    projectTemplate.mockResolvedValue([]);
+    mockShareText.mockReset().mockResolvedValue(undefined);
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        workoutLog={{ workoutName: 'Workout A', totalVolume: 211.8 } as never}
+        sets={
+          [
+            {
+              id: 's1',
+              exerciseId: 'ex-bench',
+              setOrder: 1,
+              weight: 90,
+              reps: 10,
+              completionStatus: 'performed',
+              setType: 'normal',
+            },
+            {
+              id: 's2',
+              exerciseId: 'ex-bench',
+              setOrder: 2,
+              weight: 82.5,
+              reps: 6,
+              completionStatus: 'performed',
+              setType: 'normal',
+            },
+            {
+              id: 's3',
+              exerciseId: 'ex-bench',
+              setOrder: 3,
+              weight: 40,
+              reps: 10,
+              completionStatus: 'performed',
+              setType: 'warmup',
+            },
+          ] as never
+        }
+        exercises={
+          [
+            {
+              id: 'ex-bench',
+              name: 'Bench Press',
+              equipmentType: 'barbell',
+              trackingType: 'weight_reps',
+              loadMultiplier: 1,
+            },
+          ] as never
+        }
+      />
+    );
+
+    expect(await screen.findByText('1395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('workoutHistory.share'));
+    await waitFor(() => expect(mockShareText).toHaveBeenCalled());
+    const message = String(mockShareText.mock.calls[0][0]);
+    expect(message).toContain('workoutDetail.volume: 1395');
+    expect(message).not.toContain('211');
+  });
+});
+
+describe('WorkoutSessionHistoryModal volume from tracking types', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    projectTemplate.mockResolvedValue([]);
+  });
+
+  const renderModal = (
+    exercises: Record<string, unknown>[],
+    sets: Record<string, unknown>[],
+    extra: Record<string, unknown> = {}
+  ) =>
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        workoutLog={{ workoutName: 'Workout A', totalVolume: 211.8 } as never}
+        sets={sets as never}
+        exercises={exercises as never}
+        {...(extra as never)}
+      />
+    );
+
+  it('uses body weight and signed added and assisted weights', async () => {
+    renderModal(
+      [
+        {
+          id: 'ex-pullup',
+          name: 'Pull-up',
+          equipmentType: 'bodyweight',
+          trackingType: 'bodyweight_weighted',
+        },
+        {
+          id: 'ex-dip',
+          name: 'Assisted Dip',
+          equipmentType: 'bodyweight',
+          trackingType: 'bodyweight_assisted',
+        },
+      ],
+      [
+        {
+          id: 's1',
+          exerciseId: 'ex-pullup',
+          setOrder: 1,
+          weight: 10,
+          reps: 8,
+          completionStatus: 'performed',
+          setType: 'normal',
+        },
+        {
+          id: 's2',
+          exerciseId: 'ex-dip',
+          setOrder: 2,
+          weight: 20,
+          reps: 10,
+          completionStatus: 'performed',
+          setType: 'normal',
+        },
+        {
+          id: 's3',
+          exerciseId: 'ex-dip',
+          setOrder: 3,
+          weight: 0,
+          reps: 10,
+          completionStatus: 'performed',
+          setType: 'warmup',
+        },
+      ]
+    );
+
+    expect(
+      await screen.findByText(`${90 * 8 + 60 * 10} workoutSession.kg workoutHistory.volume`)
+    ).toBeTruthy();
+  });
+
+  it('counts legacy sets as weight times reps and gives time and distance no volume', async () => {
+    const legacy = renderModal(
+      [
+        { id: 'ex-legacy', name: 'Legacy Press', equipmentType: 'barbell', trackingType: null },
+        {
+          id: 'ex-plank',
+          name: 'Plank',
+          equipmentType: 'bodyweight',
+          trackingType: 'duration',
+        },
+      ],
+      [
+        {
+          id: 's1',
+          exerciseId: 'ex-legacy',
+          setOrder: 1,
+          weight: 100,
+          reps: 10,
+          completionStatus: 'performed',
+          setType: 'normal',
+        },
+        {
+          id: 's2',
+          exerciseId: 'ex-plank',
+          setOrder: 2,
+          weight: 40,
+          reps: 10,
+          durationS: 60,
+          completionStatus: 'performed',
+          setType: 'normal',
+        },
+      ]
+    );
+
+    expect(await screen.findByText('1000 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+    legacy.unmount();
+  });
+
+  it('counts drop and failure sets and ignores warm-ups in the history total', async () => {
+    renderModal(
+      [{ id: 'ex-bench', name: 'Bench Press', equipmentType: 'barbell' }],
+      [
+        {
+          id: 'w',
+          exerciseId: 'ex-bench',
+          setOrder: 1,
+          weight: 40,
+          reps: 10,
+          completionStatus: 'performed',
+          setType: 'warmup',
+        },
+        {
+          id: 'd',
+          exerciseId: 'ex-bench',
+          setOrder: 2,
+          weight: 60,
+          reps: 8,
+          completionStatus: 'performed',
+          setType: 'drop_set',
+        },
+        {
+          id: 'f',
+          exerciseId: 'ex-bench',
+          setOrder: 3,
+          weight: 80,
+          reps: 5,
+          completionStatus: 'performed',
+          setType: 'failure',
+        },
+      ]
+    );
+
+    expect(
+      await screen.findByText(`${60 * 8 + 80 * 5} workoutSession.kg workoutHistory.volume`)
+    ).toBeTruthy();
+  });
+});
+
+describe('WorkoutSessionHistoryModal preview volume', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('previews 90x10 and 82.5x6 as 1395 kg and keeps plan semantics', async () => {
+    projectTemplate.mockResolvedValue([]);
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        isPreview
+        workoutTemplate={template as never}
+        templateSets={
+          [
+            {
+              id: 'p1',
+              exerciseId: 'ex-bench',
+              setOrder: 1,
+              targetWeight: 90,
+              targetReps: 10,
+              setType: 'normal',
+            },
+            {
+              id: 'p2',
+              exerciseId: 'ex-bench',
+              setOrder: 2,
+              targetWeight: 82.5,
+              targetReps: 6,
+              setType: 'normal',
+            },
+            {
+              id: 'p3',
+              exerciseId: 'ex-bench',
+              setOrder: 3,
+              targetWeight: 40,
+              targetReps: 10,
+              setType: 'warmup',
+            },
+          ] as never
+        }
+        templateExercises={[{ exerciseId: 'ex-bench' }]}
+        exercises={
+          [
+            {
+              id: 'ex-bench',
+              name: 'Bench Press',
+              equipmentType: 'barbell',
+              trackingType: 'weight_reps',
+              loadMultiplier: 1,
+            },
+          ] as never
+        }
+      />
+    );
+
+    expect(await screen.findByText('1395 workoutSession.kg workoutHistory.volume')).toBeTruthy();
+  });
+
+  it('previews bodyweight added weight with the account body weight', async () => {
+    projectTemplate.mockResolvedValue([]);
+    render(
+      <WorkoutSessionHistoryModal
+        visible
+        onClose={jest.fn()}
+        isPreview
+        workoutTemplate={template as never}
+        templateSets={
+          [
+            {
+              id: 'p1',
+              exerciseId: 'ex-pullup',
+              setOrder: 1,
+              targetWeight: 10,
+              targetReps: 8,
+              setType: 'normal',
+            },
+          ] as never
+        }
+        templateExercises={[{ exerciseId: 'ex-pullup' }]}
+        exercises={
+          [
+            {
+              id: 'ex-pullup',
+              name: 'Pull-up',
+              equipmentType: 'bodyweight',
+              trackingType: 'bodyweight_weighted',
+              loadMultiplier: 1,
+            },
+          ] as never
+        }
+      />
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText(`${90 * 8} workoutSession.kg workoutHistory.volume`)).toBeTruthy()
+    );
   });
 });

@@ -341,3 +341,29 @@ describe('short session and comeback milestone rules', () => {
     expect(() => parseTrainingRules(raw)).toThrow();
   });
 });
+
+describe('training stats rules', () => {
+  it('pins the weekly average level limits', () => {
+    expect(trainingRules.trainingStats).toEqual({
+      weeklyLevels: { yellow: 5, green: 10, orange: 20 },
+    });
+  });
+
+  it('refuses level limits that do not increase', () => {
+    const raw = clone();
+    raw.trainingStats.weeklyLevels.green = 5;
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+
+  it('refuses a missing or non-positive level limit', () => {
+    const zero = clone();
+    zero.trainingStats.weeklyLevels.yellow = 0;
+    expect(() => parseTrainingRules(zero)).toThrow();
+
+    const missing = clone();
+    delete (
+      missing.trainingStats.weeklyLevels as Partial<typeof missing.trainingStats.weeklyLevels>
+    ).orange;
+    expect(() => parseTrainingRules(missing)).toThrow();
+  });
+});

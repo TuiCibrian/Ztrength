@@ -33,11 +33,13 @@ sources:
   - database/services/WorkoutImportService.ts
   - hooks/useWorkoutHistory.ts
   - hooks/usePastWorkoutDetail.ts
+  - database/repositories/TrainingStatsRepository.ts
   - utils/workoutDetail.ts
   - utils/workoutDuration.ts
   - utils/trackingFormat.ts
   - utils/exerciseTracking.ts
   - utils/exerciseRecords.ts
+  - utils/trainingStats/volume.ts
 tests:
   - components/workout/calendar/__tests__/
   - components/profile/__tests__/ProfileFeedCard.dom.test.tsx
@@ -56,7 +58,7 @@ tests:
   - utils/__tests__/workoutDuration.test.ts
   - utils/__tests__/exerciseRecords.test.ts
 testIds: [workout-notes, profile-feed, profile-feed-more, calendar-older]
-tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises]
+tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics]
 related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics, profile]
 runtime: []
 ---
@@ -65,7 +67,7 @@ runtime: []
 
 ## Overview
 
-Every finished workout is kept as a session that a person can reopen. The history list shows date, active duration (paused time excluded), estimated volume ("Est. vol") and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets (only the fields of each exercise's tracking type, with set type letters and values such as +kg, −kg, time or distance), edited afterwards, shared, saved as a routine when it was free, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
+Every finished workout is kept as a session that a person can reopen. The history list shows date, active duration (paused time excluded), shown volume ("Est. vol": weight × reps of performed working sets via `shownVolumeKg`; body weight included for bodyweight types; warm-ups excluded, drop/failure included; time/distance add none; stored `total_volume` is not rewritten) and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets (only the fields of each exercise's tracking type, with set type letters and values such as +kg, −kg, time or distance), edited afterwards, shared, saved as a routine when it was free, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
 
 ## Availability
 
@@ -81,9 +83,9 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
-- `profile-feed`: Profile lists finished workouts, five at a time with "See more": date, duration, volume (distance for cardio), records and up to three exercises. Tap opens the detail; the ⋮ opens it with its menu.
-- `calendar`: Profile → "Calendar" shows months with the days trained, four at a time with "See earlier months". A day with one workout opens its detail; with several, a list first.
-- `session-detail`: `PastWorkoutDetailModal` shows total time (active, paused time excluded), estimated volume (a sum of estimated one-rep maxes, not tonnage), calories, and per-exercise sets with only the fields their tracking type uses (weight × reps, weight, +kg, −kg, reps, time, distance), set type letters (Warm-up, Drop set, To failure), partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Old performed sets of a retyped exercise without its typed values show weight × reps. Share is inside this view.
+- `profile-feed`: Profile lists finished workouts, five at a time with "See more": date, duration, volume (distance for cardio), records and up to three exercises. Tap opens the detail; the ⋮ opens it with its menu. Volume is shown volume (`shownVolumeKg`) in the account unit.
+- `calendar`: Profile → "Calendar" shows months with the days trained, four at a time with "See earlier months". A day with one workout opens its detail; with several, a list first. Each week is a row of seven equal cells; weekday letters are capitals.
+- `session-detail`: `PastWorkoutDetailModal` shows total time (active, paused time excluded), shown volume (weight × reps of performed working sets; body weight included for bodyweight types, no volume for time/distance; stored `total_volume` is not rewritten), calories, and per-exercise sets with only the fields their tracking type uses (weight × reps, weight, +kg, −kg, reps, time, distance), set type letters (Warm-up, Drop set, To failure), partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Old performed sets of a retyped exercise without its typed values show weight × reps. Share is inside this view.
 - `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact; each row edits the fields of its exercise's tracking type with per-type validation, while legacy performed sets stay weight/reps and are saved without inventing time/distance.
 - `delete`: the session menu (`PastWorkoutBottomMenu`, "Manage this workout") has Delete, which asks "Delete this workout?" first and then removes the session. It is offered wherever the session is opened from the history list or Home; the coach chat and the post-workout summary open the same detail without it.
 - `save-as-routine`: a free workout's detail menu (`PastWorkoutBottomMenu`) offers "Save as routine", which opens the routine editor prefilled from the session without saving until the person saves.
@@ -134,7 +136,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Re-importing the same file adds no `workout_logs` rows with the same `import_key`.
 - Undo: the batch's `workout_logs` rows are soft-deleted (`deleted_at` set); exercises created during the import stay in `exercises`.
 - Delete a session: `workout_logs.deleted_at` is set, and so is `deleted_at` on its `workout_log_exercises` and `workout_log_sets`; reload and the list no longer shows it. Cancel in the dialog changes nothing.
-- Edit a session: save a changed set, then return to the still-open list. Its volume and calories use the saved values without reopening History; already loaded pages remain available. A legacy performed set saves without adding typed values.
+- Edit a session: save a changed set, then return to the still-open list. Its shown volume (from the saved working sets) and calories use the saved values without reopening History; already loaded pages remain available. A legacy performed set saves without adding typed values.
 - Duration: list, detail, profile feed and totals compute `completed_at - started_at - paused_ms` (`workoutDurationMs`), never the paused wall-clock span.
 - Typed sets and set types: detail and editor show only the exercise type's fields; old performed sets lacking typed values fall back to weight × reps; set letters come from translations and change a set's totals at once.
 - Save as routine: prefilled from performed sets (skipped sets left out; warm-ups kept), name/notes/rests/superset groups carried; no row is written until Save.
@@ -163,6 +165,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Intended: search checks older history pages until the full result set is known; type and muscle filters continue paging through empty batches so a later matching workout is not hidden.
 - Intended: cardio pace in the history list uses the workout's elapsed seconds, including seconds beyond whole minutes.
 - Intended: undo removes only the sessions of one import batch.
+- Intended: every visible volume in history, detail, preview/share, profile feed/chart, Data log workout list and yearly review is shown volume from performed working sets (`shownVolumeKg`); stored `total_volume`, Health Connect payloads and non-visible AI stored-volume inputs keep their old values.
+- Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in history, the preview/share modal, Data log workout list and statistics, so they agree with the workout summary and profile feed.
 - Observed: the list/detail show set type letters (Warm-up, Drop set, To failure; translated) and only typed fields; old sets stay as saved without rewriting stored `total_volume`.
 - Observed: `components/modals/ImportWorkoutsModal.tsx` exists and is imported only by the test modal fixture (`app/app/test/modals.tsx`); no production screen opens it, so it is fixture-only code.
 - Observed: the history list reads each session's stored values; I did not confirm the exact sort key beyond "newest first" shown by the copy.

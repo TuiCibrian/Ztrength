@@ -307,6 +307,135 @@ describe('buildYearInReview: volume and top exercises', () => {
     expect(result.totalVolumeKg).toBe(100 * 5 + 80 * 8);
   });
 
+  it('uses shown volume for tracking types, body weight, signed weights, drop and failure sets', () => {
+    const trackedSet = (overrides: Record<string, unknown>) =>
+      ({ ...set(), ...overrides }) as unknown as YearSetInput;
+    const input = (rows: YearSetInput[], bodyWeightKg: number): YearInReviewInput =>
+      ({
+        ...emptyInput(2026),
+        bodyWeightKg,
+        workouts: [
+          workout({
+            startedAt: at('2026-06-01T09:00:00+00:00'),
+            timezone: '+00:00',
+            sets: rows,
+          }),
+        ],
+      }) as YearInReviewInput;
+
+    const weightedReps = buildYearInReview(
+      input(
+        [
+          trackedSet({
+            weightKg: 90,
+            reps: 10,
+            trackingType: 'weight_reps',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 82.5,
+            reps: 6,
+            trackingType: 'weight_reps',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 40,
+            reps: 10,
+            isWorkingSet: false,
+            trackingType: 'weight_reps',
+            setType: 'warmup',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 60,
+            reps: 8,
+            trackingType: 'weight_reps',
+            setType: 'drop_set',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 80,
+            reps: 5,
+            trackingType: 'weight_reps',
+            setType: 'failure',
+            completionStatus: 'performed',
+          }),
+        ],
+        80
+      )
+    );
+    expect(weightedReps.totalVolumeKg).toBe(90 * 10 + 82.5 * 6 + 60 * 8 + 80 * 5);
+
+    const bodyweight = buildYearInReview(
+      input(
+        [
+          trackedSet({
+            weightKg: 10,
+            reps: 8,
+            trackingType: 'bodyweight_weighted',
+            equipmentType: 'bodyweight',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 20,
+            reps: 10,
+            trackingType: 'bodyweight_assisted',
+            equipmentType: 'bodyweight',
+            completionStatus: 'performed',
+          }),
+        ],
+        80
+      )
+    );
+    expect(bodyweight.totalVolumeKg).toBe(90 * 8 + 60 * 10);
+
+    const repsOnly = buildYearInReview(
+      input(
+        [
+          trackedSet({
+            weightKg: 0,
+            reps: 10,
+            trackingType: 'reps_only',
+            equipmentType: 'bodyweight',
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 40,
+            reps: 10,
+            trackingType: 'duration',
+            durationS: 60,
+            completionStatus: 'performed',
+          }),
+          trackedSet({
+            weightKg: 40,
+            reps: 10,
+            trackingType: 'distance_duration',
+            durationS: 300,
+            distanceM: 1000,
+            completionStatus: 'performed',
+          }),
+        ],
+        80
+      )
+    );
+    expect(repsOnly.totalVolumeKg).toBe(80 * 10);
+  });
+
+  it('keeps legacy sets as weight times reps', () => {
+    const result = buildYearInReview({
+      ...emptyInput(2026),
+      workouts: [
+        workout({
+          startedAt: at('2026-06-01T09:00:00+00:00'),
+          timezone: '+00:00',
+          sets: [set({ weightKg: 100, reps: 10 })],
+        }),
+      ],
+    });
+
+    expect(result.totalVolumeKg).toBe(100 * 10);
+  });
+
   it('gives null volume when only warm-ups were done', () => {
     const result = buildYearInReview({
       ...emptyInput(2026),

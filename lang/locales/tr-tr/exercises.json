@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Ort. sıklık",
+      "tabs": {
+        "summary": "Özet",
+        "history": "Geçmiş",
+        "instructions": "Talimatlar"
+      },
+      "measures": {
+        "topWeight": "En yüksek ağırlık",
+        "leastHelp": "En az yardım",
+        "estimated1RM": "Tahmini 1RM",
+        "volume": "Hacim",
+        "reps": "Tekrar",
+        "duration": "Süre",
+        "distance": "Mesafe"
+      },
+      "chart": {
+        "a11y": "{{measure}} grafiği",
+        "empty": "Bu ölçüm için henüz veri yok."
+      },
+      "records": {
+        "title": "Rekorların",
+        "highestWeight": "En yüksek ağırlık",
+        "leastHelp": "En az yardım",
+        "estimated1RM": "Tahmini 1RM",
+        "bestSet": "En iyi set",
+        "bestSetHint": "Ağırlık × tekrar",
+        "bestDayVolume": "En iyi gün hacmi",
+        "maxReps": "En çok tekrar",
+        "longestDuration": "En uzun süre",
+        "longestDistance": "En uzun mesafe"
+      },
+      "bestByReps": {
+        "title": "Tekrara göre en iyi ağırlık",
+        "note": "Yalnızca yapılan setler sayılır. Isınma setleri sayılmaz."
+      },
+      "history": {
+        "openWorkout": "{{name}} aç",
+        "record": "Rekor",
+        "emptyTitle": "Henüz geçmiş yok",
+        "emptyDescription": "Bu egzersizi yaptığında her gün ve setleri burada görünür."
+      },
+      "summaryEmpty": {
+        "title": "Henüz istatistik yok",
+        "description": "İlerlemeni görmek için bu egzersizi bir antrenmanda kaydet."
+      },
+      "statsError": {
+        "title": "Veriler yüklenemedi",
+        "description": "Lütfen tekrar dene."
+      },
+      "seeInstructions": "Talimatları gör",
+      "templatesEmpty": "Henüz hiçbir antrenmanda kullanılmadı.",
+      "templatesError": "Antrenmanlar yüklenemedi.",
       "watchTechnique": "Tekniği izle",
       "primaryMuscle": "Ana kas",
       "equipment": "Ekipman",
       "mechanic": "Hareket türü",
       "personalBest": "Kişisel rekor",
-      "avgFrequency": "Ort. sıklık",
       "workoutsUsingThis": "Bunu kullanan antrenmanlar",
       "templates": "Şablonlar",
       "exerciseOptions": "Egzersiz seçenekleri",

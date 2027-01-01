@@ -84,6 +84,25 @@ it('asks which workout when a day has several', () => {
   expect(screen.getByTestId('detail').textContent).toBe('three');
 });
 
+it('draws each week as a row of seven cells with capital weekday letters and 1 December under Tuesday', () => {
+  render(<WorkoutCalendarScreen />);
+
+  const month = screen.getByTestId('calendar-month-2026-12');
+  const header = month.children[1] as HTMLElement;
+  const grid = month.children[2] as HTMLElement;
+  const letters = Array.from(header.children).map((cell) => cell.textContent);
+  expect(letters).toEqual(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+  expect(grid.children.length).toBeGreaterThan(1);
+  for (const week of Array.from(grid.children)) {
+    expect(week.children).toHaveLength(7);
+  }
+
+  const tuesdayIndex = letters.indexOf('M');
+  expect(tuesdayIndex).toBe(1);
+  const firstWeek = grid.children[0] as HTMLElement;
+  expect(firstWeek.children[tuesdayIndex].textContent).toBe('1');
+});
+
 it('makes only trained days pressable and offers older months while there are any', () => {
   jest.mocked(useTrainingWorkouts).mockReturnValue({
     data: [workout('old', 4, 1)],

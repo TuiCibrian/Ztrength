@@ -92,7 +92,9 @@ jest.mock('@/components/StatStrip', () => ({
 }));
 jest.mock('@/components/profile/ProfileAvatar', () => ({ ProfileAvatar: () => null }));
 jest.mock('@/components/supporter/SupporterBadge', () => ({ SupporterBadge: () => null }));
-jest.mock('@/components/profile/ProfilePanel', () => ({ ProfilePanel: () => null }));
+jest.mock('@/components/profile/ProfilePanel', () => ({
+  ProfilePanel: ({ onStatistics }: any) => <button onClick={onStatistics}>statistics</button>,
+}));
 jest.mock('@/components/profile/TrainingChart', () => ({
   TrainingChart: () => <div data-testid="chart" />,
 }));
@@ -163,6 +165,13 @@ it('shows totals, the week streak and missing body values as a dash', () => {
   expect(screen.getByTestId('body-height').textContent).toBe('–');
   fireEvent.click(screen.getByTestId('body-bmi'));
   expect(mockNavigate).toHaveBeenCalledWith('/app/measurements');
+});
+
+it('opens the statistics screen from the dashboard panel', () => {
+  render(<ProfileScreen />);
+  fireEvent.click(screen.getByText('statistics'));
+
+  expect(mockNavigate).toHaveBeenCalledWith('/app/workout/statistics');
 });
 
 it('opens the editor from the header', () => {

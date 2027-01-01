@@ -105,7 +105,7 @@ export function ProfileFeedCard({ item, user, today, onOpen, onMenu }: ProfileFe
           {distance === null ? (
             <Figure
               label={t('profileHome.volume')}
-              value={`${formatInteger(Math.round(kgToDisplay(log.totalVolume ?? 0, units)))} ${t(getWeightUnitI18nKey(units))}`}
+              value={`${formatInteger(Math.round(kgToDisplay(item.volumeKg, units)))} ${t(getWeightUnitI18nKey(units))}`}
             />
           ) : (
             <Figure

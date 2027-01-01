@@ -7,6 +7,38 @@ const { addOpacityToHex, contrastRatio, legibleOn, mixHex } = require('./theme.c
 /** Pure white, for the handful of surfaces that are white in every theme. */
 const ALWAYS_WHITE = '#ffffff';
 
+const MUSCLE_LEVEL_COLORS_BY_MODE = Object.freeze({
+  dark: Object.freeze({
+    none: '#7c7c7c',
+    blue: '#3b82f6',
+    yellow: '#facc15',
+    green: '#22c55e',
+    orange: '#f97316',
+  }),
+  light: Object.freeze({
+    none: '#7c7c7c',
+    blue: '#2563eb',
+    yellow: '#a98600',
+    green: '#0e9446',
+    orange: '#d45c00',
+  }),
+});
+
+const MUSCLE_LEVEL_OUTLINE_BY_MODE = Object.freeze({
+  dark: 'transparent',
+  light: '#7a6400',
+});
+
+const MUSCLE_LEVEL_INACTIVE_BY_MODE = Object.freeze({
+  dark: '#4a4a4a',
+  light: '#c4c4c4',
+});
+
+const POSITIVE_GREEN_BY_MODE = Object.freeze({
+  dark: '#34d399',
+  light: '#036b4d',
+});
+
 /**
  * Expand a palette into the full flat colour set: the primaries plus every
  * translucent wash, scrim and tinted surface derived from them.
@@ -139,7 +171,7 @@ function createColors(palette) {
 }
 
 /** Map a flat colour set onto the semantic token tree the app actually consumes. */
-function createThemeColors(colors) {
+function createThemeColors(colors, mode) {
   return {
     // Background colors
     background: {
@@ -241,9 +273,14 @@ function createThemeColors(colors) {
       subtle: colors.textTertiarySoft, // Hairline, lighter
     },
 
+    muscleLevels: MUSCLE_LEVEL_COLORS_BY_MODE[mode],
+    muscleLevelOutline: MUSCLE_LEVEL_OUTLINE_BY_MODE[mode],
+    muscleLevelInactive: MUSCLE_LEVEL_INACTIVE_BY_MODE[mode],
+
     // Status colors
     status: {
       success: colors.brandPrimary,
+      green: POSITIVE_GREEN_BY_MODE[mode],
       warning: colors.statusWarning, // Orange
       error: colors.statusError, // Red
       info: colors.statusInfo, // Blue
@@ -382,7 +419,10 @@ const themeColorSets = Object.fromEntries(
   THEME_IDS.map((themeId) => [themeId, createColors(THEME_DEFINITIONS[themeId].palette)])
 );
 const themeColorsById = Object.fromEntries(
-  THEME_IDS.map((themeId) => [themeId, createThemeColors(themeColorSets[themeId])])
+  THEME_IDS.map((themeId) => [
+    themeId,
+    createThemeColors(themeColorSets[themeId], THEME_DEFINITIONS[themeId].mode),
+  ])
 );
 
 const darkColors = themeColorSets[DEFAULT_THEME_BY_MODE.dark];

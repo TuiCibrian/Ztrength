@@ -158,5 +158,47 @@
       "before": "Дни перед",
       "other": "Остальные дни"
     }
+  },
+  "monthReport": {
+    "title": "Отчёт за месяц",
+    "inProgress": "В процессе",
+    "previousMonth": "Предыдущий месяц",
+    "nextMonth": "Следующий месяц",
+    "workouts": "Тренировки",
+    "duration": "Время",
+    "volume": "Объём",
+    "streak": "Серия",
+    "average": "{{value}} в среднем",
+    "weeks_one": "{{count}} нед.",
+    "weeks_other": "{{count}} нед.",
+    "moreThan": "{{month}} · на {{value}} больше",
+    "lessThan": "{{month}} · на {{value}} меньше",
+    "sameAs": "{{month}} · столько же",
+    "trainedDays": "Дни тренировок",
+    "records": "Рекорды месяца",
+    "noRecords": "В этом месяце новых рекордов нет",
+    "recordBefore": "{{type}} · Раньше: {{value}}",
+    "trainedDay_one": "{{date}}, тренировки: {{count}}",
+    "trainedDay_other": "{{date}}, тренировки: {{count}}",
+    "unnamedWorkout": "Тренировка",
+    "emptyTitle": "В этом месяце нет тренировок",
+    "emptyDescription": "В этом месяце нет завершённых тренировок.",
+    "goToCurrentMonth": "Перейти к этому месяцу",
+    "loadFailed": "Не удалось загрузить отчёт за месяц.",
+    "shareSheetTitle": "Поделиться месяцем",
+    "shareAction": "Поделиться изображением",
+    "homeCard": {
+      "title": "Ваш отчёт за {{month}}",
+      "body": "Посмотрите, что вы тренировали в прошлом месяце.",
+      "open": "Открыть отчёт",
+      "dismiss": "Закрыть"
+    },
+    "statistics": {
+      "title": "Отчёты за месяц",
+      "subtitle": "Нажмите на месяц, чтобы открыть отчёт",
+      "empty": "Пока нет тренировок для отчёта",
+      "loadFailed": "Не удалось загрузить месяцы",
+      "openMonth": "Открыть отчёт за {{month}}"
+    }
   }
 }

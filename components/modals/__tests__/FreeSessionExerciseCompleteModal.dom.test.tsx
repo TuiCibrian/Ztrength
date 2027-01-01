@@ -9,7 +9,6 @@ import { FreeSessionExerciseCompleteModal } from '@/components/modals/FreeSessio
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 
 jest.mock('@/lang/lang', () => ({
   __esModule: true,
@@ -86,7 +85,61 @@ describe('FreeSessionExerciseCompleteModal', () => {
     await waitFor(() => expect(container.querySelector(`img[src="${imageUrl}"]`)).not.toBeNull());
   });
 
-  it('uses the tracking type and effective load for the completed volume', async () => {
+  it('shows 1395 kg for 90x10 and 82.5x6 instead of the stored estimated-strength volume', async () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const sets = [
+      {
+        id: 's1',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-bench',
+        weight: 90,
+        reps: 10,
+        repsInReserve: 0,
+        setType: 'normal',
+        completionStatus: 'performed',
+      },
+      {
+        id: 's2',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-bench',
+        weight: 82.5,
+        reps: 6,
+        repsInReserve: 0,
+        setType: 'normal',
+        completionStatus: 'performed',
+      },
+      {
+        id: 's3',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-bench',
+        weight: 40,
+        reps: 10,
+        repsInReserve: 0,
+        setType: 'warmup',
+        completionStatus: 'performed',
+      },
+    ] as unknown as EnrichedWorkoutLogSet[];
+
+    const { container } = render(
+      <FreeSessionExerciseCompleteModal
+        visible
+        onClose={jest.fn()}
+        exerciseName="Bench Press"
+        exerciseId="ex-bench"
+        equipmentType="barbell"
+        trackingType="weight_reps"
+        sets={sets}
+        units="metric"
+        onAddNextExercise={jest.fn()}
+        onFinishWorkout={jest.fn()}
+      />
+    );
+
+    await waitFor(() => expect(container.textContent).toContain('1395'));
+    expect(container.textContent).not.toContain('211');
+  });
+
+  it('uses the tracking type, body weight and effective load for the completed volume', async () => {
     mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
     const sets = [
       {
@@ -100,16 +153,8 @@ describe('FreeSessionExerciseCompleteModal', () => {
         completionStatus: 'performed',
       },
     ] as unknown as EnrichedWorkoutLogSet[];
-    const expected = calculateExerciseVolume(
-      [{ weight: 25, reps: 5, repsInReserve: 0 }],
-      { equipmentType: 'bodyweight', trackingType: 'bodyweight_assisted' },
-      80
-    );
-    const wrongWithoutType = calculateExerciseVolume(
-      [{ weight: 25, reps: 5, repsInReserve: 0 }],
-      { equipmentType: 'bodyweight' },
-      80
-    );
+    const expected = (80 - 25) * 5;
+    const wrongWithoutType = 25 * 5;
     expect(expected).not.toBe(wrongWithoutType);
 
     const { container } = render(
@@ -129,5 +174,69 @@ describe('FreeSessionExerciseCompleteModal', () => {
 
     await waitFor(() => expect(container.textContent).toContain(String(expected)));
     expect(container.textContent).not.toContain(String(wrongWithoutType));
+  });
+
+  it('adds body weight for weighted pull-ups and counts drop and failure sets but not warm-ups', async () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const sets = [
+      {
+        id: 'w',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-pullup',
+        weight: 0,
+        reps: 10,
+        repsInReserve: 0,
+        setType: 'warmup',
+        completionStatus: 'performed',
+      },
+      {
+        id: 's1',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-pullup',
+        weight: 10,
+        reps: 8,
+        repsInReserve: 0,
+        setType: 'normal',
+        completionStatus: 'performed',
+      },
+      {
+        id: 's2',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-pullup',
+        weight: 0,
+        reps: 5,
+        repsInReserve: 0,
+        setType: 'drop_set',
+        completionStatus: 'performed',
+      },
+      {
+        id: 's3',
+        logExerciseId: 'le1',
+        exerciseId: 'ex-pullup',
+        weight: 20,
+        reps: 4,
+        repsInReserve: 0,
+        setType: 'failure',
+        completionStatus: 'performed',
+      },
+    ] as unknown as EnrichedWorkoutLogSet[];
+
+    const { container } = render(
+      <FreeSessionExerciseCompleteModal
+        visible
+        onClose={jest.fn()}
+        exerciseName="Pull-up"
+        exerciseId="ex-pullup"
+        equipmentType="bodyweight"
+        trackingType="bodyweight_weighted"
+        sets={sets}
+        units="metric"
+        onAddNextExercise={jest.fn()}
+        onFinishWorkout={jest.fn()}
+      />
+    );
+
+    const expected = 90 * 8 + 80 * 5 + 100 * 4;
+    await waitFor(() => expect(container.textContent).toContain(String(expected)));
   });
 });

@@ -64,4 +64,16 @@ describe('ExerciseFactChips', () => {
     expect(secondPill.style.backgroundColor).not.toBe(reference.style.backgroundColor);
     expect(container.firstElementChild).toBeTruthy();
   });
+
+  it('uses the ink that belongs to the accent fill on the first pill in dark silver', () => {
+    const silver = THEMES['kinetic-silver'];
+    mockedTheme.mockReturnValue(silver);
+    render(<ExerciseFactChips facts={facts} />);
+
+    const ink = document.createElement('div');
+    ink.style.color = silver.colors.text.onAccent;
+
+    expect(screen.getByText('Primary muscle').style.color).toBe(ink.style.color);
+    expect(screen.getByText('Chest').style.color).toBe(ink.style.color);
+  });
 });

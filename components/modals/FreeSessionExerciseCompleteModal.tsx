@@ -17,11 +17,11 @@ import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 import { isPlated } from '@/utils/skin';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { getExerciseIconConfig, isBodyweightExercise } from '@/utils/workout';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
-import { isResolvedWorkoutSet, isWorkingSet } from '@/utils/workoutSetCompletion';
+import { isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { FullScreenModal } from './FullScreenModal';
 
@@ -79,23 +79,23 @@ export function FreeSessionExerciseCompleteModal({
   const { setsCompleted, totalVolumeKg } = useMemo(() => {
     const exerciseSets = sets.filter((s) => s.exerciseId === exerciseId);
     const completed = exerciseSets.filter(isResolvedWorkoutSet).length;
-    const performedSets = exerciseSets.filter(isWorkingSet);
     const resolvedTrackingType =
-      trackingType ?? performedSets.find((s) => s.trackingType != null)?.trackingType ?? null;
-
-    const volume = calculateExerciseVolume(
-      performedSets.map((s) => ({
-        weight: s.weight ?? 0,
-        reps: s.reps ?? 0,
-        repsInReserve: s.repsInReserve ?? 0,
+      trackingType ?? exerciseSets.find((s) => s.trackingType != null)?.trackingType ?? null;
+    const resolvedEquipmentType =
+      equipmentType ?? exerciseSets.find((s) => s.equipmentType != null)?.equipmentType ?? null;
+    const volume = shownVolumeKg(
+      exerciseSets.map((s) => ({
+        weight: s.weight,
+        reps: s.reps,
         durationS: s.durationS,
         distanceM: s.distanceM,
+        repsInReserve: s.repsInReserve,
+        setType: s.setType,
+        completionStatus: s.completionStatus,
+        equipmentType: s.equipmentType ?? resolvedEquipmentType,
+        trackingType: s.trackingType ?? resolvedTrackingType,
       })),
-      {
-        equipmentType: equipmentType ?? undefined,
-        trackingType: resolvedTrackingType,
-      },
-      bodyWeightKg
+      { bodyWeightKg }
     );
 
     return { setsCompleted: completed, totalVolumeKg: volume };

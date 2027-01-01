@@ -30,7 +30,7 @@ tests:
   - hooks/__tests__/useDebouncedSettings.test.ts
   - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
-settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, anonymous_bug_report, progression_mode, workout_autonomy, previous_column, auto_start_rest_timer, rest_alert_sound, record_notices, record_sound, workout_view]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, anonymous_bug_report, progression_mode, workout_autonomy, previous_column, auto_start_rest_timer, rest_alert_sound, record_notices, record_sound, workout_view, month_report_dismissed_month]
 tables: [settings]
 related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
 runtime: []
@@ -97,7 +97,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - The mirrored first-frame values (theme, language, units, app lock scopes, and `trackingFocus`, optional on pre-upgrade mirrors and defaulting to `both`) are read back at launch from AsyncStorage before the database opens (`utils/settingsMirror.ts`). Their table rows stay the authority.
 - Platform differences are in Availability; check the App lock and Devices rows on each platform.
 - New workout settings persist like any other: `previous_column` (`any`/`routine`), `record_notices` and `record_sound` (booleans, both default on, independent of `rest_alert_sound`); `workout_autonomy`, `auto_start_rest_timer` and `rest_alert_sound` keep their keys in `settings`.
-- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing, including the new workout/record settings), `utils/__tests__/settingsMirror.test.ts` (mirror read and write). No test drives this screen.
+- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing, including the new workout/record settings), `constants/__tests__/monthReportSetting.test.ts` (`month_report_dismissed_month` definition), `utils/__tests__/settingsMirror.test.ts` (mirror read and write). No test drives this screen.
 
 ## Implementation references
 
@@ -116,6 +116,8 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Observed: the Musclog Iron (paid plan) row is not in `settings.tsx`; AGENTS.md says it sits inside AI providers. Confirm in [premium](premium.md) before relying on that.
 - Intended: the Anonymous bug report switch is saved at once, not after the usual 500 ms debounce, and on web the browser database is flushed right after (`flushWebDatabase`), so turning it off and reloading straight away keeps it off (`hooks/useDebouncedSettings.ts`, `SettingsService.setAnonymousBugReport`).
 - Observed: the "Devices" and "App lock" rows depend on platform checks in the screen, not on a setting, so a person cannot turn them on in the app.
+- Observed: `month_report_dismissed_month` stores the `YYYY-MM` month whose Home monthly-report card was closed; it is bookkeeping written by `MonthReportHomeCard` (see [month-report](month-report.md)), has no Settings row, and is a plain text setting.
+- Intended: new Statistics, Sets per muscle and Monthly report screens are pushed routes behind the `workout` lock and have no Settings rows of their own; Profile dashboard's "Statistics" shortcut opens `/app/workout/statistics`.
 
 ## Verification status
 

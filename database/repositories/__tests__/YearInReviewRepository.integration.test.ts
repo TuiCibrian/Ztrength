@@ -7,6 +7,8 @@ import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { YearInReviewRepository } from '@/database/repositories/YearInReviewRepository';
 import { buildYearInReview } from '@/utils/yearInReview/engine';
+import { selectShareFields } from '@/utils/yearInReview/shareFields';
+import { buildYearStoryCards } from '@/utils/yearInReview/storyCards';
 
 jest.mock('@/database/adapter', () => {
   const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
@@ -35,13 +37,18 @@ const at = (year: number, month: number, day: number, hour = 18) =>
   new Date(year, month, day, hour).getTime();
 const HOUR = 3_600_000;
 
-async function addExercise(id: string, name: string) {
+async function addExercise(
+  id: string,
+  name: string,
+  extra: { trackingType?: string | null; equipmentType?: string } = {}
+) {
   await database.write(async () => {
     await database.get<Exercise>('exercises').create((record) => {
       Object.assign(record._raw, {
         id,
         name,
-        equipment_type: 'barbell',
+        equipment_type: extra.equipmentType ?? 'barbell',
+        tracking_type: extra.trackingType ?? null,
         created_at: NOW,
         updated_at: NOW,
       });
@@ -54,11 +61,12 @@ async function addSession(
   startedAt: number,
   options: {
     exerciseId?: string;
-    sets?: [number, number, string][];
+    sets?: [number, number, string, number?][];
     type?: string;
     importSource?: string;
     completedAt?: number | null;
     deleted?: boolean;
+    totalVolume?: number;
   } = {}
 ) {
   const exerciseId = options.exerciseId ?? 'fx-bench';
@@ -72,6 +80,7 @@ async function addSession(
         timezone: '+00:00',
         type: options.type ?? 'strength',
         import_source: options.importSource ?? null,
+        total_volume: options.totalVolume ?? null,
         deleted_at: options.deleted ? startedAt : null,
         created_at: startedAt,
         updated_at: startedAt,
@@ -90,12 +99,13 @@ async function addSession(
         });
       });
 
-    for (const [order, [weight, reps, setType]] of (options.sets ?? []).entries()) {
+    for (const [order, [weight, reps, setType, durationS]] of (options.sets ?? []).entries()) {
       await database.get<WorkoutLogSet>('workout_log_sets').create((record) => {
         Object.assign(record._raw, {
           log_exercise_id: logExercise.id,
           weight,
           reps,
+          duration_s: durationS ?? null,
           reps_in_reserve: 0,
           rest_time_after: 60,
           completion_status: 'performed',
@@ -187,6 +197,89 @@ describe('YearInReviewRepository', () => {
     expect(sets.filter((set) => set.isWorkingSet)).toHaveLength(2);
     expect(input.workouts.find((w) => w.id === 's2')?.isCardio).toBe(true);
     expect(review.totalVolumeKg).toBeGreaterThan(0);
+  });
+
+  it('shows 1395 kg for 90x10 and 82.5x6 in the review, share fields and volume card while stored total_volume stays 211.8', async () => {
+    await addExercise('fx-bench', 'Bench Press', { trackingType: 'weight_reps' });
+    await addSession('s1', at(2026, 1, 3), {
+      totalVolume: 211.8,
+      sets: [
+        [40, 10, 'warmup'],
+        [90, 10, 'normal'],
+        [82.5, 6, 'normal'],
+        [60, 8, 'drop_set'],
+        [80, 5, 'failure'],
+      ],
+    });
+
+    const review = buildYearInReview(await YearInReviewRepository.load(2026));
+    const expected = 90 * 10 + 82.5 * 6 + 60 * 8 + 80 * 5;
+
+    expect(review.totalVolumeKg).toBe(expected);
+    expect(
+      selectShareFields(review, { includeWeight: false, includeNutrition: false }).totalVolumeKg
+    ).toBe(expected);
+    expect(
+      buildYearStoryCards(review, { showWeight: false }).find((card) => card.kind === 'volume')
+    ).toEqual({ kind: 'volume', totalVolumeKg: expected });
+
+    const stored = await database.get<WorkoutLog>('workout_logs').find('s1');
+    expect(stored.totalVolume).toBe(211.8);
+  });
+
+  it('uses body weight and signed added and assisted weights in the review volume', async () => {
+    await addExercise('fx-pullup', 'Pull-up', {
+      trackingType: 'bodyweight_weighted',
+      equipmentType: 'bodyweight',
+    });
+    await addExercise('fx-dip', 'Assisted Dip', {
+      trackingType: 'bodyweight_assisted',
+      equipmentType: 'bodyweight',
+    });
+    await addWeighIn(at(2026, 0, 2), 80);
+    await addSession('s-weighted', at(2026, 1, 3), {
+      exerciseId: 'fx-pullup',
+      totalVolume: 80,
+      sets: [
+        [0, 10, 'warmup'],
+        [10, 8, 'normal'],
+      ],
+    });
+    await addSession('s-assisted', at(2026, 1, 4), {
+      exerciseId: 'fx-dip',
+      totalVolume: 200,
+      sets: [[20, 10, 'normal']],
+    });
+
+    const review = buildYearInReview(await YearInReviewRepository.load(2026));
+
+    expect(review.totalVolumeKg).toBe(90 * 8 + 60 * 10);
+  });
+
+  it('uses body weight for reps-only sets and gives time and distance sets no volume', async () => {
+    await addExercise('fx-row', 'Inverted Row', {
+      trackingType: 'reps_only',
+      equipmentType: 'bodyweight',
+    });
+    await addExercise('fx-plank', 'Plank', {
+      trackingType: 'duration',
+      equipmentType: 'bodyweight',
+    });
+    await addWeighIn(at(2026, 0, 2), 80);
+    await addSession('s-reps', at(2026, 1, 3), {
+      exerciseId: 'fx-row',
+      totalVolume: 0,
+      sets: [[0, 10, 'normal']],
+    });
+    await addSession('s-time', at(2026, 1, 4), {
+      exerciseId: 'fx-plank',
+      totalVolume: 400,
+      sets: [[40, 10, 'normal', 60]],
+    });
+
+    const review = buildYearInReview(await YearInReviewRepository.load(2026));
+
+    expect(review.totalVolumeKg).toBe(80 * 10);
   });
 
   it('keeps the name of an exercise that was deleted after it was trained', async () => {

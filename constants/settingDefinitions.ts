@@ -55,6 +55,7 @@ import {
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   LABEL_ENERGY_UNIT_SETTING_TYPE,
   type LabelEnergyUnitChoice,
+  MONTH_REPORT_DISMISSED_MONTH_SETTING_TYPE,
   NAV_CENTER_ACTION_SETTING_TYPE,
   type NavCenterAction,
   NOTIFICATIONS_ACTIVE_WORKOUT_SETTING_TYPE,
@@ -437,6 +438,7 @@ export const SETTINGS = {
     },
     serialize: (value: number | null) => (value === null ? '' : String(value)),
   } satisfies SettingDefinition<number | null>,
+  monthReportDismissedMonth: textSetting(MONTH_REPORT_DISMISSED_MONTH_SETTING_TYPE),
   trackingFocus: choiceSetting<TrackingFocus>(TRACKING_FOCUS_SETTING_TYPE, parseTrackingFocus),
   setupNudgesDismissed: {
     type: SETUP_NUDGES_DISMISSED_SETTING_TYPE,

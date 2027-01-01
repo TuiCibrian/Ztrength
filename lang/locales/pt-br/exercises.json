@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Freq. Média",
+      "tabs": {
+        "summary": "Resumo",
+        "history": "Histórico",
+        "instructions": "Instruções"
+      },
+      "measures": {
+        "topWeight": "Peso máximo",
+        "leastHelp": "Menos ajuda",
+        "estimated1RM": "1RM estimado",
+        "volume": "Volume",
+        "reps": "Repetições",
+        "duration": "Duração",
+        "distance": "Distância"
+      },
+      "chart": {
+        "a11y": "Gráfico de {{measure}}",
+        "empty": "Ainda sem dados para esta medida."
+      },
+      "records": {
+        "title": "Seus recordes",
+        "highestWeight": "Peso mais alto",
+        "leastHelp": "Menos ajuda",
+        "estimated1RM": "1RM estimado",
+        "bestSet": "Melhor série",
+        "bestSetHint": "Peso × repetições",
+        "bestDayVolume": "Melhor volume do dia",
+        "maxReps": "Mais repetições",
+        "longestDuration": "Tempo mais longo",
+        "longestDistance": "Distância mais longa"
+      },
+      "bestByReps": {
+        "title": "Melhor peso por repetições",
+        "note": "Só contam as séries feitas. Aquecimentos não."
+      },
+      "history": {
+        "openWorkout": "Abrir {{name}}",
+        "record": "Recorde",
+        "emptyTitle": "Ainda sem histórico",
+        "emptyDescription": "Quando fizer este exercício, cada dia e suas séries aparecem aqui."
+      },
+      "summaryEmpty": {
+        "title": "Ainda sem estatísticas",
+        "description": "Registre este exercício em um treino para ver seu progresso."
+      },
+      "statsError": {
+        "title": "Não foi possível carregar os dados",
+        "description": "Tente novamente."
+      },
+      "seeInstructions": "Ver instruções",
+      "templatesEmpty": "Ainda não usado em nenhum treino.",
+      "templatesError": "Não foi possível carregar os treinos.",
       "watchTechnique": "Assistir técnica",
       "primaryMuscle": "Músculo Primário",
       "equipment": "Equipamento",
       "mechanic": "Mecânica",
       "personalBest": "Melhor Marca Pessoal",
-      "avgFrequency": "Freq. Média",
       "workoutsUsingThis": "Treinos que Usam Este",
       "templates": "Modelos",
       "exerciseOptions": "Opções do Exercício",

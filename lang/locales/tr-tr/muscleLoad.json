@@ -75,5 +75,54 @@
       "triceps": "Triceps",
       "upperBack": "Sırt üstü"
     }
+  },
+  "muscleSets": {
+    "title": "Kas başına set",
+    "period": {
+      "30d": "30 gün",
+      "3m": "3 ay",
+      "1y": "1 yıl",
+      "all": "Tümü"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}}–{{to}}",
+      "moreThan": "{{value}} üzeri"
+    },
+    "weekly": {
+      "title": "Haftalık ortalama",
+      "total_one": "{{value}} set",
+      "total_few": "{{value}} set",
+      "total_many": "{{value}} set",
+      "total_other": "{{value}} set"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: haftada {{value}} set. Egzersizleri gör"
+    },
+    "breakdown": {
+      "weekly_one": "haftada {{value}} set",
+      "weekly_few": "haftada {{value}} set",
+      "weekly_many": "haftada {{value}} set",
+      "weekly_other": "haftada {{value}} set",
+      "total_one": "bu dönemde {{value}} set",
+      "total_few": "bu dönemde {{value}} set",
+      "total_many": "bu dönemde {{value}} set",
+      "total_other": "bu dönemde {{value}} set",
+      "sets_one": "{{value}} set",
+      "sets_few": "{{value}} set",
+      "sets_many": "{{value}} set",
+      "sets_other": "{{value}} set",
+      "empty": "Bu dönemde buraya set ekleyen egzersiz yok.",
+      "note": "Tamamlanan antrenmanlardaki yapılan setleri sayar. Isınma setleri sayılmaz; ikincil kaslar yarım set sayılır."
+    },
+    "note": "Hangi egzersizlerin set eklediğini görmek için bir kasa veya gruba dokunun.",
+    "empty": {
+      "title": "Bu dönemde set yok",
+      "description": "Kas haritanızı görmek için çalışma setleri içeren bir antrenman tamamlayın."
+    },
+    "error": {
+      "title": "Antrenmanlarınız yüklenemedi",
+      "description": "Geçmişiniz hâlâ bu cihazda. Tekrar deneyin."
+    }
   }
 }

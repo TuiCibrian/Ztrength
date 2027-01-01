@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Fréquence moy.",
+      "tabs": {
+        "summary": "Résumé",
+        "history": "Historique",
+        "instructions": "Instructions"
+      },
+      "measures": {
+        "topWeight": "Poids maximal",
+        "leastHelp": "Aide minimale",
+        "estimated1RM": "1RM estimé",
+        "volume": "Volume",
+        "reps": "Répétitions",
+        "duration": "Durée",
+        "distance": "Distance"
+      },
+      "chart": {
+        "a11y": "Graphique {{measure}}",
+        "empty": "Aucune donnée pour cette mesure."
+      },
+      "records": {
+        "title": "Tes records",
+        "highestWeight": "Poids le plus élevé",
+        "leastHelp": "Aide minimale",
+        "estimated1RM": "1RM estimé",
+        "bestSet": "Meilleure série",
+        "bestSetHint": "Poids × répétitions",
+        "bestDayVolume": "Meilleur volume d'une journée",
+        "maxReps": "Plus de répétitions",
+        "longestDuration": "Durée la plus longue",
+        "longestDistance": "Distance la plus longue"
+      },
+      "bestByReps": {
+        "title": "Meilleur poids par répétitions",
+        "note": "Seules les séries effectuées comptent. Les échauffements non."
+      },
+      "history": {
+        "openWorkout": "Ouvrir {{name}}",
+        "record": "Record",
+        "emptyTitle": "Pas encore d'historique",
+        "emptyDescription": "Dès que tu fais cet exercice, chaque jour et ses séries apparaissent ici."
+      },
+      "summaryEmpty": {
+        "title": "Pas encore de statistiques",
+        "description": "Enregistre cet exercice dans un entraînement pour voir ta progression."
+      },
+      "statsError": {
+        "title": "Impossible de charger les données",
+        "description": "Réessaie."
+      },
+      "seeInstructions": "Voir les instructions",
+      "templatesEmpty": "Pas encore utilisé dans un entraînement.",
+      "templatesError": "Impossible de charger les entraînements.",
       "watchTechnique": "Voir la technique",
       "primaryMuscle": "Muscle principal",
       "equipment": "Matériel",
       "mechanic": "Mécanique",
       "personalBest": "Record personnel",
-      "avgFrequency": "Fréquence moy.",
       "workoutsUsingThis": "Séances qui l'utilisent",
       "templates": "Modèles",
       "exerciseOptions": "Options de l'exercice",

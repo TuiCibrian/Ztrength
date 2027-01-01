@@ -19,6 +19,7 @@ describe.each([
     expect(source).toMatch(/slugIntensities\?: ReadonlyMap<MuscleSlug, number>/);
     expect(source).toMatch(/muscleGroups\?: /);
     expect(source).toMatch(/slugIntensities \?\? buildSlugIntensityMap\(muscleGroups\)/);
+    expect(source).toMatch(/slugColors\?: ReadonlyMap<MuscleSlug, string>/);
   });
 
   it(`reports presses through ${pressProp}, once per body`, () => {

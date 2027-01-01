@@ -75,5 +75,54 @@
       "triceps": "Triceps",
       "upperBack": "Górna część pleców"
     }
+  },
+  "muscleSets": {
+    "title": "Serie na mięsień",
+    "period": {
+      "30d": "30 dni",
+      "3m": "3 miesiące",
+      "1y": "1 rok",
+      "all": "Wszystko"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} do {{to}}",
+      "moreThan": "Ponad {{value}}"
+    },
+    "weekly": {
+      "title": "Średnia tygodniowa",
+      "total_one": "{{value}} seria",
+      "total_few": "{{value}} serie",
+      "total_many": "{{value}} serii",
+      "total_other": "{{value}} serii"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} serii tygodniowo. Zobacz ćwiczenia"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} seria tygodniowo",
+      "weekly_few": "{{value}} serie tygodniowo",
+      "weekly_many": "{{value}} serii tygodniowo",
+      "weekly_other": "{{value}} serii tygodniowo",
+      "total_one": "{{value}} seria w tym okresie",
+      "total_few": "{{value}} serie w tym okresie",
+      "total_many": "{{value}} serii w tym okresie",
+      "total_other": "{{value}} serii w tym okresie",
+      "sets_one": "{{value}} seria",
+      "sets_few": "{{value}} serie",
+      "sets_many": "{{value}} serii",
+      "sets_other": "{{value}} serii",
+      "empty": "Żadne ćwiczenie nie dodaje serii w tym okresie.",
+      "note": "Liczy wykonane serie z zakończonych treningów. Rozgrzewki się nie liczą; mięśnie drugorzędne liczą się jako pół serii."
+    },
+    "note": "Dotknij mięśnia lub grupy, aby zobaczyć, które ćwiczenia dodają serie.",
+    "empty": {
+      "title": "Brak serii w tym okresie",
+      "description": "Zakończ trening z seriami roboczymi, aby zobaczyć mapę mięśni."
+    },
+    "error": {
+      "title": "Nie udało się wczytać treningów",
+      "description": "Historia nadal jest na tym urządzeniu. Spróbuj ponownie."
+    }
   }
 }

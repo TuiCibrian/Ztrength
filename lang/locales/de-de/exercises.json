@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Ø Häufigkeit",
+      "tabs": {
+        "summary": "Übersicht",
+        "history": "Verlauf",
+        "instructions": "Anleitung"
+      },
+      "measures": {
+        "topWeight": "Höchstgewicht",
+        "leastHelp": "Wenigste Unterstützung",
+        "estimated1RM": "Geschätztes 1RM",
+        "volume": "Volumen",
+        "reps": "Wiederholungen",
+        "duration": "Dauer",
+        "distance": "Distanz"
+      },
+      "chart": {
+        "a11y": "{{measure}}-Diagramm",
+        "empty": "Noch keine Daten für diese Messgröße."
+      },
+      "records": {
+        "title": "Deine Rekorde",
+        "highestWeight": "Höchstes Gewicht",
+        "leastHelp": "Wenigste Unterstützung",
+        "estimated1RM": "Geschätztes 1RM",
+        "bestSet": "Bester Satz",
+        "bestSetHint": "Gewicht × Wdh.",
+        "bestDayVolume": "Bestes Tagesvolumen",
+        "maxReps": "Meiste Wdh.",
+        "longestDuration": "Längste Zeit",
+        "longestDistance": "Längste Strecke"
+      },
+      "bestByReps": {
+        "title": "Bestes Gewicht pro Wdh.",
+        "note": "Nur ausgeführte Sätze zählen. Aufwärmsätze nicht."
+      },
+      "history": {
+        "openWorkout": "{{name}} öffnen",
+        "record": "Rekord",
+        "emptyTitle": "Noch kein Verlauf",
+        "emptyDescription": "Sobald du diese Übung machst, erscheinen hier jeder Tag und seine Sätze."
+      },
+      "summaryEmpty": {
+        "title": "Noch keine Statistiken",
+        "description": "Protokolliere diese Übung in einem Training, um deinen Fortschritt zu sehen."
+      },
+      "statsError": {
+        "title": "Daten konnten nicht geladen werden",
+        "description": "Bitte versuche es erneut."
+      },
+      "seeInstructions": "Anleitung ansehen",
+      "templatesEmpty": "Noch in keinem Training verwendet.",
+      "templatesError": "Trainings konnten nicht geladen werden.",
       "watchTechnique": "Technik ansehen",
       "primaryMuscle": "Hauptmuskel",
       "equipment": "Ausrüstung",
       "mechanic": "Bewegungsart",
       "personalBest": "Persönliche Bestleistung",
-      "avgFrequency": "Ø Häufigkeit",
       "workoutsUsingThis": "Trainings mit dieser Übung",
       "templates": "Vorlagen",
       "exerciseOptions": "Übungsoptionen",

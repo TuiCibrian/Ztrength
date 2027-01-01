@@ -38,5 +38,76 @@
     "olderMonths": "Eerdere maanden tonen",
     "trainedDay_one": "{{date}}: {{count}} training",
     "trainedDay_other": "{{date}}: {{count}} trainingen"
+  },
+  "stats": {
+    "title": "Statistieken",
+    "period": {
+      "d30": "30 dagen",
+      "m3": "3 maanden",
+      "y1": "1 jaar",
+      "all": "Alles"
+    },
+    "legend": {
+      "d30": "Laatste 30 dagen",
+      "d30Previous": "De 30 dagen daarvoor",
+      "m3": "Laatste 3 maanden",
+      "m3Previous": "De 3 maanden daarvoor",
+      "y1": "Afgelopen jaar",
+      "y1Previous": "Het jaar daarvoor",
+      "all": "Alles"
+    },
+    "totals": {
+      "workouts": "Trainingen",
+      "duration": "Duur",
+      "volume": "Volume",
+      "sets": "Sets"
+    },
+    "diff": {
+      "more": "{{value}} meer",
+      "less": "{{value}} minder",
+      "same": "Zelfde als ervoor"
+    },
+    "radar": {
+      "title": "Spierverdeling",
+      "a11y": "Radar van spierverdeling",
+      "a11yEntry": "{{muscle}} {{value}} sets per week",
+      "a11yEntryPrevious": "{{muscle}} {{value}} sets per week, eerder {{previous}}",
+      "openSets": "Sets per spier voor deze periode openen",
+      "empty": "Geen sets in deze periode.",
+      "unassigned": "Aan deze oefeningen is geen spier toegewezen."
+    },
+    "muscles": {
+      "chest": "Borst",
+      "back": "Rug",
+      "shoulders": "Schouders",
+      "legs": "Benen",
+      "arms": "Armen",
+      "abs": "Buik"
+    },
+    "mainExercises": {
+      "title": "Belangrijkste oefeningen",
+      "times_one": "{{value}} keer",
+      "times_other": "{{value}} keer",
+      "empty": "Geen oefeningen in deze periode."
+    },
+    "share": {
+      "title": "Statistieken delen",
+      "action": "Afbeelding delen",
+      "hint": "Toont je totalen en spierverdeling. Zonder naam of lichaamsgegevens."
+    },
+    "progress": {
+      "title": "Voortgang van lichaam en voeding",
+      "description": "Metingen, voeding en grafieken"
+    },
+    "empty": {
+      "title": "Nog geen trainingen",
+      "description": "Rond een training af om hier je statistieken te zien.",
+      "button": "Naar trainingen"
+    },
+    "emptyPeriod": "Geen trainingen in deze periode.",
+    "error": {
+      "title": "Statistieken konden niet worden geladen",
+      "description": "Er ging iets mis bij het lezen van je trainingen. Probeer het opnieuw."
+    }
   }
 }

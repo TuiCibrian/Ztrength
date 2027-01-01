@@ -52,7 +52,7 @@ import {
   weightFieldKind,
 } from '@/utils/exerciseTracking';
 import { layoutTableColumns } from '@/utils/fitText';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import { formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { setTypeMarkColor } from '@/utils/setTypeMark';
@@ -157,7 +157,7 @@ function FlatWorkoutSummaryCard({
             </Text>
             <View className="flex-row flex-wrap items-baseline gap-x-1">
               <Text className="text-2xl font-bold tabular-nums text-text-primary">
-                {formatDisplayWeightKg(locale, units, volume)}
+                {formatDisplayVolumeKg(locale, units, volume)}
               </Text>
               <Text className="text-xs font-medium text-text-primary" style={{ opacity: 0.8 }}>
                 {t(weightUnitKey)}
@@ -200,7 +200,7 @@ function WorkoutSummaryCard(props: WorkoutSummaryCardProps) {
   return (
     <PlatedWorkoutSummary
       duration={formatWorkoutDuration(props.totalTime)}
-      volume={formatDisplayWeightKg(locale, props.units, props.volume)}
+      volume={formatDisplayVolumeKg(locale, props.units, props.volume)}
       volumeUnit={t(props.weightUnitKey)}
       energy={formatEnergy(props.calories)}
       energyUnit={unitLabel}
@@ -848,7 +848,7 @@ export default function PastWorkoutDetailModal({
 
     try {
       const message = t('workoutDetail.shareMessage', {
-        volume: formatDisplayWeightKg(locale, units, workout.volume),
+        volume: formatDisplayVolumeKg(locale, units, workout.volume),
         unit: t(weightUnitKey),
         calories: formatEnergyWithUnit(workout.calories),
       });

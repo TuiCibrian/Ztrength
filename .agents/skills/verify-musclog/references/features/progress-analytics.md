@@ -44,7 +44,7 @@ tests:
   - components/__tests__/progressAndProfileScreens.dom.test.tsx
 settings: [chart_tooltip_position]
 tables: [user_metrics, nutrition_logs, workout_logs]
-related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home]
+related: [weekly-review, comeback-mode, body-metrics, nutrition-goals, cycle-tracking, app-lock, year-in-review, home, statistics, muscle-sets]
 runtime: []
 ---
 
@@ -52,7 +52,7 @@ runtime: []
 
 ## Overview
 
-The Progress screen answers "how am I trending?" in one scrolling page. It shows the weight trend, body fat and lean-mass figures, calories and macros against intake, workout volume, the sets each muscle group got, recent training load, and strength levels for the main lifts. A person picks a date range at the top and the charts redraw for it. Everything is read from the person's own records; the screen draws no comparisons with other people.
+The Progress screen answers "how am I trending?" in one scrolling page. It shows the weight trend, body fat and lean-mass figures, calories and macros against intake, workout volume, the sets each muscle group got, recent training load, and strength levels for the main lifts. A person picks a date range at the top and the charts redraw for it. Everything is read from the person's own records; the screen draws no comparisons with other people. The Profile dashboard's "Statistics" button now opens the separate Statistics screen ([statistics](statistics.md)); Progress remains reachable from the account menu, its bottom-bar slot and the "Body and food progress" row on Statistics.
 
 ## Availability
 
@@ -67,7 +67,7 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - `weight-trend`: "Weight trend" card with the trend line, "Scale weight", and a seven-day change. Body fat ("Body fat") and FFMI ("FFMI") sit beside it.
 - `calories-burned`: "Calories burned today" card (`CaloriesBurnedCard`) with the energy the body spent so far today. With no weight or height and not enough history there is no figure: the card says what is missing (weight and height) and offers "Finish setup" (`burned-finish-setup`) when there is no profile. Weight and height logged by hand are enough, with or without a profile: the formula figure uses the assumed gender, age, activity and experience. With a profile that lacks a weight or height (a restored or imported one) it offers "Open profile" (`burned-open-profile`) instead, which opens Profile and never restarts setup. The expenditure figures in the metabolic summary are left out the same way when unknown.
 - `nutrition-charts`: calories and macros over time, and the combined "Weight/calories" and "Macros/weight" views.
-- `workout-charts`: "Workout volume" per session and "Sets per muscle group" for the period.
+- `workout-charts`: "Workout volume" per session (shown volume via `shownVolumeKg`, not stored `total_volume`, in account units) and "Sets per muscle group" for the period.
 - `muscle-load`: "Recent training load" card (`MuscleLoadCard`) and "Weekly sets per muscle" (`WeeklyMuscleSetsCard`). These count training, they do not say whether a muscle is recovered.
 - `strength-levels`: "Strength levels" card (`StrengthLevelsCard`) for the main lifts, using bodyweight and sex-adjusted tiers.
 - `correlations`: "Correlations & insights" section with "Volume/calories", "Protein/BodyComp", "Macros/muscle", "Recovery/load" and, when the person tracks them, the mood charts ("Mood over time", "Mood/calories", "Mood/workout volume", "Mood/macros").
@@ -123,6 +123,8 @@ The Progress screen answers "how am I trending?" in one scrolling page. It shows
 - Intended: the page reveals in three steps on purpose (`chartPhase` 1, 2, 3, with a short timer between the last two) so the first cards paint quickly.
 - Intended: the spider chart (`components/charts/SpiderChart.tsx`) is used on the workout details, not on this screen. The activity heatmap lives on Home ([home](home.md)).
 - Intended: muscle load and weekly sets count training; the copy never says a muscle is recovered or ready.
+- Intended: workout volume, recovery history and muscle-group/macro history in `ProgressService` use shown volume (`shownVolumeKg`) from performed working sets; stored `total_volume` is not rewritten.
+- Intended: this screen is not the Statistics screen; its muscle-load cards remain here and Sets per muscle is opened from the Statistics radar, not from Progress.
 - Observed: personal records are not a card on this screen. Records appear in the weekly review ("Personal records", see [weekly-review](weekly-review.md)). I did not confirm a PR list on Progress.
 - Observed: the locale keys `progress.getAiInsights` and `progress.getAiInsightsDescription` in `progress.json` are referenced nowhere in `app/`, `components/`, `hooks/`, `utils/` or `services/`, and no menu item renders them (unused copy).
 

@@ -1,6 +1,11 @@
 import type { Units } from '@/constants/settings';
 
-import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
+import {
+  formatAppDecimal,
+  formatAppGroupedInteger,
+  formatAppInteger,
+  getAppNumberFormatter,
+} from './formatAppNumber';
 import { roundToDecimalPlaces } from './roundDecimal';
 import { gramsToDisplay, kgToDisplay } from './unitConversion';
 
@@ -16,6 +21,17 @@ export function formatDisplayWeightKg(locale: string, units: Units, kg: number):
   return rounded % 1 === 0
     ? formatAppInteger(locale, Math.round(rounded))
     : formatAppDecimal(locale, rounded, 1);
+}
+
+export function formatDisplayVolumeKg(locale: string, units: Units, kg: number): string {
+  const rounded = displayWeightKgNumeric(kg, units);
+  if (rounded % 1 === 0) {
+    return formatAppGroupedInteger(locale, Math.round(rounded));
+  }
+
+  return getAppNumberFormatter(locale, { maximumFractionDigits: 1, useGrouping: true }).format(
+    rounded
+  );
 }
 
 export function formatDisplayPlateWeightKg(locale: string, units: Units, kg: number): string {

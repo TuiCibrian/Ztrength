@@ -2,9 +2,11 @@ import { Q } from '@nozbe/watermelondb';
 import i18n from '@/lang/lang';
 
 import { database } from '@/database/database-instance';
+import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
+import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
 import {
   clearActiveWorkoutLogId,
   getActiveWorkoutLogId,
@@ -710,6 +712,45 @@ describe('WorkoutService', () => {
       expect(mockWorkoutAnalytics.detectPersonalRecords).toHaveBeenCalledWith(completedWorkout);
       expect(result.workoutLog).toBe(completedWorkout);
       expect(result.personalRecords).toEqual(personalRecords);
+    });
+
+    it('sends the stored total_volume to Health Connect without rewriting it', async () => {
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        completedAt: null,
+        totalVolume: 211.8,
+        completeWorkout: jest.fn().mockResolvedValue(undefined),
+      });
+      const completedWorkout = createMockWorkoutLog({
+        id: 'workout-1',
+        completedAt: Date.now(),
+        totalVolume: 211.8,
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({
+          find: jest.fn().mockResolvedValueOnce(workoutLog).mockResolvedValueOnce(completedWorkout),
+        }) as any
+      );
+      mockWorkoutAnalytics.detectPersonalRecords.mockResolvedValue([]);
+      const detailsSpy = jest.spyOn(WorkoutService, 'getWorkoutWithDetails').mockResolvedValue({
+        workoutLog: completedWorkout,
+        sets: [],
+        exercises: [],
+        logExercises: [],
+      } as never);
+      const unitsSpy = jest.spyOn(SettingsService, 'getUnits').mockResolvedValue('metric');
+      const hc = writeWorkoutToHealthConnect as jest.Mock;
+      hc.mockReset().mockResolvedValue(undefined);
+
+      try {
+        await WorkoutService.completeWorkout('workout-1');
+
+        expect(completedWorkout.totalVolume).toBe(211.8);
+        expect(hc).toHaveBeenCalledWith(expect.objectContaining({ totalVolume: 211.8 }));
+      } finally {
+        detailsSpy.mockRestore();
+        unitsSpy.mockRestore();
+      }
     });
 
     it('should throw error when workout already completed', async () => {

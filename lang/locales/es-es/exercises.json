@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Frecuencia Promedio",
+      "tabs": {
+        "summary": "Resumen",
+        "history": "Historial",
+        "instructions": "Instrucciones"
+      },
+      "measures": {
+        "topWeight": "Peso máximo",
+        "leastHelp": "Menos ayuda",
+        "estimated1RM": "1RM estimado",
+        "volume": "Volumen",
+        "reps": "Repeticiones",
+        "duration": "Duración",
+        "distance": "Distancia"
+      },
+      "chart": {
+        "a11y": "Gráfica de {{measure}}",
+        "empty": "Aún no hay datos para esta medida."
+      },
+      "records": {
+        "title": "Tus récords",
+        "highestWeight": "Peso más alto",
+        "leastHelp": "Menos ayuda",
+        "estimated1RM": "1RM estimado",
+        "bestSet": "Mejor serie",
+        "bestSetHint": "Peso por repeticiones",
+        "bestDayVolume": "Mejor volumen de un día",
+        "maxReps": "Más repeticiones",
+        "longestDuration": "Tiempo más largo",
+        "longestDistance": "Distancia más larga"
+      },
+      "bestByReps": {
+        "title": "Mejor peso por repeticiones",
+        "note": "Solo cuentan las series hechas. Los calentamientos no entran."
+      },
+      "history": {
+        "openWorkout": "Abrir {{name}}",
+        "record": "Récord",
+        "emptyTitle": "Aún no hay historial",
+        "emptyDescription": "Cuando hagas este ejercicio, aquí verás cada día con sus series."
+      },
+      "summaryEmpty": {
+        "title": "Aún no hay estadísticas",
+        "description": "Registra este ejercicio en un entrenamiento para ver tu progreso."
+      },
+      "statsError": {
+        "title": "No se pudieron cargar los datos",
+        "description": "Inténtalo de nuevo."
+      },
+      "seeInstructions": "Ver instrucciones",
+      "templatesEmpty": "Aún no se usa en ningún entrenamiento.",
+      "templatesError": "No se pudieron cargar los entrenamientos.",
       "watchTechnique": "Ver técnica",
       "primaryMuscle": "Músculo Primario",
       "equipment": "Equipo",
       "mechanic": "Mecánica",
       "personalBest": "Récord Personal",
-      "avgFrequency": "Frecuencia Promedio",
       "workoutsUsingThis": "Entrenamientos que usan esto",
       "templates": "Plantillas",
       "exerciseOptions": "Opciones de Ejercicio",

@@ -11,6 +11,7 @@ import type { MuscleLoadSetDetail } from '@/database/repositories/MuscleLoadRepo
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import type { MuscleSlug } from '@/utils/muscleGroupMapping';
 import {
@@ -18,8 +19,8 @@ import {
   type MuscleLoadEntry,
   muscleLoadSlugIntensity,
 } from '@/utils/muscleLoad';
-import { kgToDisplay } from '@/utils/unitConversion';
-import { getWeightUnit } from '@/utils/units';
+import { formatTrackingSetSummary } from '@/utils/trackingFormat';
+import { getWeightUnitI18nKey } from '@/utils/units';
 
 const BODY_MAP_SCALE = 0.72;
 
@@ -33,7 +34,8 @@ export function MuscleLoadCard({ load, sets, isLoading }: MuscleLoadCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
-  const { formatDecimal } = useFormatAppNumber();
+  const { locale } = useFormatAppNumber();
+  const { units: distanceUnits } = useSettings();
   const { unitsFor } = useExerciseUserSettings();
   const [selection, setSelection] = useState<{ slug: MuscleSlug; now: number } | null>(null);
   const selected = selection?.slug ?? null;
@@ -104,8 +106,22 @@ export function MuscleLoadCard({ load, sets, isLoading }: MuscleLoadCardProps) {
           </Text>
           {detailSets.map((set, index) => {
             const units = unitsFor(set.exerciseId);
-            const unitLabel = getWeightUnit(units);
-            const weight = formatDecimal(kgToDisplay(set.weightKg, units), 1);
+            const summary = formatTrackingSetSummary(
+              set.trackingType,
+              {
+                weight: set.weightKg,
+                reps: set.reps,
+                durationS: set.durationS,
+                distanceM: set.distanceM,
+              },
+              {
+                units,
+                distanceUnits,
+                locale,
+                weightUnit: t(getWeightUnitI18nKey(units)),
+                repsLabel: t('workoutSession.repsShort'),
+              }
+            );
 
             return (
               <View
@@ -120,15 +136,7 @@ export function MuscleLoadCard({ load, sets, isLoading }: MuscleLoadCardProps) {
                     {format(new Date(set.performedAt), 'PP', { locale: dateFnsLocale })}
                   </Text>
                 </View>
-                <Text className="text-sm tabular-nums text-text-secondary">
-                  {set.weightKg > 0
-                    ? t('muscleLoad.load.sheetSetDetail', {
-                        count: set.reps,
-                        value: weight,
-                        unit: unitLabel,
-                      })
-                    : t('muscleLoad.load.sheetRepsOnly', { count: set.reps })}
-                </Text>
+                <Text className="text-sm tabular-nums text-text-secondary">{summary}</Text>
               </View>
             );
           })}

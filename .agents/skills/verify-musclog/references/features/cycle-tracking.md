@@ -49,6 +49,7 @@ tests:
   - services/__tests__/cycleExport.test.ts
   - hooks/__tests__/useViewerTimeZone.test.ts
   - hooks/__tests__/cycleProvider.test.ts
+  - hooks/__tests__/useCycleInsights.test.ts
   - database/services/__tests__/cycleTimezoneTravel.integration.test.ts
   - services/__tests__/cycleHealth.test.ts
   - services/__tests__/cycleHealthIos.test.ts
@@ -142,6 +143,7 @@ For people who want to keep period dates and daily notes (bleeding, symptoms, mo
 ## Gotchas
 
 - Intended: no phase-based advice. Observations come only from the person's own records and never use causal wording.
+- Intended: workout observations near a period start compare mood with shown volume (`shownVolumeKg` via `TrainingStatsRepository.fetchShownVolumesForLogs`), not stored `total_volume`.
 - Intended: "Delete everything" destroys rows, because soft-deleted ciphertext could still be decrypted.
 - Intended: a period end is a fact only when the person gave it; estimated ends never feed the average length.
 - Intended: the day counter does not wrap; with no new period logged the prediction becomes "late".

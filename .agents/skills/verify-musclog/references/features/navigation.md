@@ -17,6 +17,9 @@ routes:
   - /app/notes
   - /app/measurements
   - /app/workout/calendar
+  - /app/workout/statistics
+  - /app/workout/muscle-sets
+  - /app/workout/month-report
 sources:
   - components/NavigationMenu.tsx
   - components/navigation/
@@ -70,7 +73,7 @@ Musclog has one bottom bar with a fixed Home button and a center button, plus up
 - `account-menu`: the user menu sheet (`UserMenuModal`) with every destination.
 - `screen-background`: `ScreenLayout` and `FullScreenModal` draw the Retro Memphis texture behind their content on both Retro Dark and Retro Light, leaving headers, footers, the bottom bar and opaque surfaces unchanged (see [appearance](appearance.md)).
 - `screen-header`: `ScreenHeader` for pushed screens, with back.
-- `profile-screens`: Measurements (`/app/measurements`) and Calendar (`/app/workout/calendar`) are pushed screens opened from Profile; neither is in the bar or account menu.
+- `profile-screens`: Measurements (`/app/measurements`) and Calendar (`/app/workout/calendar`) are pushed screens opened from Profile; neither is in the bar or account menu. Statistics (`/app/workout/statistics`) is opened from the Profile dashboard; Sets by muscle (`/app/workout/muscle-sets`) is opened from Statistics with the chosen period, and the Monthly report (`/app/workout/month-report?month=YYYY-MM`) is opened from the Monthly reports card on Statistics and from the Home monthly-report card. None of the three is in the bar or account menu.
 - `deep-links`: notification and widget taps and the Open link route, handled by `app/+native-intent.tsx`.
 
 ## User navigation

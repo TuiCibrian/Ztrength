@@ -38,5 +38,76 @@
     "olderMonths": "Pokaż wcześniejsze miesiące",
     "trainedDay_one": "{{date}}, treningi: {{count}}",
     "trainedDay_other": "{{date}}, treningi: {{count}}"
+  },
+  "stats": {
+    "title": "Statystyki",
+    "period": {
+      "d30": "30 dni",
+      "m3": "3 miesiące",
+      "y1": "1 rok",
+      "all": "Wszystko"
+    },
+    "legend": {
+      "d30": "Ostatnie 30 dni",
+      "d30Previous": "Poprzednie 30 dni",
+      "m3": "Ostatnie 3 miesiące",
+      "m3Previous": "Poprzednie 3 miesiące",
+      "y1": "Ostatni rok",
+      "y1Previous": "Poprzedni rok",
+      "all": "Wszystko"
+    },
+    "totals": {
+      "workouts": "Treningi",
+      "duration": "Czas",
+      "volume": "Objętość",
+      "sets": "Serie"
+    },
+    "diff": {
+      "more": "{{value}} więcej",
+      "less": "{{value}} mniej",
+      "same": "Tak samo jak wcześniej"
+    },
+    "radar": {
+      "title": "Rozkład mięśni",
+      "a11y": "Wykres rozkładu mięśni",
+      "a11yEntry": "{{muscle}} {{value}} serie tygodniowo",
+      "a11yEntryPrevious": "{{muscle}} {{value}} serie tygodniowo, wcześniej {{previous}}",
+      "openSets": "Otwórz serie według mięśni dla tego okresu",
+      "empty": "Brak serii w tym okresie.",
+      "unassigned": "Tym ćwiczeniom nie przypisano mięśnia."
+    },
+    "muscles": {
+      "chest": "Klatka",
+      "back": "Plecy",
+      "shoulders": "Barki",
+      "legs": "Nogi",
+      "arms": "Ramiona",
+      "abs": "Brzuch"
+    },
+    "mainExercises": {
+      "title": "Główne ćwiczenia",
+      "times_one": "{{value}} raz",
+      "times_other": "{{value}} razy",
+      "empty": "Brak ćwiczeń w tym okresie."
+    },
+    "share": {
+      "title": "Udostępnij statystyki",
+      "action": "Udostępnij obraz",
+      "hint": "Pokazuje sumy i rozkład mięśni. Bez imienia i danych ciała."
+    },
+    "progress": {
+      "title": "Postęp ciała i odżywiania",
+      "description": "Pomiary, odżywianie i wykresy"
+    },
+    "empty": {
+      "title": "Brak treningów",
+      "description": "Zakończ trening, aby zobaczyć tutaj statystyki.",
+      "button": "Przejdź do treningów"
+    },
+    "emptyPeriod": "Brak treningów w tym okresie.",
+    "error": {
+      "title": "Nie udało się wczytać statystyk",
+      "description": "Coś poszło nie tak podczas czytania treningów. Spróbuj ponownie."
+    }
   }
 }

@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Avg. Frequency",
+      "tabs": {
+        "summary": "Summary",
+        "history": "History",
+        "instructions": "Instructions"
+      },
+      "measures": {
+        "topWeight": "Top weight",
+        "leastHelp": "Least assistance",
+        "estimated1RM": "Estimated 1RM",
+        "volume": "Volume",
+        "reps": "Reps",
+        "duration": "Duration",
+        "distance": "Distance"
+      },
+      "chart": {
+        "a11y": "{{measure}} chart",
+        "empty": "No data for this measure yet."
+      },
+      "records": {
+        "title": "Your records",
+        "highestWeight": "Highest weight",
+        "leastHelp": "Least assistance",
+        "estimated1RM": "Estimated 1RM",
+        "bestSet": "Best set",
+        "bestSetHint": "Weight × reps",
+        "bestDayVolume": "Best day volume",
+        "maxReps": "Most reps",
+        "longestDuration": "Longest time",
+        "longestDistance": "Longest distance"
+      },
+      "bestByReps": {
+        "title": "Best weight by reps",
+        "note": "Only performed sets count. Warm-ups don't count."
+      },
+      "history": {
+        "openWorkout": "Open {{name}}",
+        "record": "Record",
+        "emptyTitle": "No history yet",
+        "emptyDescription": "Once you do this exercise, each day and its sets will show up here."
+      },
+      "summaryEmpty": {
+        "title": "No stats yet",
+        "description": "Log this exercise in a workout to see your progress."
+      },
+      "statsError": {
+        "title": "Couldn't load the data",
+        "description": "Please try again."
+      },
+      "seeInstructions": "See instructions",
+      "templatesEmpty": "Not used in any workout yet.",
+      "templatesError": "Couldn't load workouts.",
       "watchTechnique": "Watch technique",
       "primaryMuscle": "Primary muscle",
       "equipment": "Equipment",
       "mechanic": "Mechanic",
       "personalBest": "Personal best",
-      "avgFrequency": "Avg. Frequency",
       "workoutsUsingThis": "Workouts using this",
       "templates": "Templates",
       "exerciseOptions": "Exercise options",

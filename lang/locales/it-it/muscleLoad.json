@@ -75,5 +75,54 @@
       "triceps": "Tricipiti",
       "upperBack": "Dorsali superiori"
     }
+  },
+  "muscleSets": {
+    "title": "Serie per muscolo",
+    "period": {
+      "30d": "30 giorni",
+      "3m": "3 mesi",
+      "1y": "1 anno",
+      "all": "Tutto"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} a {{to}}",
+      "moreThan": "Più di {{value}}"
+    },
+    "weekly": {
+      "title": "Media settimanale",
+      "total_one": "{{value}} serie",
+      "total_few": "{{value}} serie",
+      "total_many": "{{value}} serie",
+      "total_other": "{{value}} serie"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} serie a settimana. Vedi esercizi"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} serie a settimana",
+      "weekly_few": "{{value}} serie a settimana",
+      "weekly_many": "{{value}} serie a settimana",
+      "weekly_other": "{{value}} serie a settimana",
+      "total_one": "{{value}} serie in questo periodo",
+      "total_few": "{{value}} serie in questo periodo",
+      "total_many": "{{value}} serie in questo periodo",
+      "total_other": "{{value}} serie in questo periodo",
+      "sets_one": "{{value}} serie",
+      "sets_few": "{{value}} serie",
+      "sets_many": "{{value}} serie",
+      "sets_other": "{{value}} serie",
+      "empty": "Nessun esercizio aggiunge serie qui in questo periodo.",
+      "note": "Conta le serie svolte degli allenamenti conclusi. I riscaldamenti non contano; i muscoli secondari contano come mezza serie."
+    },
+    "note": "Tocca un muscolo o un gruppo per vedere quali esercizi aggiungono serie.",
+    "empty": {
+      "title": "Nessuna serie in questo periodo",
+      "description": "Concludi un allenamento con serie di lavoro per vedere la tua mappa muscolare."
+    },
+    "error": {
+      "title": "Impossibile caricare gli allenamenti",
+      "description": "La cronologia è ancora su questo dispositivo. Riprova."
+    }
   }
 }

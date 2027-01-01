@@ -59,12 +59,7 @@ export async function fetchCompletedSetHistory({
   ];
   const exercises =
     historyExerciseIds.length > 0
-      ? await fetchByIds<Exercise>(
-          'exercises',
-          'id',
-          historyExerciseIds,
-          Q.where('deleted_at', Q.eq(null))
-        )
+      ? await fetchByIds<Exercise>('exercises', 'id', historyExerciseIds)
       : [];
 
   return { logs, logExercises, sets, exercises };

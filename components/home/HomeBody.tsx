@@ -21,6 +21,7 @@ import { WeeklyHomeSummary } from '@/components/home/WeeklyHomeSummary';
 import { YearInReviewCard } from '@/components/home/YearInReviewCard';
 import { LOCK_AREA_COPY } from '@/components/lock/lockAreas';
 import ShowMoreButton from '@/components/ShowMoreButton';
+import { MonthReportHomeCard } from '@/components/stats/MonthReportHomeCard';
 import { Button } from '@/components/theme/Button';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
@@ -271,6 +272,7 @@ export function HomeBody({
         <AppUpdateBanner />
         {restartSlot === 'comeback' ? <ComebackCard /> : null}
         <YearInReviewCard />
+        <MonthReportHomeCard />
         {view.showWorkoutToday ? (
           <HomeWorkoutToday full={sections.fullWorkoutToday} triggerConfetti={triggerConfetti} />
         ) : null}

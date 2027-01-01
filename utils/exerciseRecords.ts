@@ -8,7 +8,6 @@ import {
   trackingFields,
   type TrackingValues,
 } from './exerciseTracking';
-import { calculateTrackedSetVolume, type ExerciseVolumeData } from './workoutCalculator';
 import { isWarmupSet } from './workoutSetCompletion';
 
 export type RecordKind =
@@ -148,13 +147,6 @@ function modeOf(exercise: RecordExercise, set: RecordSetValues): ExerciseTrackin
   return resolvedTrackingType(parsed, trackingValues(set));
 }
 
-function calculatorExercise(exercise: RecordExercise): ExerciseVolumeData {
-  return {
-    equipmentType: exercise.equipmentType ?? undefined,
-    trackingType: parseExerciseTrackingType(exercise.trackingType),
-  };
-}
-
 function weightScore(
   exercise: RecordExercise,
   values: TrackingValues,
@@ -180,11 +172,7 @@ function metricsForSet(
       return { type: null, metrics: [] };
     }
 
-    const volume = calculateTrackedSetVolume(
-      set,
-      calculatorExercise(exercise),
-      context.bodyWeightKg ?? 0
-    );
+    const volume = liveVolumeKg(exercise, values, context);
 
     return {
       type: null,
@@ -408,8 +396,7 @@ export function detectLegacyExerciseRecords({
 
   const historical = historicalSets.filter(legacyRecordable);
   const bodyWeightKg = context.bodyWeightKg ?? 0;
-  const volFor = (set: RecordSetValues) =>
-    calculateTrackedSetVolume(set, calculatorExercise(exercise), bodyWeightKg);
+  const volFor = (set: RecordSetValues) => liveVolumeKg(exercise, trackingValues(set), context);
   const weightFor = (set: RecordSetValues) => recordWeightKg(exercise, set, { bodyWeightKg });
 
   const bestSet = maxBy(current, volFor);
@@ -501,13 +488,8 @@ export function detectLegacyExerciseRecords({
 function recordVolume(
   set: RecordSetValues,
   exercise: RecordExercise,
-  trackingType: ExerciseTrackingType | null,
   context: RecordContext
 ): number {
-  if (trackingType === null) {
-    return calculateTrackedSetVolume(set, calculatorExercise(exercise), context.bodyWeightKg ?? 0);
-  }
-
   return liveVolumeKg(exercise, trackingValues(set), context);
 }
 
@@ -526,8 +508,8 @@ export function toPersonalRecord({
 }): PersonalRecord {
   const newSet = record.newSet;
   const previousSet = record.previousSet;
-  const newVolume = recordVolume(newSet, exercise, record.trackingType, context);
-  const previousVolume = recordVolume(previousSet, exercise, record.trackingType, context);
+  const newVolume = recordVolume(newSet, exercise, context);
+  const previousVolume = recordVolume(previousSet, exercise, context);
 
   return {
     exerciseId,

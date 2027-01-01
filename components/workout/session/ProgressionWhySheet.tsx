@@ -15,11 +15,13 @@ import { ListRow } from '@/components/theme/ListRow';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
 import type { Units } from '@/constants/settings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { parseSessionProgressionState, type ProgressionRule } from '@/utils/progressionRuleSchema';
 import type { SetAdjustment } from '@/utils/setAdjustment';
 import type { SetPrescription } from '@/utils/setPrescription';
+import { formatTrackingSetSummary } from '@/utils/trackingFormat';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { GuidanceBadgeLine } from './GuidanceSummary';
@@ -32,7 +34,11 @@ export function ProgressionWhySheet({
   progressionJson,
   adjustment,
   prescription,
+  trackingType = null,
+  setDurationS = null,
+  setDistanceM = null,
   units,
+  distanceUnits: distanceUnitsProp,
   isBarLoaded,
   canEditPlan,
   onClose,
@@ -49,7 +55,11 @@ export function ProgressionWhySheet({
   progressionJson?: string;
   adjustment?: SetAdjustment | null;
   prescription: SetPrescription | null;
+  trackingType?: ExerciseTrackingType | string | null;
+  setDurationS?: number | null;
+  setDistanceM?: number | null;
   units: Units;
+  distanceUnits?: Units;
   isBarLoaded: boolean;
   canEditPlan: boolean;
   onClose: () => void;
@@ -64,8 +74,27 @@ export function ProgressionWhySheet({
   const { locale, formatInteger, formatDecimal } = useFormatAppNumber();
   const message = useAdjustmentMessage(adjustment, units);
   const unit = t(getWeightUnitI18nKey(units));
-  const load = (value: { weightKg: number; reps: number }) =>
-    `${formatDisplayWeightKg(locale, units, value.weightKg)} ${unit} × ${formatInteger(value.reps, { useGrouping: false })}`;
+  const distanceUnits = distanceUnitsProp ?? units;
+  const load = (
+    value: { weightKg: number; reps: number; durationS?: number | null; distanceM?: number | null },
+    useCurrentSet = false
+  ) =>
+    formatTrackingSetSummary(
+      trackingType,
+      {
+        weight: value.weightKg,
+        reps: value.reps,
+        durationS: value.durationS ?? (useCurrentSet ? (setDurationS ?? 0) : null),
+        distanceM: value.distanceM ?? (useCurrentSet ? (setDistanceM ?? 0) : null),
+      },
+      {
+        units,
+        distanceUnits,
+        locale,
+        weightUnit: unit,
+        repsLabel: t('workoutSession.repsShort'),
+      }
+    );
   const int = (value: number) => formatInteger(value, { useGrouping: false });
 
   let ruleLine: string | null = null;
@@ -103,7 +132,7 @@ export function ProgressionWhySheet({
   }
 
   if (prescription) {
-    inputs.push({ label: t('progression.inputs.plan'), value: load(prescription.plan) });
+    inputs.push({ label: t('progression.inputs.plan'), value: load(prescription.plan, true) });
   }
 
   if (prescription?.previous) {
@@ -113,7 +142,7 @@ export function ProgressionWhySheet({
   if (prescription) {
     inputs.push({
       label: t('progression.inputs.today'),
-      value: load(prescription.recommendation),
+      value: load(prescription.recommendation, true),
     });
   }
 

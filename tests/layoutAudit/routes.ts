@@ -45,6 +45,14 @@ export const MAIN_ROUTES: AuditRoute[] = [
   },
   { name: 'workouts', path: '/workout/workouts', file: 'workout/workouts', area: 'main' },
   { name: 'calendar', path: '/workout/calendar', file: 'workout/calendar', area: 'main' },
+  { name: 'muscle-sets', path: '/workout/muscle-sets', file: 'workout/muscle-sets', area: 'main' },
+  { name: 'statistics', path: '/workout/statistics', file: 'workout/statistics', area: 'main' },
+  {
+    name: 'month-report',
+    path: '/workout/month-report',
+    file: 'workout/month-report',
+    area: 'main',
+  },
   { name: 'measurements', path: '/measurements', file: 'measurements', area: 'main' },
 ];
 
@@ -631,6 +639,13 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/settings/VoiceToolsSheet.tsx': {
     unaudited: 'not scripted yet: AI behavior → Voice tools, which needs a configured AI',
+  },
+  'components/stats/MonthReportShareSheet.tsx': {
+    unaudited:
+      'not scripted yet: Monthly report → share, which needs a finished workout in the month',
+  },
+  'components/stats/StatsShareSheet.tsx': {
+    unaudited: 'not scripted yet: Statistics → share, which needs a finished workout',
   },
   'components/theme/Modal.tsx': {
     unaudited: 'the primitive every modal renders through; audited through each of them',

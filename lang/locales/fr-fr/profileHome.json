@@ -38,5 +38,76 @@
     "olderMonths": "Voir les mois précédents",
     "trainedDay_one": "{{date}} : {{count}} séance",
     "trainedDay_other": "{{date}} : {{count}} séances"
+  },
+  "stats": {
+    "title": "Statistiques",
+    "period": {
+      "d30": "30 jours",
+      "m3": "3 mois",
+      "y1": "1 an",
+      "all": "Tout"
+    },
+    "legend": {
+      "d30": "Ces 30 jours",
+      "d30Previous": "Les 30 jours précédents",
+      "m3": "Ces 3 mois",
+      "m3Previous": "Les 3 mois précédents",
+      "y1": "Cette année",
+      "y1Previous": "L'année précédente",
+      "all": "Tout"
+    },
+    "totals": {
+      "workouts": "Séances",
+      "duration": "Durée",
+      "volume": "Volume",
+      "sets": "Séries"
+    },
+    "diff": {
+      "more": "{{value}} de plus",
+      "less": "{{value}} de moins",
+      "same": "Comme avant"
+    },
+    "radar": {
+      "title": "Répartition musculaire",
+      "a11y": "Graphique de répartition musculaire",
+      "a11yEntry": "{{muscle}} {{value}} séries par semaine",
+      "a11yEntryPrevious": "{{muscle}} {{value}} séries par semaine, {{previous}} avant",
+      "openSets": "Ouvrir les séries par muscle pour cette période",
+      "empty": "Aucune série sur cette période.",
+      "unassigned": "Ces exercices n'ont aucun muscle assigné."
+    },
+    "muscles": {
+      "chest": "Pectoraux",
+      "back": "Dos",
+      "shoulders": "Épaules",
+      "legs": "Jambes",
+      "arms": "Bras",
+      "abs": "Abdos"
+    },
+    "mainExercises": {
+      "title": "Exercices principaux",
+      "times_one": "{{value}} fois",
+      "times_other": "{{value}} fois",
+      "empty": "Aucun exercice sur cette période."
+    },
+    "share": {
+      "title": "Partager les statistiques",
+      "action": "Partager l'image",
+      "hint": "Affiche tes totaux et ta répartition musculaire. Sans nom ni données corporelles."
+    },
+    "progress": {
+      "title": "Progression corporelle et alimentaire",
+      "description": "Mesures, nutrition et graphiques"
+    },
+    "empty": {
+      "title": "Aucune séance pour l'instant",
+      "description": "Termine une séance pour voir tes statistiques ici.",
+      "button": "Aller aux séances"
+    },
+    "emptyPeriod": "Aucune séance sur cette période.",
+    "error": {
+      "title": "Impossible de charger les statistiques",
+      "description": "Un problème est survenu en lisant tes séances. Réessaie."
+    }
   }
 }

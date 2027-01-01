@@ -1,5 +1,6 @@
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import { getDataLogModalTranslations } from '@/components/modals/dataLogModalCopy';
+import { kgToDisplay } from '@/utils/unitConversion';
 
 const VARIANTS: DataLogModalVariant[] = [
   'meal',
@@ -114,6 +115,26 @@ describe('getDataLogModalTranslations', () => {
     });
 
     expect(subtitle).toBe('Preview');
+  });
+
+  it('formats a workout log subtitle with the shown volume in account units', () => {
+    const item = {
+      id: 'w1',
+      name: 'Push Day',
+      icon: 'fitness-center',
+      iconColor: '#111111',
+      iconBgColor: '#eeeeee',
+      isCompleted: true,
+      totalVolume: 1395,
+    };
+    const metric = copyFor('workoutLog', 'metric').formatItemSubtitle(item);
+    const imperial = copyFor('workoutLog', 'imperial').formatItemSubtitle(item);
+
+    expect(metric).toContain('workoutLog.manageWorkoutLogData.statusCompleted');
+    expect(metric).toContain('1395');
+    expect(metric).toContain('workoutSession.kg');
+    expect(imperial).toContain(String(Number(kgToDisplay(1395, 'imperial').toFixed(1))));
+    expect(imperial).toContain('workoutSession.lb');
   });
 
   it('shows a metric value with its unit', () => {

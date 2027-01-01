@@ -7,6 +7,7 @@ import type { Units } from '@/constants/settings';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import {
@@ -28,6 +29,7 @@ import {
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { displayWeightKgNumeric } from './formatDisplayWeight';
 import { formatTrackingDistance, formatTrackingDurationClock } from './trackingFormat';
+import { shownVolumeKg } from './trainingStats/volume';
 import { getWeightUnitI18nKey } from './units';
 import { buildVolumeTrend, EMPTY_VOLUME_TREND, type VolumeTrend } from './volumeTrend';
 import { calculateSetVolume } from './workoutCalculator';
@@ -123,9 +125,11 @@ function formatWeight(
 async function calculateVolumeTrend(
   currentWorkoutLog: WorkoutLog,
   t: TFunction,
-  locale: Locale
+  locale: Locale,
+  currentVolumeKg: number,
+  bodyWeightKg: number
 ): Promise<VolumeTrend> {
-  if (!currentWorkoutLog.templateId || !currentWorkoutLog.totalVolume) {
+  if (!currentWorkoutLog.templateId || currentVolumeKg <= 0) {
     return EMPTY_VOLUME_TREND;
   }
 
@@ -145,13 +149,15 @@ async function calculateVolumeTrend(
     allLogs.unshift(currentWorkoutLog);
   }
 
+  const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(allLogs, bodyWeightKg);
+
   return buildVolumeTrend(
     allLogs
-      .filter((log) => log.totalVolume && log.completedAt)
+      .filter((log) => log.completedAt && (volumeByLog.get(log.id) ?? 0) > 0)
       .map((log) => ({
         id: log.id,
         date: log.startedAt || log.completedAt || Date.now(),
-        volume: log.totalVolume || 0,
+        volume: volumeByLog.get(log.id) ?? 0,
       })),
     currentWorkoutLog.id,
     locale
@@ -324,8 +330,8 @@ export async function transformWorkoutToDetailData(
       : 0;
 
   const workoutDate = new Date(workoutLog.startedAt || workoutLog.completedAt || Date.now());
-
-  const volumeTrend = await calculateVolumeTrend(workoutLog, t, locale);
+  const volume = shownVolumeKg(sets, { bodyWeightKg });
+  const volumeTrend = await calculateVolumeTrend(workoutLog, t, locale, volume, bodyWeightKg);
 
   return {
     name: workoutLog.workoutName ?? '',
@@ -334,7 +340,7 @@ export async function transformWorkoutToDetailData(
     completedAt: workoutLog.completedAt ?? null,
     pausedMs: workoutLog.pausedMs ?? null,
     totalTime: durationMinutes,
-    volume: workoutLog.totalVolume || 0,
+    volume,
     calories: workoutLog.caloriesBurned || 0,
     notes: workoutLog.notes ?? undefined,
     cardio: toCardioDetail(workoutLog),

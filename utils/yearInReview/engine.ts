@@ -1,5 +1,6 @@
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   type TrainingTimeBucket,
@@ -180,17 +181,23 @@ function isDayOfYear(day: string, year: number): boolean {
   return DAY_KEY_PATTERN.test(day) && day.startsWith(`${year}-`);
 }
 
-function volumeOf(sessions: YearSession[]): number | null {
-  let total = 0;
-  for (const { workout } of sessions) {
-    for (const set of workout.sets) {
-      if (set.isWorkingSet) {
-        total += positiveFinite(set.weightKg) * positiveFinite(set.reps);
-      }
-    }
-  }
+function volumeOf(sessions: YearSession[], bodyWeightKg: number): number | null {
+  const sets = sessions.flatMap(({ workout }) =>
+    workout.sets.map((set) => ({
+      weight: set.weightKg,
+      reps: set.reps,
+      durationS: set.durationS ?? null,
+      distanceM: set.distanceM ?? null,
+      repsInReserve: set.repsInReserve ?? null,
+      setType: set.setType ?? (set.isWorkingSet ? 'normal' : 'warmup'),
+      completionStatus:
+        set.completionStatus ?? (set.isWorkingSet ? ('performed' as const) : ('skipped' as const)),
+      trackingType: set.trackingType ?? null,
+      equipmentType: set.equipmentType ?? null,
+    }))
+  );
 
-  return positiveOrNull(total);
+  return positiveOrNull(shownVolumeKg(sets, { bodyWeightKg }));
 }
 
 function trainingSecondsOf(sessions: YearSession[]): number | null {
@@ -419,7 +426,7 @@ export function buildYearInReview(input: YearInReviewInput): YearInReview {
     activeDays: positiveOrNull(activeDayCount),
     workoutDays,
     longestWeeklyStreak: longestWeeklyStreakOf(sessions),
-    totalVolumeKg: volumeOf(sessions),
+    totalVolumeKg: volumeOf(sessions, input.bodyWeightKg ?? 0),
     trainingSeconds: trainingSecondsOf(sessions),
     topExercises: sessions.length > 0 ? topExercisesOf(sessions) : [],
     personalRecords: positiveOrNull(prsInYear),

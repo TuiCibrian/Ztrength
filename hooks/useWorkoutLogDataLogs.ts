@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import WorkoutLog from '@/database/models/WorkoutLog';
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import {
@@ -35,9 +36,10 @@ export type WorkoutLogDataDayGroup = DataLogDayGroup<WorkoutLogDataDisplayItem>;
 
 type IconColors = { color: string; bg: string };
 type WorkoutLogDataContext = { t: TFunction; iconColors: IconColors };
+type WorkoutLogDataRow = { log: WorkoutLog; totalVolume: number | undefined };
 
 function present(
-  log: WorkoutLog,
+  { log, totalVolume }: WorkoutLogDataRow,
   { t, iconColors }: WorkoutLogDataContext
 ): WorkoutLogDataDisplayItem {
   return {
@@ -47,23 +49,33 @@ function present(
     iconColor: iconColors.color,
     iconBgColor: iconColors.bg,
     isCompleted: !!log.completedAt,
-    totalVolume: log.totalVolume,
+    totalVolume,
   };
 }
 
-function read(log: WorkoutLog) {
-  return { source: log, dateTimestamp: localDayStartFromUtcMs(log.startedAt) };
+function read(row: WorkoutLogDataRow) {
+  return { source: row, dateTimestamp: localDayStartFromUtcMs(row.log.startedAt) };
 }
 
-function fetchPage({ limit, offset, query, search }: DataLogPageRequest<DataLogFilterState>) {
+async function fetchPage({
+  limit,
+  offset,
+  query,
+  search,
+}: DataLogPageRequest<DataLogFilterState>): Promise<WorkoutLogDataRow[]> {
   const range = selectedDateRange(query);
-
-  return WorkoutService.getWorkoutHistory(
+  const logs = await WorkoutService.getWorkoutHistory(
     range && { startDate: range.startDate, endDate: range.endDate },
     limit,
     offset,
     { ...workoutHistoryListFilters(query), searchTerm: search }
   );
+  if (logs.length === 0) {
+    return [];
+  }
+
+  const volumes = await TrainingStatsRepository.fetchShownVolumesForLogs(logs);
+  return logs.map((log) => ({ log, totalVolume: volumes.get(log.id) ?? 0 }));
 }
 
 export interface UseWorkoutLogDataLogsParams {

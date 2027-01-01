@@ -38,5 +38,76 @@
     "olderMonths": "Mostra mesi precedenti",
     "trainedDay_one": "{{date}}: {{count}} allenamento",
     "trainedDay_other": "{{date}}: {{count}} allenamenti"
+  },
+  "stats": {
+    "title": "Statistiche",
+    "period": {
+      "d30": "30 giorni",
+      "m3": "3 mesi",
+      "y1": "1 anno",
+      "all": "Tutto"
+    },
+    "legend": {
+      "d30": "Ultimi 30 giorni",
+      "d30Previous": "I 30 giorni precedenti",
+      "m3": "Ultimi 3 mesi",
+      "m3Previous": "I 3 mesi precedenti",
+      "y1": "Ultimo anno",
+      "y1Previous": "L'anno precedente",
+      "all": "Tutto"
+    },
+    "totals": {
+      "workouts": "Allenamenti",
+      "duration": "Durata",
+      "volume": "Volume",
+      "sets": "Serie"
+    },
+    "diff": {
+      "more": "{{value}} in più",
+      "less": "{{value}} in meno",
+      "same": "Come prima"
+    },
+    "radar": {
+      "title": "Ripartizione muscolare",
+      "a11y": "Grafico della ripartizione muscolare",
+      "a11yEntry": "{{muscle}} {{value}} serie a settimana",
+      "a11yEntryPrevious": "{{muscle}} {{value}} serie a settimana, {{previous}} prima",
+      "openSets": "Apri le serie per muscolo di questo periodo",
+      "empty": "Nessuna serie in questo periodo.",
+      "unassigned": "Questi esercizi non hanno un muscolo assegnato."
+    },
+    "muscles": {
+      "chest": "Petto",
+      "back": "Schiena",
+      "shoulders": "Spalle",
+      "legs": "Gambe",
+      "arms": "Braccia",
+      "abs": "Addominali"
+    },
+    "mainExercises": {
+      "title": "Esercizi principali",
+      "times_one": "{{value}} volta",
+      "times_other": "{{value}} volte",
+      "empty": "Nessun esercizio in questo periodo."
+    },
+    "share": {
+      "title": "Condividi statistiche",
+      "action": "Condividi immagine",
+      "hint": "Mostra i totali e la ripartizione muscolare. Senza nome né dati corporei."
+    },
+    "progress": {
+      "title": "Progressi di corpo e alimentazione",
+      "description": "Misure, alimentazione e grafici"
+    },
+    "empty": {
+      "title": "Ancora nessun allenamento",
+      "description": "Completa un allenamento per vedere qui le statistiche.",
+      "button": "Vai agli allenamenti"
+    },
+    "emptyPeriod": "Nessun allenamento in questo periodo.",
+    "error": {
+      "title": "Impossibile caricare le statistiche",
+      "description": "Qualcosa è andato storto leggendo i tuoi allenamenti. Riprova."
+    }
   }
 }

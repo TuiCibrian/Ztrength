@@ -75,5 +75,54 @@
       "triceps": "Triceps",
       "upperBack": "Upper back"
     }
+  },
+  "muscleSets": {
+    "title": "Sets per muscle",
+    "period": {
+      "30d": "30 days",
+      "3m": "3 months",
+      "1y": "1 year",
+      "all": "All"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} to {{to}}",
+      "moreThan": "More than {{value}}"
+    },
+    "weekly": {
+      "title": "Weekly average",
+      "total_one": "{{value}} set",
+      "total_few": "{{value}} sets",
+      "total_many": "{{value}} sets",
+      "total_other": "{{value}} sets"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} sets per week. See exercises"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} set per week",
+      "weekly_few": "{{value}} sets per week",
+      "weekly_many": "{{value}} sets per week",
+      "weekly_other": "{{value}} sets per week",
+      "total_one": "{{value}} set in this period",
+      "total_few": "{{value}} sets in this period",
+      "total_many": "{{value}} sets in this period",
+      "total_other": "{{value}} sets in this period",
+      "sets_one": "{{value}} set",
+      "sets_few": "{{value}} sets",
+      "sets_many": "{{value}} sets",
+      "sets_other": "{{value}} sets",
+      "empty": "No exercises add sets here in this period.",
+      "note": "Counts performed sets from finished workouts. Warm-ups do not count; secondary muscles count as half a set."
+    },
+    "note": "Tap a muscle or a group to see which exercises add sets.",
+    "empty": {
+      "title": "No sets in this period",
+      "description": "Finish a workout with working sets to see your muscle map."
+    },
+    "error": {
+      "title": "Could not load your workouts",
+      "description": "Your history is still on this device. Try again."
+    }
   }
 }

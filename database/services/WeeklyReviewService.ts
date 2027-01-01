@@ -22,6 +22,7 @@ import { currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import {
   parseTrainingDecisionSnapshot,
   serializeTrainingDecisionSnapshot,
@@ -270,9 +271,16 @@ export class WeeklyReviewService {
     const workingSets = details
       .flatMap((detail) => detail.sets)
       .filter((set) => isPerformedWorkoutSet(set) && !isWarmupSet(set));
-    const records = (
-      await Promise.all(workouts.map((workout) => WorkoutAnalytics.detectPersonalRecords(workout)))
-    ).flat();
+    const [records, bodyWeightKg] = await Promise.all([
+      Promise.all(workouts.map((workout) => WorkoutAnalytics.detectPersonalRecords(workout))).then(
+        (rows) => rows.flat()
+      ),
+      details.length > 0 ? UserMetricService.getUserBodyWeightKgForVolume() : Promise.resolve(0),
+    ]);
+    const shownVolume = details.reduce(
+      (sum, detail) => sum + shownVolumeKg(detail.sets, { bodyWeightKg }),
+      0
+    );
     const hasTrainedBefore = activity.everWorkout;
     const halves = weeklyReviewHalves(focus, {
       everWorkout: hasTrainedBefore,
@@ -344,7 +352,7 @@ export class WeeklyReviewService {
         reviewedAt: trainingReviewedAtFor(reviews, period.end),
         workouts,
         workingSets: workingSets.length,
-        volume: workouts.reduce((sum, workout) => sum + (workout.totalVolume ?? 0), 0),
+        volume: shownVolume,
         records,
         targets,
         next,

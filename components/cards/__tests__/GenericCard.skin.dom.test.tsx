@@ -100,6 +100,17 @@ describe('GenericCard skin', () => {
     }
   );
 
+  it('passes the accessibility label to a plated pressable card', () => {
+    mockedTheme.mockReturnValue(retro);
+    render(
+      <GenericCard isPressable accessibilityRole="button" accessibilityLabel="Open Plated">
+        <Text>Plated</Text>
+      </GenericCard>
+    );
+
+    expect(screen.getByRole('button', { name: 'Open Plated' })).toBeTruthy();
+  });
+
   it('preserves selection, press handling and fill sizing', () => {
     mockedTheme.mockReturnValue(retro);
     const onPress = jest.fn();

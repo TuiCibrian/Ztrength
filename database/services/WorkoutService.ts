@@ -28,6 +28,7 @@ import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
 import {
   enrichSetsWithExerciseTracking,
   type ExerciseTrackingType,
+  parseExerciseTrackingType,
   type TrackingExerciseRef,
 } from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
@@ -37,9 +38,9 @@ import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   estimateWorkoutKcalFromSets,
@@ -1215,12 +1216,22 @@ export class WorkoutService {
       }
     }
 
+    const exerciseTrackingType = parseExerciseTrackingType(exercise.trackingType);
+    const exerciseEquipmentType = exercise.equipmentType ?? null;
+
     return logs
       .filter((log) => setsByLog.has(log.id))
       .map((log) => ({
         id: log.id,
         date: log.startedAt || log.completedAt || 0,
-        volume: calculateExerciseVolume(setsByLog.get(log.id)!, exercise, bodyWeightKg),
+        volume: shownVolumeKg(
+          setsByLog.get(log.id)!.map((set) => ({
+            ...toWorkoutLogSetSnapshot(set),
+            equipmentType: exerciseEquipmentType,
+            trackingType: exerciseTrackingType,
+          })),
+          { bodyWeightKg }
+        ),
       }));
   }
 

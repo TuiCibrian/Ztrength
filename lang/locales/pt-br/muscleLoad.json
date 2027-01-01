@@ -75,5 +75,54 @@
       "triceps": "Tríceps",
       "upperBack": "Costas superiores"
     }
+  },
+  "muscleSets": {
+    "title": "Séries por músculo",
+    "period": {
+      "30d": "30 dias",
+      "3m": "3 meses",
+      "1y": "1 ano",
+      "all": "Tudo"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} a {{to}}",
+      "moreThan": "Mais de {{value}}"
+    },
+    "weekly": {
+      "title": "Média semanal",
+      "total_one": "{{value}} série",
+      "total_few": "{{value}} séries",
+      "total_many": "{{value}} séries",
+      "total_other": "{{value}} séries"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} séries por semana. Ver exercícios"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} série por semana",
+      "weekly_few": "{{value}} séries por semana",
+      "weekly_many": "{{value}} séries por semana",
+      "weekly_other": "{{value}} séries por semana",
+      "total_one": "{{value}} série neste período",
+      "total_few": "{{value}} séries neste período",
+      "total_many": "{{value}} séries neste período",
+      "total_other": "{{value}} séries neste período",
+      "sets_one": "{{value}} série",
+      "sets_few": "{{value}} séries",
+      "sets_many": "{{value}} séries",
+      "sets_other": "{{value}} séries",
+      "empty": "Nenhum exercício adiciona séries aqui neste período.",
+      "note": "Conta as séries realizadas de treinos concluídos. Aquecimentos não contam; músculos secundários contam como meia série."
+    },
+    "note": "Toque em um músculo ou grupo para ver quais exercícios adicionam séries.",
+    "empty": {
+      "title": "Nenhuma série neste período",
+      "description": "Conclua um treino com séries de trabalho para ver seu mapa muscular."
+    },
+    "error": {
+      "title": "Não foi possível carregar seus treinos",
+      "description": "Seu histórico ainda está neste dispositivo. Tente novamente."
+    }
   }
 }

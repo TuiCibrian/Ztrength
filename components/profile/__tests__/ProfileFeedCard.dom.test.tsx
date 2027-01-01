@@ -36,10 +36,11 @@ jest.mock('@/components/workout/session/ExerciseHeader', () => ({
 const startedAt = new Date(2026, 11, 30, 18, 40).getTime();
 const today = new Date(2026, 11, 31).getTime();
 
-const card = (log: object, exercises: number) => (
+const card = (log: object, exercises: number, volumeKg = 6840) => (
   <ProfileFeedCard
     item={{
       log: { id: 'w', workoutName: 'Day 1', startedAt, completedAt: startedAt, ...log } as never,
+      volumeKg,
       exercises: Array.from({ length: exercises }, (_, index) => ({
         key: String(index),
         sets: 4,
@@ -53,11 +54,12 @@ const card = (log: object, exercises: number) => (
   />
 );
 
-it('shows date, volume, records and three exercises with the rest counted', () => {
-  render(card({ totalVolume: 6840 }, 5));
+it('shows date, the shown volume, records and three exercises with the rest counted', () => {
+  render(card({ totalVolume: 999 }, 5));
 
   expect(screen.getByText(/common\.yesterday, 6:40/)).toBeTruthy();
   expect(screen.getByText(/6840/)).toBeTruthy();
+  expect(screen.queryByText('999')).toBeNull();
   expect(screen.getByText('2')).toBeTruthy();
   expect(screen.getByText('profileHome.setsLine:4:Exercise 2')).toBeTruthy();
   expect(screen.queryByText('profileHome.setsLine:4:Exercise 3')).toBeNull();
@@ -65,7 +67,7 @@ it('shows date, volume, records and three exercises with the rest counted', () =
 });
 
 it('shows the distance of a walk instead of volume', () => {
-  render(card({ activity: 'walk', distanceM: 3000 }, 0));
+  render(card({ activity: 'walk', distanceM: 3000 }, 0, 0));
 
   expect(screen.getByText('3 km')).toBeTruthy();
   expect(screen.queryByText('profileHome.volume')).toBeNull();

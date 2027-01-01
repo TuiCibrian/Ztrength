@@ -149,6 +149,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 ## Gotchas
 
 - Intended: a local nutrition log is authoritative; a mirror record that disappears never removes it.
+- Intended: exported strength-workout payloads keep using stored `total_volume` (and stored values), not the shown volume displayed in the app; do not rewrite `total_volume` to change what Health Connect receives.
 - Intended: an imported record from another app is never overwritten; a corrected copy is written beside it.
 - Intended: Apple Health keeps body fat as a fraction from 0 to 1 and Health Connect as a percentage; iOS converts through `HealthKitBodyFatConverter`, which reads a sample above 1 (written by an earlier build) as already a percentage.
 - Intended: each day's step count is the total the health store works out (Health Connect aggregate, HealthKit statistics), so a phone and a watch counting the same walk are not added together. Days older than the sync lookback are not rewritten.

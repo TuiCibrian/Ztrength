@@ -39,11 +39,8 @@ import { WORKOUT_TIME_BUDGETS } from '@/utils/shortSession';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
 import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import {
-  calculatePreviewVolumeFromTemplateSets,
-  calculateSessionVolumeFromSets,
-} from '@/utils/workoutCalculator';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   isNumberedWorkoutSet,
@@ -339,12 +336,42 @@ export function WorkoutSessionHistoryModal({
   const totalVolume = useMemo(() => {
     const exerciseById = new Map(exercises.map((e) => [e.id, e]));
     if (isPreview) {
-      return calculatePreviewVolumeFromTemplateSets(templateSets, exerciseById, bodyWeightKg);
+      return shownVolumeKg(
+        templateSets.map((set) => {
+          const exerciseId = (set as EnrichedWorkoutTemplateSet).exerciseId ?? '';
+          const exercise = exerciseById.get(exerciseId);
+          return {
+            weight: set.targetWeight ?? 0,
+            reps: set.targetReps ?? 0,
+            durationS: set.targetDurationS ?? null,
+            distanceM: set.targetDistanceM ?? null,
+            setType: set.setType ?? 'normal',
+            completionStatus: 'performed' as const,
+            equipmentType: exercise?.equipmentType ?? null,
+            trackingType: parseExerciseTrackingType(exercise?.trackingType),
+          };
+        }),
+        { bodyWeightKg }
+      );
     }
 
-    return calculateSessionVolumeFromSets(sets, exerciseById, bodyWeightKg, {
-      onlyCompletedSets: true,
-    });
+    return shownVolumeKg(
+      sets.map((set) => {
+        const exercise = exerciseById.get(set.exerciseId);
+        return {
+          weight: set.weight,
+          reps: set.reps,
+          durationS: set.durationS,
+          distanceM: set.distanceM,
+          repsInReserve: set.repsInReserve,
+          setType: set.setType,
+          completionStatus: set.completionStatus,
+          equipmentType: set.equipmentType ?? exercise?.equipmentType ?? null,
+          trackingType: set.trackingType ?? parseExerciseTrackingType(exercise?.trackingType),
+        };
+      }),
+      { bodyWeightKg }
+    );
   }, [isPreview, templateSets, sets, exercises, bodyWeightKg]);
 
   const totalVolumeDisplay = useMemo(

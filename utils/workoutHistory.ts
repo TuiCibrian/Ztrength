@@ -234,7 +234,8 @@ export async function processWorkouts(
   t: Translate,
   units: Units,
   theme: Theme,
-  energyUnit: EnergyUnit = 'kcal'
+  energyUnit: EnergyUnit = 'kcal',
+  shownVolumes: ReadonlyMap<string, number> = new Map()
 ): Promise<WorkoutHistoryItem[]> {
   const locale = getDateFnsLocale(i18n.language);
   const appLocale = i18n.resolvedLanguage ?? i18n.language;
@@ -305,10 +306,11 @@ export async function processWorkouts(
         }
       }
 
-      if (workout.totalVolume && workout.totalVolume > 0) {
+      const volumeKg = shownVolumes.get(workout.id) ?? 0;
+      if (volumeKg > 0) {
         stats.push({
           label: t('pastWorkoutHistory.stats.volume'),
-          value: formatVolume(workout.totalVolume, t, units, appLocale),
+          value: formatVolume(volumeKg, t, units, appLocale),
         });
       }
 

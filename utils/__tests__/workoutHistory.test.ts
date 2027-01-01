@@ -377,13 +377,15 @@ describe('processWorkouts', () => {
     ).toBe('1339 common.energyUnit.kj');
   });
 
-  it('shows the stored kilogram volume in pounds for an imperial account', async () => {
+  it('shows the shown kilogram volume in pounds for an imperial account', async () => {
     const [item] = await processWorkouts(
-      [workoutLog({ totalVolume: 108.4 })],
+      [workoutLog({ totalVolume: 999 })],
       ALL_WORKOUTS,
       t,
       'imperial',
-      theme
+      theme,
+      'kcal',
+      new Map([['wl-1', 108.4]])
     );
 
     expect(item.stats.find((stat) => stat.label === 'pastWorkoutHistory.stats.volume')?.value).toBe(
@@ -391,26 +393,42 @@ describe('processWorkouts', () => {
     );
   });
 
-  it('appends volume and calorie stats only when they are non-zero', async () => {
-    const [withExtras] = await processWorkouts(
+  it('uses the shown volume map and ignores the stored total volume', async () => {
+    const [withoutShown] = await processWorkouts(
       [workoutLog({ totalVolume: 1234, caloriesBurned: 320 })],
       ALL_WORKOUTS,
       t,
       'metric',
       theme
     );
+    expect(withoutShown.stats).toEqual([
+      { label: 'pastWorkoutHistory.stats.duration', value: '45 common.min' },
+      { label: 'pastWorkoutHistory.stats.calories', value: '320 common.energyUnit.kcal' },
+    ]);
+
+    const [withExtras] = await processWorkouts(
+      [workoutLog({ totalVolume: 999, caloriesBurned: 320 })],
+      ALL_WORKOUTS,
+      t,
+      'metric',
+      theme,
+      'kcal',
+      new Map([['wl-1', 1395]])
+    );
     expect(withExtras.stats).toEqual([
       { label: 'pastWorkoutHistory.stats.duration', value: '45 common.min' },
-      { label: 'pastWorkoutHistory.stats.volume', value: '1.2k workoutSession.kg' },
+      { label: 'pastWorkoutHistory.stats.volume', value: '1.4k workoutSession.kg' },
       { label: 'pastWorkoutHistory.stats.calories', value: '320 common.energyUnit.kcal' },
     ]);
 
     const [withZeroes] = await processWorkouts(
-      [workoutLog({ totalVolume: 0, caloriesBurned: 0 })],
+      [workoutLog({ totalVolume: 1234, caloriesBurned: 0 })],
       ALL_WORKOUTS,
       t,
       'metric',
-      theme
+      theme,
+      'kcal',
+      new Map([['wl-1', 0]])
     );
     expect(withZeroes.stats).toHaveLength(1);
   });

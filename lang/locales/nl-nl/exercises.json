@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Gem. frequentie",
+      "tabs": {
+        "summary": "Overzicht",
+        "history": "Geschiedenis",
+        "instructions": "Instructies"
+      },
+      "measures": {
+        "topWeight": "Topgewicht",
+        "leastHelp": "Minste hulp",
+        "estimated1RM": "Geschat 1RM",
+        "volume": "Volume",
+        "reps": "Herhalingen",
+        "duration": "Duur",
+        "distance": "Afstand"
+      },
+      "chart": {
+        "a11y": "{{measure}}-grafiek",
+        "empty": "Nog geen gegevens voor deze meting."
+      },
+      "records": {
+        "title": "Jouw records",
+        "highestWeight": "Hoogste gewicht",
+        "leastHelp": "Minste hulp",
+        "estimated1RM": "Geschat 1RM",
+        "bestSet": "Beste set",
+        "bestSetHint": "Gewicht × herhalingen",
+        "bestDayVolume": "Beste dagvolume",
+        "maxReps": "Meeste herhalingen",
+        "longestDuration": "Langste tijd",
+        "longestDistance": "Langste afstand"
+      },
+      "bestByReps": {
+        "title": "Beste gewicht per herhaling",
+        "note": "Alleen uitgevoerde sets tellen. Opwarmen niet."
+      },
+      "history": {
+        "openWorkout": "{{name}} openen",
+        "record": "Record",
+        "emptyTitle": "Nog geen geschiedenis",
+        "emptyDescription": "Zodra je deze oefening doet, verschijnen hier elke dag en de sets."
+      },
+      "summaryEmpty": {
+        "title": "Nog geen statistieken",
+        "description": "Log deze oefening in een training om je voortgang te zien."
+      },
+      "statsError": {
+        "title": "Gegevens konden niet worden geladen",
+        "description": "Probeer het opnieuw."
+      },
+      "seeInstructions": "Bekijk instructies",
+      "templatesEmpty": "Nog in geen enkele training gebruikt.",
+      "templatesError": "Trainingen konden niet worden geladen.",
       "watchTechnique": "Bekijk techniek",
       "primaryMuscle": "Primaire spier",
       "equipment": "Apparatuur",
       "mechanic": "Mechanisme",
       "personalBest": "Persoonlijk record",
-      "avgFrequency": "Gem. frequentie",
       "workoutsUsingThis": "Workouts die dit gebruiken",
       "templates": "Sjablonen",
       "exerciseOptions": "Oefeningopties",

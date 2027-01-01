@@ -38,5 +38,76 @@
     "olderMonths": "Önceki ayları göster",
     "trainedDay_one": "{{date}}: {{count}} antrenman",
     "trainedDay_other": "{{date}}: {{count}} antrenman"
+  },
+  "stats": {
+    "title": "İstatistikler",
+    "period": {
+      "d30": "30 gün",
+      "m3": "3 ay",
+      "y1": "1 yıl",
+      "all": "Tümü"
+    },
+    "legend": {
+      "d30": "Son 30 gün",
+      "d30Previous": "Önceki 30 gün",
+      "m3": "Son 3 ay",
+      "m3Previous": "Önceki 3 ay",
+      "y1": "Son yıl",
+      "y1Previous": "Önceki yıl",
+      "all": "Tümü"
+    },
+    "totals": {
+      "workouts": "Antrenmanlar",
+      "duration": "Süre",
+      "volume": "Hacim",
+      "sets": "Setler"
+    },
+    "diff": {
+      "more": "{{value}} fazla",
+      "less": "{{value}} az",
+      "same": "Öncekiyle aynı"
+    },
+    "radar": {
+      "title": "Kas dağılımı",
+      "a11y": "Kas dağılımı grafiği",
+      "a11yEntry": "{{muscle}} haftada {{value}} set",
+      "a11yEntryPrevious": "{{muscle}} haftada {{value}} set, önce {{previous}}",
+      "openSets": "Bu dönem için kas başına setleri aç",
+      "empty": "Bu dönemde set yok.",
+      "unassigned": "Bu egzersizlere atanmış bir kas yok."
+    },
+    "muscles": {
+      "chest": "Göğüs",
+      "back": "Sırt",
+      "shoulders": "Omuzlar",
+      "legs": "Bacaklar",
+      "arms": "Kollar",
+      "abs": "Karın"
+    },
+    "mainExercises": {
+      "title": "Ana egzersizler",
+      "times_one": "{{value}} kez",
+      "times_other": "{{value}} kez",
+      "empty": "Bu dönemde egzersiz yok."
+    },
+    "share": {
+      "title": "İstatistikleri paylaş",
+      "action": "Görseli paylaş",
+      "hint": "Toplamlarını ve kas dağılımını gösterir. İsim veya vücut verisi yok."
+    },
+    "progress": {
+      "title": "Vücut ve beslenme ilerlemesi",
+      "description": "Ölçümler, beslenme ve grafikler"
+    },
+    "empty": {
+      "title": "Henüz antrenman yok",
+      "description": "İstatistiklerini burada görmek için bir antrenman tamamla.",
+      "button": "Antrenmanlara git"
+    },
+    "emptyPeriod": "Bu dönemde antrenman yok.",
+    "error": {
+      "title": "İstatistikler yüklenemedi",
+      "description": "Antrenmanların okunurken bir sorun oluştu. Tekrar dene."
+    }
   }
 }

@@ -144,12 +144,63 @@
       }
     },
     "viewExercise": {
+      "avgFrequency": "Ср. частота",
+      "tabs": {
+        "summary": "Сводка",
+        "history": "История",
+        "instructions": "Инструкции"
+      },
+      "measures": {
+        "topWeight": "Максимальный вес",
+        "leastHelp": "Минимальная помощь",
+        "estimated1RM": "Расчётный 1ПМ",
+        "volume": "Объём",
+        "reps": "Повторения",
+        "duration": "Длительность",
+        "distance": "Дистанция"
+      },
+      "chart": {
+        "a11y": "График {{measure}}",
+        "empty": "Данных для этого показателя пока нет."
+      },
+      "records": {
+        "title": "Ваши рекорды",
+        "highestWeight": "Наибольший вес",
+        "leastHelp": "Минимальная помощь",
+        "estimated1RM": "Расчётный 1ПМ",
+        "bestSet": "Лучший подход",
+        "bestSetHint": "Вес × повторения",
+        "bestDayVolume": "Лучший объём за день",
+        "maxReps": "Больше всего повторений",
+        "longestDuration": "Самое долгое время",
+        "longestDistance": "Самая длинная дистанция"
+      },
+      "bestByReps": {
+        "title": "Лучший вес на повторения",
+        "note": "Учитываются только выполненные подходы. Разминка не учитывается."
+      },
+      "history": {
+        "openWorkout": "Открыть {{name}}",
+        "record": "Рекорд",
+        "emptyTitle": "Истории пока нет",
+        "emptyDescription": "Когда выполните это упражнение, здесь появятся дни и подходы."
+      },
+      "summaryEmpty": {
+        "title": "Статистики пока нет",
+        "description": "Запишите это упражнение в тренировке, чтобы увидеть прогресс."
+      },
+      "statsError": {
+        "title": "Не удалось загрузить данные",
+        "description": "Попробуйте ещё раз."
+      },
+      "seeInstructions": "Посмотреть инструкции",
+      "templatesEmpty": "Ещё не используется ни в одной тренировке.",
+      "templatesError": "Не удалось загрузить тренировки.",
       "watchTechnique": "Смотреть технику",
       "primaryMuscle": "Основная мышца",
       "equipment": "Оборудование",
       "mechanic": "Механика",
       "personalBest": "Личный рекорд",
-      "avgFrequency": "Ср. частота",
       "workoutsUsingThis": "Тренировки с этим упражнением",
       "templates": "Шаблоны",
       "exerciseOptions": "Параметры упражнения",

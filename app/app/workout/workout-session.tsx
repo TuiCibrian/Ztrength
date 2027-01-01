@@ -892,7 +892,11 @@ export default function WorkoutSessionScreen() {
             progressionJson={block.focus.progressionJson}
             adjustment={block.focus.adjustment}
             prescription={row?.prescription ?? null}
+            trackingType={target.exercise.trackingType}
+            setDurationS={row?.set.durationS ?? target.set.durationS}
+            setDistanceM={row?.set.distanceM ?? target.set.distanceM}
             units={unitsFor(target.exercise.id)}
+            distanceUnits={units}
             isBarLoaded={isBarLoadedEquipment(target.exercise.equipmentType)}
             canEditPlan={!!workoutLog.templateId}
             onClose={close}

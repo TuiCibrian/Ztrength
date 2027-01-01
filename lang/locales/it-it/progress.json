@@ -158,5 +158,47 @@
       "before": "Giorni prima",
       "other": "Altri giorni"
     }
+  },
+  "monthReport": {
+    "title": "Rapporto mensile",
+    "inProgress": "In corso",
+    "previousMonth": "Mese precedente",
+    "nextMonth": "Mese successivo",
+    "workouts": "Allenamenti",
+    "duration": "Durata",
+    "volume": "Volume",
+    "streak": "Serie",
+    "average": "{{value}} in media",
+    "weeks_one": "{{count}} settimana",
+    "weeks_other": "{{count}} settimane",
+    "moreThan": "{{value}} in più rispetto a {{month}}",
+    "lessThan": "{{value}} in meno rispetto a {{month}}",
+    "sameAs": "Come a {{month}}",
+    "trainedDays": "Giorni di allenamento",
+    "records": "Record del mese",
+    "noRecords": "Nessun nuovo record questo mese",
+    "recordBefore": "{{type}} · Prima: {{value}}",
+    "trainedDay_one": "{{date}}: {{count}} allenamento",
+    "trainedDay_other": "{{date}}: {{count}} allenamenti",
+    "unnamedWorkout": "Allenamento",
+    "emptyTitle": "Nessun allenamento questo mese",
+    "emptyDescription": "In questo mese non ci sono allenamenti completati.",
+    "goToCurrentMonth": "Vai a questo mese",
+    "loadFailed": "Impossibile caricare il rapporto mensile.",
+    "shareSheetTitle": "Condividi il tuo mese",
+    "shareAction": "Condividi immagine",
+    "homeCard": {
+      "title": "Il tuo rapporto di {{month}}",
+      "body": "Guarda cosa hai allenato il mese scorso.",
+      "open": "Vedi rapporto",
+      "dismiss": "Chiudi"
+    },
+    "statistics": {
+      "title": "Rapporti mensili",
+      "subtitle": "Tocca un mese per vedere il suo rapporto",
+      "empty": "Ancora nessun allenamento da riassumere",
+      "loadFailed": "Impossibile caricare i mesi",
+      "openMonth": "Apri il rapporto di {{month}}"
+    }
   }
 }

@@ -12,6 +12,7 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { withFastedZeroDays } from '@/database/nutritionDayCoverage';
 import { fetchByIds } from '@/database/queryByIds';
 import { CycleRepository, readPeriods } from '@/database/repositories/CycleRepository';
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { calculationProfile } from '@/utils/calculationProfile';
 import {
   dayKeyRange,
@@ -21,6 +22,7 @@ import {
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
 import { type PeriodBand, periodBandAt } from '@/utils/cycle/periodBands';
+import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import {
   calculateBMR,
   calculateBMRKatchMcArdle,
@@ -30,9 +32,9 @@ import {
 } from '@/utils/nutritionCalculator';
 import { calculateEmpiricalTDEEWindow, type EmpiricalTDEEWindow } from '@/utils/progress';
 import { prepareProgressWeightHistory } from '@/utils/progressWeightHistory';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { TREND_WEIGHT_WARMUP_DAYS } from '@/utils/trendWeight';
 import { cmToDisplay, kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 import { NutritionGoalService } from './NutritionGoalService';
@@ -270,7 +272,8 @@ export class ProgressService {
       )
       .fetch();
 
-    const workoutVolumeHistory = await this.calculateWorkoutVolumeHistory(workoutLogs);
+    const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(workoutLogs);
+    const workoutVolumeHistory = await this.calculateWorkoutVolumeHistory(workoutLogs, volumeByLog);
     const muscleGroupSets = useWeeklyAverages
       ? []
       : await this.calculateMuscleGroupSets(workoutLogs);
@@ -369,7 +372,11 @@ export class ProgressService {
       aggregation
     );
 
-    const recoveryTrainingHistory = this.calculateRecoveryTrainingHistory(workoutLogs, aggregation);
+    const recoveryTrainingHistory = this.calculateRecoveryTrainingHistory(
+      workoutLogs,
+      aggregation,
+      volumeByLog
+    );
 
     const macroMuscleHistory = await this.calculateMacroMuscleHistory(
       nutritionDaily,
@@ -555,12 +562,14 @@ export class ProgressService {
   }
 
   private static async calculateWorkoutVolumeHistory(
-    logs: WorkoutLog[]
+    logs: WorkoutLog[],
+    volumeByLog?: ReadonlyMap<string, number>
   ): Promise<WorkoutVolumePoint[]> {
+    const volumes = volumeByLog ?? (await TrainingStatsRepository.fetchShownVolumesForLogs(logs));
     return logs
       .map((log) => ({
         date: this.getWorkoutLogDayKey(log),
-        volume: log.totalVolume ?? 0,
+        volume: volumes.get(log.id) ?? 0,
       }))
       .sort((a, b) => a.date - b.date);
   }
@@ -1063,7 +1072,8 @@ export class ProgressService {
 
   private static calculateRecoveryTrainingHistory(
     workoutLogs: WorkoutLog[],
-    aggregation: TimeAggregation
+    aggregation: TimeAggregation,
+    volumeByLog: ReadonlyMap<string, number> = new Map()
   ): RecoveryTrainingPoint[] {
     const groupedData = new Map<
       number,
@@ -1078,7 +1088,7 @@ export class ProgressService {
         calories: 0,
         count: 0,
       };
-      existing.volume += wl.totalVolume || 0;
+      existing.volume += volumeByLog.get(wl.id) ?? 0;
       existing.exhaustion += wl.exhaustionLevel || 0;
       existing.calories += wl.caloriesBurned || 0;
       existing.count += 1;
@@ -1157,16 +1167,19 @@ export class ProgressService {
         const muscleGroup = exercise?.muscleGroup || 'Other';
 
         const sets = setsByLogExId.get(le.id) || [];
-        const volume = calculateExerciseVolume(
+        const volume = shownVolumeKg(
           sets.map((s) => ({
             weight: s.weight,
             reps: s.reps,
-            repsInReserve: s.repsInReserve,
             durationS: s.durationS,
             distanceM: s.distanceM,
+            repsInReserve: s.repsInReserve,
+            setType: s.setType,
+            completionStatus: s.completionStatus,
+            equipmentType: exercise?.equipmentType ?? null,
+            trackingType: parseExerciseTrackingType(exercise?.trackingType),
           })),
-          { equipmentType: exercise?.equipmentType, trackingType: exercise?.trackingType ?? null },
-          bodyWeightKg
+          { bodyWeightKg }
         );
         muscleGroupVolume[muscleGroup] = (muscleGroupVolume[muscleGroup] || 0) + volume;
       }

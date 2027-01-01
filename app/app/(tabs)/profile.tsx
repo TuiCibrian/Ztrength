@@ -131,7 +131,7 @@ export default function ProfileScreen() {
             )}
 
             <ProfilePanel
-              onStatistics={() => router.navigate('/app/progress')}
+              onStatistics={() => router.navigate('/app/workout/statistics' as never)}
               onExercises={() => setPanel('exercises')}
               onMeasurements={openMeasurements}
               onCalendar={() => router.navigate('/app/workout/calendar' as never)}

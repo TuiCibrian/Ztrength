@@ -158,5 +158,47 @@
       "before": "Dagen ervoor",
       "other": "Overige dagen"
     }
+  },
+  "monthReport": {
+    "title": "Maandoverzicht",
+    "inProgress": "Nog bezig",
+    "previousMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "workouts": "Trainingen",
+    "duration": "Duur",
+    "volume": "Volume",
+    "streak": "Reeks",
+    "average": "{{value}} gemiddeld",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weken",
+    "moreThan": "{{value}} meer dan in {{month}}",
+    "lessThan": "{{value}} minder dan in {{month}}",
+    "sameAs": "Gelijk aan {{month}}",
+    "trainedDays": "Dagen dat je trainde",
+    "records": "Records van de maand",
+    "noRecords": "Geen nieuwe records deze maand",
+    "recordBefore": "{{type}} · Eerder: {{value}}",
+    "trainedDay_one": "{{date}}: {{count}} training",
+    "trainedDay_other": "{{date}}: {{count}} trainingen",
+    "unnamedWorkout": "Training",
+    "emptyTitle": "Geen trainingen deze maand",
+    "emptyDescription": "Er zijn geen afgeronde trainingen in deze maand.",
+    "goToCurrentMonth": "Naar deze maand",
+    "loadFailed": "Het maandoverzicht kon niet worden geladen.",
+    "shareSheetTitle": "Deel je maand",
+    "shareAction": "Afbeelding delen",
+    "homeCard": {
+      "title": "Je overzicht van {{month}}",
+      "body": "Bekijk wat je vorige maand hebt getraind.",
+      "open": "Overzicht bekijken",
+      "dismiss": "Sluiten"
+    },
+    "statistics": {
+      "title": "Maandoverzichten",
+      "subtitle": "Tik op een maand om het overzicht te zien",
+      "empty": "Nog geen trainingen om samen te vatten",
+      "loadFailed": "De maanden konden niet worden geladen",
+      "openMonth": "Overzicht van {{month}} openen"
+    }
   }
 }

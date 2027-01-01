@@ -75,5 +75,54 @@
       "triceps": "Triceps",
       "upperBack": "Bovenrug"
     }
+  },
+  "muscleSets": {
+    "title": "Sets per spier",
+    "period": {
+      "30d": "30 dagen",
+      "3m": "3 maanden",
+      "1y": "1 jaar",
+      "all": "Alles"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} tot {{to}}",
+      "moreThan": "Meer dan {{value}}"
+    },
+    "weekly": {
+      "title": "Weekgemiddelde",
+      "total_one": "{{value}} set",
+      "total_few": "{{value}} sets",
+      "total_many": "{{value}} sets",
+      "total_other": "{{value}} sets"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} sets per week. Oefeningen bekijken"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} set per week",
+      "weekly_few": "{{value}} sets per week",
+      "weekly_many": "{{value}} sets per week",
+      "weekly_other": "{{value}} sets per week",
+      "total_one": "{{value}} set in deze periode",
+      "total_few": "{{value}} sets in deze periode",
+      "total_many": "{{value}} sets in deze periode",
+      "total_other": "{{value}} sets in deze periode",
+      "sets_one": "{{value}} set",
+      "sets_few": "{{value}} sets",
+      "sets_many": "{{value}} sets",
+      "sets_other": "{{value}} sets",
+      "empty": "Geen oefeningen voegen sets toe in deze periode.",
+      "note": "Telt uitgevoerde sets uit afgeronde trainingen. Opwarmsets tellen niet; secundaire spieren tellen als een halve set."
+    },
+    "note": "Tik op een spier of een groep om te zien welke oefeningen sets toevoegen.",
+    "empty": {
+      "title": "Geen sets in deze periode",
+      "description": "Rond een training met werksets af om je spierkaart te zien."
+    },
+    "error": {
+      "title": "Je trainingen konden niet worden geladen",
+      "description": "Je geschiedenis staat nog op dit apparaat. Probeer het opnieuw."
+    }
   }
 }

@@ -1,64 +1,36 @@
 import { Q } from '@nozbe/watermelondb';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
-import { Copy, Pencil, Share2, Trash2, Video, Zap } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Copy, Pencil, Share2, Trash2 } from 'lucide-react-native';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Linking, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Text, View } from 'react-native';
 
 import { BottomPopUpMenu, BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
-import { GenericCard } from '@/components/cards/GenericCard';
-import { SettingsCard } from '@/components/cards/SettingsCard';
-import { LineChart, type LineChartDataPoint } from '@/components/charts/LineChart';
+import { ExerciseHistoryTab } from '@/components/exercise/ExerciseHistoryTab';
+import { ExerciseInstructionsTab } from '@/components/exercise/ExerciseInstructionsTab';
+import { ExerciseSummaryTab } from '@/components/exercise/ExerciseSummaryTab';
 import {
-  StrengthHowItWorks,
-  StrengthLevelSummary,
-} from '@/components/strength/StrengthLevelSummary';
-import { Button } from '@/components/theme/Button';
+  ExerciseTabEmpty,
+  ExerciseTabError,
+  ExerciseTabLoading,
+} from '@/components/exercise/ExerciseTabState';
+import { useExerciseStats } from '@/components/exercise/useExerciseStats';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
-import { ListGroup } from '@/components/theme/ListGroup';
-import { ExerciseAliasesSection } from '@/components/workout/ExerciseAliasesSection';
-import { ExerciseRestrictionSection } from '@/components/workout/ExerciseRestrictionSection';
-import { ExerciseUserSettingsSection } from '@/components/workout/ExerciseUserSettingsSection';
+import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { useAppLock } from '@/context/AppLockContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { database } from '@/database';
 import type ExerciseModel from '@/database/models/Exercise';
-import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
-import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
-import { useDisplayFont } from '@/hooks/useDisplayFont';
-import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
-import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
-import { useSettings } from '@/hooks/useSettings';
 import { useStrengthLevels } from '@/hooks/useStrengthLevels';
 import { useTheme } from '@/hooks/useTheme';
-import { defaultRepCeilingFor } from '@/utils/bodyweightRepCeiling';
-import {
-  getPaddedYDomain,
-  getTimeSeriesXDomain,
-  getXAxisLabels,
-  type XAxisLabel,
-} from '@/utils/chartUtils';
-import { weightFieldKind } from '@/utils/exerciseTracking';
-import {
-  getExerciseTypeTranslationKey,
-  getMuscleGroupTranslationKey,
-  getTrackingTypeTranslationKey,
-} from '@/utils/exerciseTranslation';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
-import { summarizeOneRepMaxTrend } from '@/utils/oneRepMaxTrend';
 import { isStrengthGraded } from '@/utils/strengthGradedLifts';
-import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { ConfirmationModal } from './ConfirmationModal';
-import { ExerciseFactChips } from './ExerciseFactChips';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
 import {
@@ -67,6 +39,7 @@ import {
 } from './GenericEditModal/entityEditConfig';
 import type { EditFormValues } from './GenericEditModal/types';
 import { useEditRecord } from './GenericEditModal/useEditRecord';
+import PastWorkoutDetailModal from './PastWorkoutDetailModal';
 
 export type ViewExerciseModalProps = {
   visible: boolean;
@@ -77,6 +50,8 @@ export type ViewExerciseModalProps = {
   onExerciseUpdated?: () => void;
   onExerciseDuplicated?: () => void;
 };
+
+type ExerciseTab = 'summary' | 'history' | 'instructions';
 
 export default function ViewExerciseModal({
   visible,
@@ -89,29 +64,24 @@ export default function ViewExerciseModal({
 }: ViewExerciseModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
-  const displayFont = useDisplayFont();
   const { t } = useTranslation();
-  const { units } = useSettings();
-  const { locale, formatRoundedDecimal } = useFormatAppNumber();
-  const router = useRouter();
   const { showSnackbar } = useSnackbar();
   const { shareText } = useNativeShareText();
   const [isMenuVisible, setIsMenuVisible] = useState(false);
   const [fetchedExercise, setExercise] = useState<ExerciseModel | null>(null);
-  const [personalBest, setPersonalBest] = useState<{ value: number; unit: string } | null>(null);
-  const [avgFrequency, setAvgFrequency] = useState<{ value: number; unit: string }>({
-    value: 0,
-    unit: 'perWeek',
-  });
-  const [workouts, setWorkouts] = useState<
-    { id: string; name: string; subtitle: string; icon: typeof Zap }[]
-  >([]);
-  const [oneRepMaxTrend, setOneRepMaxTrend] = useState<LineChartDataPoint[]>([]);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [dependencyWarning, setDependencyWarning] = useState<string | null>(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editRecordId, setEditRecordId] = useState<string | null>(null);
+  const [selectedTab, setSelectedTab] = useKeyedState<ExerciseTab | null>(
+    () => null,
+    [visible, exerciseId ?? exerciseProp?.id ?? null]
+  );
+  const [openedWorkoutId, setOpenedWorkoutId] = useKeyedState<string | null>(
+    () => null,
+    [visible, exerciseId ?? exerciseProp?.id ?? null]
+  );
 
   const resolvedId = exerciseId ?? exerciseProp?.id ?? null;
   const [isFetchingExercise, setIsLoadingData] = useKeyedState<boolean>(
@@ -127,6 +97,7 @@ export default function ViewExerciseModal({
     enabled: visible && !workoutLocked,
   });
   const strengthGrade = resolvedId ? strengthGrades.get(resolvedId) : undefined;
+  const stats = useExerciseStats(exercise, visible && !!exercise && !workoutLocked);
 
   const {
     initialValues: editInitialValues,
@@ -137,62 +108,6 @@ export default function ViewExerciseModal({
   const editFields = getEditFields('exercise', undefined, {
     exerciseSource: exercise?.source,
   });
-
-  const loadStatsAndWorkouts = useCallback(
-    async (ex: ExerciseModel | null) => {
-      if (!ex?.id) {
-        setPersonalBest(null);
-        setAvgFrequency({ value: 0, unit: 'perWeek' });
-        setOneRepMaxTrend([]);
-        setWorkouts([]);
-        return;
-      }
-
-      try {
-        const [pb, freq, overload] = await Promise.all([
-          WorkoutAnalytics.getPersonalBestForExercise(ex.id),
-          WorkoutAnalytics.getAverageFrequencyPerWeek(ex.id),
-          WorkoutAnalytics.getProgressiveOverloadData(ex.id),
-        ]);
-
-        setPersonalBest(pb ? { value: pb.weight, unit: pb.unit } : null);
-        setAvgFrequency(freq);
-        setOneRepMaxTrend(overload.map((point) => ({ x: point.date, y: point.estimated1RM })));
-
-        const templateExercises = await database
-          .get<WorkoutTemplateExercise>('workout_template_exercises')
-          .query(Q.where('exercise_id', ex.id), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-
-        const templateIds = [...new Set(templateExercises.map((te) => te.templateId))];
-        if (templateIds.length === 0) {
-          setWorkouts([]);
-          return;
-        }
-
-        const templates = await database
-          .get<WorkoutTemplate>('workout_templates')
-          .query(Q.where('id', Q.oneOf(templateIds)), Q.where('deleted_at', Q.eq(null)))
-          .fetch();
-
-        const workoutItems = templates.map((template) => ({
-          id: template.id,
-          name: template.name ?? t('workouts.unnamed'),
-          subtitle: template.description
-            ? template.description
-            : t('exercises.viewExercise.usedInTemplatesShort'),
-          icon: Zap,
-        }));
-        setWorkouts(workoutItems);
-      } catch {
-        setPersonalBest(null);
-        setAvgFrequency({ value: 0, unit: 'perWeek' });
-        setOneRepMaxTrend([]);
-        setWorkouts([]);
-      }
-    },
-    [t]
-  );
 
   useEffect(() => {
     if (!visible || !resolvedId) {
@@ -221,58 +136,6 @@ export default function ViewExerciseModal({
       cancelled = true;
     };
   }, [visible, resolvedId, exerciseProp, setIsLoadingData]);
-
-  useEffect(() => {
-    if (!exercise) {
-      return;
-    }
-
-    const runLoad = () => {
-      inBackground(loadStatsAndWorkouts(exercise), 'ViewExerciseModal.loadStatsAndWorkouts');
-    };
-
-    runLoad();
-  }, [exercise, exercise?.id, loadStatsAndWorkouts]);
-
-  const backgroundImage = useExerciseImageSource(exercise?.imageUrl);
-
-  const weightUnitKey = getWeightUnitI18nKey(units);
-
-  const trendXAxisLabels = useMemo<XAxisLabel[]>(
-    () =>
-      getXAxisLabels(oneRepMaxTrend, (x) =>
-        new Date(x).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
-      ),
-    [oneRepMaxTrend, locale]
-  );
-
-  const trendYDomain = useMemo(() => getPaddedYDomain(oneRepMaxTrend), [oneRepMaxTrend]);
-
-  const trendXDomain = useMemo(() => getTimeSeriesXDomain(oneRepMaxTrend), [oneRepMaxTrend]);
-
-  const trendSummary = useMemo(
-    () => summarizeOneRepMaxTrend(oneRepMaxTrend, units),
-    [oneRepMaxTrend, units]
-  );
-
-  const hasOneRepMaxTrend = trendSummary.kind !== 'none';
-
-  const latestOneRepMaxKg = hasOneRepMaxTrend ? oneRepMaxTrend[oneRepMaxTrend.length - 1].y : 0;
-
-  const handleWatchTechnique = () => {
-    const name = encodeURIComponent(exercise?.name ?? '');
-    const url = `https://www.youtube.com/results?search_query=${name}+exercise+technique`;
-    Linking.openURL(url).catch(() => {
-      showSnackbar('error', t('common.error'), {
-        subtitle: t('exercises.viewExercise.couldNotOpenLink'),
-      });
-    });
-  };
-
-  const handleWorkoutPress = (workoutId: string) => {
-    onClose();
-    router.navigate(`/app/workout/workouts?previewTemplateId=${workoutId}`);
-  };
 
   const checkExerciseDependencies = async (id: string): Promise<string | null> => {
     try {
@@ -455,44 +318,68 @@ export default function ViewExerciseModal({
   ];
 
   const displayName = exercise?.name ?? t('exercises.manageExerciseData.unknownExercise');
-  const bestWeightKind = weightFieldKind(exercise?.trackingType);
-  const bestWeightNumber =
-    personalBest != null ? formatDisplayWeightKg(locale, units, personalBest.value) : '—';
-  let bestWeightText = bestWeightNumber;
-  if (personalBest != null && bestWeightKind === 'added' && personalBest.value > 0) {
-    bestWeightText = `+${bestWeightNumber}`;
-  } else if (personalBest != null && bestWeightKind === 'assisted' && personalBest.value > 0) {
-    bestWeightText = `-${bestWeightNumber}`;
-  }
+  const hasHistory = stats.state.status === 'ready' && stats.state.stats.days.length > 0;
+  const neverDone =
+    !exercise?.id ||
+    (stats.state.status === 'ready' && stats.state.stats.workoutCount === 0 && !hasHistory);
+  const activeTab: ExerciseTab = selectedTab ?? (neverDone ? 'instructions' : 'summary');
+  const tabOptions = [
+    { value: 'summary', label: t('exercises.viewExercise.tabs.summary') },
+    { value: 'history', label: t('exercises.viewExercise.tabs.history') },
+    { value: 'instructions', label: t('exercises.viewExercise.tabs.instructions') },
+  ];
 
-  const primaryMuscle =
-    exercise?.muscleGroup != null ? t(getMuscleGroupTranslationKey(exercise.muscleGroup)) : '—';
-  const equipment =
-    exercise?.equipmentType != null
-      ? t(getExerciseTypeTranslationKey(exercise.equipmentType))
-      : '—';
-  const mechanic =
-    exercise?.mechanicType != null ? t(getExerciseTypeTranslationKey(exercise.mechanicType)) : '—';
+  const openInstructions = () => setSelectedTab('instructions');
 
-  const oneRepMaxTrendSummary = () => {
-    if (trendSummary.kind === 'none') {
-      return '';
+  const renderTabContent = () => {
+    if (!exercise) {
+      return null;
     }
 
-    const sessions = formatRoundedDecimal(trendSummary.sessions, 0);
-    if (trendSummary.kind === 'steady') {
-      return t('exercises.viewExercise.oneRepMaxTrendSteady', { sessions });
+    if (activeTab === 'instructions') {
+      return (
+        <ExerciseInstructionsTab exercise={exercise} displayName={displayName} onClose={onClose} />
+      );
     }
 
-    return t(
-      trendSummary.kind === 'up'
-        ? 'exercises.viewExercise.oneRepMaxTrendUp'
-        : 'exercises.viewExercise.oneRepMaxTrendDown',
-      {
-        change: formatDisplayWeightKg(locale, units, trendSummary.changeKg),
-        unit: t(weightUnitKey),
-        sessions,
-      }
+    if (!exercise.id) {
+      return <ExerciseTabEmpty kind={activeTab} onSeeInstructions={openInstructions} />;
+    }
+
+    if (stats.state.status === 'idle' || stats.state.status === 'loading') {
+      return <ExerciseTabLoading />;
+    }
+
+    if (stats.state.status === 'error') {
+      return <ExerciseTabError onRetry={stats.retry} />;
+    }
+
+    if (activeTab === 'history' && stats.state.stats.days.length === 0) {
+      return <ExerciseTabEmpty kind="history" onSeeInstructions={openInstructions} />;
+    }
+
+    if (activeTab === 'summary' && stats.state.stats.workoutCount === 0) {
+      return <ExerciseTabEmpty kind="summary" onSeeInstructions={openInstructions} />;
+    }
+
+    if (activeTab === 'summary') {
+      return (
+        <ExerciseSummaryTab
+          exerciseId={exercise.id}
+          stats={stats.state.stats}
+          avgFrequency={stats.state.avgFrequency}
+          strengthGrade={workoutLocked ? undefined : strengthGrade}
+        />
+      );
+    }
+
+    return (
+      <ExerciseHistoryTab
+        exerciseId={exercise.id}
+        stats={stats.state.stats}
+        workoutNames={stats.state.workoutNames}
+        onOpenWorkout={setOpenedWorkoutId}
+      />
     );
   };
 
@@ -511,6 +398,17 @@ export default function ViewExerciseModal({
           onPress={() => setIsMenuVisible(true)}
         />
       }
+      fixedContent={
+        !isLoadingData && exercise ? (
+          <View className="px-4 pb-3 pt-2">
+            <SegmentedControl
+              options={tabOptions}
+              value={activeTab}
+              onValueChange={(value) => setSelectedTab(value as ExerciseTab)}
+            />
+          </View>
+        ) : undefined
+      }
     >
       {isLoadingData || !exercise ? (
         <View className="flex-1 items-center justify-center p-8">
@@ -519,234 +417,7 @@ export default function ViewExerciseModal({
           </Text>
         </View>
       ) : (
-        <KeyboardAwareScrollView
-          style={{ flex: 1 }}
-          showsVerticalScrollIndicator={false}
-          bottomOffset={16}
-        >
-          <View style={{ height: theme.size['384'], overflow: 'hidden', position: 'relative' }}>
-            <Image
-              source={backgroundImage}
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                width: '100%',
-                height: '100%',
-                opacity: theme.colors.opacity.medium,
-              }}
-              resizeMode="cover"
-            />
-            <LinearGradient
-              colors={theme.colors.gradients.overlayDark}
-              locations={[0, 0.7, 1]}
-              style={{
-                position: 'absolute',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                padding: theme.spacing.padding.xl,
-                zIndex: theme.zIndex.overlayLow,
-              }}
-            >
-              <Button
-                label={t('exercises.viewExercise.watchTechnique')}
-                onPress={handleWatchTechnique}
-                icon={Video}
-                iconColor={theme.colors.accent.primary}
-                variant="secondary"
-                size="sm"
-                width="auto"
-                style={{ alignSelf: 'flex-start' }}
-              />
-              <Text
-                className="mb-6 pr-1 text-4xl font-bold"
-                style={[{ color: theme.colors.text.primary }, displayFont]}
-              >
-                {displayName}
-              </Text>
-              <ExerciseFactChips
-                facts={[
-                  {
-                    caption: t('exercises.viewExercise.primaryMuscle'),
-                    value: primaryMuscle,
-                    tone: 'primary',
-                  },
-                  {
-                    caption: t('exercises.viewExercise.equipment'),
-                    value: equipment,
-                    tone: 'cyan',
-                  },
-                  {
-                    caption: t('exercises.viewExercise.mechanic'),
-                    value: mechanic,
-                    tone: 'yellow',
-                  },
-                  {
-                    caption: t('exercises.trackingTypes.title'),
-                    value: t(getTrackingTypeTranslationKey(exercise.trackingType)),
-                    tone: 'lilac',
-                  },
-                ]}
-              />
-            </LinearGradient>
-          </View>
-
-          <View className="px-4 py-6" style={{ flexDirection: 'row', gap: theme.spacing.gap.base }}>
-            <GenericCard variant="flat" fill>
-              <View className="p-6">
-                <Text
-                  className="mb-2 text-xs font-medium"
-                  style={{ color: theme.colors.text.secondary }}
-                >
-                  {t('exercises.viewExercise.personalBest')}
-                </Text>
-                <View className="flex-row items-baseline gap-2">
-                  <Text
-                    className="pr-1 text-5xl font-bold"
-                    style={[{ color: theme.colors.accent.primary }, displayFont]}
-                  >
-                    {bestWeightText}
-                  </Text>
-                  <Text className="text-xl" style={{ color: theme.colors.text.secondary }}>
-                    {personalBest
-                      ? t(`exercises.units.${personalBest.unit}`)
-                      : t('exercises.units.kg')}
-                  </Text>
-                </View>
-              </View>
-            </GenericCard>
-            <GenericCard variant="flat" fill>
-              <View className="p-6">
-                <Text
-                  className="mb-2 text-xs font-medium"
-                  style={{ color: theme.colors.text.secondary }}
-                >
-                  {t('exercises.viewExercise.avgFrequency')}
-                </Text>
-                <View className="flex-row items-baseline gap-2">
-                  <Text
-                    className="pr-1 text-5xl font-bold"
-                    style={[{ color: theme.colors.status.indigoLight }, displayFont]}
-                  >
-                    {formatRoundedDecimal(avgFrequency.value, 1)}
-                  </Text>
-                  <Text className="text-xl" style={{ color: theme.colors.text.secondary }}>
-                    {t(`exercises.frequency.${avgFrequency.unit}`)}
-                  </Text>
-                </View>
-              </View>
-            </GenericCard>
-          </View>
-
-          <ExerciseAliasesSection exerciseId={exercise.id} />
-
-          <ExerciseUserSettingsSection
-            exerciseId={exercise.id}
-            isBodyweight={exercise.equipmentType === 'bodyweight'}
-            defaultRepCeiling={defaultRepCeilingFor(exercise.loadMultiplier)}
-          />
-
-          <ExerciseRestrictionSection exerciseId={exercise.id} />
-
-          {!workoutLocked && strengthGrade ? (
-            <View className="px-4 pb-2">
-              <Text
-                className="mb-4 text-lg font-semibold"
-                style={{ color: theme.colors.text.primary }}
-              >
-                {t('strengthLevels.title')}
-              </Text>
-              <GenericCard variant="flat">
-                <View className="gap-4 p-4">
-                  <StrengthLevelSummary
-                    exerciseId={exercise.id}
-                    grade={strengthGrade.grade}
-                    estimated1RmKg={strengthGrade.estimated1RmKg}
-                  />
-                  <StrengthHowItWorks />
-                </View>
-              </GenericCard>
-            </View>
-          ) : null}
-
-          <View className="px-4 pb-2">
-            <Text
-              className="mb-4 text-lg font-semibold"
-              style={{ color: theme.colors.text.primary }}
-            >
-              {t('exercises.viewExercise.oneRepMaxTrend')}
-            </Text>
-            <GenericCard variant="flat">
-              <View className="p-4">
-                {hasOneRepMaxTrend ? (
-                  <View>
-                    <LineChart
-                      data={oneRepMaxTrend}
-                      height={180}
-                      xDomain={trendXDomain}
-                      yDomain={trendYDomain}
-                      xAxisLabels={trendXAxisLabels}
-                      lineColor={theme.colors.accent.primary}
-                      areaColor={theme.colors.accent.primary20}
-                      marginTop={8}
-                      marginBottom={8}
-                      accessibilityLabel={t('exercises.viewExercise.oneRepMaxTrend')}
-                      yAxisLabels={[
-                        {
-                          label: `${formatDisplayWeightKg(locale, units, latestOneRepMaxKg)} ${t(weightUnitKey)}`,
-                          yDomainValue: latestOneRepMaxKg,
-                        },
-                      ]}
-                    />
-                    <Text className="mt-2 text-sm" style={{ color: theme.colors.text.secondary }}>
-                      {oneRepMaxTrendSummary()}
-                    </Text>
-                  </View>
-                ) : (
-                  <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
-                    {t('exercises.viewExercise.oneRepMaxTrendEmpty')}
-                  </Text>
-                )}
-              </View>
-            </GenericCard>
-          </View>
-
-          <View className="px-4 py-4">
-            <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-lg font-semibold" style={{ color: theme.colors.text.primary }}>
-                {t('exercises.viewExercise.workoutsUsingThis')}
-              </Text>
-              <View
-                className="rounded-tag px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.accent.primary20 }}
-              >
-                <Text
-                  className="text-xs font-semibold"
-                  style={{ color: theme.colors.accent.primary }}
-                >
-                  {workouts.length} {t('exercises.viewExercise.templates')}
-                </Text>
-              </View>
-            </View>
-            <ListGroup>
-              {workouts.map((workout) => (
-                <SettingsCard
-                  key={workout.id}
-                  icon={
-                    <workout.icon size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                  }
-                  title={workout.name}
-                  subtitle={workout.subtitle}
-                  onPress={() => handleWorkoutPress(workout.id)}
-                />
-              ))}
-            </ListGroup>
-          </View>
-          <View style={{ height: theme.size['100'] }} />
-        </KeyboardAwareScrollView>
+        renderTabContent()
       )}
 
       <NestedModalScope closer={nested}>
@@ -782,6 +453,18 @@ export default function ViewExerciseModal({
           confirmSave={confirmEditSave}
           isLoading={isLoadingEdit}
           loadError={editError ?? undefined}
+        />
+      </NestedModalScope>
+      <NestedModalScope closer={nested}>
+        <PastWorkoutDetailModal
+          visible={openedWorkoutId !== null}
+          onClose={() => setOpenedWorkoutId(null)}
+          workoutId={openedWorkoutId ?? undefined}
+          onDeleted={() => {
+            setOpenedWorkoutId(null);
+            stats.retry();
+          }}
+          onSetsSaved={stats.retry}
         />
       </NestedModalScope>
     </FullScreenModal>

@@ -83,6 +83,12 @@ jest.mock('../../database/services/WorkoutAnalytics', () => ({
   },
 }));
 
+jest.mock('../../database/repositories/TrainingStatsRepository', () => ({
+  TrainingStatsRepository: {
+    fetchShownVolumesForLogs: jest.fn(async () => new Map()),
+  },
+}));
+
 jest.mock('../../utils/workoutHistory', () => ({
   calculateDateRange: jest.fn((range: string) => {
     const endDate = Date.now();

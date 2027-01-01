@@ -1,3 +1,6 @@
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
+import type { WorkoutSetCompletionStatus } from '@/utils/workoutSetCompletion';
+
 export interface YearWorkoutInput {
   id: string;
   name: string;
@@ -17,6 +20,13 @@ export interface YearSetInput {
   weightKg: number;
   reps: number;
   isWorkingSet: boolean;
+  trackingType?: ExerciseTrackingType | string | null;
+  equipmentType?: string | null;
+  durationS?: number | null;
+  distanceM?: number | null;
+  repsInReserve?: number | null;
+  setType?: string | null;
+  completionStatus?: WorkoutSetCompletionStatus | null;
 }
 
 export interface YearPersonalRecordInput {
@@ -57,6 +67,7 @@ export interface YearInReviewInput {
   nutritionTotals: YearNutritionTotalsInput | null;
   firstWeighIn: YearWeighInInput | null;
   lastWeighIn: YearWeighInInput | null;
+  bodyWeightKg?: number;
 }
 
 export type TrainingTimeBucket = 'morning' | 'afternoon' | 'evening' | 'night';

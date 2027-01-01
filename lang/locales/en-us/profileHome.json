@@ -38,5 +38,76 @@
     "olderMonths": "See earlier months",
     "trainedDay_one": "{{date}}: {{count}} workout",
     "trainedDay_other": "{{date}}: {{count}} workouts"
+  },
+  "stats": {
+    "title": "Statistics",
+    "period": {
+      "d30": "30 days",
+      "m3": "3 months",
+      "y1": "1 year",
+      "all": "All"
+    },
+    "legend": {
+      "d30": "Last 30 days",
+      "d30Previous": "The 30 days before",
+      "m3": "Last 3 months",
+      "m3Previous": "The 3 months before",
+      "y1": "Last year",
+      "y1Previous": "The year before",
+      "all": "All time"
+    },
+    "totals": {
+      "workouts": "Workouts",
+      "duration": "Duration",
+      "volume": "Volume",
+      "sets": "Sets"
+    },
+    "diff": {
+      "more": "{{value}} more",
+      "less": "{{value}} less",
+      "same": "Same as before"
+    },
+    "radar": {
+      "title": "Muscle split",
+      "a11y": "Muscle split radar",
+      "a11yEntry": "{{muscle}} {{value}} sets per week",
+      "a11yEntryPrevious": "{{muscle}} {{value}} sets per week, {{previous}} before",
+      "openSets": "Open sets by muscle for this period",
+      "empty": "No sets in this period.",
+      "unassigned": "These exercises have no muscle assigned."
+    },
+    "muscles": {
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Shoulders",
+      "legs": "Legs",
+      "arms": "Arms",
+      "abs": "Abs"
+    },
+    "mainExercises": {
+      "title": "Main exercises",
+      "times_one": "{{value}} time",
+      "times_other": "{{value}} times",
+      "empty": "No exercises in this period."
+    },
+    "share": {
+      "title": "Share statistics",
+      "action": "Share image",
+      "hint": "Shows your totals and muscle split. No name or body data."
+    },
+    "progress": {
+      "title": "Body and food progress",
+      "description": "Measurements, nutrition and charts"
+    },
+    "empty": {
+      "title": "No workouts yet",
+      "description": "Finish a workout to see your statistics here.",
+      "button": "Go to workouts"
+    },
+    "emptyPeriod": "No workouts in this period.",
+    "error": {
+      "title": "Could not load statistics",
+      "description": "Something went wrong while reading your workouts. Try again."
+    }
   }
 }

@@ -13,6 +13,7 @@ sources:
   - components/home/
   - components/home/useHomeShell.tsx
   - components/home/HomeBody.tsx
+  - components/stats/MonthReportHomeCard.tsx
   - hooks/useRestartSlot.ts
   - components/home/HomeHeader.tsx
   - components/home/HomeModals.tsx
@@ -46,11 +47,14 @@ tests:
   - hooks/__tests__/useWeeklyWorkoutProgress.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
   - constants/__tests__/homeActions.test.ts
-testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition]
-settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day]
+  - components/stats/__tests__/MonthReportHomeCard.dom.test.tsx
+  - components/stats/__tests__/MonthReportHomeCard.data.dom.test.tsx
+  - components/stats/__tests__/monthReportHomeMount.test.ts
+testIds: [home-account-menu, year-in-review-card, app-update-banner, home-locked-workout, home-locked-nutrition, month-report-home-card, month-report-home-open, month-report-home-dismiss]
+settings: [tracking_focus, home_summary_card, show_home_steps, home_heatmaps, home_heatmap_layout, home_actions, show_daily_mood_prompt, show_daily_water_prompt, show_daily_supplement_prompt, nutrition_display, last_home_water_prompt_answered_day, month_report_dismissed_month]
 tables: [nutrition_logs, workout_logs, supplements]
 gates: [isAiConfigured]
-related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, fresh-start, year-in-review, widgets, whats-new]
+related: [tracking-focus, navigation, onboarding, food-diary, workout-library, weekly-review, comeback-mode, fresh-start, year-in-review, month-report, statistics, widgets, whats-new]
 runtime: [web]
 ---
 
@@ -58,7 +62,7 @@ runtime: [web]
 
 ## Overview
 
-Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-focus](tracking-focus.md)) by showing the sections `homeSections` names for the focus in one body, `HomeBody`, fed by `useHomeShell` (`app/app/(tabs)/index.tsx` only composes `HomeHeader`, `HomeBody` and `HomeModals`). It shows today's summary card, steps and energy balance, quick actions, recent activity, activity heatmaps, and due reminders such as Weekly Review, a comeback offer, or the year in review.
+Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-focus](tracking-focus.md)) by showing the sections `homeSections` names for the focus in one body, `HomeBody`, fed by `useHomeShell` (`app/app/(tabs)/index.tsx` only composes `HomeHeader`, `HomeBody` and `HomeModals`). It shows today's summary card, steps and energy balance, quick actions, recent activity, activity heatmaps, and due reminders such as Weekly Review, a comeback offer, the year in review, or the previous month's report from day 1 to 7.
 
 ## Availability
 
@@ -69,7 +73,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Under `workout` focus, `WeeklyHomeSummary` runs with `includeFoodStreak={false}`, `DailyHomeFooter` receives `consumedKcal={null}` (steps only), and water prompt + Recent foods are omitted. Under `nutrition` focus, `WorkoutTodayCard` runs `activeOnly` and Recent workouts are omitted.
 - `useHomeShell` (no JSX) owns the shared subscriptions: `useDailyNutritionSummary`, `useNutritionLogs('recent-logs')` (`visible: tracksNutrition(focus)`), and `useWorkoutHistory` (`visible: tracksWorkouts(focus)`).
 - The Home first-run tour and the update banner are separate prompts (see [whats-new](whats-new.md)). The update banner only checks for releases when the app id is the published Musclog one, so Ztrength never shows it.
-- Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
+- Per-area app locks (`workout`, `nutrition`) replace locked summaries and recent sections on Home with an inline lock card (`home-locked-workout`, `home-locked-nutrition`), omit locked heatmap rows and the comeback card, hide the monthly-report offer, and ask to unlock before opening locked actions or sheets (see [app-lock](app-lock.md)).
 
 ## Sub-features
 
@@ -80,6 +84,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - `heatmaps`: `home_heatmaps` (off, workouts, nutrition, both) in layouts `full`, `side_by_side` or `compact`. With Plated style enabled, the compact chart uses inset lanes, plain row icons and a text header, while the tappable day cells retain a raised edge. Tapping still shows the date and count.
 - `recent-sections`: "Recent foods" and "Recent workouts", each with "See all". A recent food row ends in an arrow and opens its food details (a diary row keeps its menu button instead, and a row that opens nothing has neither). With Plated style enabled, the two empty states show an icon sticker and a raised Log or Plan button, and populated workout rows show metric chips and one row-wide action. Under "Recent workouts" a "Start workout" link appears only while the "Start workout" quick action is not on Home, so the two never repeat.
 - `prompts`: the Fresh start card (26 December to the first Monday of January; see [fresh-start](fresh-start.md)), comeback offer, Weekly Review due card, year in review, today's workout card and the daily mood prompt (`show_daily_mood_prompt`).
+- `monthly-report-offer`: `MonthReportHomeCard` after the year-in-review card. From local day 1 to 7 (`monthReport.offerLastDay` in `data/rules/training.json`) it offers the previous month when that month has a finished workout and `month_report_dismissed_month` is not that month; "See report" opens `/app/workout/month-report?month=YYYY-MM` and "Close" stores that `YYYY-MM` and hides the card for the month. It uses the lightweight workout-log-only `useTrainingWorkoutInMonth` query (`TrainingProfileRepository.hasFinishedWorkoutInWindow`) and renders nothing while loading, failed, locked, dismissed, out of the day window or with no finished workout in the month (see [month-report](month-report.md)).
 - `supplement-prompt`: for each supplement with a reminder, a card asks "Did you take {{name}} today?" with "Taken" and "Not taken" (`components/cards/HomeSupplementPrompt.tsx`, reading `supplements` through `hooks/usePendingSupplements.ts`). Supplements are added in Manage supplements.
 
 ## User navigation
@@ -107,8 +112,8 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 ## Programmatic interaction
 
 - Route: `/app` (web: `dist/app/index.html`). Seed demo data on web with `/app/onboarding/landing?demoModeEnabled=true` (see [onboarding](onboarding.md)).
-- Card order in `HomeBody`: top block `AppUpdateBanner`, `ComebackCard` (when `pickRestartSlot` chooses the Comeback slot, read through `useRestartSlot`), `YearInReviewCard`, today's workout; then the summary block (summary card and steps strip); then `FreshStartCard` (when `pickRestartSlot` chooses the Fresh start slot); then `HomePrompts` and the actions row. Fresh start test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
-- Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
+- Card order in `HomeBody`: top block `AppUpdateBanner`, `ComebackCard` (when `pickRestartSlot` chooses the Comeback slot, read through `useRestartSlot`), `YearInReviewCard`, `MonthReportHomeCard`, today's workout; then the summary block (summary card and steps strip); then `FreshStartCard` (when `pickRestartSlot` chooses the Fresh start slot); then `HomePrompts` and the actions row. Fresh start test ids: `fresh-start-card`, `fresh-start-open`, `fresh-start-dismiss`, `fresh-start-card-joined`, `fresh-start-edit`.
+- Stable test ids: `home-account-menu` (account button), `year-in-review-card` and `year-in-review-open` (year card), `month-report-home-card`, `month-report-home-open`, `month-report-home-dismiss` (monthly report offer), `app-update-banner`, `app-update-view`, `app-update-dismiss`.
 - Other controls are found by visible text ("Track food", "Start workout", "See all") or the accessibility labels above.
 - Settings that change Home are written through the settings screens; there is no direct toggle route.
 
@@ -126,6 +131,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Screen and shell: `app/app/(tabs)/index.tsx` (composes `HomeHeader`, `HomeBody` and `HomeModals` from `useHomeShell`), `components/home/useHomeShell.tsx`, `components/home/HomeBody.tsx`, `components/home/HomeHeader.tsx`, `components/home/HomeModals.tsx` (`useHomeModals`), `components/home/homeSections.ts`, `hooks/useReconciledHomeActions.ts`.
 - Today workout reuse: `components/workout/useWorkoutTodayActions.ts` and `components/workout/WorkoutTodayModals.tsx` (used by the full Today card under `workout` focus).
 - Summary and strip: `components/home/DailyHomeSummary.tsx`, `components/home/WeeklyHomeSummary.tsx`, `components/cards/WeeklyStreakCard.tsx`, `components/home/DailyHomeFooter.tsx`, `components/home/dailyHomeStats.ts`.
+- Monthly report offer: `components/stats/MonthReportHomeCard.tsx`, `hooks/useTrainingProfile.ts` (`useTrainingWorkoutInMonth`), `database/repositories/TrainingProfileRepository.ts` (`hasFinishedWorkoutInWindow`), setting `month_report_dismissed_month` (see [month-report](month-report.md)).
 - Actions: `constants/homeActions.ts` (`HOME_ACTION_KEYS`, reconciliation), `components/home/homeActions.ts` (labels and availability), `components/home/HomeActionsRow.tsx`, `components/home/HomeActionsPicker.tsx`.
 - Heatmaps: `components/home/HomeHeatmaps.tsx`.
 - `weekly-streak-card` without a weekly goal: the Workouts Home card shows the week's workout count with a "Set goal" text button under it (`weeklyStreakCard.setWeeklyGoal`, `components/cards/WeeklyStreakCard.tsx`) instead of a button alone.
@@ -142,6 +148,7 @@ Home adapts to `tracking_focus` (`both`, `workout`, `nutrition`; see [tracking-f
 - Intended: "Burned so far" is energy spent up to now, not the whole day's expenditure.
 - Intended: date-sensitive Home cards recompute from `useLocalToday`, so a card whose season or elapsed-day count changes at local midnight updates without reopening Home.
 - Intended: the scan barcode action is hidden on the web and when no camera is present.
+- Intended: the monthly report offer checks only raw `workout_logs` over a buffered date window and then the exact stored-offset local day, not set history; it is hidden while loading or when the dismissal read fails, and closing it writes `month_report_dismissed_month` once.
 - Intended: `homeActions` stores only a fixed list of 2 to 4 keys; a stored choice that the device cannot offer is dropped at render, not edited in storage.
 - Observed: the mood prompt's frequency and the "See all" destination for recent workouts were not confirmed from source.
 - Bug: none confirmed from source for this page.

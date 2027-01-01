@@ -116,7 +116,7 @@ const LINEAR_GRADIENT_ALLOWLIST = [
   'components/modals/SmartCameraShell.tsx',
   'components/nutrition/FoodQuickActions.tsx',
   'components/skin/ReliefSurface.tsx',
-  'components/modals/ViewExerciseModal.tsx',
+  'components/exercise/ExerciseInstructionsTab.tsx',
   'components/skin/ReliefSurface.tsx',
   'components/theme/Slider.tsx',
   'components/workout/session/ExerciseHeader.tsx',

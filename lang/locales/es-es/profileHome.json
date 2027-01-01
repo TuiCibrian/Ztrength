@@ -38,5 +38,76 @@
     "olderMonths": "Ver meses anteriores",
     "trainedDay_one": "{{date}}: {{count}} entreno",
     "trainedDay_other": "{{date}}: {{count}} entrenos"
+  },
+  "stats": {
+    "title": "Estadísticas",
+    "period": {
+      "d30": "30 días",
+      "m3": "3 meses",
+      "y1": "1 año",
+      "all": "Todo"
+    },
+    "legend": {
+      "d30": "Estos 30 días",
+      "d30Previous": "Los 30 de antes",
+      "m3": "Estos 3 meses",
+      "m3Previous": "Los 3 meses de antes",
+      "y1": "Este año",
+      "y1Previous": "El año anterior",
+      "all": "Todo"
+    },
+    "totals": {
+      "workouts": "Entrenos",
+      "duration": "Duración",
+      "volume": "Volumen",
+      "sets": "Series"
+    },
+    "diff": {
+      "more": "{{value}} más",
+      "less": "{{value}} menos",
+      "same": "Igual que antes"
+    },
+    "radar": {
+      "title": "Reparto muscular",
+      "a11y": "Gráfico de reparto muscular",
+      "a11yEntry": "{{muscle}} {{value}} series por semana",
+      "a11yEntryPrevious": "{{muscle}} {{value}} series por semana, {{previous}} antes",
+      "openSets": "Abrir series por músculo de este periodo",
+      "empty": "No hay series en este periodo.",
+      "unassigned": "Estos ejercicios no tienen músculo asignado."
+    },
+    "muscles": {
+      "chest": "Pecho",
+      "back": "Espalda",
+      "shoulders": "Hombros",
+      "legs": "Piernas",
+      "arms": "Brazos",
+      "abs": "Abdomen"
+    },
+    "mainExercises": {
+      "title": "Ejercicios principales",
+      "times_one": "{{value}} vez",
+      "times_other": "{{value}} veces",
+      "empty": "No hay ejercicios en este periodo."
+    },
+    "share": {
+      "title": "Compartir estadísticas",
+      "action": "Compartir imagen",
+      "hint": "Muestra tus totales y el reparto muscular. Sin tu nombre ni datos corporales."
+    },
+    "progress": {
+      "title": "Progreso corporal y alimentación",
+      "description": "Medidas, alimentación y gráficas"
+    },
+    "empty": {
+      "title": "Todavía no hay entrenos",
+      "description": "Termina un entreno para ver aquí tus estadísticas.",
+      "button": "Ir a entrenos"
+    },
+    "emptyPeriod": "No hay entrenos en este periodo.",
+    "error": {
+      "title": "No se pudieron cargar las estadísticas",
+      "description": "Algo falló al leer tus entrenos. Inténtalo de nuevo."
+    }
   }
 }

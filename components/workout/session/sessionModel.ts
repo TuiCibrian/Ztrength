@@ -1,5 +1,5 @@
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
-import { liveVolumeKg, type TrackingContext } from '@/utils/exerciseTracking';
+import type { TrackingContext } from '@/utils/exerciseTracking';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { platesPerSide } from '@/utils/plateCalculator';
 import type { GuidanceState } from '@/utils/progressionProjection';
@@ -11,6 +11,7 @@ import {
 import { sameLoad } from '@/utils/sameLoad';
 import { isStartAdjustment } from '@/utils/setAdjustment';
 import { parseSetPrescription, type SetPrescription } from '@/utils/setPrescription';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import {
   isNumberedWorkoutSet,
   isPlannedWorkoutSet,
@@ -88,21 +89,7 @@ export function sessionTotals(
   const done = sets.filter(isWorkingSet);
   return {
     workingSets: done.length,
-    volumeKg: done.reduce(
-      (sum, set) =>
-        sum +
-        liveVolumeKg(
-          { equipmentType: set.equipmentType, trackingType: set.trackingType },
-          {
-            weight: set.weight,
-            reps: set.reps,
-            durationS: set.durationS,
-            distanceM: set.distanceM,
-          },
-          context
-        ),
-      0
-    ),
+    volumeKg: shownVolumeKg(sets, context),
   };
 }
 

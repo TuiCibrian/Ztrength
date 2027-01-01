@@ -55,7 +55,98 @@ jest.mock('@/hooks/useStrengthLevels', () => ({
   useStrengthLevels: () => ({ grades: mockGrades }),
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ locale: 'en-US', formatRoundedDecimal: (n: number) => String(n) }),
+  useFormatAppNumber: () => ({
+    locale: 'en-US',
+    formatInteger: (n: number) => String(Math.round(n)),
+    formatGroupedInteger: (n: number) => String(Math.round(n)),
+    formatDecimal: (n: number) => String(n),
+    formatNumber: (n: number) => String(n),
+    formatRoundedDecimal: (n: number) => String(n),
+  }),
+}));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({
+    unitsFor: () => 'metric',
+    get: () => ({}),
+    weightUnitByExerciseId: new Map(),
+    isLoading: false,
+  }),
+}));
+jest.mock('@/components/theme/Chip', () => ({
+  Chip: ({
+    label,
+    selected,
+    onPress,
+    testID,
+  }: {
+    label: string;
+    selected?: boolean;
+    onPress?: () => void;
+    testID?: string;
+  }) => (
+    <button type="button" aria-pressed={selected} onClick={onPress} data-testid={testID}>
+      {label}
+    </button>
+  ),
+}));
+jest.mock('@/components/theme/SegmentedControl', () => ({
+  SegmentedControl: ({
+    options,
+    value,
+    onValueChange,
+  }: {
+    options: { value: string; label: string }[];
+    value: string;
+    onValueChange: (value: string) => void;
+  }) => (
+    <div>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={value === option.value}
+          onClick={() => onValueChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/EmptyStateCard', () => ({
+  EmptyStateCard: ({
+    title,
+    buttonLabel,
+    onButtonPress,
+  }: {
+    title: string;
+    buttonLabel: string;
+    onButtonPress: () => void;
+  }) => (
+    <div>
+      <span>{title}</span>
+      <button type="button" onClick={onButtonPress}>
+        {buttonLabel}
+      </button>
+    </div>
+  ),
+}));
+jest.mock('@/components/theme/ErrorStateCard', () => ({
+  ErrorStateCard: ({ title, onButtonPress }: { title: string; onButtonPress?: () => void }) => (
+    <div>
+      <span>{title}</span>
+      {onButtonPress ? (
+        <button type="button" onClick={onButtonPress}>
+          Try again
+        </button>
+      ) : null}
+    </div>
+  ),
+}));
+jest.mock('@/components/modals/PastWorkoutDetailModal', () => ({
+  __esModule: true,
+  default: () => null,
 }));
 jest.mock('@/hooks/useNestedModalGuard', () => ({
   useCloseAfterNestedModals: () => ({ closeAfterNested: jest.fn() }),
@@ -76,6 +167,56 @@ jest.mock('@/database/services/WorkoutAnalytics', () => ({
     getPersonalBestForExercise: () => Promise.resolve(null),
     getAverageFrequencyPerWeek: () => Promise.resolve({ value: 3.5, unit: 'perWeek' }),
     getProgressiveOverloadData: () => Promise.resolve([]),
+  },
+}));
+jest.mock('@/database/repositories/TrainingStatsRepository', () => ({
+  TrainingStatsRepository: {
+    loadForExercise: () =>
+      Promise.resolve({
+        bodyWeightKg: 0,
+        exercise: {
+          id: 'fx-bench',
+          name: 'Bench Press',
+          trackingType: 'weight_reps',
+          equipmentType: 'barbell',
+          muscles: [],
+        },
+        workouts: [
+          {
+            id: 'w1',
+            name: 'Push A',
+            startedAt: new Date(2026, 11, 31, 10).getTime(),
+            completedAt: new Date(2026, 11, 31, 11).getTime(),
+            pausedMs: 0,
+            timezone: null,
+            exercises: [
+              {
+                id: 'le1',
+                exerciseId: 'fx-bench',
+                exerciseOrder: 0,
+                exercise: {
+                  id: 'fx-bench',
+                  name: 'Bench Press',
+                  trackingType: 'weight_reps',
+                  equipmentType: 'barbell',
+                  muscles: [],
+                },
+                sets: [
+                  {
+                    id: 's1',
+                    setOrder: 1,
+                    createdAt: 1,
+                    weight: 90,
+                    reps: 10,
+                    setType: 'normal',
+                    completionStatus: 'performed',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
   },
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({

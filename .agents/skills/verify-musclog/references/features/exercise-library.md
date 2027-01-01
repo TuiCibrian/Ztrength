@@ -11,6 +11,13 @@ routes: [/app/workout/workouts]
 sources:
   - components/modals/ExercisesModal.tsx
   - components/modals/ViewExerciseModal.tsx
+  - components/exercise/ExerciseSummaryTab.tsx
+  - components/exercise/ExerciseHistoryTab.tsx
+  - components/exercise/ExerciseInstructionsTab.tsx
+  - components/exercise/ExerciseTabState.tsx
+  - components/exercise/exerciseFormat.ts
+  - components/exercise/useExerciseStats.ts
+  - components/exercise/useExerciseTemplates.ts
   - components/modals/ExerciseFactChips.tsx
   - components/modals/AddExercisesModal.tsx
   - components/modals/exercisePicker/*.ts*
@@ -61,6 +68,9 @@ tests:
   - components/modals/__tests__/CreateExerciseModal.dom.test.tsx
   - components/modals/__tests__/AddExercisesModal.dom.test.tsx
   - components/modals/__tests__/ViewExerciseModalFrequency.dom.test.tsx
+  - components/exercise/__tests__/ViewExercisePage.dom.test.tsx
+  - utils/trainingStats/__tests__/exerciseBests.test.ts
+  - utils/trainingStats/__tests__/exerciseStats.test.ts
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
   - components/modals/__tests__/exerciseEditConfig.test.ts
   - components/workout/__tests__/TrackingTypePicker.dom.test.tsx
@@ -71,7 +81,7 @@ tests:
 testIds: [add-exercises-create, add-exercises-submit, tracking-type-picker, tracking-type-readonly]
 settings: []
 tables: [exercises, exercise_aliases, exercise_restrictions, exercise_user_settings, muscles, exercise_muscles]
-related: [workout-library, workout-session, gyms-and-plates, workout-history, settings, profile]
+related: [workout-library, workout-session, gyms-and-plates, workout-history, settings, profile, statistics]
 runtime: []
 ---
 
@@ -79,7 +89,7 @@ runtime: []
 
 ## Overview
 
-The list of movements a person can put in a workout. It ships with about 870 built-in exercises (free-exercise-db, localized into the app's languages), and a person can add their own. Each exercise has a tracking type (Weight and reps, Reps only, Bodyweight with added weight, Assisted bodyweight, Time, Time and weight, Distance and time, or Distance and weight; a legacy exercise with no stored type uses the v8 weight-and-reps rule). From an exercise a person can see its tracking type, muscles and history, set a personal weight unit, note, rep ceiling, and say whether the app may suggest it (never, injury, dislike).
+The list of movements a person can put in a workout. It ships with about 870 built-in exercises (free-exercise-db, localized into the app's languages), and a person can add their own. Each exercise has a tracking type (Weight and reps, Reps only, Bodyweight with added weight, Assisted bodyweight, Time, Time and weight, Distance and time, or Distance and weight; a legacy exercise with no stored type uses the v8 weight-and-reps rule). From an exercise sheet a person can see its Summary, History and Instructions tabs, set a personal weight unit, note and rep ceiling, and say whether the app may suggest it (never, injury, dislike). Summary offers only the measures the tracking type allows; History lists performed sets including warm-ups while warm-ups never count in records, bests, series, totals or set numbering; Instructions holds the facts, technique, description, aliases, preferences, restriction and workouts using it.
 
 ## Availability
 
@@ -93,9 +103,9 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `browse-by-muscle`: exercises grouped by muscle group, with an "Exercises" title and search field.
 - `muscle-links`: each exercise links to its muscles (`muscles`, and `exercise_muscles` with a primary or secondary role). These links are catalogue data written by the sync, so a person sees them on the exercise sheet, not as an editable list.
 - `search`: matches names in every bundled language, with plural and abbreviation handling.
-- `view`: the exercise sheet with tracking type (read-only fact chip), muscles, equipment, mechanic, personal best and the workouts using it.
+- `view`: the exercise sheet has Summary (measure chips, chart, all-time records, best weight by repetitions, strength level, average frequency), History (days newest first; one accessible card per workout of the day, each opening that workout; performed sets include warm-ups with their translated W/C badge and drop/failure letters; record cup; warm-ups never count in records, bests, series, totals or set numbering; 20-day pages) and Instructions (photo, muscles, equipment, type, technique video, description, aliases, preferences, restriction, workouts using it); a warm-up-only exercise opens on Summary with an empty Summary and warm-up rows in History, while a never-done exercise opens on Instructions with empty Summary and History.
 - `custom-exercise`: create, edit, duplicate or delete an exercise you own.
-- `tracking-types`: creating or editing an own exercise picks one of the eight tracking types (Weight and reps, Reps only, Bodyweight with added weight, Assisted bodyweight, Time, Time and weight, Distance and time, Distance and weight) with the sketch example shown under each. New exercises start at Weight and reps, or Reps only when Bodyweight only is on. Exercises created before tracking types show Weight and reps and stay null unless a type is picked. Bundled exercises show their type read-only. Changing a type on an exercise with logged sets asks first and never deletes or converts old sets.
+- `tracking-types`: creating or editing an own exercise picks one of the eight tracking types (Weight and reps, Reps only, Bodyweight with added weight, Assisted bodyweight, Time, Time and weight, Distance and time, Distance and weight) with the sketch example shown under each. New exercises start at Weight and reps, or Reps only when Bodyweight only is on. Exercises created before tracking types show Weight and reps and stay null unless a type is picked. Bundled exercises show their type read-only. Changing a type on an exercise with logged sets asks first and never deletes or converts old sets. Instructions shows the type as a read-only fact chip; Summary only offers measures the type allows; shown weights are what was typed (+10 kg added, -20 kg assisted), weights follow the exercise unit and totals the account unit; time and distance add no volume.
 - Duplicated exercises get a default name using the current app language.
 - `add-exercises`: "Add exercise" (`AddExercisesModal`), used by the live workout and the routine editor: search, "Filter by equipment" and "Filter by muscle", a "Recent" list (five exercises from recent finished workouts), "All exercises", and tap several rows before "Add {{count}} exercises". They are added in the order tapped; ones already there cannot be picked again.
 - `frequent`: the exercise goal wizard has a Frequent tab with the exercises you did most in the 90 days up to your newest finished workout, recent sessions counting more.
@@ -108,14 +118,14 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 ## User navigation
 
 - Profile → Dashboard → "Exercises" opens the library (`ExercisesModal`). "Add exercise" is reached from the routine editor (`CreateWorkoutModal`) and from a live workout.
-- The exercise sheet (`ViewExerciseModal`) opens from a picked exercise. Its "Exercise options" lead to "Edit exercise" and "Share".
+- The exercise sheet (`ViewExerciseModal`) opens from a picked exercise; its "Exercise options" lead to "Edit exercise", "Share", "Duplicate" and, for custom exercises, "Delete". The sheet has Summary, History and Instructions tabs and opens Summary for an exercise with history (a warm-up-only exercise opens on Summary with empty statistics), or Instructions for one never done.
 - "Manage exercise data" (`DataLogModal`) lists exercises newest first with query-backed search (via `exerciseSearchCondition`), muscle group (a chip covers every stored name of its family, so Core finds `abdomen`) / equipment / source filters (`DataLogFilterSheet`), and "Duplicate exercise" and "Edit exercise".
 - Leave the sheets with their close control or the device back action; the library has no separate route of its own.
 
 ## User journeys
 
 1. Find an exercise: Profile → "Exercises", or "Add exercise" in a routine or a live workout. Type in the search field; results narrow as you type.
-2. Open an exercise: tap it. The sheet shows "Your preferences" and "Suggestions".
+2. Open an exercise: tap it. The sheet opens on Summary (or Instructions if never done); switch between Summary, History and Instructions. Instructions holds "Your preferences" and "Suggestions"; History lists days newest first with one card per same-day workout, warm-up/drop/failure badges, set numbers and record cups, and each card opens that workout.
 3. Set a weight unit: open the exercise → "Weight unit" → pick kg, lbs or "Account setting". Weights in its sessions follow that unit.
 4. Note: type in "Note" and press "Save" (the note label is `exercises.viewExercise.preferences.noteLabel`). Saving an empty note clears it.
 5. Restrict: under "Suggestions" choose "Injury", set "Avoid for", or "Never suggest". The exercise then stops appearing in swaps and generated workouts. "Dislike" only ranks it last.
@@ -145,7 +155,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 
 ## Implementation references
 
-- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExercisesModal.tsx`, `CreateExerciseModal.tsx`, `GenericEditModal.tsx`, `DataLogModal.tsx`; `components/modals/exercisePicker/` (`AddExerciseRow`, `ExerciseFilterSheet`, `addExercisesModel.ts`, `recentExercises.ts`; the goal wizard uses `useExercisePicker` and `ExercisePickerBrowse` with its muscle tabs, `PICKER_MUSCLE_GROUPS`).
+- Screens and sheets: `components/modals/ExercisesModal.tsx`, `ViewExerciseModal.tsx`, `AddExercisesModal.tsx`, `CreateExerciseModal.tsx`, `GenericEditModal.tsx`, `DataLogModal.tsx`; `components/exercise/` (`ExerciseSummaryTab.tsx`, `ExerciseHistoryTab.tsx`, `ExerciseInstructionsTab.tsx`, `ExerciseTabState.tsx`, `exerciseFormat.ts`, `useExerciseStats.ts`, `useExerciseTemplates.ts`); `components/modals/exercisePicker/` (`AddExerciseRow`, `ExerciseFilterSheet`, `addExercisesModel.ts`, `recentExercises.ts`; the goal wizard uses `useExercisePicker` and `ExercisePickerBrowse` with its muscle tabs, `PICKER_MUSCLE_GROUPS`).
 - Tracking types: `components/workout/TrackingTypePicker.tsx`, `utils/exerciseTracking.ts`, `components/modals/GenericEditModal/entityEditConfig.ts` (`trackingType` field, `getExerciseTypeChangeConfirmation`), `utils/exerciseTranslation.ts` (type label/example keys).
 - Per-exercise settings: `components/workout/ExerciseUserSettingsSection.tsx`, `ExerciseRestrictionSection.tsx`, `BodyweightRepCeilingPicker.tsx`.
 - Data: `database/services/ExerciseService.ts` (`hasExerciseHistory`, `tracking_type` writes), `ExerciseUserSettingsService.ts`, `ExerciseRestrictionService.ts`, `ExerciseAliasService.ts`, `AppExerciseCatalogueService.ts`.
@@ -164,12 +174,15 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Intended: the goal wizard's tabs are All, Frequent, chest, back, legs and arms; other muscle groups are listed under All and in search. "Add exercise" filters by equipment and muscle instead and has no Frequent tab.
 - Intended: the Frequent tab counts an exercise once per finished workout, and only when at least one of its sets was performed (planned and skipped sets, unfinished and deleted workouts do not count). A swap that splits a block still counts once. It shows at most 20 exercises with no "Load more", and it ignores the muscle filters.
 - Intended: restricted exercises (injury, dislike, never) stay in the pickers, labelled; they are not hidden.
-- Intended: deleting an exercise soft-deletes its live rows and sets in saved workout templates in the same write, while past finished workouts still display soft-deleted exercises.
+- Intended: deleting an exercise soft-deletes its live rows and sets in saved workout templates in the same write, while past finished workouts still display soft-deleted exercises and statistics/history keep their name, tracking type, equipment and muscles.
+- Intended: exercise History shows performed warm-up sets with their translated badge and lets every same-day workout be opened, but warm-ups never count in records, bests, series, totals or working-set numbering.
+- Intended: Summary, History and Instructions read through `useExerciseStats` and load the exercise dataset in one repository call; retry is offered on error, and a nested workout edit/delete refreshes the statistics.
+- Intended: shown weights are what was typed (+10 kg added, -20 kg assisted); weights follow `unitsFor(exerciseId)` and totals use the account unit; exercise volume uses `shownVolumeKg` (same as Statistics and history).
 - Observed: the library list itself has no testIDs, so scripted checks match visible text in the locale in use.
 - Observed: the weight-unit precedence (exercise, then gym, then account) is implemented in `utils/unitConversion.ts` (`resolveWeightUnits`); this page did not trace every caller.
 
 ## Verification status
 
-- Source: inspected the modals, the three services, the sections and the search and suggestion utilities.
-- Tests: service, search, substitution, catalogue and tracking-type tests exist (picker, edit config, type-change confirmation, old sets untouched); no automated test drives the modals end to end.
+- Source: inspected the modals, exercise tabs and statistics hook, the three services, the sections and the search and suggestion utilities.
+- Tests: service, search, substitution, catalogue and tracking-type tests exist (picker, edit config, type-change confirmation, old sets untouched); `ViewExercisePage.dom.test.tsx`, `exerciseStats.test.ts` and `exerciseBests.test.ts` cover the tabs, default tabs, warm-up rows/badges, per-workout history cards, bests and records. No automated test drives the modals end to end or checks visual layout.
 - Runtime: not exercised.

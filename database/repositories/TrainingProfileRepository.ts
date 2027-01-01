@@ -6,17 +6,28 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { fetchByIds } from '@/database/queryByIds';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
-import { localDayStartMs, wallClockDateInTimezone } from '@/utils/calendarDate';
+import {
+  localDayStartMs,
+  TIMEZONE_QUERY_BUFFER_MS,
+  wallClockDateInTimezone,
+} from '@/utils/calendarDate';
+import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import type { TrainingEntry } from '@/utils/trainingProfile';
+import { isFinishedWorkout, workoutDay } from '@/utils/trainingStats/day';
+import { isDayInWindow } from '@/utils/trainingStats/periods';
+import { shownVolumeByWorkoutId } from '@/utils/trainingStats/volume';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 export type TrainingWorkout = TrainingEntry & { name: string; startedAt: number };
 
+export type FinishedWorkoutWindow = { start: number; endExclusive: number };
+
 export type FeedExercise = { key: string; exercise: Exercise; sets: number };
 
-export type FeedItem = { log: WorkoutLog; exercises: FeedExercise[] };
+export type FeedItem = { log: WorkoutLog; exercises: FeedExercise[]; volumeKg: number };
 
 export type FeedPage = { items: FeedItem[]; hasMore: boolean };
 
@@ -25,12 +36,84 @@ const completedClauses = () => [
   Q.where('deleted_at', Q.eq(null)),
 ];
 
+const FINISHED_WORKOUT_DAY_QUERY_BUFFER_MS = 4 * TIMEZONE_QUERY_BUFFER_MS;
+
+type FinishedWorkoutDayRow = {
+  started_at?: number | null;
+  completed_at?: number | null;
+  timezone?: string | null;
+};
+
+function plainSet(set: WorkoutLogSet) {
+  return {
+    id: set.id,
+    logExerciseId: set.logExerciseId,
+    weight: set.weight,
+    reps: set.reps,
+    durationS: set.durationS,
+    distanceM: set.distanceM,
+    repsInReserve: set.repsInReserve,
+    setType: set.setType,
+    completionStatus: set.completionStatus,
+  };
+}
+
+function plainLogExercise(row: WorkoutLogExercise) {
+  return {
+    id: row.id,
+    workoutLogId: row.workoutLogId,
+    exerciseId: row.exerciseId,
+  };
+}
+
+function plainExercise(exercise: Exercise) {
+  return {
+    id: exercise.id,
+    trackingType: parseExerciseTrackingType(exercise.trackingType),
+    equipmentType: exercise.equipmentType ?? null,
+  };
+}
+
 export class TrainingProfileRepository {
-  static async fetchWorkouts(): Promise<TrainingWorkout[]> {
-    const logs = await database
+  static async hasFinishedWorkoutInWindow({
+    start,
+    endExclusive,
+  }: FinishedWorkoutWindow): Promise<boolean> {
+    const rows: FinishedWorkoutDayRow[] = await database
       .get<WorkoutLog>('workout_logs')
-      .query(...completedClauses())
-      .fetch();
+      .query(
+        ...completedClauses(),
+        Q.where('started_at', Q.gte(start - FINISHED_WORKOUT_DAY_QUERY_BUFFER_MS)),
+        Q.where('started_at', Q.lt(endExclusive + FINISHED_WORKOUT_DAY_QUERY_BUFFER_MS))
+      )
+      .unsafeFetchRaw();
+
+    return rows.some((row) => {
+      if (typeof row.started_at !== 'number' || !Number.isFinite(row.started_at)) {
+        return false;
+      }
+
+      if (!isFinishedWorkout({ completedAt: row.completed_at ?? null })) {
+        return false;
+      }
+
+      return isDayInWindow(workoutDay({ startedAt: row.started_at, timezone: row.timezone }), {
+        start,
+        endExclusive,
+      });
+    });
+  }
+
+  static async fetchWorkouts(): Promise<TrainingWorkout[]> {
+    const { logs, logExercises, sets, exercises = [] } = await fetchCompletedSetHistory();
+    const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+    const volumeByLog = shownVolumeByWorkoutId({
+      logs,
+      logExercises: logExercises.map(plainLogExercise),
+      sets: sets.map(plainSet),
+      exercises: exercises.map(plainExercise),
+      context: { bodyWeightKg },
+    });
 
     return logs.map((log) => ({
       id: log.id,
@@ -38,7 +121,7 @@ export class TrainingProfileRepository {
       startedAt: log.startedAt,
       day: localDayStartMs(wallClockDateInTimezone(log.startedAt, log.timezone)),
       durationMinutes: Math.max(0, Math.round(workoutDurationMs(log) / 60000)),
-      volumeKg: log.totalVolume ?? 0,
+      volumeKg: volumeByLog.get(log.id) ?? 0,
     }));
   }
 
@@ -80,6 +163,14 @@ export class TrainingProfileRepository {
       'id',
       logExercises.map((row) => row.exerciseId ?? '').filter(Boolean)
     );
+    const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+    const volumeByLog = shownVolumeByWorkoutId({
+      logs,
+      logExercises: logExercises.map(plainLogExercise),
+      sets: sets.map(plainSet),
+      exercises: exercises.map(plainExercise),
+      context: { bodyWeightKg },
+    });
     const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
     const counts = new Map<string, number>();
 
@@ -94,6 +185,7 @@ export class TrainingProfileRepository {
     );
     const items = logs.map((log) => ({
       log,
+      volumeKg: volumeByLog.get(log.id) ?? 0,
       exercises: ordered.flatMap((row) => {
         const exercise = exerciseById.get(row.exerciseId ?? '');
         const count = counts.get(row.id) ?? 0;

@@ -1,7 +1,6 @@
 import { fetchByIds } from '@/database/queryByIds';
 import { ProgressService } from '@/database/services/ProgressService';
 import { UserMetricService } from '@/database/services/UserMetricService';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -51,6 +50,14 @@ const svc = ProgressService as unknown as {
     endDate: number,
     aggregation: 'daily' | 'weekly' | 'monthly'
   ) => Promise<{ date: number; muscleGroupVolume: Record<string, number> }[]>;
+  calculateWorkoutVolumeHistory: (
+    workoutLogs: unknown[]
+  ) => Promise<{ date: number; volume: number }[]>;
+  calculateRecoveryTrainingHistory: (
+    workoutLogs: { id: string; startedAt: number; timezone: string; totalVolume?: number }[],
+    aggregation: 'daily' | 'weekly' | 'monthly',
+    volumeByLog?: ReadonlyMap<string, number>
+  ) => { date: number; volume: number }[];
 };
 
 const logs = [{ id: 'log-0', startedAt: Date.UTC(2026, 0, 2, 12), timezone: '+00:00' }];
@@ -110,17 +117,11 @@ describe('ProgressService muscle volume uses the tracking model', () => {
     jest.mocked(UserMetricService.getUserBodyWeightKgForVolume).mockResolvedValue(80);
   });
 
-  it('keeps the v8 number for a null-typed exercise', async () => {
+  it('uses shown weight times reps for a null-typed exercise', async () => {
     mockHistory({ equipmentType: 'barbell', trackingType: null }, [{ weight: 100, reps: 5 }]);
 
     const volume = await macros();
-    expect(volume).toBe(
-      calculateExerciseVolume(
-        [{ weight: 100, reps: 5, repsInReserve: 0 }],
-        { equipmentType: 'barbell' },
-        80
-      )
-    );
+    expect(volume).toBe(100 * 5);
   });
 
   it('uses the effective load for bodyweight-assisted and time/distance types', async () => {
@@ -128,20 +129,8 @@ describe('ProgressService muscle volume uses the tracking model', () => {
       { weight: 25, reps: 5 },
     ]);
     const assisted = await macros();
-    expect(assisted).toBe(
-      calculateExerciseVolume(
-        [{ weight: 25, reps: 5, repsInReserve: 0 }],
-        { equipmentType: 'bodyweight', trackingType: 'bodyweight_assisted' },
-        80
-      )
-    );
-    expect(assisted).not.toBe(
-      calculateExerciseVolume(
-        [{ weight: 25, reps: 5, repsInReserve: 0 }],
-        { equipmentType: 'bodyweight' },
-        80
-      )
-    );
+    expect(assisted).toBe((80 - 25) * 5);
+    expect(assisted).not.toBe(25 * 5);
 
     mockHistory({ equipmentType: 'bodyweight', trackingType: 'duration' }, [
       { weight: 40, reps: 10, durationS: 60 },
@@ -152,5 +141,49 @@ describe('ProgressService muscle volume uses the tracking model', () => {
       { weight: 40, reps: 10, durationS: 60, distanceM: 1200 },
     ]);
     expect(await macros('Chest')).toBe(0);
+  });
+
+  it('shows 1395 kg for 90x10 and 82.5x6 in muscle history instead of stored estimated volume', async () => {
+    mockHistory({ equipmentType: 'barbell', trackingType: 'weight_reps' }, [
+      { weight: 90, reps: 10 },
+      { weight: 82.5, reps: 6 },
+      { weight: 40, reps: 10, setType: 'warmup' },
+    ]);
+
+    expect(await macros()).toBe(90 * 10 + 82.5 * 6);
+  });
+
+  it('shows shown workout volume in the progress volume history instead of stored totalVolume', async () => {
+    mockHistory({ equipmentType: 'barbell', trackingType: 'weight_reps' }, [
+      { weight: 90, reps: 10 },
+      { weight: 82.5, reps: 6 },
+    ]);
+    const log = {
+      id: 'log-0',
+      startedAt: Date.UTC(2026, 0, 2, 12),
+      timezone: '+00:00',
+      totalVolume: 211.8,
+    };
+
+    const history = await svc.calculateWorkoutVolumeHistory([log]);
+
+    expect(history[0].volume).toBe(90 * 10 + 82.5 * 6);
+  });
+
+  it('aggregates recovery training volume from shown volume, not stored totalVolume', () => {
+    const log = {
+      id: 'log-0',
+      startedAt: Date.UTC(2026, 0, 2, 12),
+      timezone: '+00:00',
+      totalVolume: 211.8,
+    };
+
+    const history = svc.calculateRecoveryTrainingHistory(
+      [log],
+      'daily',
+      new Map([['log-0', 1395]])
+    );
+
+    expect(history[0].volume).toBe(1395);
   });
 });

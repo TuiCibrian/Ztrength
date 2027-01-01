@@ -8,6 +8,7 @@ import { buildSlugIntensityMap, type MuscleSlug } from '@/utils/muscleGroupMappi
 type BodyHighlighterProps = {
   muscleGroups?: (string | null | undefined)[];
   slugIntensities?: ReadonlyMap<MuscleSlug, number>;
+  slugColors?: ReadonlyMap<MuscleSlug, string>;
   onMusclePress?: (slug: MuscleSlug) => void;
   scale?: number;
 };
@@ -15,14 +16,16 @@ type BodyHighlighterProps = {
 export default function BodyHighlighter({
   muscleGroups = [],
   slugIntensities,
+  slugColors,
   onMusclePress,
   scale = 0.95,
 }: BodyHighlighterProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const intensityMap = slugIntensities ?? buildSlugIntensityMap(muscleGroups);
+  const colorEntries = slugColors && slugColors.size > 0 ? [...slugColors.entries()] : null;
 
-  if (intensityMap.size === 0) {
+  if (colorEntries === null && intensityMap.size === 0) {
     return (
       <View className="flex-1 items-center justify-center py-12">
         <Text className="text-sm text-text-tertiary">{t('workoutDetail.noMuscleData')}</Text>
@@ -30,16 +33,25 @@ export default function BodyHighlighter({
     );
   }
 
-  const data = Array.from(intensityMap.entries()).map(([slug, count]) => ({
-    slug: slug as BodySlug,
-    intensity: Math.min(count, 3) as 1 | 2 | 3,
-  }));
+  const uniqueSlugColors = colorEntries ? [...new Set(colorEntries.map(([, color]) => color))] : [];
+  const data = colorEntries
+    ? colorEntries.map(([slug, color]) => ({
+        slug: slug as BodySlug,
+        intensity: uniqueSlugColors.indexOf(color) + 1,
+        color,
+      }))
+    : Array.from(intensityMap.entries()).map(([slug, count]) => ({
+        slug: slug as BodySlug,
+        intensity: Math.min(count, 3) as 1 | 2 | 3,
+      }));
 
-  const colors: readonly string[] = [
-    theme.colors.accent.primary + '55',
-    theme.colors.accent.primary + '99',
-    theme.colors.accent.primary,
-  ];
+  const colors: readonly string[] = colorEntries
+    ? uniqueSlugColors
+    : [
+        theme.colors.accent.primary + '55',
+        theme.colors.accent.primary + '99',
+        theme.colors.accent.primary,
+      ];
 
   const handlePress = onMusclePress
     ? (part: { slug?: BodySlug }) => {

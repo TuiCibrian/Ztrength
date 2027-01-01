@@ -75,5 +75,54 @@
       "triceps": "Tríceps",
       "upperBack": "Espalda alta"
     }
+  },
+  "muscleSets": {
+    "title": "Series por músculo",
+    "period": {
+      "30d": "30 días",
+      "3m": "3 meses",
+      "1y": "1 año",
+      "all": "Todo"
+    },
+    "legend": {
+      "zero": "0",
+      "range": "{{from}} a {{to}}",
+      "moreThan": "Más de {{value}}"
+    },
+    "weekly": {
+      "title": "Media por semana",
+      "total_one": "{{value}} serie",
+      "total_few": "{{value}} series",
+      "total_many": "{{value}} series",
+      "total_other": "{{value}} series"
+    },
+    "bars": {
+      "a11y": "{{muscle}}: {{value}} series por semana. Ver ejercicios"
+    },
+    "breakdown": {
+      "weekly_one": "{{value}} serie por semana",
+      "weekly_few": "{{value}} series por semana",
+      "weekly_many": "{{value}} series por semana",
+      "weekly_other": "{{value}} series por semana",
+      "total_one": "{{value}} serie en este periodo",
+      "total_few": "{{value}} series en este periodo",
+      "total_many": "{{value}} series en este periodo",
+      "total_other": "{{value}} series en este periodo",
+      "sets_one": "{{value}} serie",
+      "sets_few": "{{value}} series",
+      "sets_many": "{{value}} series",
+      "sets_other": "{{value}} series",
+      "empty": "Ningún ejercicio suma series aquí en este periodo.",
+      "note": "Cuenta las series realizadas de entrenos terminados. Las series de calentamiento no cuentan; los músculos secundarios cuentan como media serie."
+    },
+    "note": "Toca un músculo o un grupo para ver qué ejercicios suman.",
+    "empty": {
+      "title": "No hay series en este periodo",
+      "description": "Termina un entreno con series de trabajo para ver tu mapa muscular."
+    },
+    "error": {
+      "title": "No se pudieron cargar tus entrenos",
+      "description": "Tu historial sigue en este dispositivo. Inténtalo de nuevo."
+    }
   }
 }

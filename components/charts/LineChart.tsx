@@ -135,7 +135,7 @@ export function LineChart({
   }
 
   const xDomainFinal = xDomain ?? [0, chartWidth];
-  const edgePadding = showLastPoint ? lastPointSize / 2 + lastPointStrokeWidth : 0;
+  const edgePadding = showLastPoint ? lastPointSize + lastPointStrokeWidth : 0;
   const yDomainFinal = yDomain ?? [0, chartHeight];
   const curveType = INTERPOLATION_TO_CURVE[interpolation];
   const lineColorResolved = lineTone ?? lineColor ?? theme.colors.accent.primary;
@@ -199,6 +199,26 @@ export function LineChart({
           yKeys={['y', 'scatterY']}
           domain={{ x: xDomainFinal, y: yDomainFinal }}
           padding={{ left: 0, right: edgePadding, top: edgePadding, bottom: 0 }}
+          renderOutside={({ points }) =>
+            showLastPoint && points.y.length > 0 ? (
+              <>
+                <Scatter
+                  points={points.y.slice(-1)}
+                  radius={lastPointSize / 2 + (chartSkin?.outlineWidth ?? lastPointStrokeWidth)}
+                  color={
+                    chartSkin?.outlineColor ?? lastPointStrokeColor ?? theme.colors.background.card
+                  }
+                  style="fill"
+                />
+                <Scatter
+                  points={points.y.slice(-1)}
+                  radius={lastPointSize / 2}
+                  color={lineTone ?? lineColorResolved}
+                  style="fill"
+                />
+              </>
+            ) : null
+          }
           axisOptions={{
             lineColor: showGridLines ? (gridLineColor ?? theme.colors.border.light) : 'transparent',
             labelColor: 'transparent',
@@ -240,26 +260,6 @@ export function LineChart({
                     color={scatterTone ?? scatterColor ?? theme.colors.text.tertiary}
                     style="fill"
                   />
-                ) : null}
-                {showLastPoint && points.y.length > 0 ? (
-                  <>
-                    <Scatter
-                      points={points.y.slice(-1)}
-                      radius={lastPointSize / 2 + (chartSkin?.outlineWidth ?? lastPointStrokeWidth)}
-                      color={
-                        chartSkin?.outlineColor ??
-                        lastPointStrokeColor ??
-                        theme.colors.background.card
-                      }
-                      style="fill"
-                    />
-                    <Scatter
-                      points={points.y.slice(-1)}
-                      radius={lastPointSize / 2}
-                      color={lineTone ?? lineColorResolved}
-                      style="fill"
-                    />
-                  </>
                 ) : null}
               </>
             );

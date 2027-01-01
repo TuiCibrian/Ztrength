@@ -3,7 +3,6 @@ import { fetchByIds } from '@/database/queryByIds';
 import { loadWorkoutEnergyProfile } from '@/database/services/workoutEnergyProfile';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 
 import { createMockWorkoutLog, createMockWorkoutLogSet } from './helpers';
 
@@ -92,13 +91,140 @@ describe('WorkoutService.getExerciseVolumeHistory', () => {
     const history = await WorkoutService.getExerciseVolumeHistory('log-b', 'ex-1');
 
     expect(history).toEqual([
-      {
-        id: 'log-b',
-        date: 200,
-        volume: calculateExerciseVolume([setsB[0]] as never, exercise, 80),
-      },
-      { id: 'log-a', date: 100, volume: calculateExerciseVolume(setsA as never, exercise, 80) },
+      { id: 'log-b', date: 200, volume: 110 * 5 },
+      { id: 'log-a', date: 100, volume: 100 * 5 + 100 * 5 },
     ]);
+  });
+
+  it('shows 1395 kg for 90x10 and 82.5x6, including drop and failure sets, without rewriting stored total_volume', async () => {
+    const storedLog = createMockWorkoutLog({
+      id: 'log-b',
+      templateId: 'tpl-1',
+      startedAt: 200,
+      totalVolume: 211.8,
+    });
+    find.mockImplementation(async (id: string) =>
+      id === 'ex-1' ? { ...exercise, trackingType: 'weight_reps' } : storedLog
+    );
+    jest.spyOn(WorkoutService, 'getWorkoutLogsByTemplate').mockResolvedValue([storedLog]);
+    (UserMetricService.getUserBodyWeightKgForVolume as jest.Mock).mockResolvedValue(80);
+    fetchByIdsMock
+      .mockResolvedValueOnce([{ id: 'le-b', workoutLogId: 'log-b', exerciseId: 'ex-1' }])
+      .mockResolvedValueOnce([
+        createMockWorkoutLogSet({ id: 's1', logExerciseId: 'le-b', weight: 90, reps: 10 }),
+        createMockWorkoutLogSet({ id: 's2', logExerciseId: 'le-b', weight: 82.5, reps: 6 }),
+        createMockWorkoutLogSet({
+          id: 'w',
+          logExerciseId: 'le-b',
+          weight: 40,
+          reps: 10,
+          setType: 'warmup',
+        }),
+        createMockWorkoutLogSet({
+          id: 'd',
+          logExerciseId: 'le-b',
+          weight: 60,
+          reps: 8,
+          setType: 'drop_set',
+        }),
+        createMockWorkoutLogSet({
+          id: 'f',
+          logExerciseId: 'le-b',
+          weight: 80,
+          reps: 5,
+          setType: 'failure',
+        }),
+      ]);
+
+    const history = await WorkoutService.getExerciseVolumeHistory('log-b', 'ex-1');
+
+    expect(history).toEqual([
+      { id: 'log-b', date: 200, volume: 90 * 10 + 82.5 * 6 + 60 * 8 + 80 * 5 },
+    ]);
+    expect(storedLog.totalVolume).toBe(211.8);
+  });
+
+  it.each([
+    ['bodyweight_weighted', 'bodyweight', 10, 8, 80, (80 + 10) * 8],
+    ['bodyweight_assisted', 'bodyweight', 20, 10, 80, (80 - 20) * 10],
+    ['reps_only', 'bodyweight', 0, 10, 80, 80 * 10],
+  ] as const)(
+    'uses the shown load for %s',
+    async (trackingType, equipmentType, weight, reps, bodyWeightKg, expected) => {
+      find.mockImplementation(async (id: string) =>
+        id === 'ex-1'
+          ? { id: 'ex-1', equipmentType, trackingType }
+          : createMockWorkoutLog({
+              id: 'log-b',
+              templateId: 'tpl-1',
+              startedAt: 200,
+              totalVolume: 99,
+            })
+      );
+      jest
+        .spyOn(WorkoutService, 'getWorkoutLogsByTemplate')
+        .mockResolvedValue([
+          createMockWorkoutLog({ id: 'log-b', templateId: 'tpl-1', startedAt: 200 }),
+        ]);
+      (UserMetricService.getUserBodyWeightKgForVolume as jest.Mock).mockResolvedValue(bodyWeightKg);
+      fetchByIdsMock
+        .mockResolvedValueOnce([{ id: 'le-b', workoutLogId: 'log-b', exerciseId: 'ex-1' }])
+        .mockResolvedValueOnce([
+          createMockWorkoutLogSet({
+            id: 's1',
+            logExerciseId: 'le-b',
+            weight,
+            reps,
+          }),
+        ]);
+
+      const history = await WorkoutService.getExerciseVolumeHistory('log-b', 'ex-1');
+
+      expect(history).toEqual([{ id: 'log-b', date: 200, volume: expected }]);
+    }
+  );
+
+  it('counts legacy sets as weight times reps and gives time and distance sets no volume', async () => {
+    const runHistory = async (
+      exerciseRow: Record<string, unknown>,
+      set: Record<string, unknown>
+    ) => {
+      jest.restoreAllMocks();
+      find.mockImplementation(async (id: string) =>
+        id === 'ex-1'
+          ? { id: 'ex-1', ...exerciseRow }
+          : createMockWorkoutLog({ id: 'log-b', templateId: 'tpl-1', startedAt: 200 })
+      );
+      jest
+        .spyOn(WorkoutService, 'getWorkoutLogsByTemplate')
+        .mockResolvedValue([
+          createMockWorkoutLog({ id: 'log-b', templateId: 'tpl-1', startedAt: 200 }),
+        ]);
+      (UserMetricService.getUserBodyWeightKgForVolume as jest.Mock).mockResolvedValue(80);
+      fetchByIdsMock
+        .mockResolvedValueOnce([{ id: 'le-b', workoutLogId: 'log-b', exerciseId: 'ex-1' }])
+        .mockResolvedValueOnce([
+          createMockWorkoutLogSet({ id: 's1', logExerciseId: 'le-b', ...set }),
+        ]);
+
+      return (await WorkoutService.getExerciseVolumeHistory('log-b', 'ex-1'))[0]?.volume;
+    };
+
+    expect(
+      await runHistory({ equipmentType: 'barbell', trackingType: null }, { weight: 100, reps: 10 })
+    ).toBe(100 * 10);
+    expect(
+      await runHistory(
+        { equipmentType: 'bodyweight', trackingType: 'duration' },
+        { weight: 40, reps: 10, durationS: 60 }
+      )
+    ).toBe(0);
+    expect(
+      await runHistory(
+        { equipmentType: 'cardio', trackingType: 'distance_duration' },
+        { weight: 40, reps: 10, durationS: 300, distanceM: 1000 }
+      )
+    ).toBe(0);
   });
 
   it('leaves out sessions where the exercise has no performed working set', async () => {

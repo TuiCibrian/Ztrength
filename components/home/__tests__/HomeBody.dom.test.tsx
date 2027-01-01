@@ -111,6 +111,9 @@ jest.mock('@/components/comeback/ComebackCard', () => ({
 }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
+jest.mock('@/components/stats/MonthReportHomeCard', () => ({
+  MonthReportHomeCard: () => null,
+}));
 jest.mock('@/components/home/HomeHeatmaps', () => ({
   HomeHeatmaps: () => <div data-testid="heatmaps" />,
 }));

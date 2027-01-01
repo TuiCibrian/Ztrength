@@ -42,7 +42,7 @@ describe('WorkoutAnalytics', () => {
       const fixture = buildFixture({
         exercises: [benchPress],
         sets: [
-          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 120, reps: 8 },
+          { exerciseId: 'ex-1', workoutLogId: 'workout-1', weight: 120, reps: 9 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 125, reps: 5 },
           { exerciseId: 'ex-1', workoutLogId: 'workout-2', weight: 110, reps: 9 },
         ],
@@ -57,8 +57,8 @@ describe('WorkoutAnalytics', () => {
 
       expect(records).toHaveLength(1);
       expect(records[0].type).toBe('volume');
-      expect(records[0].newRecord.volume).toBe(vol(120, 8));
-      expect(records[0].previousBest.volume).toBe(vol(125, 5));
+      expect(records[0].newRecord.volume).toBe(120 * 9);
+      expect(records[0].previousBest.volume).toBe(110 * 9);
     });
 
     it('should detect weight PR when current weight > historical max', async () => {
@@ -120,7 +120,7 @@ describe('WorkoutAnalytics', () => {
       expect(records).toHaveLength(1);
       expect(records[0].type).toBe('volume');
       expect(records[0].previousBest.volume).toBe(0);
-      expect(records[0].newRecord.volume).toBe(vol(100, 10));
+      expect(records[0].newRecord.volume).toBe(100 * 10);
     });
 
     it('should handle multiple PR types in single workout', async () => {
@@ -208,7 +208,7 @@ describe('WorkoutAnalytics', () => {
       const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
 
       expect(records.length).toBeGreaterThan(0);
-      expect(records[0].newRecord.volume).toBe(vol(100, 10));
+      expect(records[0].newRecord.volume).toBe(100 * 10);
     });
 
     it('should handle reduce comparison when currentVolume <= bestVolume (reverse order)', async () => {
@@ -226,7 +226,7 @@ describe('WorkoutAnalytics', () => {
       const records = await WorkoutAnalytics.detectPersonalRecords(fixture.workout_logs[0] as any);
 
       expect(records.length).toBeGreaterThan(0);
-      expect(records[0].newRecord.volume).toBe(vol(100, 10));
+      expect(records[0].newRecord.volume).toBe(100 * 10);
     });
 
     it('should handle reduce comparison for historical sets when currentVolume <= bestVolume', async () => {
@@ -252,7 +252,7 @@ describe('WorkoutAnalytics', () => {
       expect(records.length).toBeGreaterThan(0);
       const volumePR = records.find((r) => r.type === 'volume');
       expect(volumePR).toBeDefined();
-      expect(volumePR?.previousBest.volume).toBe(vol(100, 9));
+      expect(volumePR?.previousBest.volume).toBe(100 * 9);
     });
 
     it('should skip exercises when workout or exercise not found', async () => {

@@ -38,5 +38,76 @@
     "olderMonths": "Ver meses anteriores",
     "trainedDay_one": "{{date}}: {{count}} treino",
     "trainedDay_other": "{{date}}: {{count}} treinos"
+  },
+  "stats": {
+    "title": "Estatísticas",
+    "period": {
+      "d30": "30 dias",
+      "m3": "3 meses",
+      "y1": "1 ano",
+      "all": "Tudo"
+    },
+    "legend": {
+      "d30": "Últimos 30 dias",
+      "d30Previous": "Os 30 dias anteriores",
+      "m3": "Últimos 3 meses",
+      "m3Previous": "Os 3 meses anteriores",
+      "y1": "Último ano",
+      "y1Previous": "O ano anterior",
+      "all": "Tudo"
+    },
+    "totals": {
+      "workouts": "Treinos",
+      "duration": "Duração",
+      "volume": "Volume",
+      "sets": "Séries"
+    },
+    "diff": {
+      "more": "{{value}} a mais",
+      "less": "{{value}} a menos",
+      "same": "Igual a antes"
+    },
+    "radar": {
+      "title": "Distribuição muscular",
+      "a11y": "Gráfico de distribuição muscular",
+      "a11yEntry": "{{muscle}} {{value}} séries por semana",
+      "a11yEntryPrevious": "{{muscle}} {{value}} séries por semana, {{previous}} antes",
+      "openSets": "Abrir séries por músculo deste período",
+      "empty": "Nenhuma série neste período.",
+      "unassigned": "Estes exercícios não têm músculo atribuído."
+    },
+    "muscles": {
+      "chest": "Peito",
+      "back": "Costas",
+      "shoulders": "Ombros",
+      "legs": "Pernas",
+      "arms": "Braços",
+      "abs": "Abdômen"
+    },
+    "mainExercises": {
+      "title": "Principais exercícios",
+      "times_one": "{{value}} vez",
+      "times_other": "{{value}} vezes",
+      "empty": "Nenhum exercício neste período."
+    },
+    "share": {
+      "title": "Compartilhar estatísticas",
+      "action": "Compartilhar imagem",
+      "hint": "Mostra seus totais e a distribuição muscular. Sem nome nem dados corporais."
+    },
+    "progress": {
+      "title": "Progresso corporal e alimentar",
+      "description": "Medidas, alimentação e gráficos"
+    },
+    "empty": {
+      "title": "Nenhum treino ainda",
+      "description": "Conclua um treino para ver suas estatísticas aqui.",
+      "button": "Ir para treinos"
+    },
+    "emptyPeriod": "Nenhum treino neste período.",
+    "error": {
+      "title": "Não foi possível carregar as estatísticas",
+      "description": "Algo deu errado ao ler seus treinos. Tente novamente."
+    }
   }
 }

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { DEFAULT_BATCH_SIZE } from '@/constants/database';
 import { database } from '@/database';
 import WorkoutLog from '@/database/models/WorkoutLog';
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { isStaleRequest, useRequestSequence } from '@/hooks/useRequestSequence';
@@ -238,8 +239,19 @@ export function useWorkoutHistory({
         }
 
         if (groupByMonth && workoutFilters) {
+          const shownVolumes = ticket.ensure(
+            await TrainingStatsRepository.fetchShownVolumesForLogs(workoutLogs)
+          );
           const validWorkouts = ticket.ensure(
-            await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
+            await processWorkouts(
+              workoutLogs,
+              workoutFilters,
+              t,
+              units,
+              theme,
+              energyUnit,
+              shownVolumes
+            )
           );
 
           const groupedSections = groupWorkoutsByMonth(validWorkouts);
@@ -335,8 +347,19 @@ export function useWorkoutHistory({
       }
 
       if (groupByMonth && workoutFilters) {
+        const shownVolumes = ticket.ensure(
+          await TrainingStatsRepository.fetchShownVolumesForLogs(workoutLogs)
+        );
         const validWorkouts = ticket.ensure(
-          await processWorkouts(workoutLogs, workoutFilters, t, units, theme, energyUnit)
+          await processWorkouts(
+            workoutLogs,
+            workoutFilters,
+            t,
+            units,
+            theme,
+            energyUnit,
+            shownVolumes
+          )
         );
 
         if (validWorkouts.length > 0) {

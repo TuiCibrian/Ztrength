@@ -21,6 +21,8 @@ sources:
 tests:
   - utils/yearInReview/__tests__/
   - components/yearInReview/__tests__/yearStory.test.ts
+  - components/yearInReview/__tests__/YearVolumeDisplay.dom.test.tsx
+  - database/repositories/__tests__/YearInReviewRepository.integration.test.ts
   - components/home/__tests__/yearInReviewCard.test.ts
 testIds:
   - year-in-review-card
@@ -48,7 +50,7 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 
 ## Sub-features
 
-- `story`: swipeable posters, in order: intro, workouts, training days heatmap, longest run, total lifted, most trained, personal records, busiest month, usual training time, food logged, longest logging run, most logged meal, protein added up, where the grams went, body weight, outro. Each card appears only when the year has the data for it.
+- `story`: swipeable posters, in order: intro, workouts, training days heatmap, longest run, total lifted, most trained, personal records, busiest month, usual training time, food logged, longest logging run, most logged meal, protein added up, where the grams went, body weight, outro. Each card appears only when the year has the data for it. "Total lifted" and every displayed yearly volume use shown volume (`shownVolumeKg`: weight x reps of performed working sets, body weight included for bodyweight types, drop/failure counted, warm-ups and time/distance add none) in the code's kg value, not stored `total_volume`.
 - `share-image`: the share sheet renders one image of the year. Its two toggles, "Include weight change" and "Include nutrition", are off unless turned on.
 - `home-offer`: a card on Home offering the year, with Open and Dismiss.
 - `reminder`: one notification on the evening of a day in November or December, planned once a year.
@@ -98,6 +100,7 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 
 - Intended: the story never compares the person with other people or an average.
 - Intended: food posters show grams, never a calorie total.
+- Intended: yearly volume (poster, share fields, share card and story card) uses shown volume from performed working sets and the latest body weight, not stored `total_volume`; stored `total_volume`, Health Connect payloads and non-visible AI stored-volume inputs keep their old values.
 - Intended: the weight change needs `progress` unlocked; without it the card is left out.
 - Intended: the reminder is planned once per year and only for a year with a completed workout; it is skipped on web.
 - Intended: the Home offer derives its season from `useLocalToday`, so it appears or disappears on a local-day rollover while Home remains open.
@@ -106,5 +109,5 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 ## Verification status
 
 - Source: inspected screen, card engine, posters, share sheet, Home card, repository, notification service.
-- Tests: pure engine, card, season, notification and poster tests exist; no automated test drives the screen.
+- Tests: pure engine, card, season, notification, poster and volume-display tests exist (`YearVolumeDisplay.dom.test.tsx` covers bodyweight/signed/reps-only/time/custom values and stored-vs-shown; `YearInReviewRepository.integration.test.ts` covers repository values); no automated test drives the screen.
 - Runtime: not exercised.

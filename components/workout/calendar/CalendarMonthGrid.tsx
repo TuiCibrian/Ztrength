@@ -5,10 +5,8 @@ import { Pressable, Text, View } from 'react-native';
 import type { CalendarDay, CalendarMonth } from '@/components/workout/calendar/calendarGrid';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
-import { weekdayDates } from '@/utils/monthGrid';
+import { weekdayDates, weekdayInitial, weekRows } from '@/utils/monthGrid';
 import type { WeekStart } from '@/utils/trainingProfile';
-
-const CELL_WIDTH = `${100 / 7}%` as const;
 
 type CalendarMonthGridProps = {
   month: CalendarMonth;
@@ -76,19 +74,22 @@ export function CalendarMonthGrid({ month, weekStartsOn, onSelectDay }: Calendar
       </View>
       <View className="flex-row">
         {weekdayDates(new Date(month.start), weekStartsOn === 1 ? 1 : 0).map((date) => (
-          <View key={date.getDay()} style={{ width: CELL_WIDTH }} className="items-center">
-            <Text className="text-xs text-text-tertiary">{format(date, 'EEEEE', { locale })}</Text>
+          <View key={date.getDay()} className="flex-1 items-center">
+            <Text className="text-xs text-text-tertiary">{weekdayInitial(date, locale)}</Text>
           </View>
         ))}
       </View>
-      <View className="flex-row flex-wrap">
-        {month.cells.map((cell, index) => (
-          <View
-            key={cell?.day ?? `empty-${index}`}
-            style={{ width: CELL_WIDTH }}
-            className="h-11 items-center justify-center"
-          >
-            {cell ? <DayCell day={cell} onSelectDay={onSelectDay} /> : null}
+      <View>
+        {weekRows(month.cells).map((week, weekIndex) => (
+          <View key={weekIndex} className="flex-row">
+            {week.map((cell, cellIndex) => (
+              <View
+                key={cell?.day ?? `empty-${weekIndex}-${cellIndex}`}
+                className="h-11 flex-1 items-center justify-center"
+              >
+                {cell ? <DayCell day={cell} onSelectDay={onSelectDay} /> : null}
+              </View>
+            ))}
           </View>
         ))}
       </View>

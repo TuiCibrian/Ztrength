@@ -128,5 +128,15 @@
   },
   "records": {
     "noticeSeconds": 4
+  },
+  "trainingStats": {
+    "weeklyLevels": {
+      "yellow": 5,
+      "green": 10,
+      "orange": 20
+    }
+  },
+  "monthReport": {
+    "offerLastDay": 7
   }
 }

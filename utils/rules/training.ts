@@ -154,6 +154,20 @@ const trainingRulesSchema = z.strictObject({
   records: z.strictObject({
     noticeSeconds: z.number().int().min(1).max(15),
   }),
+  trainingStats: z.strictObject({
+    weeklyLevels: z
+      .strictObject({
+        yellow: z.number().gt(0).max(500),
+        green: z.number().gt(0).max(500),
+        orange: z.number().gt(0).max(500),
+      })
+      .refine((levels) => ascending([levels.yellow, levels.green, levels.orange]), {
+        message: 'training stats weekly levels must increase',
+      }),
+  }),
+  monthReport: z.strictObject({
+    offerLastDay: z.number().int().min(1).max(31),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

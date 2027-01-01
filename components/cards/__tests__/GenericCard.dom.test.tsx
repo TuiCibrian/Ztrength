@@ -52,4 +52,14 @@ describe('GenericCard surface', () => {
       mockTheme().colors.colorfulCard.background
     );
   });
+
+  it('passes the accessibility label to a pressable card', () => {
+    render(
+      <GenericCard isPressable accessibilityRole="button" accessibilityLabel="Open Card">
+        <span>Card</span>
+      </GenericCard>
+    );
+
+    expect(screen.getByRole('button', { name: 'Open Card' })).toBeTruthy();
+  });
 });

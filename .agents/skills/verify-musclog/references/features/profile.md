@@ -30,10 +30,11 @@ tests:
   - utils/__tests__/trainingProfile.test.ts
   - utils/__tests__/avatarCrop.test.ts
   - utils/__tests__/personalPhotos.test.ts
+  - hooks/__tests__/useTrainingProfile.test.ts
 testIds: [profile-finish-setup, profile-edit, profile-avatar, profile-body-strip, profile-training-chart, profile-chart-range, profile-locked, profile-feed, profile-feed-more, edit-profile-name, edit-profile-photo, edit-profile-save]
-tables: [users, workout_logs]
+tables: [users, workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics]
 settings: [show_weight_prediction]
-related: [body-metrics, workout-history, exercise-library, progress-analytics, settings, app-lock, cycle-tracking, ai-providers]
+related: [body-metrics, workout-history, exercise-library, progress-analytics, statistics, month-report, settings, app-lock, cycle-tracking, ai-providers]
 runtime: []
 ---
 
@@ -54,10 +55,10 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 - `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal.
 - `body-strip`: Weight, Height, BMI and Body fat ("–" when missing); tap opens Measurements.
-- `training-chart`: "... this week", a range (3 months by week, 1 year or All by month) and Duration, Volume or Reps.
-- `dashboard`: "Statistics" (Progress), "Exercises" (library), "Measurements", "Calendar".
+- `training-chart`: "... this week", a range (3 months by week, 1 year or All by month) and Duration, Volume or Reps; volume is shown volume (weight x reps of performed working sets via `shownVolumeKg`, body weight included for bodyweight types, warm-ups excluded).
+- `dashboard`: "Statistics" (`/app/workout/statistics`), "Exercises" (library), "Measurements", "Calendar".
 - `cards`: weight prediction and the rest game highscore.
-- `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)).
+- `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)); each card's volume is shown volume (`shownVolumeKg`) in the account unit.
 - `edit-profile`: "Change photo" ("Take a photo", "Choose from gallery", "Use an icon", "Remove photo"); "Personal details" (Name, Date of birth, Sex, Dominant hand, Height); "Training" (Goal, Weight goal, Activity, Experience); "More" (menstrual cycle, "Update with AI", "App settings").
 
 ## User navigation
@@ -97,6 +98,8 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 - Intended: the birthday is optional and never invented.
 - Intended: the streak counts weeks with a finished workout; an empty current week does not break it.
+- Intended: the profile feed and training chart use shown volume from performed working sets, not stored `total_volume`; their hooks observe `workout_logs`, `workout_log_exercises`, `workout_log_sets`, `exercises` and `user_metrics`, so a body-weight or exercise change refreshes them while mounted.
+- Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in the feed and chart volume, matching Statistics and history.
 - Intended: the form has no weight or body fat field; those are measurements.
 - Observed: `EditPersonalInfoModal`, `EditFitnessDetailsModal` and `BodyMetricsHistoryModal` are no longer opened from Profile; only the test fixture imports them, so units are changed in Settings.
 

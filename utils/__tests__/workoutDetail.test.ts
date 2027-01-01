@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { darkTheme as theme } from '@/theme';
 import { buildEditedExerciseSetUpdates, transformWorkoutToDetailData } from '@/utils/workoutDetail';
 
@@ -21,6 +22,10 @@ jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: jest.fn() },
 }));
 
+jest.mock('@/database/repositories/TrainingStatsRepository', () => ({
+  TrainingStatsRepository: { fetchShownVolumesForLogs: jest.fn() },
+}));
+
 jest.mock('@/lang/lang', () => {
   const { enUS: locale } = require('date-fns/locale');
   return {
@@ -35,6 +40,7 @@ const t = ((key: string) => key) as unknown as TFunction;
 const detectPersonalRecords = WorkoutAnalytics.detectPersonalRecords as jest.Mock;
 const getWorkoutLogsByTemplate = WorkoutService.getWorkoutLogsByTemplate as jest.Mock;
 const getBodyWeight = UserMetricService.getUserBodyWeightKgForVolume as jest.Mock;
+const fetchShownVolumesForLogs = TrainingStatsRepository.fetchShownVolumesForLogs as jest.Mock;
 
 const STARTED_AT = new Date(2026, 0, 15, 9, 0).getTime();
 
@@ -116,6 +122,10 @@ beforeEach(() => {
   detectPersonalRecords.mockResolvedValue([]);
   getWorkoutLogsByTemplate.mockResolvedValue([]);
   getBodyWeight.mockResolvedValue(80);
+  fetchShownVolumesForLogs.mockImplementation(
+    async (logs: { id: string; totalVolume?: number | null }[]) =>
+      new Map(logs.map((log) => [log.id, log.totalVolume ?? 0]))
+  );
 });
 
 describe('transformWorkoutToDetailData — header data', () => {
@@ -130,16 +140,20 @@ describe('transformWorkoutToDetailData — header data', () => {
     }
   );
 
-  it('carries the workout name, duration, volume and calories straight through', async () => {
+  it('computes volume from its performed working sets, not the stored total volume', async () => {
     const result = await transform(
       workoutLog({ totalVolume: 4321.5, caloriesBurned: 380 }),
-      [logSet()],
+      [
+        logSet({ id: 'w', setType: 'warmup', weight: 40, reps: 10 }),
+        logSet(),
+        logSet({ id: 's2', weight: 90, reps: 5 }),
+      ],
       [exercise()]
     );
 
     expect(result.name).toBe('Push Day');
     expect(result.totalTime).toBe(45);
-    expect(result.volume).toBe(4321.5);
+    expect(result.volume).toBe(60 * 10 + 90 * 5);
     expect(result.calories).toBe(380);
     expect(result.date.getTime()).toBe(STARTED_AT);
   });
@@ -169,10 +183,10 @@ describe('transformWorkoutToDetailData — header data', () => {
     expect(result.date.getTime()).toBe(completedAt);
   });
 
-  it('coerces null volume and calories to 0 rather than leaking null into the UI', async () => {
+  it('coerces null calories to 0 and an empty workout volume to 0 rather than leaking null into the UI', async () => {
     const result = await transform(
       workoutLog({ totalVolume: null, caloriesBurned: null, workoutName: null }),
-      [logSet()],
+      [],
       [exercise()]
     );
     expect(result.volume).toBe(0);
@@ -551,7 +565,7 @@ describe('transformWorkoutToDetailData — volume trend', () => {
   it('is empty when the current workout has no recorded volume', async () => {
     const result = await transform(
       workoutLog({ templateId: 'tpl-1', totalVolume: 0 }),
-      [logSet()],
+      [logSet({ setType: 'warmup' })],
       [exercise()]
     );
 
@@ -748,6 +762,32 @@ describe('transformWorkoutToDetailData — volume trend', () => {
 
     expect(result.volumeTrend.percentage).toBe(0);
     expect(result.volumeTrend.data).toHaveLength(2);
+  });
+
+  it('uses the shown volumes for the trend instead of the stored total volume', async () => {
+    getWorkoutLogsByTemplate.mockResolvedValue([
+      historicalLog('wl-1', 9999, 7),
+      historicalLog('wl-0', 9999, 0),
+    ]);
+    fetchShownVolumesForLogs.mockResolvedValue(
+      new Map([
+        ['wl-1', 1000],
+        ['wl-0', 800],
+      ])
+    );
+
+    const result = await transform(
+      workoutLog({
+        templateId: 'tpl-1',
+        totalVolume: 9999,
+        startedAt: HISTORY_START + 7 * 86_400_000,
+      }),
+      [logSet()],
+      [exercise()]
+    );
+
+    expect(result.volume).toBe(600);
+    expect(result.volumeTrend.percentage).toBe(25);
   });
 });
 

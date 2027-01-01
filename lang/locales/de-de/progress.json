@@ -158,5 +158,47 @@
       "before": "Tage davor",
       "other": "Andere Tage"
     }
+  },
+  "monthReport": {
+    "title": "Monatsbericht",
+    "inProgress": "Läuft noch",
+    "previousMonth": "Vormonat",
+    "nextMonth": "Nächster Monat",
+    "workouts": "Trainings",
+    "duration": "Dauer",
+    "volume": "Volumen",
+    "streak": "Serie",
+    "average": "{{value}} im Schnitt",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "moreThan": "{{value}} mehr als im {{month}}",
+    "lessThan": "{{value}} weniger als im {{month}}",
+    "sameAs": "Wie im {{month}}",
+    "trainedDays": "Tage mit Training",
+    "records": "Rekorde des Monats",
+    "noRecords": "Diesen Monat keine neuen Rekorde",
+    "recordBefore": "{{type}} · Vorher: {{value}}",
+    "trainedDay_one": "{{date}}: {{count}} Training",
+    "trainedDay_other": "{{date}}: {{count}} Trainings",
+    "unnamedWorkout": "Training",
+    "emptyTitle": "Keine Trainings in diesem Monat",
+    "emptyDescription": "In diesem Monat gibt es keine abgeschlossenen Trainings.",
+    "goToCurrentMonth": "Zu diesem Monat",
+    "loadFailed": "Der Monatsbericht konnte nicht geladen werden.",
+    "shareSheetTitle": "Deinen Monat teilen",
+    "shareAction": "Bild teilen",
+    "homeCard": {
+      "title": "Dein Bericht für {{month}}",
+      "body": "Sieh dir an, was du letzten Monat trainiert hast.",
+      "open": "Bericht ansehen",
+      "dismiss": "Schließen"
+    },
+    "statistics": {
+      "title": "Monatsberichte",
+      "subtitle": "Tippe auf einen Monat, um seinen Bericht zu sehen",
+      "empty": "Noch keine Trainings für einen Bericht",
+      "loadFailed": "Die Monate konnten nicht geladen werden",
+      "openMonth": "Bericht für {{month}} öffnen"
+    }
   }
 }

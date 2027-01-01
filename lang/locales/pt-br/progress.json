@@ -158,5 +158,47 @@
       "before": "Dias antes",
       "other": "Outros dias"
     }
+  },
+  "monthReport": {
+    "title": "Relatório mensal",
+    "inProgress": "Em andamento",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "workouts": "Treinos",
+    "duration": "Duração",
+    "volume": "Volume",
+    "streak": "Sequência",
+    "average": "{{value}} em média",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "moreThan": "{{value}} a mais do que em {{month}}",
+    "lessThan": "{{value}} a menos do que em {{month}}",
+    "sameAs": "Igual a {{month}}",
+    "trainedDays": "Dias em que treinou",
+    "records": "Recordes do mês",
+    "noRecords": "Nenhum novo recorde neste mês",
+    "recordBefore": "{{type}} · Antes: {{value}}",
+    "trainedDay_one": "{{date}}: {{count}} treino",
+    "trainedDay_other": "{{date}}: {{count}} treinos",
+    "unnamedWorkout": "Treino",
+    "emptyTitle": "Nenhum treino neste mês",
+    "emptyDescription": "Não há treinos concluídos neste mês.",
+    "goToCurrentMonth": "Ir para este mês",
+    "loadFailed": "Não foi possível carregar o relatório mensal.",
+    "shareSheetTitle": "Compartilhe seu mês",
+    "shareAction": "Compartilhar imagem",
+    "homeCard": {
+      "title": "Seu relatório de {{month}}",
+      "body": "Veja o que você treinou no mês passado.",
+      "open": "Ver relatório",
+      "dismiss": "Fechar"
+    },
+    "statistics": {
+      "title": "Relatórios mensais",
+      "subtitle": "Toque em um mês para ver o relatório",
+      "empty": "Ainda não há treinos para resumir",
+      "loadFailed": "Não foi possível carregar os meses",
+      "openMonth": "Abrir o relatório de {{month}}"
+    }
   }
 }

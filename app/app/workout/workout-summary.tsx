@@ -25,6 +25,7 @@ import type { WorkoutCompletedPayload } from '@/database/models/ChatMessage';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { SettingsService } from '@/database/services/SettingsService';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import {
@@ -46,6 +47,7 @@ import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDis
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { showSnackbar } from '@/utils/snackbarService';
+import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
@@ -137,7 +139,10 @@ export default function WorkoutSummaryScreen() {
       processedWorkoutRef.current = workoutLogId;
 
       try {
-        const { workoutLog } = await WorkoutService.getWorkoutWithDetails(workoutLogId);
+        const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
+        const workoutLog = details.workoutLog;
+        const sets = details.sets ?? [];
+        const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
         let completedWorkout = workoutLog;
         let personalRecordsData: Awaited<
@@ -178,13 +183,11 @@ export default function WorkoutSummaryScreen() {
 
         const weightUnitKey = getWeightUnitI18nKey(units);
         const weightUnit = t(weightUnitKey);
-        const formattedVolume = completedWorkout.totalVolume
-          ? formatDisplayWeightKg(
-              i18n.resolvedLanguage ?? i18n.language,
-              units,
-              completedWorkout.totalVolume
-            )
-          : '0';
+        const volumeKg = shownVolumeKg(sets, { bodyWeightKg });
+        const formattedVolume =
+          volumeKg > 0
+            ? formatDisplayWeightKg(i18n.resolvedLanguage ?? i18n.language, units, volumeKg)
+            : '0';
         const volumeStr = `${formattedVolume} ${weightUnit}`;
 
         setVolume(formattedVolume);

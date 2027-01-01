@@ -45,10 +45,18 @@ export function ExerciseFactChips({ facts }: ExerciseFactChipsProps) {
                   }
             }
           >
-            <Text className="text-xs font-medium" style={{ color: theme.colors.overlay.ink80 }}>
+            <Text
+              className="text-xs font-medium"
+              style={{
+                color: isLead ? theme.colors.text.onAccent : theme.colors.overlay.ink80,
+              }}
+            >
               {fact.caption}
             </Text>
-            <Text className="font-bold" style={{ color: theme.colors.text.primary }}>
+            <Text
+              className="font-bold"
+              style={{ color: isLead ? theme.colors.text.onAccent : theme.colors.text.primary }}
+            >
               {fact.value}
             </Text>
           </View>
