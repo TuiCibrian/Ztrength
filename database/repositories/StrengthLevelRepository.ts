@@ -8,6 +8,11 @@ import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { calculationProfile } from '@/utils/calculationProfile';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import {
+  effectiveLoadKg,
+  isTimeOrDistanceTrackingType,
+  resolvedTrackingType,
+} from '@/utils/exerciseTracking';
+import {
   bestEstimated1RmKg,
   gradeStrength,
   STRENGTH_LEVEL_WINDOW_DAYS,
@@ -51,21 +56,35 @@ export class StrengthLevelRepository {
     const exerciseByLogExercise = new Map(
       logExercises.map((logExercise) => [logExercise.id, logExercise.exerciseId])
     );
+    const exercises = await fetchByIds<Exercise>(
+      'exercises',
+      'id',
+      [...wanted],
+      Q.where('deleted_at', Q.eq(null))
+    );
+    const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
 
-    const setsByExercise = new Map<string, StrengthSetInput[]>();
+    const setsByExercise = new Map<string, WorkoutLogSetInput[]>();
     for (const set of sets) {
       const exerciseId = exerciseByLogExercise.get(set.logExerciseId);
-      if (!exerciseId || !isWorkingSet(set)) {
+      const exercise = exerciseId ? exerciseById.get(exerciseId) : undefined;
+      if (!exerciseId || !exercise || !isWorkingSet(set)) {
+        continue;
+      }
+
+      const resolved = resolvedTrackingType(exercise.trackingType, set);
+      if (resolved !== null && isTimeOrDistanceTrackingType(resolved)) {
         continue;
       }
 
       const list = setsByExercise.get(exerciseId) ?? [];
       list.push({
-        weightKg: set.weight,
+        weight: set.weight,
         reps: set.reps,
         repsInReserve: set.repsInReserve,
         rirRecorded: set.rirRecorded === true,
-        isWorkingSet: true,
+        durationS: set.durationS,
+        distanceM: set.distanceM,
       });
       setsByExercise.set(exerciseId, list);
     }
@@ -74,15 +93,9 @@ export class StrengthLevelRepository {
       return EMPTY_STRENGTH_STATE;
     }
 
-    const [bodyWeightKg, user, exercises] = await Promise.all([
+    const [bodyWeightKg, user] = await Promise.all([
       UserMetricService.getLatestWeightKg(),
       UserService.getCurrentUser(),
-      fetchByIds<Exercise>(
-        'exercises',
-        'id',
-        [...setsByExercise.keys()],
-        Q.where('deleted_at', Q.eq(null))
-      ),
     ]);
     if (bodyWeightKg === null) {
       return { grades: new Map(), performedWithoutWeighIn: true };
@@ -91,7 +104,25 @@ export class StrengthLevelRepository {
     const gender = calculationProfile(user).gender;
     const grades = new Map<string, ExerciseStrengthGrade>();
     for (const exercise of exercises) {
-      const estimated1RmKg = bestEstimated1RmKg(setsByExercise.get(exercise.id) ?? []);
+      const rawSets = setsByExercise.get(exercise.id) ?? [];
+      const inputs: StrengthSetInput[] = rawSets.map((set) => {
+        const resolved = resolvedTrackingType(exercise.trackingType, set);
+        return {
+          weightKg:
+            resolved === null
+              ? set.weight
+              : effectiveLoadKg(
+                  { equipmentType: exercise.equipmentType, trackingType: exercise.trackingType },
+                  set,
+                  { bodyWeightKg }
+                ).loadKg,
+          reps: set.reps,
+          repsInReserve: set.repsInReserve,
+          rirRecorded: set.rirRecorded,
+          isWorkingSet: true,
+        };
+      });
+      const estimated1RmKg = bestEstimated1RmKg(inputs);
       if (estimated1RmKg === null) {
         continue;
       }
@@ -116,3 +147,12 @@ export class StrengthLevelRepository {
     return { grades, performedWithoutWeighIn: false };
   }
 }
+
+type WorkoutLogSetInput = {
+  weight: number;
+  reps: number;
+  repsInReserve: number;
+  rirRecorded: boolean;
+  durationS?: number;
+  distanceM?: number;
+};

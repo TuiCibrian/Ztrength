@@ -68,6 +68,32 @@
       "bodyweight": "Lichaamsgewicht",
       "equipment": "Apparatuur"
     },
+    "trackingTypes": {
+      "title": "Oefeningstype",
+      "weight_reps": "Gewicht en herhalingen",
+      "reps_only": "Alleen herhalingen",
+      "bodyweight_weighted": "Lichaamsgewicht met extra gewicht",
+      "bodyweight_assisted": "Ondersteund lichaamsgewicht",
+      "duration": "Tijd",
+      "duration_weight": "Tijd en gewicht",
+      "distance_duration": "Afstand en tijd",
+      "distance_weight": "Afstand en gewicht",
+      "descriptions": {
+        "weight_reps": "Bankdrukken, curl",
+        "reps_only": "Push-ups, sprongen",
+        "bodyweight_weighted": "Pull-ups, dips: kilo's erbij",
+        "bodyweight_assisted": "Machine of band: kilo's eraf",
+        "duration": "Plank, stretchen",
+        "duration_weight": "Plank met schijf",
+        "distance_duration": "Loopband, roeier, fiets",
+        "distance_weight": "Boerenloop"
+      }
+    },
+    "typeChange": {
+      "title": "Oefeningstype wijzigen?",
+      "message": "Je oude sets blijven precies zoals ze zijn. Er wordt niets verwijderd of omgerekend.",
+      "confirm": "Type wijzigen"
+    },
     "emptyGroupMessage": "Tik om {{muscleGroup}} oefeningen te bekijken.",
     "createExercise": {
       "title": "Oefening maken",

@@ -30,7 +30,7 @@ tests:
   - hooks/__tests__/useDebouncedSettings.test.ts
   - database/services/__tests__/SettingsService.test.ts
 testIds: [visual-settings-tracking-focus]
-settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, anonymous_bug_report, progression_mode]
+settings: [tracking_focus, unit_system, energy_unit, language, include_fiber_in_carbs, disable_minimum_calories, show_food_weight_units, theme, app_lock_mode, anonymous_bug_report, progression_mode, workout_autonomy, previous_column, auto_start_rest_timer, rest_alert_sound, record_notices, record_sound, workout_view]
 tables: [settings]
 related: [tracking-focus, appearance, app-lock, navigation, notifications, data-management, ai-providers, devices-bluetooth, cycle-tracking, whats-new, onboarding]
 runtime: []
@@ -56,6 +56,8 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - Group "You": Profile and units (`BasicSettingsModal`).
 - Group "App": Appearance and home (`VisualSettingsModal`, including the full-screen live theme picker, "What you track" (`tracking_focus`) at the top, hiding "Home summary card" unless focus is `both`, and showing the resolved center-button value, and the Food diary section with [Food shortcuts](food-logging.md)), Notifications (`NotificationsSettingsModal`), App lock (`AppLockSettingsModal`, native only).
 - Group "Training": Workout settings (`WorkoutSettingsModal`), a comeback plan (route), the year review row (route), Devices (native only).
+- `workout-settings`: `WorkoutSettingsModal` holds "When a workout starts" (`workout_autonomy`), "Previous column" (`previous_column`, `any` default or `routine` — see [workout-session](workout-session.md)), "Rest timer" (auto-start `auto_start_rest_timer`, rest game, haptics, alert sound `rest_alert_sound`, heads-up, default rest), "Records" and gyms.
+- Records (under Workout settings): "Record notices" (`record_notices`, on) and "Record sound" (`record_sound`, on), independent of `rest_alert_sound`; the cup on a set stays when notices are off, and the sound switch is disabled while notices are off.
 - Group "Nutrition and health": Tracking preferences (`AdvancedSettingsModal`), Cycle settings (`CycleSettingsModal`).
 - Group "AI": AI providers, AI behavior, Speech recognition (modals).
 - Group "Data": Backups and data (`DataSettingsModal`).
@@ -94,7 +96,8 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 - A changed setting persists after reload: the `settings` table holds one row per setting `type` with the new `value`.
 - The mirrored first-frame values (theme, language, units, app lock scopes, and `trackingFocus`, optional on pre-upgrade mirrors and defaulting to `both`) are read back at launch from AsyncStorage before the database opens (`utils/settingsMirror.ts`). Their table rows stay the authority.
 - Platform differences are in Availability; check the App lock and Devices rows on each platform.
-- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing), `utils/__tests__/settingsMirror.test.ts` (mirror read and write). No test drives this screen.
+- New workout settings persist like any other: `previous_column` (`any`/`routine`), `record_notices` and `record_sound` (booleans, both default on, independent of `rest_alert_sound`); `workout_autonomy`, `auto_start_rest_timer` and `rest_alert_sound` keep their keys in `settings`.
+- Covered by Jest: `constants/__tests__/settingDefinitions.test.ts` (definitions and parsing, including the new workout/record settings), `utils/__tests__/settingsMirror.test.ts` (mirror read and write). No test drives this screen.
 
 ## Implementation references
 
@@ -107,6 +110,7 @@ Settings is the Settings tab: a single scrolling list of groups, each row openin
 ## Gotchas
 
 - Intended: a setting is one `SETTINGS` definition, not a getter and setter pair (AGENTS.md, Component Design).
+- Intended: "Record sound" is disabled while "Record notices" is off; turning notices off hides live notices but keeps the cup on record sets and never changes `rest_alert_sound`.
 - Intended: energy and macros are stored in kilocalories and grams; the unit settings change only how values are shown and typed.
 - Intended: "Translate foods" and "Translate exercises" are never automatic. They run only on the person's confirmation, from the two rows in "Profile and units" → "Localization".
 - Observed: the Musclog Iron (paid plan) row is not in `settings.tsx`; AGENTS.md says it sits inside AI providers. Confirm in [premium](premium.md) before relying on that.

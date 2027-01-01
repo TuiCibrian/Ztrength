@@ -135,4 +135,40 @@ describe('formatPlan', () => {
     );
     expect(text?.short).not.toContain('Training week');
   });
+
+  it('names time and distance targets for typed plan exercises', () => {
+    const text = formatPlan({
+      day: DAY,
+      units: 'metric',
+      workout: {
+        name: 'Core',
+        status: 'planned',
+        planName: null,
+        exercises: [
+          exercise(1, {
+            repsMin: null,
+            repsMax: null,
+            weightKg: null,
+            trackingType: 'duration',
+            durationMinS: 90,
+            durationMaxS: 90,
+          }),
+          exercise(2, {
+            repsMin: null,
+            repsMax: null,
+            weightKg: null,
+            trackingType: 'distance_duration',
+            distanceMinM: 5000,
+            distanceMaxM: 5000,
+            durationMinS: 1500,
+            durationMaxS: 1500,
+          }),
+        ],
+      },
+      trainingWeek: null,
+    });
+
+    expect(text?.long).toContain('- Planned exercise: Exercise 1, 3 sets of 1:30.');
+    expect(text?.long).toContain('- Planned exercise: Exercise 2, 3 sets of 5 km for 25:00.');
+  });
 });

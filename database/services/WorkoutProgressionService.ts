@@ -16,6 +16,7 @@ import { TrainingWeekRepository } from '@/database/repositories/TrainingWeekRepo
 import { planComebackOverride } from '@/utils/comeback/comebackLoadPlan';
 import type { WorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { type ComebackTraining, comebackTraining } from '@/utils/comeback/comebackTraining';
+import { supportsProgression } from '@/utils/exerciseTracking';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { loadStepFor } from '@/utils/loadIncrement';
 import { platesPerSide } from '@/utils/plateCalculator';
@@ -43,7 +44,11 @@ import {
   revertTargetFor,
   serializeStartAdjustment,
 } from '@/utils/setAdjustment';
-import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
+import {
+  parseSetPrescription,
+  previousFromHistory,
+  serializeSetPrescription,
+} from '@/utils/setPrescription';
 import {
   applyWeekOverride,
   planWeekOverride,
@@ -108,7 +113,9 @@ export class WorkoutProgressionService {
   static async projectAdHocExercise(exercise: Exercise): Promise<ExerciseRecommendation | null> {
     const [context, week] = await Promise.all([
       this.context(),
-      progressesLoad(exercise.mechanicType) ? TrainingWeekRepository.activeTrainingWeek() : null,
+      progressesLoad(exercise.mechanicType) && supportsProgression(exercise.trackingType)
+        ? TrainingWeekRepository.activeTrainingWeek()
+        : null,
     ]);
     const history = await this.history(
       exercise.id,
@@ -133,6 +140,8 @@ export class WorkoutProgressionService {
         id: String(index),
         weight: set.weightKg,
         reps: set.reps,
+        ...(set.durationS !== undefined ? { durationS: set.durationS } : {}),
+        ...(set.distanceM !== undefined ? { distanceM: set.distanceM } : {}),
       })),
       history,
       rule: null,
@@ -186,7 +195,18 @@ export class WorkoutProgressionService {
           const planned = sets
             .filter((set) => set.templateExerciseId === row.id && !isWarmupSet(set))
             .sort((a, b) => a.setOrder - b.setOrder)
-            .map((set) => ({ id: set.id, weight: set.targetWeight, reps: set.targetReps }));
+            .map((set) => ({
+              id: set.id,
+              weight: set.targetWeight,
+              reps: set.targetReps,
+              setType: set.setType ?? 'normal',
+              ...(typeof set.targetDurationS === 'number' && Number.isFinite(set.targetDurationS)
+                ? { durationS: set.targetDurationS }
+                : {}),
+              ...(typeof set.targetDistanceM === 'number' && Number.isFinite(set.targetDistanceM)
+                ? { distanceM: set.targetDistanceM }
+                : {}),
+            }));
           const step = loadStepFor(
             exercise.equipmentType,
             context.gym,
@@ -267,15 +287,17 @@ export class WorkoutProgressionService {
   static async applyStartProgression(workoutLogId: string): Promise<number> {
     const logExercises = await this.liveLogExercises(workoutLogId);
     const rules = logExercises.map((row) => parseProgressionRule(row.progressionJson));
-    const [context, week] = await Promise.all([
+    const [context, week, currentLog] = await Promise.all([
       this.context(),
       TrainingWeekRepository.activeTrainingWeek(),
+      database
+        .get<WorkoutLog>('workout_logs')
+        .find(workoutLogId)
+        .catch(() => null),
     ]);
+    const templateId = currentLog?.templateId || undefined;
     const hasRule = rules.some((rule) => rule != null);
     const ramp = context.comeback.ramp;
-    if (!context.automatic && !hasRule && !week && !ramp) {
-      return 0;
-    }
 
     const histories = await Promise.all(
       logExercises.map((row, index) =>
@@ -287,7 +309,20 @@ export class WorkoutProgressionService {
         )
       )
     );
-    if (!hasRule && !week && !ramp && !histories.some((history) => history.length)) {
+    const routineHistories: HistorySession[][] = templateId
+      ? await Promise.all(
+          logExercises.map((row) =>
+            this.history(row.exerciseId, workoutLogId, undefined, [], undefined, templateId)
+          )
+        )
+      : logExercises.map(() => []);
+    if (
+      !hasRule &&
+      !week &&
+      !ramp &&
+      !histories.some((history) => history.length) &&
+      !routineHistories.some((history) => history.length)
+    ) {
       return 0;
     }
 
@@ -334,7 +369,13 @@ export class WorkoutProgressionService {
         const now = Date.now();
         for (const [index, row] of logExercises.entries()) {
           const exercise = exercises.get(row.exerciseId);
-          if (!exercise || !progressesLoad(exercise.mechanicType)) {
+          if (!exercise) {
+            continue;
+          }
+
+          const canProgress =
+            progressesLoad(exercise.mechanicType) && supportsProgression(exercise.trackingType);
+          if (!canProgress && exercise.trackingType == null) {
             continue;
           }
 
@@ -343,18 +384,30 @@ export class WorkoutProgressionService {
             .sort((a, b) => a.setOrder - b.setOrder);
           const rule = rules[index];
           const history = histories[index];
-          const plan = this.planExercise({
-            exercise,
-            planned: planned.map((set) => ({ id: set.id, weight: set.weight, reps: set.reps })),
-            history,
-            rule,
-            context,
-            week: week?.decision ?? null,
-            comeback: comebackSets[index],
-          });
+          const lastSets = history[0]?.sets ?? [];
+          const routineLastSets = routineHistories[index]?.[0]?.sets ?? [];
+          if (!canProgress && !lastSets.length && !routineLastSets.length) {
+            continue;
+          }
+
+          const plan = canProgress
+            ? this.planExercise({
+                exercise,
+                planned: planned.map((set) => ({ id: set.id, weight: set.weight, reps: set.reps })),
+                history,
+                rule,
+                context,
+                week: week?.decision ?? null,
+                comeback: comebackSets[index],
+              })
+            : {
+                changes: [],
+                dropSetIds: [],
+                workingSetCount: planned.length,
+                state: null,
+              };
           const changes = new Map(plan.changes.map((change) => [change.setId, change]));
           const dropped = new Set(plan.dropSetIds);
-          const lastSets = history[0]?.sets ?? [];
           for (const [setIndex, set] of planned.entries()) {
             if (dropped.has(set.id)) {
               operations.push(prepareSoftDelete(set, now));
@@ -365,6 +418,8 @@ export class WorkoutProgressionService {
             const change = changes.get(set.id);
             const original = { weightKg: set.weight, reps: set.reps };
             const originalRir = set.repsInReserve;
+            const previous = counterpartAt(lastSets, setIndex);
+            const routinePrevious = counterpartAt(routineLastSets, setIndex);
             operations.push(
               set.prepareUpdate((record) => {
                 record.prescriptionJson = serializeSetPrescription({
@@ -375,7 +430,8 @@ export class WorkoutProgressionService {
                   ...(plan.dropSetIds.length ? { droppedSetIds: plan.dropSetIds } : {}),
                   recommendation: change?.adjustment?.now ?? original,
                   explanation: change?.adjustment ?? undefined,
-                  previous: counterpartAt(lastSets, setIndex),
+                  previous: previousFromHistory(exercise.trackingType, previous),
+                  routinePrevious: previousFromHistory(exercise.trackingType, routinePrevious),
                 });
                 if (change) {
                   record.weight = change.weightKg;
@@ -397,7 +453,7 @@ export class WorkoutProgressionService {
             }
           }
 
-          if (rule && plan.state) {
+          if (canProgress && rule && plan.state) {
             operations.push(
               row.prepareUpdate((record) => {
                 record.progressionJson = serializeSessionProgression(rule, plan.state);
@@ -440,15 +496,17 @@ export class WorkoutProgressionService {
       rule,
       plannedFromHistory,
     });
-    const overridePlan = this.weekPlan({
-      exercise,
-      planned,
-      history,
-      context,
-      week,
-      comeback,
-      step,
-    });
+    const overridePlan = supportsProgression(exercise.trackingType)
+      ? this.weekPlan({
+          exercise,
+          planned,
+          history,
+          context,
+          week,
+          comeback,
+          step,
+        })
+      : null;
     if (!overridePlan) {
       return {
         changes: projection.changes,
@@ -532,6 +590,7 @@ export class WorkoutProgressionService {
       isBodyweight,
       bodyweightRepCeiling: isBodyweight ? context.repCeilingFor(exercise) : undefined,
       mechanicType: exercise.mechanicType,
+      trackingType: exercise.trackingType,
     };
   }
 
@@ -617,7 +676,8 @@ export class WorkoutProgressionService {
     excludeId?: string,
     templateExerciseId?: string,
     excludeWindows: readonly { from: number; until: number }[] = [],
-    before?: number
+    before?: number,
+    templateId?: string
   ): Promise<HistorySession[]> {
     const candidates = await database
       .get<WorkoutLogExercise>('workout_log_exercises')
@@ -629,6 +689,7 @@ export class WorkoutProgressionService {
         Q.on('workout_logs', [
           Q.where('completed_at', Q.notEq(null)),
           Q.where('deleted_at', Q.eq(null)),
+          ...(templateId ? [Q.where('template_id', templateId)] : []),
           ...(before === undefined ? [] : [Q.where('completed_at', Q.lt(before))]),
         ]),
         Q.sortBy('created_at', Q.desc),
@@ -653,7 +714,7 @@ export class WorkoutProgressionService {
     const recent = candidates
       .filter((row) => !inLighterWeek(row))
       .sort((a, b) => happenedAt(b) - happenedAt(a))
-      .slice(0, PROGRESSION_HISTORY_SESSIONS);
+      .slice(0, templateId ? 1 : PROGRESSION_HISTORY_SESSIONS);
     const allSets = await fetchByIds<WorkoutLogSet>(
       'workout_log_sets',
       'log_exercise_id',
@@ -681,6 +742,12 @@ export class WorkoutProgressionService {
           return {
             weightKg: set.weight,
             reps: set.reps,
+            ...(typeof set.durationS === 'number' && Number.isFinite(set.durationS)
+              ? { durationS: set.durationS }
+              : {}),
+            ...(typeof set.distanceM === 'number' && Number.isFinite(set.distanceM)
+              ? { distanceM: set.distanceM }
+              : {}),
             repsInReserve: set.repsInReserve,
             rirRecorded: set.rirRecorded,
             prescribedIndex: working.indexOf(set),

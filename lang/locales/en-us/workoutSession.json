@@ -74,6 +74,23 @@
       "guided": "Adjust weight and reps with − and +, then tap Complete set.",
       "common": "The rest timer starts after each set. Warm-up sets are marked W and don’t count toward your volume or records.",
       "dismiss": "Got it"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Time",
+    "distance": "Distance",
+    "timePlaceholder": "m:ss",
+    "repsShort": "reps",
+    "record": {
+      "title": "Record: {{value}}",
+      "cup": "Record",
+      "weight": "Your heaviest weight in {{exercise}}. Before, {{previous}}.",
+      "least_help": "Less help in {{exercise}}. Before, {{previous}}.",
+      "one_rep_max": "Your best estimated 1RM in {{exercise}}. Before, {{previous}}.",
+      "volume": "Your best set volume in {{exercise}}. Before, {{previous}}.",
+      "reps": "Most reps in {{exercise}}. Before, {{previous}}.",
+      "duration": "Your longest time in {{exercise}}. Before, {{previous}}.",
+      "distance": "Your longest distance in {{exercise}}. Before, {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Add set",
     "removeSet": "Remove set",
+    "removeSetTitle": "Remove set?",
+    "removeSetMessage": "This set and what you logged in it will be deleted.",
     "addSetTo": "Add set to {{name}}",
     "inline": "Inline",
     "guided": "Guided",
@@ -173,6 +192,8 @@
     "complete": "Complete set",
     "reopen": "Reopen set for correction",
     "details": "Effort and details",
+    "effortAndNote": "Effort and note",
+    "effortAndNoteHint": "Effort, partial reps and note",
     "unrated": "Unrated",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} or more RIR",
@@ -189,7 +210,7 @@
       "more": "More"
     },
     "finish": "Finish workout",
-    "pause": "Pause",
+    "leaveWorkout": "Leave workout",
     "rest": "Rest",
     "restReady": "Rest timer",
     "skipRest": "Skip rest",
@@ -219,6 +240,8 @@
       "reps": "Reps"
     },
     "warmupShort": "W",
+    "dropSetShort": "D",
+    "failureShort": "F",
     "removeWarmups": "Remove warm-ups",
     "setTapHint": "Tap “Previous” to repeat it, or a set number for effort, partial reps or to skip it.",
     "previousExercise": "Previous exercise",
@@ -290,7 +313,29 @@
       "description": "One exercise at a time, with large buttons"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "Paused",
+    "pausedDuration": "Paused · {{duration}}",
+    "pauseTimer": "Pause timer",
+    "pauseSheet": {
+      "title": "Workout paused",
+      "body": "The clock is stopped. Paused time does not count toward duration.",
+      "pausedFor": "Paused for {{duration}}",
+      "continue": "Continue"
+    },
+    "setTypes": {
+      "normal": "Normal",
+      "normalHint": "Counts for volume and records",
+      "warmup": "Warm-up",
+      "warmupHint": "Doesn't count for volume or records",
+      "drop_set": "Drop set",
+      "dropSetHint": "No rest before: drop the weight and carry on",
+      "failure": "To failure",
+      "failureHint": "Until you can't do another rep"
+    },
+    "invalidDuration": "Enter the time as m:ss or h:mm:ss.",
+    "invalidDistance": "Enter the distance.",
+    "previousValue": "Last time: {{value}}"
   },
   "weeklyReview": {
     "title": "Weekly Review",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "Heaviest weight",
       "reps": "Most reps",
-      "volume": "Most volume"
+      "volume": "Most volume",
+      "one_rep_max": "Best estimated 1RM",
+      "duration": "Longest time",
+      "distance": "Longest distance",
+      "least_help": "Least help"
     },
     "nutrition": "Nutrition",
     "modes": {

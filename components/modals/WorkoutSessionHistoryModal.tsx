@@ -28,19 +28,29 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
+import {
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import { displayWeightKgNumeric, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { WORKOUT_TIME_BUDGETS } from '@/utils/shortSession';
 import { isPlated } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
+import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import {
   calculatePreviewVolumeFromTemplateSets,
   calculateSessionVolumeFromSets,
 } from '@/utils/workoutCalculator';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
+  isNumberedWorkoutSet,
   isPerformedWorkoutSet,
   isSkippedWorkoutSet,
   isWarmupSet,
+  workoutSetBadgeKey,
 } from '@/utils/workoutSetCompletion';
 
 import { FullScreenModal } from './FullScreenModal';
@@ -124,7 +134,12 @@ export function WorkoutSessionHistoryModal({
     void UserMetricService.getUserBodyWeightKgForVolume().then(setBodyWeightKg);
   }, []);
 
-  const sessionTime = useSessionTotalTime({ startTime: workoutLog?.startedAt });
+  const sessionTime = useSessionTotalTime({
+    startTime: workoutLog?.startedAt,
+    pausedAt: workoutLog?.pausedAt,
+    pausedMs: workoutLog?.pausedMs,
+    completedAt: workoutLog?.completedAt,
+  });
 
   const workoutName = useMemo(() => {
     if (isPreview && workoutTemplate) {
@@ -173,11 +188,22 @@ export function WorkoutSessionHistoryModal({
 
         const exerciseTime = '';
 
-        const transformedSets = exerciseSets.map((set, setIndex) => {
+        let workingSetNumber = 0;
+        const transformedSets = exerciseSets.map((set) => {
+          const setType = set.setType ?? 'normal';
+          const isWarmup = isWarmupSet({ setType });
+          if (isNumberedWorkoutSet({ setType })) {
+            workingSetNumber += 1;
+          }
+
           return {
-            setNumber: setIndex + 1,
+            setNumber: workingSetNumber,
+            setType,
+            isWarmup,
             weight: displayWeightKgNumeric(set.targetWeight ?? 0, exerciseUnits),
             reps: set.targetReps ?? 0,
+            durationS: set.targetDurationS ?? null,
+            distanceM: set.targetDistanceM ?? null,
             partials: 0,
             isCurrent: false,
           };
@@ -192,6 +218,7 @@ export function WorkoutSessionHistoryModal({
           exerciseNumber: index + 1,
           sets: transformedSets,
           setProgress,
+          trackingType: parseExerciseTrackingType(exercise.trackingType),
           weightUnitKey: getWeightUnitI18nKey(exerciseUnits),
         });
       });
@@ -249,15 +276,18 @@ export function WorkoutSessionHistoryModal({
         const transformedSets = exerciseSets.map((set) => {
           const isCurrent = (set.setOrder ?? 0) === currentSetOrder;
           const isWarmup = isWarmupSet(set);
-          if (!isWarmup) {
+          if (isNumberedWorkoutSet(set)) {
             workingSetNumber += 1;
           }
 
           return {
             setNumber: workingSetNumber,
+            setType: set.setType ?? 'normal',
             isWarmup,
             weight: displayWeightKgNumeric(set.weight ?? 0, exerciseUnits),
             reps: set.reps ?? 0,
+            durationS: set.durationS ?? null,
+            distanceM: set.distanceM ?? null,
             partials: set.partials || 0,
             setNote: set.setNote,
             isCurrent,
@@ -286,6 +316,7 @@ export function WorkoutSessionHistoryModal({
           exerciseNumber: index + 1,
           sets: transformedSets,
           setProgress,
+          trackingType: parseExerciseTrackingType(exercise.trackingType),
           weightUnitKey: getWeightUnitI18nKey(exerciseUnits),
         });
       });
@@ -332,10 +363,7 @@ export function WorkoutSessionHistoryModal({
   let shareDuration: string | null = null;
   if (!isPreview && workoutLog?.startedAt) {
     if (workoutLog.completedAt) {
-      const elapsedSeconds = Math.max(
-        0,
-        Math.floor((workoutLog.completedAt - workoutLog.startedAt) / 1000)
-      );
+      const elapsedSeconds = Math.max(0, Math.floor(workoutDurationMs(workoutLog) / 1000));
       const hours = Math.floor(elapsedSeconds / 3600);
       const minutes = Math.floor((elapsedSeconds % 3600) / 60);
       const seconds = elapsedSeconds % 60;
@@ -389,6 +417,56 @@ export function WorkoutSessionHistoryModal({
     );
   }
 
+  const shareSetValue = (exercise: ExerciseData, set: ExerciseData['sets'][number]) => {
+    const unitLabel = t(exercise.weightUnitKey ?? weightUnitKey);
+    const parsedType = parseExerciseTrackingType(exercise.trackingType);
+    const resolved = parsedType
+      ? resolvedTrackingType(parsedType, {
+          weight: set.weight,
+          reps: set.reps,
+          durationS: set.durationS,
+          distanceM: set.distanceM,
+        })
+      : null;
+    if (!resolved) {
+      return `${formatNumber(set.weight, { maximumFractionDigits: 1 })} ${unitLabel} × ${formatInteger(set.reps)}`;
+    }
+
+    const fields = trackingFields(resolved);
+    const parts = fields.map((field) => {
+      if (field === 'weight') {
+        const kind = weightFieldKind(parsedType);
+        let sign = '';
+        if (kind === 'added' && set.weight > 0) {
+          sign = '+';
+        } else if (kind === 'assisted' && set.weight > 0) {
+          sign = '-';
+        }
+
+        return `${sign}${formatNumber(set.weight, { maximumFractionDigits: 1 })} ${unitLabel}`;
+      }
+
+      if (field === 'reps') {
+        return formatInteger(set.reps);
+      }
+
+      if (field === 'duration') {
+        return formatTrackingDurationClock(set.durationS ?? 0);
+      }
+
+      return formatTrackingDistance(parsedType, set.distanceM ?? 0, units, locale ?? 'en-US');
+    });
+    if (fields.includes('weight') && fields.includes('reps')) {
+      return `${parts[fields.indexOf('weight')]} × ${parts[fields.indexOf('reps')]}`;
+    }
+
+    if (fields.length === 1 && fields[0] === 'reps') {
+      return `${parts[0]} ${t('workoutSession.repsShort')}`;
+    }
+
+    return parts.join(' · ');
+  };
+
   if (exerciseDataList.length > 0) {
     shareMessageLines.push('');
     exerciseDataList.forEach((exercise) => {
@@ -396,11 +474,9 @@ export function WorkoutSessionHistoryModal({
         `${t('workoutHistory.exercise', { number: exercise.exerciseNumber })}: ${exercise.name}`
       );
       exercise.sets.forEach((set) => {
-        shareMessageLines.push(
-          `  ${t('workoutHistory.set', { number: set.setNumber })}: ${formatNumber(set.weight, {
-            maximumFractionDigits: 1,
-          })} ${t(exercise.weightUnitKey ?? weightUnitKey)} × ${formatInteger(set.reps)}`
-        );
+        const badgeKey = workoutSetBadgeKey(set.setType);
+        const label = badgeKey ? t(badgeKey) : t('workoutHistory.set', { number: set.setNumber });
+        shareMessageLines.push(`  ${label}: ${shareSetValue(exercise, set)}`);
       });
       shareMessageLines.push('');
     });
@@ -490,6 +566,7 @@ export function WorkoutSessionHistoryModal({
         exercise={exercise}
         isLast={index === exerciseDataList.length - 1}
         weightUnitKey={exercise.weightUnitKey ?? weightUnitKey}
+        units={units}
         isPreview={isPreview}
       />
     ));

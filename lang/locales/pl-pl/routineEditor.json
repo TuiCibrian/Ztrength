@@ -9,6 +9,33 @@
       "remove": "Usuń ćwiczenie"
     },
     "dropSet": "Drop set",
-    "invalidValue": "Brakuje wartości w {{name}}. Sprawdź serie."
+    "invalidValue": "Brakuje wartości w {{name}}. Sprawdź serie.",
+    "saveAsRoutine": "Zapisz jako rutynę",
+    "saveAsRoutineDescription": "Utwórz rutynę na podstawie tego treningu",
+    "routineUpdate": {
+      "title": "Zaktualizować rutynę „{{name}}”?",
+      "subtitle": "Dziś zrobiłeś to inaczej:",
+      "update": "Zaktualizuj rutynę",
+      "keep": "Zostaw bez zmian",
+      "updating": "Aktualizowanie...",
+      "updated": "Rutyna zaktualizowana",
+      "error": "Nie udało się zaktualizować rutyny",
+      "setTypes": {
+        "normal": "Normalna",
+        "warmup": "Rozgrzewkowa",
+        "drop_set": "Seria zrzutowa",
+        "failure": "Do upadku"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} seria więcej w {{exercise}}",
+        "setsAdded_other": "{{count}} serie więcej w {{exercise}}",
+        "setsRemoved_one": "{{count}} seria mniej w {{exercise}}",
+        "setsRemoved_other": "{{count}} serie mniej w {{exercise}}",
+        "exerciseAdded": "{{exercise}}, nowe ćwiczenie",
+        "exerciseRemoved": "{{exercise}} usunięto",
+        "setTypeChanged": "{{exercise}}, seria {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Inna kolejność ćwiczeń"
+      }
+    }
   }
 }

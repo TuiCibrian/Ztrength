@@ -3,11 +3,13 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
+import { sessionTotals } from '@/components/workout/session/sessionModel';
 import { database } from '@/database';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useWorkoutSessionState } from '@/hooks/useWorkoutSessionState';
+import { enrichSetsWithExerciseTracking } from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
 
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
@@ -117,5 +119,123 @@ describe('useWorkoutSessionState', () => {
     await waitFor(() => expect(result.current.workoutLog).toEqual({ id: 'log-1' }));
     expect(result.current.error).toBeNull();
     expect(result.current.isLoading).toBe(false);
+  });
+
+  it('enriches every emission with the exercise tracking and observes typed set columns', async () => {
+    const log$ = new BehaviorSubject<any[]>([{ id: 'log-1' }]);
+    const logExercises$ = new BehaviorSubject<any[]>([{ id: 'le-1', exerciseId: 'ex-1' }]);
+    const sets$ = new BehaviorSubject<any[]>([
+      {
+        id: 'set-1',
+        logExerciseId: 'le-1',
+        weight: 10,
+        reps: 8,
+        completionStatus: 'performed',
+        setOrder: 1,
+      },
+    ]);
+    const exercises$ = new BehaviorSubject<any[]>([
+      { id: 'ex-1', equipmentType: 'bodyweight', trackingType: 'bodyweight_weighted' },
+    ]);
+    const setColumns: string[][] = [];
+    const exerciseColumns: string[][] = [];
+    (WorkoutService.buildEnrichedSetsFromRecords as jest.Mock).mockImplementation(
+      (leMap: any[], rawSets: any[], exercises: any[]) => {
+        const byId = new Map(leMap.map((le) => [le.id, le.exerciseId]));
+        return enrichSetsWithExerciseTracking(
+          rawSets.map((set) => ({
+            ...set,
+            isSkipped: set.completionStatus === 'skipped',
+            exerciseId: byId.get(set.logExerciseId) ?? '',
+          })),
+          exercises ?? []
+        );
+      }
+    );
+    (database.get as jest.Mock).mockImplementation((table) => {
+      if (table === 'workout_logs') {
+        return { query: () => ({ observe: () => log$.asObservable() }) };
+      }
+
+      if (table === 'workout_log_exercises') {
+        return {
+          query: () => ({ observeWithColumns: () => logExercises$.asObservable() }),
+        };
+      }
+
+      if (table === 'workout_log_sets') {
+        return {
+          query: () => ({
+            observeWithColumns: (columns: string[]) => {
+              setColumns.push(columns);
+              return sets$.asObservable();
+            },
+          }),
+        };
+      }
+
+      return {
+        query: () => ({
+          observeWithColumns: (columns: string[]) => {
+            exerciseColumns.push(columns);
+            return exercises$.asObservable();
+          },
+        }),
+      };
+    });
+
+    const { result } = renderHook(() => useWorkoutSessionState('log-1'));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(setColumns[0]).toEqual(expect.arrayContaining(['duration_s', 'distance_m']));
+    expect(exerciseColumns[0]).toEqual(expect.arrayContaining(['tracking_type', 'equipment_type']));
+    expect(result.current.sets[0]).toMatchObject({
+      trackingType: 'bodyweight_weighted',
+      equipmentType: 'bodyweight',
+    });
+    expect(sessionTotals(result.current.sets, { bodyWeightKg: 80 })).toEqual({
+      workingSets: 1,
+      volumeKg: 90 * 8,
+    });
+
+    await act(async () => {
+      exercises$.next([{ id: 'ex-1', equipmentType: 'bodyweight', trackingType: null }]);
+    });
+    await waitFor(() =>
+      expect(result.current.sets[0]).toMatchObject({
+        trackingType: null,
+        equipmentType: 'bodyweight',
+      })
+    );
+    expect(sessionTotals(result.current.sets, { bodyWeightKg: 80 })).toEqual({
+      workingSets: 1,
+      volumeKg: 10 * 8,
+    });
+
+    await act(async () => {
+      exercises$.next([{ id: 'ex-1', equipmentType: 'cardio', trackingType: 'duration' }]);
+      sets$.next([
+        {
+          id: 'set-1',
+          logExerciseId: 'le-1',
+          weight: 0,
+          reps: 0,
+          durationS: 90,
+          completionStatus: 'performed',
+          setOrder: 1,
+        },
+      ]);
+    });
+    await waitFor(() =>
+      expect(result.current.sets[0]).toMatchObject({
+        trackingType: 'duration',
+        equipmentType: 'cardio',
+        durationS: 90,
+      })
+    );
+    expect(sessionTotals(result.current.sets, { bodyWeightKg: 80 })).toEqual({
+      workingSets: 1,
+      volumeKg: 0,
+    });
   });
 });

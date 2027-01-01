@@ -17,6 +17,12 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import {
+  distanceFieldScale,
+  type TrackingField,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import type { RoutineExercise } from '@/utils/routineExercises';
 import {
   addSet,
@@ -25,20 +31,39 @@ import {
   type RoutineSetRow,
   setNumbers,
   settleField,
+  typeDistance,
+  typeDuration,
   typeReps,
   typeWeight,
 } from '@/utils/routineSets';
+import { setTypeMarkColor } from '@/utils/setTypeMark';
 import { isPlated } from '@/utils/skin';
-import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
+import {
+  formatTrackingDurationClock,
+  sanitizeTrackingDurationText,
+  trackingDistanceInput,
+} from '@/utils/trackingFormat';
+import {
+  displayDistanceToMeters,
+  displayToKg,
+  getDistanceUnitLabel,
+  getShortDistanceUnitLabel,
+  kgToDisplay,
+  shortDistanceToMeters,
+} from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { workoutSetBadgeKey, workoutSetTypeNameKey } from '@/utils/workoutSetCompletion';
 
 const ROW_HEIGHT = 44;
 const WEIGHT_WIDTH = 72;
+const DURATION_WIDTH = 72;
+const DISTANCE_WIDTH = 76;
 
 export function RoutineExerciseCard({
   exercise,
   model,
   units,
+  distanceUnits: distanceUnitsProp,
   restSeconds,
   ruleSummary,
   group,
@@ -53,6 +78,7 @@ export function RoutineExerciseCard({
   exercise: RoutineExercise;
   model?: Exercise;
   units: Units;
+  distanceUnits?: Units;
   restSeconds: number;
   ruleSummary?: string;
   group?: { position: GroupPosition; color: string };
@@ -71,8 +97,27 @@ export function RoutineExerciseCard({
   const { locale, formatInteger } = useFormatAppNumber();
   const plated = isPlated(theme.skin);
   const weightUnit = t(getWeightUnitI18nKey(units));
+  const distanceUnits = distanceUnitsProp ?? units;
   const numbers = setNumbers(exercise.setRows);
   const { isBodyweight, key } = exercise;
+  const trackingType = exercise.trackingType ?? model?.trackingType ?? null;
+  const fields = trackingFields(trackingType);
+  const weightKind = weightFieldKind(trackingType);
+  let weightColumnLabel = weightUnit;
+  if (weightKind === 'added') {
+    weightColumnLabel = t('workoutSession.addedWeightUnit', { unit: weightUnit });
+  } else if (weightKind === 'assisted') {
+    weightColumnLabel = t('workoutSession.assistedWeightUnit', { unit: weightUnit });
+  }
+
+  const distanceUnit =
+    distanceFieldScale(trackingType) === 'short'
+      ? getShortDistanceUnitLabel(distanceUnits)
+      : getDistanceUnitLabel(distanceUnits);
+  const distanceToMeters = (value: number) =>
+    distanceFieldScale(trackingType) === 'short'
+      ? shortDistanceToMeters(value, distanceUnits)
+      : displayDistanceToMeters(value, distanceUnits);
 
   const weightText = (row: RoutineSetRow) => {
     if (row.weightText !== undefined) {
@@ -98,6 +143,30 @@ export function RoutineExerciseCard({
       {text.toLocaleUpperCase(locale)}
     </Text>
   );
+
+  const fieldWidth = (field: TrackingField) => {
+    if (field === 'weight') {
+      return WEIGHT_WIDTH;
+    }
+
+    if (field === 'reps') {
+      return SET_TABLE_COLUMNS.reps;
+    }
+
+    return field === 'duration' ? DURATION_WIDTH : DISTANCE_WIDTH;
+  };
+
+  const fieldHeading = (field: TrackingField) => {
+    if (field === 'weight') {
+      return weightColumnLabel;
+    }
+
+    if (field === 'reps') {
+      return t('trainingFlow.columns.reps');
+    }
+
+    return field === 'duration' ? t('workoutSession.time') : distanceUnit;
+  };
 
   const settle = (index: number, field: RoutineSetField) =>
     onRows((rows) => settleField(rows, index, field, isBodyweight));
@@ -188,16 +257,113 @@ export function RoutineExerciseCard({
       >
         {heading(t('trainingFlow.columns.set'), SET_TABLE_COLUMNS.set)}
         <View className="flex-1" />
-        {heading(weightUnit, WEIGHT_WIDTH)}
-        {heading(t('trainingFlow.columns.reps'), SET_TABLE_COLUMNS.reps)}
+        {fields.map((field) => (
+          <View key={field}>{heading(fieldHeading(field), fieldWidth(field))}</View>
+        ))}
       </View>
 
       {exercise.setRows.map((row, index) => {
         const number = numbers[index];
-        const setName =
-          number === null
-            ? t('workoutSession.warmup.badge')
-            : t('trainingFlow.setLabel', { number: formatInteger(number) });
+        const badgeKey = workoutSetBadgeKey(row.setType);
+        const setName = badgeKey
+          ? t(workoutSetTypeNameKey(row.setType))
+          : t('trainingFlow.setLabel', { number: formatInteger(number ?? 0) });
+        const markColor = setTypeMarkColor(theme, row.setType) ?? theme.colors.text.primary;
+
+        const renderField = (field: TrackingField) => {
+          if (field === 'weight') {
+            return (
+              <NumericTextField
+                key="weight"
+                size="cell"
+                width={WEIGHT_WIDTH}
+                accessibilityLabel={`${setName}, ${t('workoutSession.weight')}`}
+                testID={`routine-weight-${key}-${index}`}
+                value={weightText(row)}
+                placeholder={isBodyweight ? '0' : undefined}
+                onChangeText={(text) =>
+                  onRows((rows) =>
+                    typeWeight(
+                      rows,
+                      index,
+                      text,
+                      (value) => displayToKg(value, units),
+                      isBodyweight
+                    )
+                  )
+                }
+                onBlur={() => settle(index, 'weight')}
+                invalid={isInvalidField(row, 'weight', isBodyweight)}
+                surface={plated}
+              />
+            );
+          }
+
+          if (field === 'reps') {
+            return (
+              <NumericTextField
+                key="reps"
+                size="cell"
+                width={SET_TABLE_COLUMNS.reps}
+                integer
+                accessibilityLabel={`${setName}, ${t('workoutSession.reps')}`}
+                testID={`routine-reps-${key}-${index}`}
+                value={row.repsText ?? String(row.reps)}
+                onChangeText={(text) => onRows((rows) => typeReps(rows, index, text))}
+                onBlur={() => settle(index, 'reps')}
+                invalid={isInvalidField(row, 'reps', isBodyweight)}
+                surface={plated}
+              />
+            );
+          }
+
+          if (field === 'duration') {
+            return (
+              <NumericTextField
+                key="duration"
+                size="cell"
+                width={DURATION_WIDTH}
+                time
+                accessibilityLabel={`${setName}, ${t('workoutSession.time')}`}
+                testID={`routine-duration-${key}-${index}`}
+                value={
+                  row.durationText ??
+                  (row.durationS !== undefined ? formatTrackingDurationClock(row.durationS) : '')
+                }
+                placeholder={t('workoutSession.timePlaceholder')}
+                onChangeText={(text) =>
+                  onRows((rows) => typeDuration(rows, index, sanitizeTrackingDurationText(text)))
+                }
+                onBlur={() => settle(index, 'duration')}
+                invalid={isInvalidField(row, 'duration', isBodyweight)}
+                surface={plated}
+              />
+            );
+          }
+
+          return (
+            <NumericTextField
+              key="distance"
+              size="cell"
+              width={DISTANCE_WIDTH}
+              accessibilityLabel={`${setName}, ${t('workoutSession.distance')} (${distanceUnit})`}
+              testID={`routine-distance-${key}-${index}`}
+              value={
+                row.distanceText ??
+                (row.distanceM !== undefined
+                  ? trackingDistanceInput(trackingType, row.distanceM, distanceUnits, locale)
+                  : '')
+              }
+              placeholder={distanceUnit}
+              onChangeText={(text) =>
+                onRows((rows) => typeDistance(rows, index, text, distanceToMeters))
+              }
+              onBlur={() => settle(index, 'distance')}
+              invalid={isInvalidField(row, 'distance', isBodyweight)}
+              surface={plated}
+            />
+          );
+        };
 
         return (
           <View
@@ -215,43 +381,14 @@ export function RoutineExerciseCard({
               testID={`routine-set-${key}-${index}`}
             >
               <Text
-                className={`text-base font-semibold tabular-nums ${number === null ? 'text-status-warning' : 'text-text-primary'}`}
-                style={displayFont}
+                className="text-base font-semibold tabular-nums"
+                style={[displayFont, { color: markColor }]}
               >
-                {number === null
-                  ? t('trainingFlow.warmupShort')
-                  : formatInteger(number, { useGrouping: false })}
+                {badgeKey ? t(badgeKey) : formatInteger(number ?? 0, { useGrouping: false })}
               </Text>
             </Pressable>
             <View className="flex-1" />
-            <NumericTextField
-              size="cell"
-              width={WEIGHT_WIDTH}
-              accessibilityLabel={`${setName}, ${t('workoutSession.weight')}`}
-              testID={`routine-weight-${key}-${index}`}
-              value={weightText(row)}
-              placeholder={isBodyweight ? '0' : undefined}
-              onChangeText={(text) =>
-                onRows((rows) =>
-                  typeWeight(rows, index, text, (value) => displayToKg(value, units), isBodyweight)
-                )
-              }
-              onBlur={() => settle(index, 'weight')}
-              invalid={isInvalidField(row, 'weight', isBodyweight)}
-              surface={plated}
-            />
-            <NumericTextField
-              size="cell"
-              width={SET_TABLE_COLUMNS.reps}
-              integer
-              accessibilityLabel={`${setName}, ${t('workoutSession.reps')}`}
-              testID={`routine-reps-${key}-${index}`}
-              value={row.repsText ?? String(row.reps)}
-              onChangeText={(text) => onRows((rows) => typeReps(rows, index, text))}
-              onBlur={() => settle(index, 'reps')}
-              invalid={isInvalidField(row, 'reps', isBodyweight)}
-              surface={plated}
-            />
+            {fields.map(renderField)}
           </View>
         );
       })}
@@ -260,7 +397,7 @@ export function RoutineExerciseCard({
         {plated ? (
           <ListAddButton
             label={t('trainingFlow.addSet')}
-            onPress={() => onRows(addSet)}
+            onPress={() => onRows((rows) => addSet(rows, trackingType))}
             testID={`routine-add-set-${key}`}
           />
         ) : (
@@ -268,7 +405,7 @@ export function RoutineExerciseCard({
             label={t('trainingFlow.addSet')}
             icon={Plus}
             fullWidth
-            onPress={() => onRows(addSet)}
+            onPress={() => onRows((rows) => addSet(rows, trackingType))}
             testID={`routine-add-set-${key}`}
           />
         )}

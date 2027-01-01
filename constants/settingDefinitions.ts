@@ -75,6 +75,7 @@ import {
   parseHomeHeatmaps,
   parseLabelEnergyUnitChoice,
   parseNavCenterAction,
+  parsePreviousColumn,
   parseRestAlertSound,
   parseRestHapticStrength,
   parseRestHeadsUpSeconds,
@@ -83,9 +84,13 @@ import {
   parseVoiceAutoSendSeconds,
   parseWorkoutAutonomy,
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
+  PREVIOUS_COLUMN_SETTING_TYPE,
+  type PreviousColumn,
   READ_HEALTH_BODY_METRICS_SETTING_TYPE,
   READ_HEALTH_DATA_SETTING_TYPE,
   READ_HEALTH_NUTRITION_SETTING_TYPE,
+  RECORD_NOTICES_SETTING_TYPE,
+  RECORD_SOUND_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
   REST_ALERT_SOUND_SETTING_TYPE,
   REST_GAME_SETTING_TYPE,
@@ -176,7 +181,17 @@ const booleanSetting = (type: string, defaultValue: boolean): SettingDefinition<
 const optionalBooleanSetting = (type: string): SettingDefinition<boolean | null> => ({
   type,
   defaultValue: null,
-  parse: (raw) => (raw === 'true' ? true : raw === 'false' ? false : null),
+  parse: (raw) => {
+    if (raw === 'true') {
+      return true;
+    }
+
+    if (raw === 'false') {
+      return false;
+    }
+
+    return null;
+  },
   serialize: (value) => (value === null ? '' : String(value)),
 });
 
@@ -293,10 +308,13 @@ export const SETTINGS = {
     WORKOUT_AUTONOMY_SETTING_TYPE,
     parseWorkoutAutonomy
   ),
+  previousColumn: choiceSetting<PreviousColumn>(PREVIOUS_COLUMN_SETTING_TYPE, parsePreviousColumn),
   autoStartRestTimer: booleanSetting(AUTO_START_REST_TIMER_SETTING_TYPE, true),
   restGame: booleanSetting(REST_GAME_SETTING_TYPE, false),
   restTimerHaptics: booleanSetting(REST_TIMER_HAPTICS_SETTING_TYPE, true),
   restAlertSound: choiceSetting<RestAlertSound>(REST_ALERT_SOUND_SETTING_TYPE, parseRestAlertSound),
+  recordNotices: booleanSetting(RECORD_NOTICES_SETTING_TYPE, true),
+  recordSound: booleanSetting(RECORD_SOUND_SETTING_TYPE, true),
   restHapticStrength: choiceSetting<RestHapticStrength>(
     REST_HAPTIC_STRENGTH_SETTING_TYPE,
     parseRestHapticStrength

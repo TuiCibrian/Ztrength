@@ -273,6 +273,73 @@ describe('buildVoiceLogSetDraft', () => {
     });
   });
 
+  it('keeps distance in account units when spoken weight uses the exercise override', () => {
+    const result = buildVoiceLogSetDraft({
+      set: makeSet({
+        trackingType: 'distance_duration',
+        weight: 0,
+        reps: 0,
+        durationS: 600,
+        distanceM: 5000,
+      }),
+      existingDraft: undefined,
+      slots: { weight: { value: 225, unit: 'lb' }, reps: null, rir: null },
+      exerciseUnits: 'metric',
+      distanceUnits: 'metric',
+      locale: 'en-US',
+    });
+
+    expect(result.units).toBe('imperial');
+    expect(result.draft.weight).toBe('225');
+    expect(result.draft.distance).toBe('5');
+    expect(result.draft.duration).toBe('10:00');
+  });
+
+  it('builds a v8 voice draft for a legacy performed typed set instead of reading old reps as time', () => {
+    const result = buildVoiceLogSetDraft({
+      set: makeSet({
+        trackingType: 'duration',
+        completionStatus: 'performed',
+        weight: 0,
+        reps: 60,
+        durationS: undefined,
+        distanceM: undefined,
+        rirRecorded: false,
+        difficultyLevel: undefined,
+      }),
+      existingDraft: undefined,
+      slots: { weight: null, reps: null, rir: null },
+      exerciseUnits: 'metric',
+      distanceUnits: 'metric',
+      locale: 'en-US',
+    });
+
+    expect(result.draft).toMatchObject({ weight: '0', reps: '60' });
+    expect(result.draft).not.toHaveProperty('duration');
+    expect(result.draft).not.toHaveProperty('distance');
+  });
+
+  it('builds a typed voice draft for a planned time set with no time yet', () => {
+    const result = buildVoiceLogSetDraft({
+      set: makeSet({
+        trackingType: 'duration',
+        completionStatus: 'planned',
+        weight: 0,
+        reps: 14,
+        durationS: undefined,
+        distanceM: undefined,
+      }),
+      existingDraft: undefined,
+      slots: { weight: null, reps: null, rir: null },
+      exerciseUnits: 'metric',
+      distanceUnits: 'metric',
+      locale: 'en-US',
+    });
+
+    expect(result.draft.duration).toBe('');
+    expect(result.draft).not.toHaveProperty('distance');
+  });
+
   it('formats decimals using the provided locale', () => {
     const deResult = buildVoiceLogSetDraft({
       set: makeSet({ weight: 80, reps: 8, rirRecorded: false, difficultyLevel: undefined }),

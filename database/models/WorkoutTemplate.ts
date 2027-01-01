@@ -3,6 +3,7 @@ import { children, field, json, writer } from '@nozbe/watermelondb/decorators';
 
 import { DEFAULT_WORKOUT_TYPE } from '@/constants/workoutTypes';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { parseExerciseTrackingType, trackingFields } from '@/utils/exerciseTracking';
 import { planSession, type ShortSession } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { resolveWorkoutLogPlanId } from '@/utils/workoutScheduleOwnership';
@@ -150,10 +151,18 @@ export default class WorkoutTemplate extends Model {
         continue;
       }
 
+      const exercise = liveExercisesById.get(logExercise.exerciseId);
+      const trackingType = parseExerciseTrackingType(exercise?.trackingType);
+      const fields = trackingType ? trackingFields(trackingType) : null;
+
       const logSet = logSetsCollection.prepareCreate((ls) => {
         ls.logExerciseId = logExercise.id;
-        ls.reps = templateSet.targetReps;
-        ls.weight = templateSet.targetWeight;
+        ls.reps = fields && !fields.includes('reps') ? 0 : templateSet.targetReps;
+        ls.weight = fields && !fields.includes('weight') ? 0 : templateSet.targetWeight;
+        ls.durationS =
+          fields && !fields.includes('duration') ? undefined : templateSet.targetDurationS;
+        ls.distanceM =
+          fields && !fields.includes('distance') ? undefined : templateSet.targetDistanceM;
         ls.partials = 0;
         ls.restTimeAfter = templateSet.restTimeAfter ?? 0;
         ls.repsInReserve = 0;

@@ -22,6 +22,8 @@ import {
 const WORKOUT_LOG_SET_COLUMNS = [
   'reps',
   'weight',
+  'duration_s',
+  'distance_m',
   'partials',
   'notes',
   'rest_time_after',
@@ -129,7 +131,7 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
         return database
           .get<Exercise>('exercises')
           .query(Q.where('id', Q.oneOf(ids)), Q.where('deleted_at', Q.eq(null)))
-          .observe();
+          .observeWithColumns(['tracking_type', 'equipment_type']);
       })
     );
 
@@ -153,7 +155,11 @@ export function useWorkoutSessionState(workoutLogId: string | undefined) {
             progressionJson: le.progressionJson,
           }));
 
-          const enrichedSets = WorkoutService.buildEnrichedSetsFromRecords(leMap, rawSets);
+          const enrichedSets = WorkoutService.buildEnrichedSetsFromRecords(
+            leMap,
+            rawSets,
+            exerciseList
+          );
           const currentActive = getFirstUnloggedInEffectiveOrder(enrichedSets);
 
           const totalSets = enrichedSets.length;

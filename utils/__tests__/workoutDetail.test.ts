@@ -48,6 +48,9 @@ type SetOverrides = {
   setOrder?: number | null;
   difficultyLevel?: number;
   completionStatus?: 'planned' | 'performed' | 'skipped';
+  setType?: string;
+  durationS?: number | null;
+  distanceM?: number | null;
 };
 
 function logSet(overrides: SetOverrides = {}) {
@@ -141,6 +144,13 @@ describe('transformWorkoutToDetailData — header data', () => {
     expect(result.date.getTime()).toBe(STARTED_AT);
   });
 
+  it('excludes paused time from the total duration', async () => {
+    const result = await transform(workoutLog({ pausedMs: 15 * 60_000 }), [logSet()], [exercise()]);
+
+    expect(result.totalTime).toBe(30);
+    expect(result.pausedMs).toBe(15 * 60_000);
+  });
+
   it('reports zero duration when either timestamp is missing', async () => {
     const noEnd = await transform(workoutLog({ completedAt: null }), [logSet()], [exercise()]);
     expect(noEnd.totalTime).toBe(0);
@@ -203,6 +213,23 @@ describe('transformWorkoutToDetailData — exercise grouping', () => {
     const sets = result.exercises[0].sets;
     expect(sets.map((set) => set.isWarmup)).toEqual([true, true, false, false]);
     expect(sets.map((set) => set.setNumber)).toEqual([0, 0, 1, 2]);
+  });
+
+  it('gives drop and failure sets their letter type and no working number', async () => {
+    const result = await transform(
+      workoutLog(),
+      [
+        logSet({ id: 'a', setOrder: 1, setType: 'normal' }),
+        logSet({ id: 'd', setOrder: 2, setType: 'drop_set' }),
+        logSet({ id: 'f', setOrder: 3, setType: 'failure' }),
+        logSet({ id: 'b', setOrder: 4, setType: 'normal' }),
+      ],
+      [exercise()]
+    );
+
+    const sets = result.exercises[0].sets;
+    expect(sets.map((set) => set.setType)).toEqual(['normal', 'drop_set', 'failure', 'normal']);
+    expect(sets.map((set) => set.setNumber)).toEqual([1, 1, 1, 2]);
   });
 
   it('keeps first-appearance order of exercises when no explicit order is given', async () => {
@@ -475,6 +502,29 @@ describe('transformWorkoutToDetailData — personal record highlighting', () => 
     expect(getBodyWeight).toHaveBeenCalledTimes(1);
     expect(detectPersonalRecords).toHaveBeenCalledWith(expect.objectContaining({ id: 'wl-1' }), 75);
   });
+
+  it('highlights the exact set of a typed record by its id', async () => {
+    detectPersonalRecords.mockResolvedValue([
+      {
+        exerciseId: 'ex-1',
+        type: 'least_help',
+        setId: 's2',
+        trackingType: 'bodyweight_assisted',
+        newRecord: { weight: 20, reps: 8, volume: 0 },
+      },
+    ]);
+
+    const result = await transform(
+      workoutLog(),
+      [
+        logSet({ id: 's1', setOrder: 1, weight: 30, reps: 8 }),
+        logSet({ id: 's2', setOrder: 2, weight: 20, reps: 8 }),
+      ],
+      [exercise({ trackingType: 'bodyweight_assisted', equipmentType: 'bodyweight' })]
+    );
+
+    expect(result.exercises[0].sets.map((s) => s.isHighlighted)).toEqual([false, true]);
+  });
 });
 
 describe('transformWorkoutToDetailData — volume trend', () => {
@@ -746,5 +796,45 @@ describe('buildEditedExerciseSetUpdates', () => {
       expect.objectContaining({ setId: 'new-1', setOrder: 3, isNew: true, exerciseId: 'ex-1' }),
       { setId: 's3', setOrder: 4 },
     ]);
+  });
+
+  it('carries the duration and distance of a typed set', () => {
+    const { updates } = buildEditedExerciseSetUpdates(
+      [{ id: 's1', exerciseId: 'ex-1', setOrder: 1 }],
+      ['ex-1'],
+      'ex-1',
+      [
+        {
+          id: 's1',
+          weightKg: 0,
+          reps: 0,
+          partialReps: 0,
+          rest: 60,
+          repsInReserve: 0,
+          durationS: 90,
+          distanceM: 5000,
+        },
+      ]
+    );
+
+    expect(updates[0]).toMatchObject({ setId: 's1', durationS: 90, distanceM: 5000 });
+  });
+});
+
+describe('transformWorkoutToDetailData tracking fields', () => {
+  it('shows the values of the type and marks an old set as legacy', async () => {
+    const result = await transform(
+      workoutLog(),
+      [
+        logSet({ id: 'new', exerciseId: 'ex-plank', weight: 0, reps: 0, durationS: 90 } as never),
+        logSet({ id: 'old', exerciseId: 'ex-plank', weight: 0, reps: 60 } as never),
+      ],
+      [exercise({ id: 'ex-plank', name: 'Plank', trackingType: 'duration' })]
+    );
+
+    const [newSet, oldSet] = result.exercises[0].sets;
+    expect(result.exercises[0].trackingType).toBe('duration');
+    expect(newSet).toMatchObject({ duration: '1:30', isLegacyTracking: false });
+    expect(oldSet).toMatchObject({ isLegacyTracking: true, reps: 60 });
   });
 });

@@ -32,6 +32,7 @@ const mockDetail = {
   rawSets: [],
   logExercises: [],
   exercises: [],
+  templateId: null as string | null,
   externalId: null,
   setExternalId: jest.fn(),
   reload: jest.fn(),
@@ -100,10 +101,19 @@ jest.mock('@/components/modals/FullScreenModal', () => ({
     visible ? <div>{children}</div> : null,
 }));
 jest.mock('@/components/modals/PastWorkoutBottomMenu', () => ({
-  PastWorkoutBottomMenu: ({ visible, onDelete }: { visible: boolean; onDelete?: () => void }) =>
+  PastWorkoutBottomMenu: ({
+    visible,
+    onDelete,
+    onSaveAsRoutine,
+  }: {
+    visible: boolean;
+    onDelete?: () => void;
+    onSaveAsRoutine?: () => void;
+  }) =>
     visible ? (
       <div>
         <span>menu</span>
+        {onSaveAsRoutine ? <button onClick={onSaveAsRoutine}>menu-save-routine</button> : null}
         {onDelete ? <button onClick={onDelete}>menu-delete</button> : null}
       </div>
     ) : null,
@@ -131,6 +141,11 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
     ) : null,
 }));
 jest.mock('@/components/modals/EditPastWorkoutDataModal', () => () => null);
+jest.mock('@/components/modals/CreateWorkoutModal', () => ({
+  __esModule: true,
+  default: ({ visible, sourceWorkoutLogId }: { visible: boolean; sourceWorkoutLogId?: string }) =>
+    visible ? <div data-testid="create-routine-modal">{sourceWorkoutLogId}</div> : null,
+}));
 jest.mock('@/components/modals/EditWorkoutMetadataModal', () => () => null);
 jest.mock('@/components/modals/WorkoutSessionHistoryModal', () => ({
   WorkoutSessionHistoryModal: () => null,
@@ -165,7 +180,19 @@ function renderModal(props: Partial<React.ComponentProps<typeof PastWorkoutDetai
 describe('PastWorkoutDetailModal delete', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDetail.templateId = null;
     mockedDelete.mockResolvedValue(undefined);
+  });
+
+  it('opens the routine editor for a free workout and hides it for a routine workout', () => {
+    const { unmount } = renderModal();
+    fireEvent.click(screen.getByText('menu-save-routine'));
+    expect(screen.getByTestId('create-routine-modal').textContent).toBe('workout-1');
+    unmount();
+
+    mockDetail.templateId = 'template-1';
+    renderModal();
+    expect(screen.queryByText('menu-save-routine')).toBeNull();
   });
 
   it('offers Delete in the menu for an open workout', () => {

@@ -11,6 +11,9 @@ type Time = {
 type UseSessionTotalTimeProps = {
   startTime?: number;
   initialTime?: Time;
+  pausedAt?: number | null;
+  pausedMs?: number | null;
+  completedAt?: number | null;
 };
 
 const DEFAULT_INITIAL_TIME: Time = { hours: 0, minutes: 0, seconds: 0 };
@@ -18,6 +21,9 @@ const DEFAULT_INITIAL_TIME: Time = { hours: 0, minutes: 0, seconds: 0 };
 export function useSessionTotalTime({
   startTime,
   initialTime = DEFAULT_INITIAL_TIME,
+  pausedAt,
+  pausedMs,
+  completedAt,
 }: UseSessionTotalTimeProps) {
   const [time, setTime] = useState(initialTime);
 
@@ -33,7 +39,16 @@ export function useSessionTotalTime({
     if (startTime != null) {
       const updateTime = () => {
         const now = Date.now();
-        const elapsedMs = Math.max(0, now - startTime);
+        let end = now;
+        if (pausedAt != null && Number.isFinite(pausedAt)) {
+          end = Math.min(now, pausedAt);
+        } else if (completedAt != null && Number.isFinite(completedAt)) {
+          end = Math.min(now, completedAt);
+        }
+
+        const subtracted =
+          typeof pausedMs === 'number' && Number.isFinite(pausedMs) && pausedMs > 0 ? pausedMs : 0;
+        const elapsedMs = Math.max(0, end - startTime - subtracted);
         const totalSeconds = Math.floor(elapsedMs / 1000);
         const hours = Math.floor(totalSeconds / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -47,6 +62,10 @@ export function useSessionTotalTime({
 
       // eslint-disable-next-line local/no-set-state-in-effect-wrapper, react-you-might-not-need-an-effect/no-external-store-subscription -- a live clock: the interval re-derives elapsed time from Date.now() every second, a store snapshot would not be cached, so the effect stays
       updateTime();
+
+      if (pausedAt != null || completedAt != null) {
+        return;
+      }
 
       const interval = setInterval(updateTime, 1000);
       return () => clearInterval(interval);
@@ -69,7 +88,7 @@ export function useSessionTotalTime({
     const interval = setInterval(tick, 1000);
 
     return () => clearInterval(interval);
-  }, [startTime, ih, im, is]);
+  }, [startTime, ih, im, is, pausedAt, pausedMs, completedAt]);
 
   return time;
 }

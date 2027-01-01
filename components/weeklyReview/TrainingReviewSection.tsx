@@ -24,7 +24,6 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import {
   type GoalVerdict,
   TRAINING_DECISIONS,
@@ -32,7 +31,7 @@ import {
 } from '@/utils/trainingWeekDecision';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+import { formatRecordSet, joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 import { hasWeeklyActivity, trainingHalfState } from '@/utils/weeklyReviewEmptyState';
 
 import {
@@ -228,7 +227,15 @@ export function TrainingReviewSection({
                   </Text>
                 </View>
                 <Text className="text-sm font-semibold text-text-primary">
-                  {`${formatDisplayWeightKg(locale, rowUnits, record.best.weight)} ${t(getWeightUnitI18nKey(rowUnits))} × ${formatInteger(record.best.reps)}`}
+                  {formatRecordSet(
+                    { newRecord: record.best, trackingType: record.trackingType },
+                    {
+                      units: rowUnits,
+                      locale,
+                      weightUnit: t(getWeightUnitI18nKey(rowUnits)),
+                      repsLabel: t('workoutSession.repsShort'),
+                    }
+                  )}
                 </Text>
               </SkinBox>
             );

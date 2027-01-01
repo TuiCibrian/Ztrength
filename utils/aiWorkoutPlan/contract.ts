@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 import {
+  EXERCISE_TRACKING_TYPES,
+  type ExerciseTrackingType,
+  parseExerciseTrackingType,
+  trackingFields,
+} from '@/utils/exerciseTracking';
+import {
   type DocumentParseError,
   type NormalizerError,
   readEnvelope,
@@ -45,6 +51,18 @@ export const PLAN_WEEKDAYS = [
   'sunday',
 ] as const;
 
+const setTargetSchema = z.strictObject({
+  reps: z
+    .number()
+    .int()
+    .min(REPS_RANGE[0])
+    .max(REPS_RANGE[1])
+    .describe('Target reps for this set.')
+    .optional(),
+  durationS: z.number().positive().describe('Target duration for this set, in seconds.').optional(),
+  distanceM: z.number().positive().describe('Target distance for this set, in metres.').optional(),
+});
+
 const exerciseSchema = z.strictObject({
   exerciseSlug: z
     .string()
@@ -62,9 +80,11 @@ const exerciseSchema = z.strictObject({
   reps: z
     .number()
     .int()
-    .min(REPS_RANGE[0])
+    .min(0)
     .max(REPS_RANGE[1])
-    .describe('Target reps per set. For a rep range, the top of it.'),
+    .describe(
+      'Target reps per set. For a rep range, the top of it. 0 when the exercise has only time or distance targets in "setTargets".'
+    ),
   minReps: z
     .number()
     .int()
@@ -85,6 +105,18 @@ const exerciseSchema = z.strictObject({
     .min(1)
     .max(SUPERSET_GROUP_MAX)
     .describe('The same short label, such as "A", on exercises done back to back.')
+    .optional(),
+  trackingType: z
+    .enum(EXERCISE_TRACKING_TYPES)
+    .describe('How the exercise is tracked. Leave it out for the default weight and reps.')
+    .optional(),
+  setTargets: z
+    .array(setTargetSchema)
+    .min(1)
+    .max(SETS_RANGE[1])
+    .describe(
+      'One target per working set, in order, for routines whose sets use time or distance. Replaces "reps" and "minReps" for those sets.'
+    )
     .optional(),
 });
 
@@ -115,6 +147,12 @@ export const planDocumentSchema = z.strictObject({
 
 export type PlanDocument = z.infer<typeof planDocumentSchema>;
 
+export type PlanSetTarget = {
+  reps?: number;
+  durationS?: number;
+  distanceM?: number;
+};
+
 export type PlanExercise = {
   exerciseSlug: string;
   sets: number;
@@ -123,6 +161,8 @@ export type PlanExercise = {
   restSeconds?: number;
   notes?: string;
   supersetGroup?: string;
+  trackingType?: ExerciseTrackingType;
+  setTargets?: PlanSetTarget[];
 };
 
 export type PlanWorkout = {
@@ -177,23 +217,120 @@ function readReps(value: unknown): { reps?: number; minReps?: number } {
   return { reps: toWholeNumber(value) };
 }
 
+function readPositiveNumber(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+
+  if (typeof value === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(value)) {
+    const parsed = Number(value);
+    return parsed > 0 ? parsed : undefined;
+  }
+
+  return undefined;
+}
+
+function readSetTargets(raw: unknown): PlanSetTarget[] | null | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return null;
+  }
+
+  const targets: PlanSetTarget[] = [];
+  for (const entry of raw) {
+    if (!isRecord(entry)) {
+      return null;
+    }
+
+    const target: PlanSetTarget = {};
+    if (entry.reps !== undefined) {
+      const reps = toWholeNumber(entry.reps);
+      if (reps === undefined || reps < REPS_RANGE[0] || reps > REPS_RANGE[1]) {
+        return null;
+      }
+
+      target.reps = reps;
+    }
+
+    if (entry.durationS !== undefined) {
+      const durationS = readPositiveNumber(entry.durationS);
+      if (durationS === undefined) {
+        return null;
+      }
+
+      target.durationS = durationS;
+    }
+
+    if (entry.distanceM !== undefined) {
+      const distanceM = readPositiveNumber(entry.distanceM);
+      if (distanceM === undefined) {
+        return null;
+      }
+
+      target.distanceM = distanceM;
+    }
+
+    if (Object.keys(target).length === 0) {
+      return null;
+    }
+
+    targets.push(target);
+  }
+
+  return targets;
+}
+
 function readExercise(raw: unknown): PlanExercise | null {
   if (!isRecord(raw)) {
     return null;
   }
 
   const { reps, minReps: rangeMin } = readReps(raw.reps);
+  const trackingType = parseExerciseTrackingType(raw.trackingType);
+  const setTargets = readSetTargets(raw.setTargets);
+  if (raw.setTargets !== undefined && (!trackingType || !setTargets)) {
+    return null;
+  }
+
+  const sets = toWholeNumber(raw.sets);
   const candidate = {
     exerciseSlug: trimmedText(raw.exerciseSlug, SLUG_MAX),
-    sets: toWholeNumber(raw.sets),
+    sets,
     reps,
     minReps: toWholeNumber(raw.minReps) ?? rangeMin,
     restSeconds: toWholeNumber(raw.restSeconds),
     notes: trimmedText(raw.notes, NOTES_MAX),
     supersetGroup: trimmedText(raw.supersetGroup, SUPERSET_GROUP_MAX),
+    ...(trackingType ? { trackingType } : {}),
+    ...(setTargets ? { setTargets } : {}),
   };
   const parsed = exerciseSchema.safeParse(candidate);
   if (!parsed.success) {
+    return null;
+  }
+
+  const validatedTargets = parsed.data.setTargets;
+  if (validatedTargets) {
+    if (!parsed.data.trackingType || validatedTargets.length !== parsed.data.sets) {
+      return null;
+    }
+
+    const fields = trackingFields(parsed.data.trackingType);
+    for (const target of validatedTargets) {
+      if (target.durationS !== undefined && !fields.includes('duration')) {
+        return null;
+      }
+
+      if (target.distanceM !== undefined && !fields.includes('distance')) {
+        return null;
+      }
+    }
+  }
+
+  if (parsed.data.reps < REPS_RANGE[0] && !validatedTargets) {
     return null;
   }
 

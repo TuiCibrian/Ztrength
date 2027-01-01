@@ -84,6 +84,20 @@ export function displayDistanceToMeters(value: number, units: Units): number {
   return value * (units === 'imperial' ? METERS_PER_MILE : METERS_PER_KILOMETER);
 }
 
+const METERS_PER_YARD = 0.9144;
+
+export function getShortDistanceUnitLabel(units: Units): 'm' | 'yd' {
+  return units === 'imperial' ? 'yd' : 'm';
+}
+
+export function metersToShortDistance(meters: number, units: Units): number {
+  return units === 'imperial' ? meters / METERS_PER_YARD : meters;
+}
+
+export function shortDistanceToMeters(value: number, units: Units): number {
+  return units === 'imperial' ? value * METERS_PER_YARD : value;
+}
+
 export function paceSecondsPerDisplayUnit(
   distanceM: number,
   durationS: number,

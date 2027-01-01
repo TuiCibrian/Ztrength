@@ -13,6 +13,8 @@ import { database } from '@/database/database-instance';
 import Exercise from '@/database/models/Exercise';
 import Schedule from '@/database/models/Schedule';
 import WorkoutLog from '@/database/models/WorkoutLog';
+import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
+import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type WorkoutPlan from '@/database/models/WorkoutPlan';
 import WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
@@ -27,16 +29,35 @@ import { ageForCalculations } from '@/utils/ageGate';
 import { joinRepRangeNote } from '@/utils/aiWorkoutPlan/repRangeNote';
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { appExerciseId } from '@/utils/exerciseImage';
+import {
+  type ExerciseTrackingType,
+  parseExerciseTrackingType,
+  trackingFields,
+} from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
 import {
   parseProgressionRule,
   type ProgressionRule,
   serializeProgressionRule,
 } from '@/utils/progressionRuleSchema';
+import {
+  diffRoutine,
+  type RoutineDiffChange,
+  type RoutineDiffLogExercise,
+  type RoutineDiffLogSet,
+  type RoutineDiffResult,
+  type RoutineDiffTemplateExercise,
+  type RoutineDiffTemplateSet,
+  type RoutineExercisePlan,
+} from '@/utils/routineDiff';
+import type { RoutineExerciseInput } from '@/utils/routineExercises';
+import { type RoutineSetRow, type RoutineTemplateSetRow, summarizeRows } from '@/utils/routineSets';
 import { trainingRules } from '@/utils/rules/training';
 import { captureMessage } from '@/utils/sentry';
 import { roundWeightForUnits } from '@/utils/unitConversion';
 import { indexToDayName, WEEKDAY_NAMES } from '@/utils/weekdays';
+import { isBodyweightExercise } from '@/utils/workout';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import { parseWorkoutInsightsType } from '@/utils/workoutInsightsType';
 
 import { withRepair } from './DatabaseRepairService';
@@ -59,10 +80,11 @@ export type ExerciseInWorkout = Pick<Exercise, 'id'> & {
   reps: number;
   weight: number;
   isBodyweight: boolean;
+  trackingType?: ExerciseTrackingType | null;
   restTimeAfter?: number;
   setType?: string;
   progression?: ProgressionRule | null;
-  setRows?: { reps: number; weightKg: number; setType: string }[];
+  setRows?: RoutineTemplateSetRow[];
 };
 
 export interface SaveTemplateData {
@@ -82,6 +104,35 @@ export interface PlanTemplateInput {
   weekDays?: number[];
   position?: number;
 }
+
+export type RoutineUpdateSuggestion = {
+  workoutLogId: string;
+  templateId: string;
+  templateName: string;
+  changes: RoutineDiffChange[];
+  exerciseNames: Record<string, string>;
+};
+
+export type RoutineUpdateResult = {
+  updated: boolean;
+  templateId: string | null;
+};
+
+export type WorkoutRoutinePrefill = {
+  title: string;
+  type?: string;
+  icon?: string;
+  exercises: RoutineExerciseInput[];
+};
+
+type RoutineUpdateData = {
+  log: WorkoutLog;
+  template: WorkoutTemplate;
+  templateExercises: WorkoutTemplateExercise[];
+  templateSets: WorkoutTemplateSet[];
+  logExercises: WorkoutLogExercise[];
+  logSets: WorkoutLogSet[];
+};
 
 async function findTemplateChildren(templateId: string, deletedAt: number | null) {
   const wasDeletedThen = Q.where('deleted_at', Q.eq(deletedAt));
@@ -234,6 +285,7 @@ export class WorkoutTemplateService {
         reps: mainSet?.targetReps ?? 0,
         weight: mainSet?.targetWeight ?? 0,
         isBodyweight,
+        trackingType: parseExerciseTrackingType(exercise.trackingType),
         restTimeAfter: firstSet?.restTimeAfter,
         setType: exerciseSets[0]?.setType ?? 'normal',
         progression: parseProgressionRule(templateExercise.progressionJson),
@@ -243,6 +295,8 @@ export class WorkoutTemplateService {
                 reps: set.targetReps ?? 0,
                 weightKg: set.targetWeight ?? 0,
                 setType: set.setType ?? 'normal',
+                ...(set.targetDurationS != null ? { durationS: set.targetDurationS } : {}),
+                ...(set.targetDistanceM != null ? { distanceM: set.targetDistanceM } : {}),
               }))
             : undefined,
       });
@@ -311,7 +365,7 @@ export class WorkoutTemplateService {
         .filter((s) => s.templateExerciseId === templateExercise.id)
         .sort((a, b) => a.setOrder - b.setOrder);
 
-      const rows =
+      const rows: RoutineTemplateSetRow[] =
         exercise.setRows ??
         Array.from({ length: exercise.sets }, () => ({
           reps: exercise.reps,
@@ -327,6 +381,8 @@ export class WorkoutTemplateService {
           ts.templateExerciseId = templateExercise.id;
           ts.targetReps = row.reps;
           ts.targetWeight = row.weightKg;
+          ts.targetDurationS = row.durationS;
+          ts.targetDistanceM = row.distanceM;
           ts.restTimeAfter = exercise.restTimeAfter ?? 60;
           ts.setOrder = currentSetOrder;
           ts.setType = row.setType;
@@ -545,9 +601,421 @@ export class WorkoutTemplateService {
     return template;
   }
 
+  private static async loadRoutineUpdateData(
+    workoutLogId: string
+  ): Promise<RoutineUpdateData | null> {
+    const log = await database
+      .get<WorkoutLog>('workout_logs')
+      .find(workoutLogId)
+      .catch(() => null);
+    if (!log || log.deletedAt || !log.templateId) {
+      return null;
+    }
+
+    const template = await database
+      .get<WorkoutTemplate>('workout_templates')
+      .find(log.templateId)
+      .catch(() => null);
+    if (!template || template.deletedAt || template.isArchived) {
+      return null;
+    }
+
+    const templateExercises = await database
+      .get<WorkoutTemplateExercise>('workout_template_exercises')
+      .query(
+        Q.where('template_id', template.id),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('exercise_order', Q.asc)
+      )
+      .fetch();
+    const templateExerciseIds = templateExercises.map((exercise) => exercise.id);
+    const templateSets =
+      templateExerciseIds.length > 0
+        ? await database
+            .get<WorkoutTemplateSet>('workout_template_sets')
+            .query(
+              Q.where('template_exercise_id', Q.oneOf(templateExerciseIds)),
+              Q.where('deleted_at', Q.eq(null)),
+              Q.sortBy('set_order', Q.asc)
+            )
+            .fetch()
+        : [];
+    const logExercises = await database
+      .get<WorkoutLogExercise>('workout_log_exercises')
+      .query(
+        Q.where('workout_log_id', workoutLogId),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('exercise_order', Q.asc)
+      )
+      .fetch();
+    const logSets = await fetchByIds<WorkoutLogSet>(
+      'workout_log_sets',
+      'log_exercise_id',
+      logExercises.map((exercise) => exercise.id),
+      Q.where('deleted_at', Q.eq(null))
+    );
+
+    return { log, template, templateExercises, templateSets, logExercises, logSets };
+  }
+
+  private static diffLoadedRoutine(data: RoutineUpdateData): RoutineDiffResult {
+    const templateExercises: RoutineDiffTemplateExercise[] = data.templateExercises.map(
+      (exercise) => ({
+        id: exercise.id,
+        exerciseId: exercise.exerciseId,
+        notes: exercise.notes,
+        exerciseOrder: exercise.exerciseOrder,
+        groupId: exercise.groupId,
+        progressionJson: exercise.progressionJson,
+      })
+    );
+    const templateSets: RoutineDiffTemplateSet[] = data.templateSets.map((set) => ({
+      id: set.id,
+      templateExerciseId: set.templateExerciseId,
+      targetReps: set.targetReps,
+      targetWeight: set.targetWeight,
+      targetDurationS: set.targetDurationS,
+      targetDistanceM: set.targetDistanceM,
+      restTimeAfter: set.restTimeAfter,
+      setOrder: set.setOrder,
+      setType: set.setType,
+    }));
+    const logExercises: RoutineDiffLogExercise[] = data.logExercises.map((exercise) => ({
+      id: exercise.id,
+      exerciseId: exercise.exerciseId,
+      templateExerciseId: exercise.templateExerciseId,
+      notes: exercise.notes,
+      exerciseOrder: exercise.exerciseOrder,
+      groupId: exercise.groupId,
+      replacedExerciseId: exercise.replacedExerciseId,
+      substitutionReason: exercise.substitutionReason,
+      deletedAt: exercise.deletedAt,
+    }));
+    const logSets: RoutineDiffLogSet[] = data.logSets.map((set) => ({
+      id: set.id,
+      logExerciseId: set.logExerciseId,
+      reps: set.reps,
+      weight: set.weight,
+      durationS: set.durationS,
+      distanceM: set.distanceM,
+      restTimeAfter: set.restTimeAfter,
+      setOrder: set.setOrder,
+      setType: set.setType,
+      completionStatus: set.completionStatus,
+      prescriptionJson: set.prescriptionJson,
+      deletedAt: set.deletedAt,
+    }));
+
+    return diffRoutine({
+      templateExercises,
+      templateSets,
+      logExercises,
+      logSets,
+      sessionVariant: data.log.sessionVariant ?? null,
+    });
+  }
+
+  static async getRoutineUpdateSuggestion(
+    workoutLogId: string
+  ): Promise<RoutineUpdateSuggestion | null> {
+    const data = await this.loadRoutineUpdateData(workoutLogId);
+    if (!data || !data.log.completedAt) {
+      return null;
+    }
+
+    const result = this.diffLoadedRoutine(data);
+    if (!result.hasChanges) {
+      return null;
+    }
+
+    const exerciseIds = new Set<string>();
+    for (const change of result.changes) {
+      if ('exerciseId' in change) {
+        exerciseIds.add(change.exerciseId);
+      }
+    }
+
+    const exercises =
+      exerciseIds.size > 0 ? await fetchByIds<Exercise>('exercises', 'id', [...exerciseIds]) : [];
+    const exerciseNames: Record<string, string> = {};
+    for (const exercise of exercises) {
+      exerciseNames[exercise.id] = exercise.name ?? '';
+    }
+
+    return {
+      workoutLogId,
+      templateId: data.template.id,
+      templateName: data.template.name ?? '',
+      changes: result.changes,
+      exerciseNames,
+    };
+  }
+
+  static async applyRoutineUpdateFromWorkout(workoutLogId: string): Promise<RoutineUpdateResult> {
+    return database.write(async () => {
+      const data = await this.loadRoutineUpdateData(workoutLogId);
+      if (!data || !data.log.completedAt) {
+        return { updated: false, templateId: data?.template.id ?? null };
+      }
+
+      const result = this.diffLoadedRoutine(data);
+      if (!result.hasChanges) {
+        return { updated: false, templateId: data.template.id };
+      }
+
+      const now = Date.now();
+      const template = data.template;
+      const templateExerciseById = new Map(
+        data.templateExercises.map((exercise) => [exercise.id, exercise])
+      );
+      const templateSetById = new Map(data.templateSets.map((set) => [set.id, set]));
+      const logExerciseById = new Map(data.logExercises.map((exercise) => [exercise.id, exercise]));
+      const owned = [
+        template,
+        ...data.templateExercises,
+        ...data.templateSets,
+        ...data.logExercises,
+      ];
+      const stale = clearStalePending(owned);
+      if (stale.length > 0) {
+        const lastFailure = getLastCommitFailure();
+        void captureMessage('Stale pending records cleared before updating a routine', {
+          level: 'warning',
+          tags: { context: 'WorkoutTemplateService.applyRoutineUpdateFromWorkout' },
+          extra: {
+            workoutLogId,
+            templateId: template.id,
+            staleCount: stale.length,
+            stale: stale.slice(0, 10),
+            lastCommitFailure: lastFailure
+              ? {
+                  message: lastFailure.message,
+                  secondsAgo: Math.round((now - lastFailure.at) / 1000),
+                  recordCount: lastFailure.recordCount,
+                }
+              : null,
+          },
+        }).catch(() => undefined);
+      }
+
+      await commitPrepared(database, owned, () => {
+        const operations: Model[] = [];
+        const exerciseCollection = database.get<WorkoutTemplateExercise>(
+          'workout_template_exercises'
+        );
+        const setCollection = database.get<WorkoutTemplateSet>('workout_template_sets');
+        const removedSetIds = new Set(result.plan.removedSetIds);
+
+        for (const templateExerciseId of result.plan.removedExerciseIds) {
+          const templateExercise = templateExerciseById.get(templateExerciseId);
+          if (!templateExercise) {
+            continue;
+          }
+
+          operations.push(prepareSoftDelete(templateExercise, now));
+          for (const set of data.templateSets) {
+            if (set.templateExerciseId === templateExerciseId) {
+              removedSetIds.add(set.id);
+            }
+          }
+        }
+
+        for (const setId of removedSetIds) {
+          const set = templateSetById.get(setId);
+          if (set) {
+            operations.push(prepareSoftDelete(set, now));
+          }
+        }
+
+        const addSet = (
+          templateExerciseId: string,
+          setPlan: Extract<RoutineExercisePlan['sets'][number], { kind: 'add' }>
+        ) => {
+          operations.push(
+            setCollection.prepareCreate((record) => {
+              record.templateExerciseId = templateExerciseId;
+              record.targetReps = setPlan.targetReps;
+              record.targetWeight = setPlan.targetWeight;
+              record.targetDurationS = setPlan.targetDurationS;
+              record.targetDistanceM = setPlan.targetDistanceM;
+              record.restTimeAfter = setPlan.restTimeAfter ?? 60;
+              record.setOrder = setPlan.setOrder;
+              record.setType = setPlan.setType;
+              record.createdAt = now;
+              record.updatedAt = now;
+            })
+          );
+        };
+
+        for (const exercisePlan of result.plan.exercises) {
+          if (exercisePlan.kind === 'keep') {
+            const templateExercise = templateExerciseById.get(exercisePlan.templateExerciseId);
+            if (!templateExercise) {
+              throw new Error('Template exercise is missing while updating a routine');
+            }
+
+            operations.push(
+              templateExercise.prepareUpdate((record) => {
+                record.exerciseOrder = exercisePlan.exerciseOrder;
+                record.updatedAt = now;
+              })
+            );
+
+            for (const setPlan of exercisePlan.sets) {
+              if (setPlan.kind === 'keep') {
+                const set = templateSetById.get(setPlan.templateSetId);
+                if (!set) {
+                  throw new Error('Template set is missing while updating a routine');
+                }
+
+                operations.push(
+                  set.prepareUpdate((record) => {
+                    record.setOrder = setPlan.setOrder;
+                    if (setPlan.setType !== undefined) {
+                      record.setType = setPlan.setType;
+                    }
+
+                    record.updatedAt = now;
+                  })
+                );
+              } else {
+                addSet(templateExercise.id, setPlan);
+              }
+            }
+
+            continue;
+          }
+
+          const preparedExercise = exerciseCollection.prepareCreate((record) => {
+            record.templateId = template.id;
+            record.exerciseId = exercisePlan.exerciseId;
+            record.notes = exercisePlan.notes;
+            record.exerciseOrder = exercisePlan.exerciseOrder;
+            record.groupId = exercisePlan.groupId;
+            record.progressionJson = undefined;
+            record.createdAt = now;
+            record.updatedAt = now;
+          });
+          operations.push(preparedExercise);
+          const logExercise = logExerciseById.get(exercisePlan.logExerciseId);
+          if (logExercise) {
+            operations.push(
+              logExercise.prepareUpdate((record) => {
+                record.templateExerciseId = preparedExercise.id;
+                record.updatedAt = now;
+              })
+            );
+          }
+
+          for (const setPlan of exercisePlan.sets) {
+            if (setPlan.kind === 'add') {
+              addSet(preparedExercise.id, setPlan);
+            }
+          }
+        }
+
+        operations.push(
+          template.prepareUpdate((record) => {
+            record.updatedAt = now;
+          })
+        );
+
+        return operations;
+      });
+
+      return { updated: true, templateId: template.id };
+    });
+  }
+
+  static async getWorkoutRoutinePrefill(
+    workoutLogId: string
+  ): Promise<WorkoutRoutinePrefill | null> {
+    const log = await database
+      .get<WorkoutLog>('workout_logs')
+      .find(workoutLogId)
+      .catch(() => null);
+    if (!log || log.deletedAt) {
+      return null;
+    }
+
+    const logExercises = await database
+      .get<WorkoutLogExercise>('workout_log_exercises')
+      .query(
+        Q.where('workout_log_id', workoutLogId),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('exercise_order', Q.asc)
+      )
+      .fetch();
+    const sets = await fetchByIds<WorkoutLogSet>(
+      'workout_log_sets',
+      'log_exercise_id',
+      logExercises.map((exercise) => exercise.id),
+      Q.where('deleted_at', Q.eq(null))
+    );
+    const exerciseIds = [...new Set(logExercises.map((exercise) => exercise.exerciseId))].filter(
+      Boolean
+    );
+    const exercises =
+      exerciseIds.length > 0 ? await fetchByIds<Exercise>('exercises', 'id', exerciseIds) : [];
+    const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+    const setsByLogExercise = new Map<string, WorkoutLogSet[]>();
+    for (const set of sets) {
+      const list = setsByLogExercise.get(set.logExerciseId) ?? [];
+      list.push(set);
+      setsByLogExercise.set(set.logExerciseId, list);
+    }
+
+    const exercisesInRoutine: RoutineExerciseInput[] = [];
+    for (const logExercise of logExercises) {
+      const exercise = exerciseById.get(logExercise.exerciseId);
+      if (!exercise || exercise.deletedAt) {
+        continue;
+      }
+
+      const performed = (setsByLogExercise.get(logExercise.id) ?? [])
+        .filter((set) => set.completionStatus !== 'skipped' && set.completionStatus !== 'planned')
+        .sort((a, b) => a.setOrder - b.setOrder);
+      if (performed.length === 0) {
+        continue;
+      }
+
+      const setRows: RoutineSetRow[] = performed.map((set) => ({
+        reps: set.reps,
+        weightKg: set.weight,
+        ...(set.durationS != null ? { durationS: set.durationS } : {}),
+        ...(set.distanceM != null ? { distanceM: set.distanceM } : {}),
+        setType: set.setType ?? 'normal',
+      }));
+      const summary = summarizeRows(setRows);
+      exercisesInRoutine.push({
+        id: exercise.id,
+        name: exercise.name ?? '',
+        sets: summary.sets,
+        reps: summary.reps,
+        weight: summary.weight,
+        setType: summary.setType,
+        isBodyweight: isBodyweightExercise(exercise.equipmentType),
+        trackingType: parseExerciseTrackingType(exercise.trackingType),
+        restTimeAfter: performed[0]?.restTimeAfter || undefined,
+        ...(logExercise.groupId ? { groupId: logExercise.groupId } : {}),
+        ...(logExercise.notes ? { notes: logExercise.notes } : {}),
+        progression: null,
+        setRows,
+      });
+    }
+
+    return {
+      title: log.workoutName ?? '',
+      type: log.type,
+      icon: log.icon,
+      exercises: exercisesInRoutine,
+    };
+  }
+
   static async createPlanWithTemplates(
     planData: Omit<CreateWorkoutPlanData, 'memberships'>,
-    inputs: PlanTemplateInput[]
+    inputs: PlanTemplateInput[],
+    prepareExtraRecords?: (now: number) => Model[]
   ): Promise<{ plan: WorkoutPlan; templates: WorkoutTemplate[] }> {
     if (inputs.length === 0) {
       throw new Error('A workout plan requires at least one template');
@@ -567,8 +1035,13 @@ export class WorkoutTemplateService {
         },
         now
       );
+      const extraRecords = prepareExtraRecords?.(now) ?? [];
 
-      await database.batch(...prepared.flatMap(({ records }) => records), ...planRecords);
+      await database.batch(
+        ...prepared.flatMap(({ records }) => records),
+        ...planRecords,
+        ...extraRecords
+      );
 
       return { plan, templates: prepared.map(({ template }) => template) };
     });
@@ -654,7 +1127,7 @@ export class WorkoutTemplateService {
         lastCompleted = this.formatRelativeDate(lastCompletedTimestamp);
 
         if (lastLog.startedAt && lastLog.completedAt) {
-          const durationMinutes = Math.round((lastLog.completedAt - lastLog.startedAt) / 60000);
+          const durationMinutes = Math.round(workoutDurationMs(lastLog) / 60000);
           if (durationMinutes < 60) {
             duration = i18n.t('common.duration.minutesShort', { minutes: durationMinutes });
           } else {
@@ -912,6 +1385,20 @@ export class WorkoutTemplateService {
       .query(Q.where('deleted_at', Q.eq(null)), Q.sortBy('created_at', Q.asc))
       .fetch();
     const exerciseById = new Map(allExercises.map((exercise) => [exercise.id, exercise]));
+    const trackingUpdates = new Map<string, ExerciseTrackingType>();
+    for (const entry of exercises) {
+      const trackingType = parseExerciseTrackingType(entry.trackingType);
+      const dbExercise = entry.exerciseId ? exerciseById.get(entry.exerciseId) : undefined;
+      if (
+        trackingType &&
+        dbExercise &&
+        dbExercise.source !== 'app' &&
+        dbExercise.trackingType !== trackingType
+      ) {
+        trackingUpdates.set(dbExercise.id, trackingType);
+      }
+    }
+
     const unitsFor = await ExerciseUserSettingsService.getWeightUnitsResolver(
       await GymService.getActiveGym().catch(() => null)
     );
@@ -967,6 +1454,17 @@ export class WorkoutTemplateService {
           isBodyweight,
           unitsFor(exerciseId)
         );
+        const parsedTrackingType = parseExerciseTrackingType(exerciseData.trackingType);
+        const fields = parsedTrackingType ? trackingFields(parsedTrackingType) : null;
+        const setRows: RoutineTemplateSetRow[] | undefined = exerciseData.setTargets?.map(
+          (target): RoutineTemplateSetRow => ({
+            reps: target.reps ?? 0,
+            weightKg: fields?.includes('weight') && !isBodyweight ? suggestedWeight : 0,
+            setType: 'normal',
+            ...(target.durationS === undefined ? {} : { durationS: target.durationS }),
+            ...(target.distanceM === undefined ? {} : { distanceM: target.distanceM }),
+          })
+        );
 
         exercisesInWorkout.push({
           id: exerciseId,
@@ -983,8 +1481,10 @@ export class WorkoutTemplateService {
           reps: exerciseData.reps,
           weight: suggestedWeight,
           isBodyweight,
+          ...(parsedTrackingType ? { trackingType: parsedTrackingType } : {}),
           restTimeAfter: exerciseData.restTimeAfter,
           progression: parseProgressionRule(JSON.stringify(exerciseData.progression)),
+          ...(setRows ? { setRows } : {}),
         });
       }
 
@@ -1024,15 +1524,29 @@ export class WorkoutTemplateService {
         .map((input, index) => ({ ...input, position: index }));
     }
 
-    return this.createPlanWithTemplates(
-      {
-        name: rawTemplate.title,
-        description: rawTemplate.description,
-        difficulty: rawTemplate.difficulty,
-        icon: rawTemplate.icon,
-        cycleType: weekly ? 'weekly' : 'rotating',
-      },
-      inputs
+    const planData = {
+      name: rawTemplate.title,
+      description: rawTemplate.description,
+      difficulty: rawTemplate.difficulty,
+      icon: rawTemplate.icon,
+      cycleType: weekly ? ('weekly' as const) : ('rotating' as const),
+    };
+    if (trackingUpdates.size === 0) {
+      return this.createPlanWithTemplates(planData, inputs);
+    }
+
+    return this.createPlanWithTemplates(planData, inputs, (now) =>
+      [...trackingUpdates].flatMap(([exerciseId, trackingType]) => {
+        const exercise = exerciseById.get(exerciseId);
+        return exercise
+          ? [
+              exercise.prepareUpdate((record) => {
+                record.trackingType = trackingType;
+                record.updatedAt = now;
+              }),
+            ]
+          : [];
+      })
     );
   }
 
@@ -1104,6 +1618,8 @@ export class WorkoutTemplateService {
             ts.templateExerciseId = newExercise.id;
             ts.targetReps = set.targetReps;
             ts.targetWeight = set.targetWeight;
+            ts.targetDurationS = set.targetDurationS;
+            ts.targetDistanceM = set.targetDistanceM;
             ts.restTimeAfter = set.restTimeAfter;
             ts.setOrder = set.setOrder;
             ts.setType = set.setType ?? 'normal';

@@ -9,6 +9,7 @@ type EstimatedSet = WorkoutSetCompletionState & {
   exerciseId: string;
   weight?: number | null;
   reps?: number | null;
+  durationS?: number | null;
 };
 
 export function estimateWorkoutKcalFromSets(
@@ -43,7 +44,11 @@ export function estimateWorkoutKcalFromSets(
           equipmentType: exercise.equipmentType,
           loadMultiplier: exercise.loadMultiplier ?? 1,
         },
-        sets: exerciseSets.map((set) => ({ weight: set.weight ?? 0, reps: set.reps ?? 0 })),
+        sets: exerciseSets.map((set) => ({
+          weight: set.weight ?? 0,
+          reps: set.reps ?? 0,
+          durationS: set.durationS,
+        })),
       },
     ];
   });

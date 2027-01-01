@@ -261,6 +261,76 @@ describe('WorkoutLog completion', () => {
     expect(log.totalVolume).toBe(456);
     expect(batch).toHaveBeenCalledWith(leftoverSetInPerformedExercise, untouchedSet, log);
   });
+
+  it('folds the open pause into pausedMs and clears pausedAt when finishing', async () => {
+    const batch = jest.fn().mockResolvedValue(undefined);
+    const log: any = Object.assign(Object.create(WorkoutLog.prototype), {
+      completedAt: undefined,
+      startedAt: 1_000,
+      pausedAt: 5_000,
+      pausedMs: 2_000,
+      collection: { database: { batch } },
+      getAllSets: jest.fn().mockResolvedValue([]),
+      calculateVolume: jest.fn().mockResolvedValue(123),
+    });
+    log.prepareUpdate = jest.fn((callback) => {
+      callback(log);
+      return log;
+    });
+
+    await log.completeWorkout(75, 20_000);
+
+    expect(log.completedAt).toBe(20_000);
+    expect(log.pausedMs).toBe(17_000);
+    expect(log.pausedAt).toBeUndefined();
+    expect(batch).toHaveBeenCalledWith(log);
+  });
+});
+
+describe('WorkoutLog pause and resume', () => {
+  const newLog = (fields: Record<string, unknown> = {}): any => {
+    const log: any = Object.assign(Object.create(WorkoutLog.prototype), {
+      completedAt: undefined,
+      pausedAt: undefined,
+      pausedMs: undefined,
+      ...fields,
+    });
+    log.update = jest.fn(async (callback) => callback(log));
+    return log;
+  };
+
+  it('stamps pausedAt once and ignores a second pause', async () => {
+    const log = newLog();
+
+    await log.pauseWorkout(1_000);
+    expect(log.pausedAt).toBe(1_000);
+    expect(log.updatedAt).toBe(1_000);
+
+    await log.pauseWorkout(2_000);
+    expect(log.pausedAt).toBe(1_000);
+    expect(log.updatedAt).toBe(1_000);
+    expect(log.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds the open pause to pausedMs on resume and ignores a second resume', async () => {
+    const log = newLog({ pausedAt: 1_000, pausedMs: 500 });
+
+    await log.resumeWorkout(4_000);
+    expect(log.pausedMs).toBe(3_500);
+    expect(log.pausedAt).toBeUndefined();
+    expect(log.updatedAt).toBe(4_000);
+
+    await log.resumeWorkout(9_000);
+    expect(log.pausedMs).toBe(3_500);
+    expect(log.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to pause or resume a completed workout', async () => {
+    const log = newLog({ completedAt: 9_000 });
+
+    await expect(log.pauseWorkout(10_000)).rejects.toThrow('Workout is already completed');
+    await expect(log.resumeWorkout(10_000)).rejects.toThrow('Workout is already completed');
+  });
 });
 
 describe('WorkoutLog.updateFeedback and the session note', () => {

@@ -26,6 +26,8 @@ const setRecord = (completionStatus: unknown) =>
       completion_status: completionStatus,
       difficulty_level: null,
       notes: 'Grip adjustment',
+      duration_s: 90,
+      distance_m: 400,
       set_type: 'normal',
       set_order: 2,
       created_at: 11,
@@ -41,11 +43,23 @@ describe('workoutLogSetSnapshot', () => {
       logExerciseId: 'raw-exercise',
       reps: 8,
       weight: 9,
+      durationS: 90,
+      distanceM: 400,
       completionStatus: 'performed',
       difficultyLevel: undefined,
       setNote: 'Grip adjustment',
       setOrder: 2,
     });
+  });
+
+  it('leaves duration and distance undefined when the raw rows predate them', () => {
+    const legacy = setRecord('performed') as unknown as { _raw: Record<string, unknown> };
+    delete legacy._raw.duration_s;
+    delete legacy._raw.distance_m;
+    const snapshot = toWorkoutLogSetSnapshot(legacy as never);
+
+    expect(snapshot.durationS).toBeUndefined();
+    expect(snapshot.distanceM).toBeUndefined();
   });
 
   it('does not cast an unknown lifecycle value into a performed set', () => {

@@ -15,7 +15,8 @@
       "cycle": "Döngü hatırlatıcıları",
       "restTimer": "Dinlenme zamanlayıcısı",
       "workoutReminders": "Antrenman hatırlatıcıları",
-      "restTimerQuiet": "Dinlenme zamanlayıcısı (sessiz)"
+      "restTimerQuiet": "Dinlenme zamanlayıcısı (sessiz)",
+      "recordCue": "Rekor sesi"
     },
     "startNow": "Şimdi başla",
     "types": {

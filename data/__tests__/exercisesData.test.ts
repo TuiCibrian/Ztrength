@@ -12,6 +12,12 @@ const { POPULAR_EXERCISE_SLUGS } = require('../../scripts/exercise-popularity-po
   POPULAR_EXERCISE_SLUGS: Set<string>;
 };
 
+const { TRACKING_TYPE_SLUGS, resolveTrackingType } =
+  require('../../scripts/exercise-tracking-type-policy') as {
+    TRACKING_TYPE_SLUGS: Record<string, string[]>;
+    resolveTrackingType: (slug: string) => string | null;
+  };
+
 const { resolveSecondaryMuscles, resolveTargetMuscles } =
   require('../../scripts/exercise-catalogue-mapping') as {
     resolveSecondaryMuscles: (entry: SourceEntry) => string[];
@@ -132,7 +138,72 @@ describe('exercise catalogue schema', () => {
       'muscleGroup',
       'secondaryMuscles',
       'targetMuscles',
+      'trackingType',
     ]);
+  });
+
+  it('carries exactly the tracking types of the explicit slug policy', () => {
+    const typed = exercisesData.filter((entry) => 'trackingType' in entry);
+
+    expect(typed).toHaveLength(144);
+    expect(
+      typed.every((entry) => entry.trackingType === resolveTrackingType(entry.__freeExerciseDbId))
+    ).toBe(true);
+    expect(
+      exercisesData.every(
+        (entry) => 'trackingType' in entry || resolveTrackingType(entry.__freeExerciseDbId) === null
+      )
+    ).toBe(true);
+  });
+
+  it('assigns the catalogue tracking groups by stable slug', () => {
+    const typeOf = (slug: string) =>
+      exercisesData.find((entry) => entry.__freeExerciseDbId === slug)?.trackingType ?? null;
+
+    expect(typeOf('Plank')).toBe('duration');
+    expect(typeOf('Side_Bridge')).toBe('duration');
+    expect(typeOf('One_Handed_Hang')).toBe('duration');
+    expect(typeOf('Isometric_Neck_Exercise_-_Front_And_Back')).toBe('duration');
+    expect(typeOf('Isometric_Neck_Exercise_-_Sides')).toBe('duration');
+    expect(typeOf('Rocking_Standing_Hamstring')).toBeNull();
+    expect(typeOf('Hamstring_Stretch')).toBe('duration');
+    expect(typeOf('Rope_Jumping')).toBe('duration');
+    expect(typeOf('Stairmaster')).toBe('duration');
+    expect(typeOf('Step_Mill')).toBe('duration');
+    expect(typeOf('Trail_Running_Walking')).toBe('distance_duration');
+    expect(typeOf('Rowing_Stationary')).toBe('distance_duration');
+    expect(typeOf('Prowler_Sprint')).toBe('distance_duration');
+    expect(typeOf('Farmers_Walk')).toBe('distance_weight');
+    expect(typeOf('Rickshaw_Carry')).toBe('distance_weight');
+    expect(typeOf('Yoke_Walk')).toBe('distance_weight');
+    expect(typeOf('Sled_Drag_-_Harness')).toBe('distance_weight');
+    expect(typeOf('Sled_Push')).toBe('distance_weight');
+    expect(typeOf('Weighted_Pull_Ups')).toBe('bodyweight_weighted');
+    expect(typeOf('Weighted_Bench_Dip')).toBe('bodyweight_weighted');
+    expect(typeOf('Band_Assisted_Pull-Up')).toBeNull();
+    expect(typeOf('Pullups')).toBeNull();
+    expect(
+      exercisesData
+        .filter(({ mechanicType }) => mechanicType === 'stretching')
+        .every(({ trackingType }) => trackingType === 'duration')
+    ).toBe(true);
+  });
+
+  it('keeps the policy slug lists disjoint and free of unknown slugs', () => {
+    const allSlugs = new Set(exercisesData.map((entry) => entry.__freeExerciseDbId));
+    const seen = new Set<string>();
+    for (const slugs of Object.values(TRACKING_TYPE_SLUGS)) {
+      for (const slug of slugs) {
+        expect(seen.has(slug)).toBe(false);
+        expect(allSlugs.has(slug)).toBe(true);
+        seen.add(slug);
+      }
+    }
+
+    expect(TRACKING_TYPE_SLUGS.duration).toHaveLength(125);
+    expect(TRACKING_TYPE_SLUGS.distance_duration).toHaveLength(11);
+    expect(TRACKING_TYPE_SLUGS.distance_weight).toHaveLength(6);
+    expect(TRACKING_TYPE_SLUGS.bodyweight_weighted).toHaveLength(2);
   });
 
   it('marks exactly the 100 curated popular exercise slugs', () => {

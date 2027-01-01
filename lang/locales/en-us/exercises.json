@@ -68,6 +68,32 @@
       "bodyweight": "Bodyweight",
       "equipment": "Equipment"
     },
+    "trackingTypes": {
+      "title": "Exercise type",
+      "weight_reps": "Weight and reps",
+      "reps_only": "Reps only",
+      "bodyweight_weighted": "Bodyweight with added weight",
+      "bodyweight_assisted": "Assisted bodyweight",
+      "duration": "Time",
+      "duration_weight": "Time and weight",
+      "distance_duration": "Distance and time",
+      "distance_weight": "Distance and weight",
+      "descriptions": {
+        "weight_reps": "Bench press, curl",
+        "reps_only": "Push-ups, jumps",
+        "bodyweight_weighted": "Pull-ups, dips: add weight",
+        "bodyweight_assisted": "Machine or band: subtract weight",
+        "duration": "Plank, stretches",
+        "duration_weight": "Plank with plate",
+        "distance_duration": "Treadmill, rower, bike",
+        "distance_weight": "Farmer's walk"
+      }
+    },
+    "typeChange": {
+      "title": "Change exercise type?",
+      "message": "Your old sets stay exactly as they are. Nothing is deleted or converted.",
+      "confirm": "Change type"
+    },
     "emptyGroupMessage": "Tap to view {{muscleGroup}} exercises.",
     "createExercise": {
       "title": "Create exercise",

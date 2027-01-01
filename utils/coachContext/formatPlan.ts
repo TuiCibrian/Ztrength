@@ -3,7 +3,9 @@ import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
 import type { CoachSnapshotInput } from '@/utils/coachSnapshot';
 import { trainingWeekLine } from '@/utils/coachSnapshot';
+import { parseExerciseTrackingType, trackingFields } from '@/utils/exerciseTracking';
 import { coachRules } from '@/utils/rules/coach';
+import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 
@@ -17,6 +19,11 @@ export type PlanExercise = {
   repsMin: number | null;
   repsMax: number | null;
   weightKg: number | null;
+  trackingType?: string | null;
+  durationMinS?: number | null;
+  durationMaxS?: number | null;
+  distanceMinM?: number | null;
+  distanceMaxM?: number | null;
 };
 
 export type PlanWorkout = {
@@ -63,15 +70,65 @@ function repsText(min: number | null, max: number | null): string {
   return min === max ? ` of ${min}` : ` of ${min}-${max}`;
 }
 
+function durationRangeText(min: number | null | undefined, max: number | null | undefined): string {
+  if (min == null && max == null) {
+    return '';
+  }
+
+  const low = min ?? max ?? 0;
+  const high = max ?? min ?? 0;
+  return low === high
+    ? ` of ${formatTrackingDurationClock(low)}`
+    : ` of ${formatTrackingDurationClock(low)}-${formatTrackingDurationClock(high)}`;
+}
+
+function distanceRangeText(
+  type: string,
+  min: number | null | undefined,
+  max: number | null | undefined,
+  units: Units
+): string {
+  if (min == null && max == null) {
+    return '';
+  }
+
+  const low = min ?? max ?? 0;
+  const high = max ?? min ?? 0;
+  return low === high
+    ? ` of ${formatTrackingDistance(type, low, units, 'en-US')}`
+    : ` of ${formatTrackingDistance(type, low, units, 'en-US')}-${formatTrackingDistance(type, high, units, 'en-US')}`;
+}
+
 function exerciseLine(exercise: PlanExercise, units: Units): string {
   const sets = exercise.sets === 1 ? '1 set' : `${exercise.sets} sets`;
-  const reps = repsText(exercise.repsMin, exercise.repsMax);
+  const parsed = parseExerciseTrackingType(exercise.trackingType);
+  const fields = parsed ? trackingFields(parsed) : null;
+  let measure = repsText(exercise.repsMin, exercise.repsMax);
+  if (fields?.includes('distance')) {
+    const distance = distanceRangeText(
+      exercise.trackingType ?? '',
+      exercise.distanceMinM,
+      exercise.distanceMaxM,
+      units
+    );
+    if (distance) {
+      measure = distance;
+    }
+  }
+
+  if (fields?.includes('duration')) {
+    const duration = durationRangeText(exercise.durationMinS, exercise.durationMaxS);
+    if (duration) {
+      measure = measure ? `${measure} ${duration.trim().replace(/^of /, 'for ')}` : duration;
+    }
+  }
+
   const load =
     exercise.weightKg === null
       ? ''
       : ` at ${round1(kgToDisplay(exercise.weightKg, units))} ${getWeightUnit(units)}`;
 
-  return `- Planned exercise: ${exercise.name}, ${sets}${reps}${load}.`;
+  return `- Planned exercise: ${exercise.name}, ${sets}${measure}${load}.`;
 }
 
 function longLines(workout: PlanWorkout, units: Units): string[] {

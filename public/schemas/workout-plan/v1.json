@@ -80,9 +80,9 @@
                 },
                 "reps": {
                   "type": "integer",
-                  "minimum": 1,
+                  "minimum": 0,
                   "maximum": 100,
-                  "description": "Target reps per set. For a rep range, the top of it."
+                  "description": "Target reps per set. For a rep range, the top of it. 0 when the exercise has only time or distance targets in \"setTargets\"."
                 },
                 "minReps": {
                   "type": "integer",
@@ -106,6 +106,48 @@
                   "minLength": 1,
                   "maxLength": 20,
                   "description": "The same short label, such as \"A\", on exercises done back to back."
+                },
+                "trackingType": {
+                  "type": "string",
+                  "enum": [
+                    "weight_reps",
+                    "reps_only",
+                    "bodyweight_weighted",
+                    "bodyweight_assisted",
+                    "duration",
+                    "duration_weight",
+                    "distance_duration",
+                    "distance_weight"
+                  ],
+                  "description": "How the exercise is tracked. Leave it out for the default weight and reps."
+                },
+                "setTargets": {
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reps": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100,
+                        "description": "Target reps for this set."
+                      },
+                      "durationS": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Target duration for this set, in seconds."
+                      },
+                      "distanceM": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "description": "Target distance for this set, in metres."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "description": "One target per working set, in order, for routines whose sets use time or distance. Replaces \"reps\" and \"minReps\" for those sets."
                 }
               },
               "required": [

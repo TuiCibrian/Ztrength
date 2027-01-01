@@ -110,6 +110,27 @@ describe('retrievePlan', () => {
     expect(upcoming).toHaveBeenCalledWith(NOW);
   });
 
+  it('names the time target of a timed plan exercise', async () => {
+    upcoming.mockResolvedValue([scheduled()]);
+    fetchByIdsMock.mockImplementation(async (table: string) => {
+      if (table === 'workout_template_sets') {
+        return [
+          setRow('s1', 'te-1', {
+            targetReps: 0,
+            targetWeight: 0,
+            targetDurationS: 90,
+          }),
+        ];
+      }
+
+      return [{ id: 'ex-bench', name: 'Plank', trackingType: 'duration' }];
+    });
+
+    const result = await retrievePlan(request());
+
+    expect(result?.long).toContain('- Planned exercise: Plank, 1 set of 1:30.');
+  });
+
   it('reads from the first day of a range that starts later', async () => {
     upcoming.mockResolvedValue([scheduled()]);
     const nextMonday = new Date(2026, 11, 7);

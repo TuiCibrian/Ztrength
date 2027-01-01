@@ -9,15 +9,24 @@ import { ChevronIndicator } from '@/components/theme/ChevronIndicator';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import NewNumericalInput from '@/components/theme/NewNumericalInput';
+import { NumericTextField } from '@/components/theme/NumericTextField';
 import { StepperInput } from '@/components/theme/StepperInput';
 import type { Units } from '@/constants/settings';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
+import {
+  distanceFieldScale,
+  type ExerciseTrackingType,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import { isFormDirty } from '@/utils/formDirty';
 import { handleError } from '@/utils/handleError';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
+import { parseTrackingDurationClock, sanitizeTrackingDurationText } from '@/utils/trackingFormat';
+import { getDistanceUnitLabel, getShortDistanceUnitLabel } from '@/utils/unitConversion';
 
 import { DiscardChangesModal } from './DiscardChangesModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -31,6 +40,9 @@ type SetItem = {
   repsInReserve: number;
   rirRecorded?: boolean;
   isPR?: boolean;
+  durationText?: string;
+  distanceText?: string;
+  legacyTracking?: boolean;
 };
 
 const WEIGHT_STEP = 1;
@@ -38,6 +50,23 @@ const WEIGHT_FRACTION_DIGITS: Record<Units, number> = { metric: 2, imperial: 1 }
 
 function stepWeight(weight: number, delta: number) {
   return Math.max(0, roundToDecimalPlaces(weight + delta, 2));
+}
+
+function parseDistanceText(text: string): number | null {
+  const trimmed = text.trim().replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(trimmed) && Number(trimmed) > 0 ? Number(trimmed) : null;
+}
+
+function itemUsesTypedValues(
+  trackingType: ExerciseTrackingType | null | undefined,
+  item: Pick<SetItem, 'durationText' | 'distanceText'>
+): boolean {
+  const fields = trackingFields(trackingType);
+  if (!fields.includes('duration') && !fields.includes('distance')) {
+    return true;
+  }
+
+  return Boolean(item.durationText?.trim() || item.distanceText?.trim());
 }
 
 function SetCard({
@@ -50,8 +79,12 @@ function SetCard({
   isFirst,
   isLast,
   units,
+  distanceUnits,
+  trackingType,
 }: {
   units: Units;
+  distanceUnits?: Units;
+  trackingType?: ExerciseTrackingType | null;
   item: SetItem;
   index: number;
   onChange: (id: string, patch: Partial<SetItem>) => void;
@@ -71,6 +104,30 @@ function SetCard({
   const weightFractionDigits = WEIGHT_FRACTION_DIGITS[units];
   const weightLabelKey =
     units === 'imperial' ? 'workoutDetail.inputs.weightLbs' : 'workoutDetail.inputs.weightKg';
+  const fields = trackingFields(trackingType);
+  const weightKind = weightFieldKind(trackingType);
+  const distanceUnit =
+    distanceFieldScale(trackingType) === 'short'
+      ? getShortDistanceUnitLabel(distanceUnits ?? units)
+      : getDistanceUnitLabel(distanceUnits ?? units);
+  const weightUnitLabel = units === 'imperial' ? t('workoutSession.lb') : t('workoutSession.kg');
+  let weightLabel = t(weightLabelKey);
+  if (weightKind === 'added') {
+    weightLabel = t('workoutSession.addedWeightUnit', { unit: weightUnitLabel });
+  } else if (weightKind === 'assisted') {
+    weightLabel = t('workoutSession.assistedWeightUnit', { unit: weightUnitLabel });
+  }
+
+  const durationInvalid =
+    fields.includes('duration') &&
+    item.durationText !== undefined &&
+    item.durationText.trim() !== '' &&
+    parseTrackingDurationClock(item.durationText) === null;
+  const distanceInvalid =
+    fields.includes('distance') &&
+    item.distanceText !== undefined &&
+    item.distanceText.trim() !== '' &&
+    parseDistanceText(item.distanceText) === null;
 
   return (
     <View className="mb-4">
@@ -151,44 +208,82 @@ function SetCard({
             </Pressable>
           </View>
 
-          <View className="mb-4">
-            <StepperInput
-              label={t(weightLabelKey)}
-              value={item.weight}
-              step={WEIGHT_STEP}
-              maxFractionDigits={weightFractionDigits}
-              onIncrement={() =>
-                onChange(item.id, { weight: stepWeight(item.weight, WEIGHT_STEP) })
-              }
-              onDecrement={() =>
-                onChange(item.id, { weight: stepWeight(item.weight, -WEIGHT_STEP) })
-              }
-              onChangeValue={(weight) => onChange(item.id, { weight: Math.max(0, weight) })}
-            />
-          </View>
+          {fields.includes('weight') ? (
+            <View className="mb-4">
+              <StepperInput
+                label={weightLabel}
+                value={item.weight}
+                step={WEIGHT_STEP}
+                maxFractionDigits={weightFractionDigits}
+                onIncrement={() =>
+                  onChange(item.id, { weight: stepWeight(item.weight, WEIGHT_STEP) })
+                }
+                onDecrement={() =>
+                  onChange(item.id, { weight: stepWeight(item.weight, -WEIGHT_STEP) })
+                }
+                onChangeValue={(weight) => onChange(item.id, { weight: Math.max(0, weight) })}
+              />
+            </View>
+          ) : null}
 
-          <View className="mb-4 flex-row gap-4">
-            <View className="flex-1">
-              <NewNumericalInput
-                label={t('workoutDetail.reps')}
-                value={item.reps}
-                onChange={(v) => onChange(item.id, { reps: v })}
-                min={0}
-                step={1}
-                variant="compact"
+          {fields.includes('duration') ? (
+            <View className="mb-4 gap-1">
+              <Text className="text-xs font-semibold text-text-secondary">
+                {t('workoutSession.time')}
+              </Text>
+              <NumericTextField
+                time
+                accessibilityLabel={t('workoutSession.time')}
+                testID={`past-set-${item.id}-duration`}
+                value={item.durationText ?? ''}
+                placeholder={t('workoutSession.timePlaceholder')}
+                onChangeText={(text) =>
+                  onChange(item.id, { durationText: sanitizeTrackingDurationText(text) })
+                }
+                invalid={durationInvalid}
               />
             </View>
-            <View className="flex-1">
-              <NewNumericalInput
-                label={t('workoutDetail.partial')}
-                value={item.partialReps}
-                onChange={(v) => onChange(item.id, { partialReps: v })}
-                min={0}
-                step={1}
-                variant="compact"
+          ) : null}
+
+          {fields.includes('distance') ? (
+            <View className="mb-4 gap-1">
+              <Text className="text-xs font-semibold text-text-secondary">
+                {`${t('workoutSession.distance')} (${distanceUnit})`}
+              </Text>
+              <NumericTextField
+                accessibilityLabel={t('workoutSession.distance')}
+                testID={`past-set-${item.id}-distance`}
+                value={item.distanceText ?? ''}
+                onChangeText={(text) => onChange(item.id, { distanceText: text })}
+                invalid={distanceInvalid}
               />
             </View>
-          </View>
+          ) : null}
+
+          {fields.includes('reps') ? (
+            <View className="mb-4 flex-row gap-4">
+              <View className="flex-1">
+                <NewNumericalInput
+                  label={t('workoutDetail.reps')}
+                  value={item.reps}
+                  onChange={(v) => onChange(item.id, { reps: v })}
+                  min={0}
+                  step={1}
+                  variant="compact"
+                />
+              </View>
+              <View className="flex-1">
+                <NewNumericalInput
+                  label={t('workoutDetail.partial')}
+                  value={item.partialReps}
+                  onChange={(v) => onChange(item.id, { partialReps: v })}
+                  min={0}
+                  step={1}
+                  variant="compact"
+                />
+              </View>
+            </View>
+          ) : null}
 
           <View className="flex-row gap-4">
             <View className="flex-1">
@@ -233,6 +328,8 @@ type EditPastWorkoutDataModalProps = {
   exerciseId: string;
   initialSets: SetItem[];
   units?: Units;
+  distanceUnits?: Units;
+  trackingType?: ExerciseTrackingType | null;
 };
 
 export default function EditPastWorkoutDataModal({
@@ -242,11 +339,24 @@ export default function EditPastWorkoutDataModal({
   initialSets,
   exerciseId,
   units: unitsOverride,
+  distanceUnits,
+  trackingType,
 }: EditPastWorkoutDataModalProps) {
   const theme = useTheme();
   const { unitsFor } = useExerciseUserSettings();
   const units = unitsOverride ?? unitsFor(exerciseId);
   const [sets, setSets] = useKeyedState<SetItem[]>(() => initialSets ?? [], [visible, initialSets]);
+  const [inferredLegacyIds] = useKeyedState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        (initialSets ?? [])
+          .filter(
+            (item) => item.legacyTracking === undefined && !itemUsesTypedValues(trackingType, item)
+          )
+          .map((item) => item.id)
+      ),
+    [visible, initialSets, trackingType]
+  );
   const [isSaving, setIsSaving] = useState(false);
   const { t } = useTranslation();
   const guard = useDiscardGuard({
@@ -254,6 +364,7 @@ export default function EditPastWorkoutDataModal({
     isDirty: isFormDirty(sets, initialSets ?? []),
     onDiscard: onClose,
   });
+  const isLegacy = (item: SetItem) => item.legacyTracking ?? inferredLegacyIds.has(item.id);
 
   const handleChange = (id: string, patch: Partial<SetItem>) => {
     setSets((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
@@ -270,6 +381,7 @@ export default function EditPastWorkoutDataModal({
         ? {
             ...previousSet,
             id: String(Date.now()),
+            ...(isLegacy(previousSet) ? { legacyTracking: true } : {}),
           }
         : {
             id: String(Date.now()),
@@ -308,7 +420,30 @@ export default function EditPastWorkoutDataModal({
     });
   };
 
+  const invalid = sets.some((item) => {
+    const fields = trackingFields(isLegacy(item) ? null : trackingType);
+    if (
+      fields.includes('duration') &&
+      item.durationText !== undefined &&
+      item.durationText.trim() !== '' &&
+      parseTrackingDurationClock(item.durationText) === null
+    ) {
+      return true;
+    }
+
+    return (
+      fields.includes('distance') &&
+      item.distanceText !== undefined &&
+      item.distanceText.trim() !== '' &&
+      parseDistanceText(item.distanceText) === null
+    );
+  });
+
   const handleSave = async () => {
+    if (invalid) {
+      return;
+    }
+
     setIsSaving(true);
 
     await new Promise<void>((resolve) => setTimeout(resolve, 1));
@@ -335,7 +470,7 @@ export default function EditPastWorkoutDataModal({
           label={t('common.saveChanges')}
           onPress={handleSave}
           loading={isSaving}
-          disabled={isSaving}
+          disabled={isSaving || invalid}
         />
       }
     >
@@ -355,6 +490,8 @@ export default function EditPastWorkoutDataModal({
               isFirst={index === 0}
               isLast={index === sets.length - 1}
               units={units}
+              distanceUnits={distanceUnits}
+              trackingType={isLegacy(item) ? null : trackingType}
             />
           </Animated.View>
         ))}

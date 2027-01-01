@@ -72,4 +72,23 @@ describe('formatLiftHistory', () => {
       formatLiftHistory({ ...base, sessions: [], totalSessions: 0, bestE1rm: null })
     ).toBeNull();
   });
+
+  it('names time for a signed lift when the exercise tracks duration', () => {
+    const block = formatLiftHistory({
+      ...base,
+      exerciseName: 'Plank',
+      trackingType: 'duration',
+      loaded: false,
+      bestE1rm: null,
+      sessions: [
+        {
+          day: new Date(2026, 11, 3, 18),
+          sets: [{ weight: 0, reps: 0, durationS: 90, rir: null }],
+        },
+      ],
+    });
+
+    expect(block?.long).toContain('1:30');
+    expect(block?.long).not.toContain('0 reps');
+  });
 });

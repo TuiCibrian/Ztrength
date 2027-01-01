@@ -9,6 +9,33 @@
       "remove": "Retirer l’exercice"
     },
     "dropSet": "Série dégressive",
-    "invalidValue": "Il manque une valeur dans {{name}}. Vérifie ses séries."
+    "invalidValue": "Il manque une valeur dans {{name}}. Vérifie ses séries.",
+    "saveAsRoutine": "Enregistrer comme routine",
+    "saveAsRoutineDescription": "Créer une routine à partir de cette séance",
+    "routineUpdate": {
+      "title": "Mettre à jour la routine « {{name}} » ?",
+      "subtitle": "Aujourd'hui, tu l'as faite différemment :",
+      "update": "Mettre à jour la routine",
+      "keep": "La laisser telle quelle",
+      "updating": "Mise à jour...",
+      "updated": "Routine mise à jour",
+      "error": "Impossible de mettre à jour la routine",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Échauffement",
+        "drop_set": "Série descendante",
+        "failure": "Échec"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} série de plus à {{exercise}}",
+        "setsAdded_other": "{{count}} séries de plus à {{exercise}}",
+        "setsRemoved_one": "{{count}} série de moins à {{exercise}}",
+        "setsRemoved_other": "{{count}} séries de moins à {{exercise}}",
+        "exerciseAdded": "{{exercise}}, nouvel exercice",
+        "exerciseRemoved": "{{exercise}} supprimé",
+        "setTypeChanged": "{{exercise}}, série {{set}} : {{from}} → {{to}}",
+        "orderChanged": "Autre ordre des exercices"
+      }
+    }
   }
 }

@@ -1,4 +1,5 @@
 import type { ProgressionMode } from '@/constants/settings';
+import { type ExerciseTrackingType, supportsProgression } from '@/utils/exerciseTracking';
 
 import { DEFAULT_BODYWEIGHT_REP_CEILING } from './bodyweightRepCeiling';
 import {
@@ -13,8 +14,13 @@ import { computeStartTarget, planStartChanges, type StartSetChange } from './set
 
 export type GuidanceState = 'rule' | 'suggested' | 'holding' | 'learning' | 'attention';
 
+export type ProjectedRuleSet = PlannedRuleSet & {
+  durationS?: number;
+  distanceM?: number;
+};
+
 export type ExerciseRecommendation = {
-  sets: PlannedRuleSet[];
+  sets: ProjectedRuleSet[];
   changes: StartSetChange[];
   state: ProgressionSessionState | null;
   previous: HistorySession | null;
@@ -48,7 +54,7 @@ function summarize(session: HistorySession) {
 }
 
 export function projectExerciseProgression(input: {
-  planned: PlannedRuleSet[];
+  planned: ProjectedRuleSet[];
   history: HistorySession[];
   rule: ProgressionRule | null;
   step: RuleLoadStep;
@@ -58,12 +64,15 @@ export function projectExerciseProgression(input: {
   isBodyweight: boolean;
   bodyweightRepCeiling?: number;
   mechanicType?: string;
+  trackingType?: ExerciseTrackingType | string | null;
   plannedFromHistory?: boolean;
 }): ExerciseRecommendation {
-  const { planned, history, rule, step } = input;
+  const { planned, history, step } = input;
+  const trackingSupportsProgression = supportsProgression(input.trackingType);
+  const rule = trackingSupportsProgression ? input.rule : null;
   let changes: StartSetChange[] = [];
   let state: ProgressionSessionState | null = null;
-  if (!progressesLoad(input.mechanicType)) {
+  if (!progressesLoad(input.mechanicType) || !trackingSupportsProgression) {
   } else if (rule) {
     ({ changes, state } = planRuleChanges(rule, planned, history, step));
   } else if (input.automatic && history[0]?.sets.length) {
@@ -103,7 +112,7 @@ export function projectExerciseProgression(input: {
   return {
     sets: planned.map((set) => {
       const change = byId.get(set.id);
-      return change ? { id: set.id, weight: change.weightKg, reps: change.reps } : { ...set };
+      return change ? { ...set, weight: change.weightKg, reps: change.reps } : { ...set };
     }),
     changes,
     state,

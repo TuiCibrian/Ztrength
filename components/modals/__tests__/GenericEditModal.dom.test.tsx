@@ -44,6 +44,7 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
   ConfirmationModal: ({
     visible,
     title,
+    message,
     confirmLabel,
     cancelLabel,
     onConfirm,
@@ -51,16 +52,18 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
   }: {
     visible: boolean;
     title: string;
+    message: string;
     confirmLabel: string;
-    cancelLabel: string;
+    cancelLabel?: string;
     onConfirm: () => void;
     onClose: () => void;
   }) =>
     visible ? (
       <div>
         <span>{title}</span>
+        <span>{message}</span>
         <button onClick={onConfirm}>{confirmLabel}</button>
-        <button onClick={onClose}>{cancelLabel}</button>
+        <button onClick={onClose}>{cancelLabel ?? 'common.cancel'}</button>
       </div>
     ) : null,
 }));
@@ -143,5 +146,85 @@ describe('GenericEditModal discard guard', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'New title' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(discardTitle)).toBeNull();
+  });
+});
+
+describe('GenericEditModal save confirmation', () => {
+  const confirmation = {
+    titleKey: 'confirm.title',
+    messageKey: 'confirm.message',
+    confirmLabelKey: 'confirm.confirm',
+  };
+
+  it('asks first and saves only after confirming', async () => {
+    const confirmSave = jest.fn(async () => confirmation);
+    const { onClose, onSave } = renderModal({ confirmSave });
+
+    act(() => typeInTitle('New title'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
+
+    expect(confirmSave).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'New title' }),
+      initialValues
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText('confirm.title')).toBeTruthy();
+    expect(screen.getByText('confirm.message')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('confirm.confirm'));
+    });
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'New title' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not save when the confirmation is cancelled', async () => {
+    const confirmSave = jest.fn(async () => confirmation);
+    const { onClose, onSave } = renderModal({ confirmSave });
+
+    act(() => typeInTitle('New title'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
+    fireEvent.click(screen.getByText('common.cancel'));
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText('confirm.title')).toBeNull();
+  });
+
+  it('saves straight away when there is nothing to confirm', async () => {
+    const confirmSave = jest.fn(async () => null);
+    const { onSave } = renderModal({ confirmSave });
+
+    act(() => typeInTitle('New title'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Save'));
+    });
+
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ title: 'New title' }));
+  });
+});
+
+describe('GenericEditModal tracking type display', () => {
+  it('shows a bundled exercise type read-only without a picker', () => {
+    renderModal({
+      fields: [
+        {
+          type: 'trackingType',
+          key: 'trackingType',
+          label: 'exercises.trackingTypes.title',
+          readOnly: true,
+        },
+      ],
+      initialValues: { trackingType: 'duration' },
+    });
+
+    expect(screen.getByTestId('tracking-type-readonly')).toBeTruthy();
+    expect(screen.getByText('exercises.trackingTypes.duration')).toBeTruthy();
+    expect(screen.queryByTestId('tracking-type-picker')).toBeNull();
   });
 });

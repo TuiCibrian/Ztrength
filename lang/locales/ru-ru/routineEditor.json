@@ -9,6 +9,33 @@
       "remove": "Удалить упражнение"
     },
     "dropSet": "Дроп-сет",
-    "invalidValue": "В «{{name}}» не хватает значения. Проверьте подходы."
+    "invalidValue": "В «{{name}}» не хватает значения. Проверьте подходы.",
+    "saveAsRoutine": "Сохранить как рутину",
+    "saveAsRoutineDescription": "Создать рутину из этой тренировки",
+    "routineUpdate": {
+      "title": "Обновить рутину «{{name}}»?",
+      "subtitle": "Сегодня ты сделал иначе:",
+      "update": "Обновить рутину",
+      "keep": "Оставить как было",
+      "updating": "Обновление...",
+      "updated": "Рутина обновлена",
+      "error": "Не удалось обновить рутину",
+      "setTypes": {
+        "normal": "Обычный",
+        "warmup": "Разминочный",
+        "drop_set": "Дроп-сет",
+        "failure": "До отказа"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} подход больше в {{exercise}}",
+        "setsAdded_other": "{{count}} подходов больше в {{exercise}}",
+        "setsRemoved_one": "{{count}} подход меньше в {{exercise}}",
+        "setsRemoved_other": "{{count}} подходов меньше в {{exercise}}",
+        "exerciseAdded": "{{exercise}}, новое упражнение",
+        "exerciseRemoved": "{{exercise}} удалено",
+        "setTypeChanged": "{{exercise}}, подход {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Другой порядок упражнений"
+      }
+    }
   }
 }

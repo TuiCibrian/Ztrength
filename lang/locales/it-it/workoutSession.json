@@ -74,6 +74,23 @@
       "guided": "Regola peso e ripetizioni con − e +, poi tocca Completa serie.",
       "common": "Il timer di recupero parte dopo ogni serie. Le serie di riscaldamento sono contrassegnate con R e non contano per il volume né per i record.",
       "dismiss": "Ho capito"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Tempo",
+    "distance": "Distanza",
+    "timePlaceholder": "m:ss",
+    "repsShort": "rip.",
+    "record": {
+      "title": "Record: {{value}}",
+      "cup": "Record",
+      "weight": "Il tuo peso più alto in {{exercise}}. Prima, {{previous}}.",
+      "least_help": "Meno aiuto in {{exercise}}. Prima, {{previous}}.",
+      "one_rep_max": "Il tuo miglior 1RM stimato in {{exercise}}. Prima, {{previous}}.",
+      "volume": "Il tuo miglior volume per serie in {{exercise}}. Prima, {{previous}}.",
+      "reps": "Più ripetizioni in {{exercise}}. Prima, {{previous}}.",
+      "duration": "Il tuo tempo più lungo in {{exercise}}. Prima, {{previous}}.",
+      "distance": "La tua distanza più lunga in {{exercise}}. Prima, {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Aggiungi serie",
     "removeSet": "Rimuovi serie",
+    "removeSetTitle": "Rimuovere la serie?",
+    "removeSetMessage": "Questa serie e ciò che hai registrato verranno eliminati.",
     "addSetTo": "Aggiungi serie a {{name}}",
     "inline": "In linea",
     "guided": "Guidata",
@@ -173,6 +192,8 @@
     "complete": "Completa serie",
     "reopen": "Riapri la serie per correggerla",
     "details": "Sforzo e dettagli",
+    "effortAndNote": "Sforzo e nota",
+    "effortAndNoteHint": "Sforzo, ripetizioni parziali e nota",
     "unrated": "Non valutata",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} RIR o più",
@@ -189,7 +210,7 @@
       "more": "Altro"
     },
     "finish": "Termina allenamento",
-    "pause": "Pausa",
+    "leaveWorkout": "Lascia l'allenamento",
     "rest": "Recupero",
     "restReady": "Timer di recupero",
     "skipRest": "Salta recupero",
@@ -219,6 +240,8 @@
       "reps": "Ripetizioni"
     },
     "warmupShort": "R",
+    "dropSetShort": "D",
+    "failureShort": "C",
     "removeWarmups": "Rimuovi riscaldamento",
     "setTapHint": "Tocca “Precedente” per ripeterla, oppure il numero di una serie per sforzo, ripetizioni parziali o per saltarla.",
     "previousExercise": "Esercizio precedente",
@@ -290,7 +313,29 @@
       "description": "Un esercizio alla volta, con pulsanti grandi"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "In pausa",
+    "pausedDuration": "In pausa · {{duration}}",
+    "pauseTimer": "Metti in pausa il timer",
+    "pauseSheet": {
+      "title": "Allenamento in pausa",
+      "body": "Il cronometro è fermo. Il tempo di pausa non conta nella durata.",
+      "pausedFor": "In pausa da {{duration}}",
+      "continue": "Continua"
+    },
+    "setTypes": {
+      "normal": "Normale",
+      "normalHint": "Conta per volume e record",
+      "warmup": "Riscaldamento",
+      "warmupHint": "Non conta per volume né record",
+      "drop_set": "Drop set",
+      "dropSetHint": "Nessun riposo prima: abbassa il carico e continua",
+      "failure": "A cedimento",
+      "failureHint": "Fino a non riuscire più a fare una ripetizione"
+    },
+    "invalidDuration": "Inserisci il tempo come m:ss o h:mm:ss.",
+    "invalidDistance": "Inserisci la distanza.",
+    "previousValue": "Ultima volta: {{value}}"
   },
   "weeklyReview": {
     "title": "Revisione settimanale",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "Peso massimo",
       "reps": "Più ripetizioni",
-      "volume": "Volume massimo"
+      "volume": "Volume massimo",
+      "one_rep_max": "Miglior 1RM stimato",
+      "duration": "Tempo più lungo",
+      "distance": "Distanza più lunga",
+      "least_help": "Meno aiuto"
     },
     "nutrition": "Alimentazione",
     "modes": {

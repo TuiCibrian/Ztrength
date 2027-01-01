@@ -64,4 +64,19 @@ describe('estimateWorkoutKcalFromSets', () => {
       estimateWorkoutKcalFromSets(profile, [set({ weight: 0, reps: 0 })], [bench])
     );
   });
+
+  it('uses the real time of a time set instead of guessing it from reps', () => {
+    const timed = estimateWorkoutKcalFromSets(
+      profile,
+      [set({ weight: 80, reps: 0, durationS: 60 })],
+      [bench]
+    );
+    const byCount = estimateWorkoutKcalFromSets(profile, [set({ weight: 80, reps: 60 })], [bench]);
+
+    expect(timed).toBe(byCount);
+    expect(timed).toBeGreaterThan(0);
+    expect(timed).toBeGreaterThan(
+      estimateWorkoutKcalFromSets(profile, [set({ weight: 80, reps: 0, durationS: 20 })], [bench])
+    );
+  });
 });

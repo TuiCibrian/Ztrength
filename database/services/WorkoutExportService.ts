@@ -11,7 +11,13 @@ import {
   type ShareablePlan,
   type ShareableTemplate,
 } from '@/utils/aiWorkoutPlan/templateShare';
+import {
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  trackingFields,
+} from '@/utils/exerciseTracking';
 import { parseProgressionRule } from '@/utils/progressionRuleSchema';
+import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
 import { dayNameToIndex } from '@/utils/weekdays';
 
 import { WorkoutPlanService } from './WorkoutPlanService';
@@ -32,7 +38,7 @@ export type WorkoutExport = {
   file: WorkoutJsonExport | null;
 };
 
-type LoadedWorkout = ShareableTemplate & { exerciseNames: string[] };
+type LoadedWorkout = ShareableTemplate & { exerciseNames: string[]; exerciseLines: string[] };
 
 type LoadedPlan = Omit<ShareablePlan, 'workouts'> & { workouts: LoadedWorkout[] };
 
@@ -49,28 +55,82 @@ async function loadWorkout(templateId: string): Promise<LoadedWorkout | null> {
     templateExercises.map((templateExercise) => templateExercise.exerciseId)
   );
 
+  const exercisesBuilt = templateExercises.map((templateExercise) => {
+    const exercise = exercises.get(templateExercise.exerciseId);
+    const trackingType = parseExerciseTrackingType(exercise?.trackingType);
+    const exerciseSets = sets
+      .filter((set) => set.templateExerciseId === templateExercise.id)
+      .map((set) => ({
+        targetReps: set.targetReps,
+        targetWeight: set.targetWeight,
+        targetDurationS: set.targetDurationS,
+        targetDistanceM: set.targetDistanceM,
+        restTimeAfter: set.restTimeAfter,
+        setType: set.setType,
+      }));
+    return {
+      exerciseId: templateExercise.exerciseId,
+      name: exercise?.name,
+      trackingType,
+      notes: templateExercise.notes,
+      groupId: templateExercise.groupId,
+      hasProgressionRule: parseProgressionRule(templateExercise.progressionJson) !== null,
+      sets: exerciseSets,
+    };
+  });
+  const exerciseLines = exercisesBuilt.map((exercise) => {
+    const parsed = parseExerciseTrackingType(exercise.trackingType);
+    const name = exercise.name ?? '';
+    if (!parsed) {
+      return name;
+    }
+
+    const fields = trackingFields(parsed);
+    const values = new Set<string>();
+    for (const set of exercise.sets) {
+      const resolved = resolvedTrackingType(parsed, {
+        weight: set.targetWeight ?? 0,
+        reps: set.targetReps,
+        durationS: set.targetDurationS,
+        distanceM: set.targetDistanceM,
+      });
+      if (!resolved) {
+        continue;
+      }
+
+      const parts = fields.map((field) => {
+        if (field === 'duration') {
+          return formatTrackingDurationClock(set.targetDurationS ?? 0);
+        }
+
+        if (field === 'distance') {
+          return formatTrackingDistance(
+            parsed,
+            set.targetDistanceM ?? 0,
+            'metric',
+            i18n.resolvedLanguage ?? i18n.language ?? 'en-US'
+          );
+        }
+
+        if (field === 'reps') {
+          return String(set.targetReps);
+        }
+
+        return `${set.targetWeight ?? 0} kg`;
+      });
+      values.add(parts.join(' · '));
+    }
+
+    return values.size > 0 ? `${name} — ${[...values].join(', ')}` : name;
+  });
+
   return {
     name: template.name ?? '',
     description: template.description,
     weekDays: schedule.map((entry) => dayNameToIndex(entry.dayOfWeek)).filter((day) => day >= 0),
-    exerciseNames: templateExercises.flatMap(
-      (templateExercise) => exercises.get(templateExercise.exerciseId)?.name || []
-    ),
-    exercises: templateExercises.map((templateExercise) => ({
-      exerciseId: templateExercise.exerciseId,
-      name: exercises.get(templateExercise.exerciseId)?.name,
-      notes: templateExercise.notes,
-      groupId: templateExercise.groupId,
-      hasProgressionRule: parseProgressionRule(templateExercise.progressionJson) !== null,
-      sets: sets
-        .filter((set) => set.templateExerciseId === templateExercise.id)
-        .map((set) => ({
-          targetReps: set.targetReps,
-          targetWeight: set.targetWeight,
-          restTimeAfter: set.restTimeAfter,
-          setType: set.setType,
-        })),
-    })),
+    exerciseNames: exercisesBuilt.map((exercise) => exercise.name ?? ''),
+    exerciseLines,
+    exercises: exercisesBuilt,
   };
 }
 
@@ -137,7 +197,7 @@ function shareMessage(plan: LoadedPlan, url: string | null, namesEachWorkout: bo
     ...plan.workouts.flatMap((workout) => {
       const lines = [
         ...(namesEachWorkout ? [workout.name] : []),
-        ...workout.exerciseNames.map((name) => `• ${name}`),
+        ...workout.exerciseLines.map((line) => `• ${line}`),
       ];
 
       return lines.length > 0 ? ['', ...lines] : [];

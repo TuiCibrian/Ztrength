@@ -9,6 +9,33 @@
       "remove": "Übung entfernen"
     },
     "dropSet": "Drop-Satz",
-    "invalidValue": "Bei {{name}} fehlt ein Wert. Prüfe die Sätze."
+    "invalidValue": "Bei {{name}} fehlt ein Wert. Prüfe die Sätze.",
+    "saveAsRoutine": "Als Routine speichern",
+    "saveAsRoutineDescription": "Eine Routine aus diesem Training erstellen",
+    "routineUpdate": {
+      "title": "Routine „{{name}}“ aktualisieren?",
+      "subtitle": "Heute hast du es anders gemacht:",
+      "update": "Routine aktualisieren",
+      "keep": "So lassen wie es war",
+      "updating": "Wird aktualisiert...",
+      "updated": "Routine aktualisiert",
+      "error": "Die Routine konnte nicht aktualisiert werden",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Aufwärmen",
+        "drop_set": "Drop-Satz",
+        "failure": "Muskelversagen"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} Satz mehr bei {{exercise}}",
+        "setsAdded_other": "{{count}} Sätze mehr bei {{exercise}}",
+        "setsRemoved_one": "{{count}} Satz weniger bei {{exercise}}",
+        "setsRemoved_other": "{{count}} Sätze weniger bei {{exercise}}",
+        "exerciseAdded": "{{exercise}}, neue Übung",
+        "exerciseRemoved": "{{exercise}} entfernt",
+        "setTypeChanged": "{{exercise}}, Satz {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Andere Übungsreihenfolge"
+      }
+    }
   }
 }

@@ -76,7 +76,6 @@ function renderSheet(props: Props = {}) {
   const onSaveNote = props.onSaveNote ?? jest.fn(() => Promise.resolve());
   const onSkip = props.onSkip ?? jest.fn();
   const onClose = props.onClose ?? jest.fn();
-  const onRemove = 'onRemove' in props ? props.onRemove : undefined;
   render(
     <SetDetailsSheet
       title="Set 1"
@@ -89,7 +88,6 @@ function renderSheet(props: Props = {}) {
       initialSetNote="felt heavy"
       onSaveNote={onSaveNote}
       onSkip={onSkip}
-      onRemove={onRemove}
       onClose={onClose}
     />
   );
@@ -178,15 +176,24 @@ describe('SetDetailsSheet note behaviour', () => {
     expect(onSkip).toHaveBeenCalledTimes(1);
   });
 
-  it('removes the set without saving a changed note', async () => {
-    const onRemove = jest.fn();
-    const { onSaveNote } = renderSheet({ onRemove });
+  it('without canSkip there is no skip action', async () => {
+    render(
+      <SetDetailsSheet
+        title="Set 1"
+        draft={draft}
+        locale="en-US"
+        editable
+        canSkip={false}
+        busy={false}
+        onChange={jest.fn()}
+        initialSetNote=""
+        onSaveNote={jest.fn(() => Promise.resolve())}
+        onSkip={jest.fn()}
+        onClose={jest.fn()}
+      />
+    );
 
-    changeNote('about to go');
-    await press('trainingFlow.removeSet');
-
-    expect(onRemove).toHaveBeenCalledTimes(1);
-    expect(onSaveNote).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'trainingFlow.skipSet' })).toBeNull();
   });
 
   it('does not call the action and shows the error when the save fails', async () => {
@@ -245,7 +252,7 @@ describe('SetDetailsSheet note behaviour', () => {
         })
     );
     const onClose = jest.fn();
-    renderSheet({ onSaveNote, onClose, canSkip: true, onRemove: jest.fn() });
+    renderSheet({ onSaveNote, onClose, canSkip: true });
 
     changeNote('pending note');
     await act(async () => {
@@ -256,7 +263,7 @@ describe('SetDetailsSheet note behaviour', () => {
       true
     );
     expect(
-      screen.getByRole('button', { name: 'trainingFlow.removeSet' }).hasAttribute('disabled')
+      screen.getByRole('button', { name: 'trainingFlow.skipSet' }).hasAttribute('disabled')
     ).toBe(true);
     expect(noteField().readOnly).toBe(true);
 

@@ -513,5 +513,28 @@ describe('coachPromptHistory', () => {
 
       await expect(getWorkoutLogHistoryPrompt()).resolves.toBe('');
     });
+
+    it('names time and distance values for typed sets in the coach history', async () => {
+      mockGetWorkoutHistoryDays.mockResolvedValue('30');
+      mockGetUnits.mockResolvedValue('metric');
+      mockGetWorkoutHistory.mockResolvedValue([{ id: 'w1' }]);
+      mockGetWorkoutWithDetails.mockResolvedValue(
+        workoutDetails({
+          sets: [
+            { exerciseId: 'ex-plank', weight: 0, reps: 0, durationS: 90 },
+            { exerciseId: 'ex-row', weight: 20, reps: 0, durationS: 0, distanceM: 5000 },
+          ],
+          exercises: [
+            { id: 'ex-plank', name: 'Plank', trackingType: 'duration' },
+            { id: 'ex-row', name: 'Row', trackingType: 'distance_duration' },
+          ],
+        })
+      );
+
+      const body = workoutBody(await getWorkoutLogHistoryPrompt());
+
+      expect(body).toContain('  Plank: 1:30');
+      expect(body).not.toContain('0kg x0');
+    });
   });
 });

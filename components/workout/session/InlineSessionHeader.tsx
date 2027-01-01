@@ -1,6 +1,6 @@
 import { AlarmClock, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
@@ -31,6 +31,8 @@ export function InlineSessionHeader({
   timerOpen,
   showTimer,
   busy,
+  paused = false,
+  onDurationPress,
   onPause,
   onTimer,
   onFinish,
@@ -43,6 +45,8 @@ export function InlineSessionHeader({
   timerOpen: boolean;
   showTimer: boolean;
   busy: boolean;
+  paused?: boolean;
+  onDurationPress?: () => void;
   onPause: () => void;
   onTimer: () => void;
   onFinish: () => void;
@@ -59,7 +63,7 @@ export function InlineSessionHeader({
           icon={ChevronDown}
           variant="ghost"
           size="lg"
-          accessibilityLabel={t('trainingFlow.pause')}
+          accessibilityLabel={t('trainingFlow.leaveWorkout')}
           onPress={onPause}
         />
         <Text
@@ -89,11 +93,19 @@ export function InlineSessionHeader({
         />
       </View>
       <View className="flex-row gap-3 border-b border-border-light px-4 py-2">
-        <Stat
-          label={t('trainingFlow.stats.duration')}
-          value={durationLabel(elapsedSeconds, { coarse: true })}
-          testID="session-stat-duration"
-        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(paused ? 'trainingFlow.paused' : 'trainingFlow.pauseTimer')}
+          onPress={onDurationPress}
+          className="min-w-0 flex-1 active:opacity-70"
+          testID="session-duration-button"
+        >
+          <Stat
+            label={t(paused ? 'trainingFlow.paused' : 'trainingFlow.stats.duration')}
+            value={durationLabel(elapsedSeconds, { coarse: true })}
+            testID="session-stat-duration"
+          />
+        </Pressable>
         <Stat
           label={t('trainingFlow.stats.volume')}
           value={`${formatDisplayWeightKg(locale, units, volumeKg)} ${t(getWeightUnitI18nKey(units))}`}

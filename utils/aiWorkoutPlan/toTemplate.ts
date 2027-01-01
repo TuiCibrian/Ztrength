@@ -28,6 +28,10 @@ export function planToRawTemplate(
         ...(exercise.restSeconds === undefined ? {} : { restTimeAfter: exercise.restSeconds }),
         ...(exercise.notes ? { notes: exercise.notes } : {}),
         ...(exercise.supersetGroup ? { supersetGroup: exercise.supersetGroup } : {}),
+        ...(exercise.trackingType ? { trackingType: exercise.trackingType } : {}),
+        ...(exercise.setTargets
+          ? { setTargets: exercise.setTargets.map((target) => ({ ...target })) }
+          : {}),
       });
     }
   });

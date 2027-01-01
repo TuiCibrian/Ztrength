@@ -9,6 +9,33 @@
       "remove": "Remover exercício"
     },
     "dropSet": "Drop set",
-    "invalidValue": "Falta um valor em {{name}}. Confira as séries."
+    "invalidValue": "Falta um valor em {{name}}. Confira as séries.",
+    "saveAsRoutine": "Salvar como rotina",
+    "saveAsRoutineDescription": "Criar uma rotina a partir deste treino",
+    "routineUpdate": {
+      "title": "Atualizar a rotina \"{{name}}\"?",
+      "subtitle": "Hoje você fez diferente:",
+      "update": "Atualizar rotina",
+      "keep": "Deixar como estava",
+      "updating": "Atualizando...",
+      "updated": "Rotina atualizada",
+      "error": "Não foi possível atualizar a rotina",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Aquecimento",
+        "drop_set": "Série drop",
+        "failure": "Até a falha"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} série a mais em {{exercise}}",
+        "setsAdded_other": "{{count}} séries a mais em {{exercise}}",
+        "setsRemoved_one": "{{count}} série a menos em {{exercise}}",
+        "setsRemoved_other": "{{count}} séries a menos em {{exercise}}",
+        "exerciseAdded": "{{exercise}}, exercício novo",
+        "exerciseRemoved": "{{exercise}} removido",
+        "setTypeChanged": "{{exercise}}, série {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Ordem diferente dos exercícios"
+      }
+    }
   }
 }

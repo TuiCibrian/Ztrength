@@ -15,6 +15,8 @@ import { calculateAverage1RM } from './workoutCalculator';
 export type HistorySet = {
   weightKg: number;
   reps: number;
+  durationS?: number;
+  distanceM?: number;
   repsInReserve: number;
   rirRecorded?: boolean;
   prescribedIndex?: number;
@@ -52,7 +54,7 @@ export type RuleLoadStep = {
   roundLoad: (kg: number) => number;
 };
 
-export type PlannedRuleSet = { id: string; weight: number; reps: number };
+export type PlannedRuleSet = { id: string; weight: number; reps: number; setType?: string };
 
 export type RulePlan = {
   changes: StartSetChange[];

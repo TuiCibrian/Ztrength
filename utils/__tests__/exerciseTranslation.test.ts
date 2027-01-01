@@ -2,7 +2,10 @@ import {
   getExerciseTypeTranslationKey,
   getMechanicTypeTranslationKey,
   getMuscleGroupTranslationKey,
+  getTrackingTypeDescriptionKey,
+  getTrackingTypeTranslationKey,
 } from '@/utils/exerciseTranslation';
+import { EXERCISE_TRACKING_TYPES } from '@/utils/exerciseTracking';
 
 describe('getMuscleGroupTranslationKey', () => {
   it('buckets raw DB muscle groups into the five UI buckets', () => {
@@ -105,5 +108,102 @@ describe('exercise type labels', () => {
     });
 
     expect(missing).toEqual([]);
+  });
+});
+
+describe('tracking type labels', () => {
+  type TrackingCopy = {
+    weight_reps: string;
+    reps_only: string;
+    bodyweight_weighted: string;
+    bodyweight_assisted: string;
+    duration: string;
+    duration_weight: string;
+    distance_duration: string;
+    distance_weight: string;
+    descriptions: Record<string, string>;
+  };
+
+  const LOCALES = [
+    'de-de',
+    'en-us',
+    'es-es',
+    'fr-fr',
+    'it-it',
+    'nl-nl',
+    'pl-pl',
+    'pt-br',
+    'ru-ru',
+    'tr-tr',
+  ];
+
+  it('falls back to weight_reps for null, unknown and missing values', () => {
+    expect(getTrackingTypeTranslationKey(null)).toBe('exercises.trackingTypes.weight_reps');
+    expect(getTrackingTypeTranslationKey(undefined)).toBe('exercises.trackingTypes.weight_reps');
+    expect(getTrackingTypeTranslationKey('unknown')).toBe('exercises.trackingTypes.weight_reps');
+    expect(getTrackingTypeDescriptionKey(null)).toBe(
+      'exercises.trackingTypes.descriptions.weight_reps'
+    );
+    expect(getTrackingTypeDescriptionKey('unknown')).toBe(
+      'exercises.trackingTypes.descriptions.weight_reps'
+    );
+  });
+
+  it.each(EXERCISE_TRACKING_TYPES)('maps %s to its label and example keys', (trackingType) => {
+    expect(getTrackingTypeTranslationKey(trackingType)).toBe(
+      `exercises.trackingTypes.${trackingType}`
+    );
+    expect(getTrackingTypeDescriptionKey(trackingType)).toBe(
+      `exercises.trackingTypes.descriptions.${trackingType}`
+    );
+  });
+
+  it.each(LOCALES)('translates every type, example and change prompt in %s', (locale) => {
+    const { exercises } = require(`@/lang/locales/${locale}/exercises.json`) as {
+      exercises: {
+        trackingTypes: Record<string, unknown> & { descriptions: Record<string, unknown> };
+        typeChange: Record<string, unknown>;
+      };
+    };
+
+    expect(typeof exercises.trackingTypes.title).toBe('string');
+    expect(exercises.trackingTypes.title).not.toBe('');
+    for (const trackingType of EXERCISE_TRACKING_TYPES) {
+      expect(typeof exercises.trackingTypes[trackingType]).toBe('string');
+      expect(exercises.trackingTypes[trackingType]).not.toBe('');
+      expect(typeof exercises.trackingTypes.descriptions[trackingType]).toBe('string');
+      expect(exercises.trackingTypes.descriptions[trackingType]).not.toBe('');
+    }
+    for (const key of ['title', 'message', 'confirm']) {
+      expect(typeof exercises.typeChange[key]).toBe('string');
+      expect(exercises.typeChange[key]).not.toBe('');
+    }
+  });
+
+  it('uses the examples from the approved sketch in Spanish', () => {
+    const { exercises } = require('@/lang/locales/es-es/exercises.json') as {
+      exercises: { trackingTypes: TrackingCopy };
+    };
+
+    expect(exercises.trackingTypes.weight_reps).toBe('Peso y repeticiones');
+    expect(exercises.trackingTypes.reps_only).toBe('Solo repeticiones');
+    expect(exercises.trackingTypes.bodyweight_weighted).toBe('Peso corporal con lastre');
+    expect(exercises.trackingTypes.bodyweight_assisted).toBe('Peso corporal asistido');
+    expect(exercises.trackingTypes.duration).toBe('Tiempo');
+    expect(exercises.trackingTypes.duration_weight).toBe('Tiempo y peso');
+    expect(exercises.trackingTypes.distance_duration).toBe('Distancia y tiempo');
+    expect(exercises.trackingTypes.distance_weight).toBe('Distancia y peso');
+    expect(exercises.trackingTypes.descriptions.weight_reps).toBe('Press de banca, curl');
+    expect(exercises.trackingTypes.descriptions.reps_only).toBe('Flexiones, saltos');
+    expect(exercises.trackingTypes.descriptions.bodyweight_weighted).toBe(
+      'Dominadas, fondos: suma kilos'
+    );
+    expect(exercises.trackingTypes.descriptions.bodyweight_assisted).toBe(
+      'Máquina o goma: resta kilos'
+    );
+    expect(exercises.trackingTypes.descriptions.duration).toBe('Plancha, estiramientos');
+    expect(exercises.trackingTypes.descriptions.duration_weight).toBe('Plancha con disco');
+    expect(exercises.trackingTypes.descriptions.distance_duration).toBe('Cinta, remo, bici');
+    expect(exercises.trackingTypes.descriptions.distance_weight).toBe('Paseo del granjero');
   });
 });

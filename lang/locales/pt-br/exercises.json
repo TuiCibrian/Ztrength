@@ -68,6 +68,32 @@
       "bodyweight": "Peso corporal",
       "equipment": "Equipamento"
     },
+    "trackingTypes": {
+      "title": "Tipo de exercício",
+      "weight_reps": "Peso e repetições",
+      "reps_only": "Só repetições",
+      "bodyweight_weighted": "Peso corporal com carga",
+      "bodyweight_assisted": "Peso corporal assistido",
+      "duration": "Tempo",
+      "duration_weight": "Tempo e peso",
+      "distance_duration": "Distância e tempo",
+      "distance_weight": "Distância e peso",
+      "descriptions": {
+        "weight_reps": "Supino, rosca",
+        "reps_only": "Flexões, saltos",
+        "bodyweight_weighted": "Barra fixa, paralelas: soma quilos",
+        "bodyweight_assisted": "Máquina ou elástico: tira quilos",
+        "duration": "Prancha, alongamentos",
+        "duration_weight": "Prancha com anilha",
+        "distance_duration": "Esteira, remo, bike",
+        "distance_weight": "Caminhada do fazendeiro"
+      }
+    },
+    "typeChange": {
+      "title": "Alterar o tipo de exercício?",
+      "message": "As séries antigas continuam exatamente como estão. Nada é apagado ou convertido.",
+      "confirm": "Alterar tipo"
+    },
     "emptyGroupMessage": "Toque para ver exercícios de {{muscleGroup}}.",
     "createExercise": {
       "title": "Criar exercício",

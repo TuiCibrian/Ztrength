@@ -1,5 +1,11 @@
 import { distributeWeekDays } from '@/utils/comeback/comebackSchedule';
 import { exerciseSlugFromId } from '@/utils/exerciseImage';
+import {
+  type ExerciseTrackingType,
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  trackingFields,
+} from '@/utils/exerciseTracking';
 import { buildOpenHttpsUrl, OPEN_LINK_SUGGESTED_MAX_CHARS } from '@/utils/openLink';
 
 import {
@@ -13,6 +19,7 @@ import {
   PLAN_WEEKDAYS,
   type PlanDifficulty,
   type PlanDocument,
+  type PlanSetTarget,
   REPS_RANGE,
   REST_SECONDS_RANGE,
   SETS_RANGE,
@@ -26,6 +33,8 @@ import { splitRepRangeNote } from './repRangeNote';
 export type ShareableTemplateSet = {
   targetReps: number;
   targetWeight?: number | null;
+  targetDurationS?: number | null;
+  targetDistanceM?: number | null;
   restTimeAfter?: number | null;
   setType?: string | null;
 };
@@ -33,6 +42,7 @@ export type ShareableTemplateSet = {
 export type ShareableTemplateExercise = {
   exerciseId: string;
   name?: string | null;
+  trackingType?: string | null;
   notes?: string | null;
   groupId?: string | null;
   hasProgressionRule?: boolean;
@@ -86,6 +96,56 @@ const clamp = (value: number, [min, max]: readonly [number, number]) =>
 const text = (value: string | null | undefined, max: number) =>
   value?.trim().slice(0, max) || undefined;
 
+function hasTypedTarget(type: ExerciseTrackingType, set: ShareableTemplateSet): boolean {
+  const resolved = resolvedTrackingType(type, {
+    weight: set.targetWeight ?? 0,
+    reps: set.targetReps,
+    durationS: set.targetDurationS,
+    distanceM: set.targetDistanceM,
+  });
+  if (!resolved) {
+    return false;
+  }
+
+  return trackingFields(type).every((field) => {
+    if (field === 'duration') {
+      return (set.targetDurationS ?? 0) > 0;
+    }
+
+    if (field === 'distance') {
+      return (set.targetDistanceM ?? 0) > 0;
+    }
+
+    return true;
+  });
+}
+
+function typedSetTargets(
+  type: ExerciseTrackingType,
+  sets: readonly ShareableTemplateSet[]
+): PlanSetTarget[] {
+  const fields = trackingFields(type);
+  return sets.map((set) => {
+    if (!hasTypedTarget(type, set)) {
+      return { reps: clamp(set.targetReps, REPS_RANGE) };
+    }
+
+    return {
+      ...(fields.includes('duration') &&
+      typeof set.targetDurationS === 'number' &&
+      set.targetDurationS > 0
+        ? { durationS: set.targetDurationS }
+        : {}),
+      ...(fields.includes('distance') &&
+      typeof set.targetDistanceM === 'number' &&
+      set.targetDistanceM > 0
+        ? { distanceM: set.targetDistanceM }
+        : {}),
+      ...(fields.includes('reps') ? { reps: clamp(set.targetReps, REPS_RANGE) } : {}),
+    };
+  });
+}
+
 function exportWorkout(
   template: ShareableTemplate,
   fallbackName: string,
@@ -117,12 +177,31 @@ function exportWorkout(
       continue;
     }
 
-    const reps = working.map((set) => clamp(set.targetReps, REPS_RANGE));
-    const top = Math.max(...reps);
-    const bottom = Math.min(...reps);
+    const trackingType = parseExerciseTrackingType(block.trackingType);
+    const trackingFieldsForType = trackingType ? trackingFields(trackingType) : [];
+    const usesSetTargets =
+      trackingType !== null &&
+      (trackingFieldsForType.includes('duration') || trackingFieldsForType.includes('distance')) &&
+      working.some((set) => hasTypedTarget(trackingType, set));
+    const targetSets = usesSetTargets
+      ? typedSetTargets(trackingType, working.slice(0, SETS_RANGE[1]))
+      : undefined;
+    const reps = targetSets
+      ? targetSets.flatMap((target) => (target.reps === undefined ? [] : [target.reps]))
+      : working.map((set) => clamp(set.targetReps, REPS_RANGE));
+    const top = reps.length > 0 ? Math.max(...reps) : 0;
+    const bottom = reps.length > 0 ? Math.min(...reps) : top;
     const rests = working.map((set) => set.restTimeAfter ?? 0);
     const note = block.notes?.trim() || undefined;
-    const written = bottom < top ? { minReps: bottom, note } : splitRepRangeNote(top, note);
+    let written: { minReps?: number; note?: string };
+    if (targetSets) {
+      written = { minReps: bottom > 0 && bottom < top ? bottom : undefined, note };
+    } else if (bottom < top) {
+      written = { minReps: bottom, note };
+    } else {
+      written = splitRepRangeNote(top, note);
+    }
+
     let supersetGroup: string | undefined;
 
     if (block.groupId) {
@@ -166,6 +245,8 @@ function exportWorkout(
       ...(rests[0] > 0 ? { restSeconds: clamp(rests[0], REST_SECONDS_RANGE) } : {}),
       ...(written.note ? { notes: written.note.slice(0, NOTES_MAX) } : {}),
       ...(supersetGroup ? { supersetGroup } : {}),
+      ...(trackingType ? { trackingType } : {}),
+      ...(targetSets ? { setTargets: targetSets } : {}),
     });
   }
 

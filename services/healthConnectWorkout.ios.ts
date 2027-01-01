@@ -30,6 +30,7 @@ export interface CompletedWorkoutPayload {
   workoutName: string;
   startedAt: number;
   completedAt: number;
+  activeDurationMs?: number;
   totalVolume?: number;
   caloriesBurned?: number;
   workoutType?: string;

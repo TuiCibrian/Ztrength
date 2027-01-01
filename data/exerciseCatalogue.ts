@@ -2,6 +2,7 @@ import exercisesData from '@/data/exercisesData.json';
 import type { EquipmentType, MechanicType, MuscleGroup } from '@/database/models/Exercise';
 import i18n, { EN_US, EXERCISES_JSON } from '@/lang/lang';
 import { type BundledText, type StoredBundledText, swapBundledText } from '@/utils/bundledText';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 
 export interface ExerciseCatalogueCopy {
   exerciseSlug: string;
@@ -20,6 +21,7 @@ export interface ExerciseCatalogueEntry {
   targetMuscles: string[];
   secondaryMuscles?: string[];
   loadMultiplier: number;
+  trackingType?: ExerciseTrackingType;
 }
 
 interface StructuralExerciseEntry {
@@ -30,6 +32,7 @@ interface StructuralExerciseEntry {
   targetMuscles: string[];
   secondaryMuscles?: string[];
   loadMultiplier: number;
+  trackingType?: ExerciseTrackingType;
   __freeExerciseDbId: string;
 }
 
@@ -76,6 +79,7 @@ export function getExerciseCatalogue(
       targetMuscles: data.targetMuscles,
       ...(data.secondaryMuscles ? { secondaryMuscles: data.secondaryMuscles } : {}),
       loadMultiplier: data.loadMultiplier,
+      ...(data.trackingType ? { trackingType: data.trackingType } : {}),
     };
   });
 }

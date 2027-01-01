@@ -140,6 +140,43 @@ describe('useSessionTotalTime', () => {
 
       expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 0 });
     });
+
+    it('stops the clock while paused, subtracts finished pauses, and continues on resume', () => {
+      setNow(START + 10_000);
+      const { result, rerender } = renderHook(
+        (props: { pausedAt: number | null; pausedMs: number }) =>
+          useSessionTotalTime({ startTime: START, ...props }),
+        { initialProps: { pausedAt: START + 8_000, pausedMs: 3_000 } }
+      );
+
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 5 });
+      expect(jest.getTimerCount()).toBe(0);
+
+      setNow(START + 20_000);
+      tick(3);
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 5 });
+
+      rerender({ pausedAt: null, pausedMs: 15_000 });
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 5 });
+
+      setNow(START + 21_000);
+      tick();
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 6 });
+    });
+
+    it('keeps the stopped time when a completed time is given', () => {
+      setNow(START + 100_000);
+      const { result } = renderHook(() =>
+        useSessionTotalTime({
+          startTime: START,
+          completedAt: START + 30_000,
+          pausedMs: 5_000,
+        })
+      );
+
+      expect(result.current).toEqual({ hours: 0, minutes: 0, seconds: 25 });
+      expect(jest.getTimerCount()).toBe(0);
+    });
   });
 
   describe('without a startTime (increment fallback)', () => {

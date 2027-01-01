@@ -141,4 +141,93 @@ describe('WorkoutExportService', () => {
       'Workout plan not found'
     );
   });
+
+  it('names the time of a timed exercise in the shared routine message', async () => {
+    jest.mocked(WorkoutTemplateService.getTemplateWithDetails).mockResolvedValueOnce({
+      template: { id: 'timed', name: 'Core', deletedAt: undefined },
+      templateExercises: [{ id: 'timed-block', exerciseId: 'fx-Plank' }],
+      sets: [
+        {
+          templateExerciseId: 'timed-block',
+          targetReps: 0,
+          targetWeight: 0,
+          targetDurationS: 90,
+        },
+      ],
+      schedule: [],
+    } as never);
+    jest
+      .mocked(fetchMapByIds)
+      .mockResolvedValueOnce(
+        new Map([['fx-Plank', { name: 'Plank', trackingType: 'duration' }]]) as never
+      );
+
+    const built = await WorkoutExportService.build({ kind: 'workout', id: 'timed' });
+
+    expect(built.message).toContain('• Plank — 1:30');
+    expect(built.file?.losses).toEqual([]);
+    const fromFile = parseWorkoutPlanText(built.file?.json ?? '');
+    expect(fromFile).toMatchObject({
+      ok: true,
+      plan: {
+        workouts: [
+          {
+            exercises: [
+              {
+                exerciseSlug: 'Plank',
+                sets: 1,
+                reps: 0,
+                trackingType: 'duration',
+                setTargets: [{ durationS: 90 }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const fromLink = parseWorkoutPlanText(built.message);
+    expect(fromLink).toMatchObject({
+      ok: true,
+      plan: {
+        workouts: [
+          {
+            exercises: [
+              {
+                exerciseSlug: 'Plank',
+                trackingType: 'duration',
+                setTargets: [{ durationS: 90 }],
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
+  it('names the targets of typed weight-and-reps and reps-only exercises in the shared message', async () => {
+    jest.mocked(WorkoutTemplateService.getTemplateWithDetails).mockResolvedValueOnce({
+      template: { id: 'typed', name: 'Upper', deletedAt: undefined },
+      templateExercises: [
+        { id: 'bench-block', exerciseId: 'fx-Bench' },
+        { id: 'pushup-block', exerciseId: 'fx-Pushup' },
+      ],
+      sets: [
+        { templateExerciseId: 'bench-block', targetReps: 8, targetWeight: 60 },
+        { templateExerciseId: 'bench-block', targetReps: 6, targetWeight: 65 },
+        { templateExerciseId: 'pushup-block', targetReps: 12, targetWeight: 0 },
+      ],
+      schedule: [],
+    } as never);
+    jest.mocked(fetchMapByIds).mockResolvedValueOnce(
+      new Map([
+        ['fx-Bench', { name: 'Bench press', trackingType: 'weight_reps' }],
+        ['fx-Pushup', { name: 'Push-ups', trackingType: 'reps_only' }],
+      ]) as never
+    );
+
+    const { message } = await WorkoutExportService.build({ kind: 'workout', id: 'typed' });
+
+    expect(message).toContain('• Bench press — 60 kg · 8, 65 kg · 6');
+    expect(message).toContain('• Push-ups — 12');
+  });
 });

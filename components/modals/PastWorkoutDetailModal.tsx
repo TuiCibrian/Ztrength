@@ -42,12 +42,28 @@ import { useTheme } from '@/hooks/useTheme';
 import { healthConnectService } from '@/services/healthConnect';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
 import { formatDistance, formatPace } from '@/utils/cardioFormat';
+import {
+  type ExerciseTrackingType,
+  isLegacyTrackingSet,
+  parseExerciseTrackingType,
+  type TrackingField,
+  trackingFields,
+  trackingValuesFromSet,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import { layoutTableColumns } from '@/utils/fitText';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
+import { setTypeMarkColor } from '@/utils/setTypeMark';
 import { isPlated, listCardTone, tiltFor } from '@/utils/skin';
 import { showSnackbar } from '@/utils/snackbarService';
+import {
+  formatTrackingDurationClock,
+  parseTrackingDistanceInput,
+  parseTrackingDurationClock,
+  trackingDistanceInput,
+} from '@/utils/trackingFormat';
 import { displayToKg, kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
@@ -56,9 +72,11 @@ import {
   type WorkoutExercise,
   type WorkoutSet,
 } from '@/utils/workoutDetail';
-import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
+import { workoutDurationMs } from '@/utils/workoutDuration';
+import { isPerformedWorkoutSet, workoutSetBadgeKey } from '@/utils/workoutSetCompletion';
 
 import { ConfirmationModal } from './ConfirmationModal';
+import CreateWorkoutModal from './CreateWorkoutModal';
 import EditPastWorkoutDataModal from './EditPastWorkoutDataModal';
 import EditWorkoutMetadataModal from './EditWorkoutMetadataModal';
 import { FullScreenModal } from './FullScreenModal';
@@ -199,9 +217,34 @@ function tableColumnStyle(basis: number) {
 type SetRowProps = {
   set: WorkoutSet;
   columns: number[];
+  fields: readonly TrackingField[];
 };
 
-function SetRow({ set, columns }: SetRowProps) {
+const V8_DETAIL_FIELDS: readonly TrackingField[] = ['weight', 'reps'];
+
+function detailTableFields(
+  trackingType: ExerciseTrackingType | null | undefined,
+  sets: readonly WorkoutSet[]
+): TrackingField[] {
+  const parsed = parseExerciseTrackingType(trackingType);
+  if (!parsed) {
+    return [...V8_DETAIL_FIELDS];
+  }
+
+  const base = trackingFields(parsed);
+  const hasLegacy = sets.some((set) => set.isLegacyTracking);
+  if (!hasLegacy) {
+    return [...base];
+  }
+
+  if (!sets.some((set) => !set.isLegacyTracking)) {
+    return [...V8_DETAIL_FIELDS];
+  }
+
+  return Array.from(new Set<TrackingField>([...base, ...V8_DETAIL_FIELDS]));
+}
+
+function SetRow({ set, columns, fields }: SetRowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const textDecorationLine = set.isSkipped ? ('line-through' as const) : ('none' as const);
@@ -224,6 +267,28 @@ function SetRow({ set, columns }: SetRowProps) {
         borderBottomColor: theme.colors.background.ink5,
       };
 
+  const badgeKey = workoutSetBadgeKey(set.setType);
+  const markColor = badgeKey
+    ? (setTypeMarkColor(theme, set.setType, sticker?.fill) ?? sticker?.ink ?? numberColor)
+    : null;
+  const showPartials = fields.includes('reps');
+  const rirIndex = 1 + fields.length + (showPartials ? 1 : 0);
+  const valueFor = (field: TrackingField) => {
+    if (field === 'weight') {
+      return set.weight;
+    }
+
+    if (field === 'reps') {
+      return set.reps;
+    }
+
+    if (field === 'duration') {
+      return set.duration ?? '';
+    }
+
+    return set.distance ?? '';
+  };
+
   return (
     <View
       className={sticker ? 'flex-row items-center' : 'flex-row items-center border-b'}
@@ -236,28 +301,31 @@ function SetRow({ set, columns }: SetRowProps) {
           ) : null}
           <Text
             className="font-bold"
-            style={{ color: sticker?.ink ?? numberColor, textDecorationLine }}
+            style={{ color: markColor ?? sticker?.ink ?? numberColor, textDecorationLine }}
           >
-            {set.isWarmup ? 'W' : set.setNumber}
+            {badgeKey ? t(badgeKey) : set.setNumber}
           </Text>
         </View>
       </View>
-      <View className="items-center py-3" style={tableColumnStyle(columns[1])}>
-        <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
-          {set.weight}
-        </Text>
-      </View>
-      <View className="items-center py-3" style={tableColumnStyle(columns[2])}>
-        <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
-          {set.reps}
-        </Text>
-      </View>
-      <View className="items-center py-3" style={tableColumnStyle(columns[3])}>
-        <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
-          {set.partial}
-        </Text>
-      </View>
-      <View className="items-center py-3" style={tableColumnStyle(columns[4])}>
+      {fields.map((field, index) => (
+        <View
+          key={field}
+          className="items-center py-3"
+          style={tableColumnStyle(columns[1 + index])}
+        >
+          <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
+            {valueFor(field)}
+          </Text>
+        </View>
+      ))}
+      {showPartials ? (
+        <View className="items-center py-3" style={tableColumnStyle(columns[1 + fields.length])}>
+          <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
+            {set.partial}
+          </Text>
+        </View>
+      ) : null}
+      <View className="items-center py-3" style={tableColumnStyle(columns[rirIndex])}>
         <Text className="text-sm" style={{ color: valueColor, textDecorationLine }}>
           {set.rirRecorded === false ? t('trainingFlow.unrated') : set.repsInReserve}
         </Text>
@@ -268,17 +336,40 @@ function SetRow({ set, columns }: SetRowProps) {
 
 type SetsTableProps = {
   sets: WorkoutSet[];
+  trackingType?: ExerciseTrackingType | null;
+  units: Units;
 };
 
-function SetsTable({ sets }: SetsTableProps) {
+function SetsTable({ sets, trackingType, units }: SetsTableProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { width: tableWidth, fontScale, onLayout: onTableLayout } = useMeasuredWidth();
+  const fields = detailTableFields(trackingType, sets);
+  const showPartials = fields.includes('reps');
+  const parsedType = parseExerciseTrackingType(trackingType);
+  const weightKind = weightFieldKind(parsedType);
+  const weightUnitLabel = t(getWeightUnitI18nKey(units));
+  let weightHeader = t('workoutDetail.weight');
+  if (weightKind === 'added') {
+    weightHeader = t('workoutSession.addedWeightUnit', { unit: weightUnitLabel });
+  } else if (weightKind === 'assisted') {
+    weightHeader = t('workoutSession.assistedWeightUnit', { unit: weightUnitLabel });
+  }
+
   const headers = [
     t('workoutDetail.set'),
-    t('workoutDetail.weight'),
-    t('workoutDetail.reps'),
-    t('workoutDetail.partial'),
+    ...fields.map((field) => {
+      if (field === 'weight') {
+        return weightHeader;
+      }
+
+      if (field === 'reps') {
+        return t('workoutDetail.reps');
+      }
+
+      return field === 'duration' ? t('workoutSession.time') : t('workoutSession.distance');
+    }),
+    ...(showPartials ? [t('workoutDetail.partial')] : []),
     t('workoutDetail.rirShort'),
   ];
   const { fontSize, bases } = layoutTableColumns(
@@ -317,29 +408,26 @@ function SetsTable({ sets }: SetsTableProps) {
       }}
     >
       <View className="flex-row border-b" style={headerRule}>
-        <View className="items-center py-2" style={tableColumnStyle(bases[0])}>
-          <Text style={headerStyle}>{headers[0]}</Text>
-        </View>
-        <View className="items-center px-0.5 py-2" style={tableColumnStyle(bases[1])}>
-          <Text style={headerStyle}>{headers[1]}</Text>
-        </View>
-        <View className="items-center px-0.5 py-2" style={tableColumnStyle(bases[2])}>
-          <Text style={headerStyle}>{headers[2]}</Text>
-        </View>
-        <View className="items-center px-0.5 py-2" style={tableColumnStyle(bases[3])}>
-          <Text style={headerStyle}>{headers[3]}</Text>
-        </View>
-        <View className="items-center px-0.5 py-2" style={tableColumnStyle(bases[4])}>
-          <Text accessibilityLabel={t('workoutDetail.rir')} style={headerStyle}>
-            {headers[4]}
-          </Text>
-        </View>
+        {headers.map((header, index) => (
+          <View
+            key={header}
+            className="items-center px-0.5 py-2"
+            style={tableColumnStyle(bases[index])}
+          >
+            <Text
+              accessibilityLabel={index === headers.length - 1 ? t('workoutDetail.rir') : undefined}
+              style={headerStyle}
+            >
+              {header}
+            </Text>
+          </View>
+        ))}
       </View>
 
       <View>
         {sets.map((set, index) => (
           <View key={index}>
-            <SetRow set={set} columns={bases} />
+            <SetRow set={set} columns={bases} fields={fields} />
             {set.setNote ? (
               <Text className="px-3 py-2 text-sm text-text-secondary">{set.setNote}</Text>
             ) : null}
@@ -354,6 +442,7 @@ type ExerciseCardProps = {
   exercise: WorkoutExercise;
   onEdit?: (exerciseId?: string) => void;
   onInfo?: (exerciseId: string) => void;
+  units: Units;
 };
 
 const EXERCISE_STICKER_SIZE = 32;
@@ -364,6 +453,7 @@ function PlatedExerciseCard({
   index,
   onEdit,
   onInfo,
+  units,
 }: ExerciseCardProps & { index: number }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -414,13 +504,13 @@ function PlatedExerciseCard({
           </>
         }
       >
-        <SetsTable sets={exercise.sets} />
+        <SetsTable sets={exercise.sets} trackingType={exercise.trackingType} units={units} />
       </PlatedBandCard>
     </View>
   );
 }
 
-function ExerciseCard({ exercise, onEdit, onInfo }: ExerciseCardProps) {
+function ExerciseCard({ exercise, onEdit, onInfo, units }: ExerciseCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -482,7 +572,7 @@ function ExerciseCard({ exercise, onEdit, onInfo }: ExerciseCardProps) {
         </View>
       </View>
 
-      <SetsTable sets={exercise.sets} />
+      <SetsTable sets={exercise.sets} trackingType={exercise.trackingType} units={units} />
     </GenericCard>
   );
 }
@@ -554,9 +644,10 @@ type ExercisesSectionProps = {
   exercises: WorkoutExercise[];
   onEdit?: (exerciseId?: string) => void;
   onInfo?: (exerciseId: string) => void;
+  units: Units;
 };
 
-function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) {
+function ExercisesSection({ exercises, onEdit, onInfo, units }: ExercisesSectionProps) {
   const { t } = useTranslation();
   const { skin } = useTheme();
   const plated = isPlated(skin);
@@ -578,9 +669,16 @@ function ExercisesSection({ exercises, onEdit, onInfo }: ExercisesSectionProps) 
             index={index}
             onEdit={onEdit}
             onInfo={onInfo}
+            units={units}
           />
         ) : (
-          <ExerciseCard key={exercise.id} exercise={exercise} onEdit={onEdit} onInfo={onInfo} />
+          <ExerciseCard
+            key={exercise.id}
+            exercise={exercise}
+            onEdit={onEdit}
+            onInfo={onInfo}
+            units={units}
+          />
         )
       )}
 
@@ -627,6 +725,7 @@ export default function PastWorkoutDetailModal({
     rawSets,
     logExercises,
     exercises,
+    templateId,
     externalId,
     setExternalId,
     reload,
@@ -648,10 +747,14 @@ export default function PastWorkoutDetailModal({
 
   const [editingExerciseId, setEditingExerciseId] = useSubModalState<string | null>(visible, null);
   const editingUnits = unitsFor(editingExerciseId ?? undefined);
+  const editingTrackingType = parseExerciseTrackingType(
+    exercises.find((exercise) => exercise.id === editingExerciseId)?.trackingType
+  );
   const [isEditModalVisible, setIsEditModalVisible] = useSubModalVisibility(visible);
   const [isEditMetadataVisible, setIsEditMetadataVisible] = useSubModalVisibility(visible);
   const [isPreviewModalVisible, setIsPreviewModalVisible] = useSubModalVisibility(visible);
   const [isConfirmDeleteVisible, setIsConfirmDeleteVisible] = useSubModalVisibility(visible);
+  const [isCreateRoutineVisible, setIsCreateRoutineVisible] = useSubModalVisibility(visible);
   const nested = useCloseAfterNestedModals(onClose);
   const [infoExerciseId, setInfoExerciseId] = useSubModalState<string | null>(visible, null);
   const [loadedInfoMuscles, setLoadedInfoMuscles] = useState<{
@@ -821,6 +924,7 @@ export default function PastWorkoutDetailModal({
           workoutName: log.workoutName,
           startedAt: log.startedAt,
           completedAt: log.completedAt!,
+          activeDurationMs: workoutDurationMs(log),
           totalVolume: log.totalVolume ?? undefined,
           caloriesBurned: log.caloriesBurned ?? undefined,
           workoutType: log.type ?? undefined,
@@ -980,6 +1084,7 @@ export default function PastWorkoutDetailModal({
 
         <ExercisesSection
           exercises={workout.exercises}
+          units={units}
           onEdit={(exerciseId?: string) => {
             if (!exerciseId || isSavingSets) {
               return;
@@ -1003,6 +1108,9 @@ export default function PastWorkoutDetailModal({
           setIsMenuVisible(false);
           setIsEditMetadataVisible(true);
         }}
+        onSaveAsRoutine={
+          !templateId && workoutId ? () => setIsCreateRoutineVisible(true) : undefined
+        }
         onShare={handleShare}
         onDelete={
           allowDelete && workoutId
@@ -1065,6 +1173,7 @@ export default function PastWorkoutDetailModal({
           initialCompletedAt={
             workout.completedAt ?? workout.date.getTime() + workout.totalTime * 60000
           }
+          initialPausedMs={workout.pausedMs}
           workoutLogId={workoutId}
           logExercises={logExercises}
           exercises={exercises}
@@ -1079,19 +1188,59 @@ export default function PastWorkoutDetailModal({
               return;
             }
 
+            const fields = trackingFields(editingTrackingType);
             const { updates, deletedSetIds } = buildEditedExerciseSetUpdates(
               rawSets || [],
               logExercises.map((le) => le.exerciseId),
               editingExerciseId,
-              updatedSets.map((s) => ({
-                id: s.id,
-                weightKg: displayToKg(s.weight, editingUnits),
-                reps: s.reps,
-                partialReps: s.partialReps,
-                rest: s.rest,
-                repsInReserve: s.repsInReserve,
-                rirRecorded: s.rirRecorded,
-              }))
+              updatedSets.map((s) => {
+                const base = {
+                  id: s.id,
+                  partialReps: s.partialReps,
+                  rest: s.rest,
+                  repsInReserve: s.repsInReserve,
+                  rirRecorded: s.rirRecorded,
+                };
+                if (s.legacyTracking) {
+                  return {
+                    ...base,
+                    weightKg: displayToKg(s.weight, editingUnits),
+                    reps: s.reps,
+                  };
+                }
+
+                const durationS =
+                  fields.includes('duration') && s.durationText?.trim()
+                    ? (parseTrackingDurationClock(s.durationText) ?? undefined)
+                    : undefined;
+                const distanceM =
+                  fields.includes('distance') && s.distanceText?.trim()
+                    ? (parseTrackingDistanceInput(
+                        editingTrackingType,
+                        s.distanceText,
+                        units,
+                        locale
+                      ) ?? undefined)
+                    : undefined;
+                const hasTyped = durationS !== undefined || distanceM !== undefined;
+                if (editingTrackingType && hasTyped) {
+                  return {
+                    ...base,
+                    weightKg: fields.includes('weight') ? displayToKg(s.weight, editingUnits) : 0,
+                    reps: fields.includes('reps') ? s.reps : 0,
+                    durationS: fields.includes('duration') ? (durationS ?? 0) : 0,
+                    distanceM: fields.includes('distance') ? (distanceM ?? 0) : 0,
+                  };
+                }
+
+                return {
+                  ...base,
+                  weightKg: displayToKg(s.weight, editingUnits),
+                  reps: s.reps,
+                  ...(durationS !== undefined ? { durationS } : {}),
+                  ...(distanceM !== undefined ? { distanceM } : {}),
+                };
+              })
             );
             try {
               await saveSets(workoutId, updates, deletedSetIds);
@@ -1105,18 +1254,42 @@ export default function PastWorkoutDetailModal({
           workoutId={workoutId!}
           exerciseId={editingExerciseId}
           units={editingUnits}
+          distanceUnits={units}
+          trackingType={editingTrackingType}
           initialSets={(rawSets || [])
             .filter((s) => s.exerciseId === editingExerciseId)
             .sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0))
-            .map((s) => ({
-              id: s.id,
-              weight: kgToDisplay(s.weight ?? 0, editingUnits),
-              reps: s.reps,
-              partialReps: s.partials ?? 0,
-              rest: s.restTimeAfter ?? 0,
-              repsInReserve: s.repsInReserve ?? 0,
-              rirRecorded: s.rirRecorded,
-            }))}
+            .map((s) => {
+              const legacyTracking = isLegacyTrackingSet(
+                editingTrackingType,
+                trackingValuesFromSet(s)
+              );
+              const fields = trackingFields(editingTrackingType);
+              return {
+                id: s.id,
+                weight: kgToDisplay(s.weight ?? 0, editingUnits),
+                reps: s.reps,
+                partialReps: s.partials ?? 0,
+                rest: s.restTimeAfter ?? 0,
+                repsInReserve: s.repsInReserve ?? 0,
+                rirRecorded: s.rirRecorded,
+                ...(legacyTracking ? { legacyTracking: true } : {}),
+                ...(!legacyTracking && fields.includes('duration')
+                  ? {
+                      durationText:
+                        s.durationS != null ? formatTrackingDurationClock(s.durationS) : '',
+                    }
+                  : {}),
+                ...(!legacyTracking && fields.includes('distance')
+                  ? {
+                      distanceText:
+                        s.distanceM != null
+                          ? trackingDistanceInput(editingTrackingType, s.distanceM, units, locale)
+                          : '',
+                    }
+                  : {}),
+              };
+            })}
         />
       ) : null}
 
@@ -1132,6 +1305,14 @@ export default function PastWorkoutDetailModal({
           exercises={previewWorkoutData.exercises}
           logExercises={previewWorkoutData.logExercises}
           shouldShowTimer={false}
+        />
+      ) : null}
+
+      {isCreateRoutineVisible && workoutId ? (
+        <CreateWorkoutModal
+          visible
+          onClose={() => setIsCreateRoutineVisible(false)}
+          sourceWorkoutLogId={workoutId}
         />
       ) : null}
 

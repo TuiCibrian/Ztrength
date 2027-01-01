@@ -74,6 +74,23 @@
       "guided": "Pas gewicht en herhalingen aan met − en +, en tik op Set voltooien.",
       "common": "De rusttimer start na elke set. Opwarmsets zijn gemarkeerd met W en tellen niet mee voor je volume of records.",
       "dismiss": "Begrepen"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Tijd",
+    "distance": "Afstand",
+    "timePlaceholder": "m:ss",
+    "repsShort": "herh.",
+    "record": {
+      "title": "Record: {{value}}",
+      "cup": "Record",
+      "weight": "Je zwaarste gewicht bij {{exercise}}. Eerder {{previous}}.",
+      "least_help": "Minder hulp bij {{exercise}}. Eerder {{previous}}.",
+      "one_rep_max": "Je beste geschatte 1RM bij {{exercise}}. Eerder {{previous}}.",
+      "volume": "Je beste setvolume bij {{exercise}}. Eerder {{previous}}.",
+      "reps": "Meeste herhalingen bij {{exercise}}. Eerder {{previous}}.",
+      "duration": "Je langste tijd bij {{exercise}}. Eerder {{previous}}.",
+      "distance": "Je langste afstand bij {{exercise}}. Eerder {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Set toevoegen",
     "removeSet": "Set verwijderen",
+    "removeSetTitle": "Set verwijderen?",
+    "removeSetMessage": "Deze set en wat je hebt gelogd worden verwijderd.",
     "addSetTo": "Set toevoegen aan {{name}}",
     "inline": "Overzicht",
     "guided": "Begeleid",
@@ -173,6 +192,8 @@
     "complete": "Set voltooien",
     "reopen": "Set heropenen voor correctie",
     "details": "Inspanning en details",
+    "effortAndNote": "Inspanning en notitie",
+    "effortAndNoteHint": "Inspanning, deelherhalingen en notitie",
     "unrated": "Niet beoordeeld",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} of meer RIR",
@@ -189,7 +210,7 @@
       "more": "Meer"
     },
     "finish": "Training afronden",
-    "pause": "Pauzeren",
+    "leaveWorkout": "Training verlaten",
     "rest": "Rust",
     "restReady": "Rusttimer",
     "skipRest": "Rust overslaan",
@@ -219,6 +240,8 @@
       "reps": "Herh."
     },
     "warmupShort": "W",
+    "dropSetShort": "D",
+    "failureShort": "F",
     "removeWarmups": "Opwarmsets verwijderen",
     "setTapHint": "Tik op ‘Vorige’ om die te herhalen, of op een setnummer voor inspanning, gedeeltelijke herhalingen of om de set over te slaan.",
     "previousExercise": "Vorige oefening",
@@ -290,7 +313,29 @@
       "description": "Eén oefening tegelijk, met grote knoppen"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "Gepauzeerd",
+    "pausedDuration": "Gepauzeerd · {{duration}}",
+    "pauseTimer": "Timer pauzeren",
+    "pauseSheet": {
+      "title": "Training gepauzeerd",
+      "body": "De klok staat stil. Pauzetijd telt niet mee voor de duur.",
+      "pausedFor": "Gepauzeerd sinds {{duration}}",
+      "continue": "Doorgaan"
+    },
+    "setTypes": {
+      "normal": "Normaal",
+      "normalHint": "Telt mee voor volume en records",
+      "warmup": "Warming-up",
+      "warmupHint": "Telt niet mee voor volume of records",
+      "drop_set": "Dropset",
+      "dropSetHint": "Geen rust ervoor: verlaag het gewicht en ga door",
+      "failure": "Tot falen",
+      "failureHint": "Tot je geen herhaling meer kunt"
+    },
+    "invalidDuration": "Vul de tijd in als m:ss of h:mm:ss.",
+    "invalidDistance": "Vul de afstand in.",
+    "previousValue": "Vorige keer: {{value}}"
   },
   "weeklyReview": {
     "title": "Weekoverzicht",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "Zwaarste gewicht",
       "reps": "Meeste herhalingen",
-      "volume": "Meeste volume"
+      "volume": "Meeste volume",
+      "one_rep_max": "Beste geschatte 1RM",
+      "duration": "Langste tijd",
+      "distance": "Langste afstand",
+      "least_help": "Minst hulp"
     },
     "nutrition": "Voeding",
     "modes": {

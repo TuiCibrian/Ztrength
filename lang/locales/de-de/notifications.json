@@ -15,7 +15,8 @@
       "cycle": "Zyklus-Erinnerungen",
       "restTimer": "Pausentimer",
       "workoutReminders": "Trainingserinnerungen",
-      "restTimerQuiet": "Pausentimer (ohne Ton)"
+      "restTimerQuiet": "Pausentimer (ohne Ton)",
+      "recordCue": "Rekordton"
     },
     "startNow": "Jetzt starten",
     "types": {

@@ -11,8 +11,16 @@ import {
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import type { CoachContextSource } from '@/utils/coachContext/contextSources';
+import {
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
+import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 const NUTRITION_LOG_HISTORY_MAX_ENTRIES = 250;
@@ -42,6 +50,7 @@ type NutritionLogBucket = {
 type WorkoutHistorySet = {
   weight: string;
   reps: number;
+  text?: string;
 };
 
 type WorkoutHistoryExercise = {
@@ -106,7 +115,9 @@ function renderWorkoutDayLines(entries: WorkoutHistoryEntry[]): string[] {
     for (const item of items) {
       lines.push(`- ${item.name}, ${item.duration}, volume ${item.volume}`);
       for (const exercise of item.exercises) {
-        const sets = exercise.sets.map((set) => `${set.weight} x${set.reps}`).join(', ');
+        const sets = exercise.sets
+          .map((set) => set.text ?? `${set.weight} x${set.reps}`)
+          .join(', ');
         lines.push(`  ${exercise.name}: ${sets}`);
       }
     }
@@ -195,9 +206,55 @@ async function buildWorkoutHistoryEntry(
         exercisesByName.set(name, []);
       }
 
+      const parsedType = parseExerciseTrackingType(exercise.trackingType);
+      const resolved = parsedType
+        ? resolvedTrackingType(parsedType, {
+            weight: set.weight ?? 0,
+            reps: set.reps ?? 0,
+            durationS: set.durationS,
+            distanceM: set.distanceM,
+          })
+        : null;
+      let text: string | undefined;
+      if (resolved) {
+        const fields = trackingFields(resolved);
+        const parts = fields.map((field) => {
+          if (field === 'weight') {
+            const kind = weightFieldKind(parsedType);
+            const display = formatWorkoutWeight(set.weight ?? 0, units);
+            let sign = '';
+            if (kind === 'added' && (set.weight ?? 0) > 0) {
+              sign = '+';
+            } else if (kind === 'assisted' && (set.weight ?? 0) > 0) {
+              sign = '-';
+            }
+
+            return `${sign}${display}`;
+          }
+
+          if (field === 'reps') {
+            return String(set.reps ?? 0);
+          }
+
+          if (field === 'duration') {
+            return formatTrackingDurationClock(set.durationS ?? 0);
+          }
+
+          return formatTrackingDistance(parsedType, set.distanceM ?? 0, units, 'en-US');
+        });
+        if (fields.includes('weight') && fields.includes('reps')) {
+          text = `${parts[fields.indexOf('weight')]} x${parts[fields.indexOf('reps')]}`;
+        } else if (fields.length === 1 && fields[0] === 'reps') {
+          text = `${parts[0]} reps`;
+        } else {
+          text = parts.join(' ');
+        }
+      }
+
       exercisesByName.get(name)!.push({
         weight: formatWorkoutWeight(set.weight ?? 0, units),
         reps: set.reps ?? 0,
+        ...(text ? { text } : {}),
       });
     }
 
@@ -206,7 +263,7 @@ async function buildWorkoutHistoryEntry(
     }
 
     const durationMin = workoutLog.completedAt
-      ? Math.round((workoutLog.completedAt - workoutLog.startedAt) / 60000)
+      ? Math.round(workoutDurationMs(workoutLog) / 60000)
       : 0;
 
     return {

@@ -68,6 +68,32 @@
       "bodyweight": "С весом тела",
       "equipment": "С оборудованием"
     },
+    "trackingTypes": {
+      "title": "Тип упражнения",
+      "weight_reps": "Вес и повторения",
+      "reps_only": "Только повторения",
+      "bodyweight_weighted": "Свой вес с отягощением",
+      "bodyweight_assisted": "Свой вес с поддержкой",
+      "duration": "Время",
+      "duration_weight": "Время и вес",
+      "distance_duration": "Дистанция и время",
+      "distance_weight": "Дистанция и вес",
+      "descriptions": {
+        "weight_reps": "Жим лёжа, сгибания",
+        "reps_only": "Отжимания, прыжки",
+        "bodyweight_weighted": "Подтягивания, брусья: добавь килограммы",
+        "bodyweight_assisted": "Тренажёр или резинка: вычти килограммы",
+        "duration": "Планка, растяжка",
+        "duration_weight": "Планка с блином",
+        "distance_duration": "Беговая дорожка, гребля, велосипед",
+        "distance_weight": "Прогулка фермера"
+      }
+    },
+    "typeChange": {
+      "title": "Изменить тип упражнения?",
+      "message": "Старые подходы останутся как есть. Ничего не удаляется и не пересчитывается.",
+      "confirm": "Изменить тип"
+    },
     "emptyGroupMessage": "Нажмите для просмотра упражнений на {{muscleGroup}}.",
     "createExercise": {
       "title": "Создать упражнение",

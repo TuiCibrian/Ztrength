@@ -17,11 +17,14 @@ jest.mock('@/database/services/WorkoutLogExerciseService', () => ({
     addWarmupSets: jest.fn(async () => 2),
     removePlannedWarmupSets: jest.fn(async () => 1),
     addSet: jest.fn(async () => true),
-    removeExtraSet: jest.fn(async () => true),
+    removeSet: jest.fn(async () => true),
   },
 }));
 jest.mock('@/database/services/WorkoutSessionService', () => ({
-  WorkoutSessionService: { saveSetNote: jest.fn(async () => {}) },
+  WorkoutSessionService: {
+    saveSetNote: jest.fn(async () => {}),
+    setSetType: jest.fn(async () => {}),
+  },
 }));
 jest.mock('@/database/services/WorkoutTemplateService', () => ({
   WorkoutTemplateService: {
@@ -114,17 +117,19 @@ describe('useSessionExerciseActions set writes', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('removes warm-ups, adds a set and removes a set through the same saving path', async () => {
+  it('removes warm-ups, adds a set, removes a set and changes a set type through the same saving path', async () => {
     const { result, refresh } = setup();
     await act(async () => {
       await result.current.warmups('block-9', 'remove');
       await result.current.addSet('block-9');
       await result.current.removeSet('set-3');
+      await result.current.setSetType('set-3', 'failure');
     });
     expect(WorkoutLogExerciseService.removePlannedWarmupSets).toHaveBeenCalledWith('block-9');
     expect(WorkoutLogExerciseService.addSet).toHaveBeenCalledWith('block-9');
-    expect(WorkoutLogExerciseService.removeExtraSet).toHaveBeenCalledWith('set-3');
-    expect(refresh).toHaveBeenCalledTimes(3);
+    expect(WorkoutLogExerciseService.removeSet).toHaveBeenCalledWith('set-3');
+    expect(WorkoutSessionService.setSetType).toHaveBeenCalledWith('set-3', 'failure');
+    expect(refresh).toHaveBeenCalledTimes(4);
   });
 
   it('reports a failed write as false and skips the refresh', async () => {
@@ -153,7 +158,7 @@ describe('useSessionExerciseActions set writes', () => {
       release();
       await first;
     });
-    expect(WorkoutLogExerciseService.removeExtraSet).not.toHaveBeenCalled();
+    expect(WorkoutLogExerciseService.removeSet).not.toHaveBeenCalled();
   });
 
   it('saves a set note and refreshes, and rejects on failure without a snackbar', async () => {

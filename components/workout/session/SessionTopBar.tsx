@@ -6,6 +6,7 @@ import { BackButton } from '@/components/theme/BackButton';
 import { IconButton } from '@/components/theme/IconButton';
 import { ProgressBar } from '@/components/theme/ProgressBar';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
+import { Tappable } from '@/components/theme/Tappable';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
@@ -46,6 +47,8 @@ export function SessionTopBar({
   total,
   view,
   onViewChange,
+  paused = false,
+  onDurationPress,
   onPause,
   onMore,
 }: {
@@ -55,6 +58,8 @@ export function SessionTopBar({
   total: number;
   view: SessionView;
   onViewChange: (value: SessionView) => void;
+  paused?: boolean;
+  onDurationPress?: () => void;
   onPause: () => void;
   onMore: () => void;
 }) {
@@ -66,7 +71,7 @@ export function SessionTopBar({
   return (
     <View className="gap-1 border-b border-border-light bg-bg-primary px-2 pb-2 pt-1">
       <View className="flex-row items-center gap-1">
-        <BackButton accessibilityLabel={t('trainingFlow.pause')} onPress={onPause} />
+        <BackButton accessibilityLabel={t('trainingFlow.leaveWorkout')} onPress={onPause} />
         <View className="min-w-0 flex-1">
           <Text
             className="text-base font-semibold text-text-primary"
@@ -75,22 +80,30 @@ export function SessionTopBar({
           >
             {title}
           </Text>
-          <Text className="text-xs text-text-secondary" numberOfLines={1}>
-            <Trans
-              i18nKey="common.styledJoinDot"
-              values={{
-                first: duration,
-                second: t('trainingFlow.progress', {
-                  done: formatInteger(done),
-                  total: formatInteger(total),
-                }),
-              }}
-              components={{
-                first: <Text className="font-semibold tabular-nums text-accent-primary" />,
-                second: <Text />,
-              }}
-            />
-          </Text>
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel={t(paused ? 'trainingFlow.paused' : 'trainingFlow.pauseTimer')}
+            onPress={onDurationPress}
+            className="active:opacity-70"
+            testID="session-duration-button"
+          >
+            <Text className="text-xs text-text-secondary" numberOfLines={1}>
+              <Trans
+                i18nKey="common.styledJoinDot"
+                values={{
+                  first: paused ? t('trainingFlow.pausedDuration', { duration }) : duration,
+                  second: t('trainingFlow.progress', {
+                    done: formatInteger(done),
+                    total: formatInteger(total),
+                  }),
+                }}
+                components={{
+                  first: <Text className="font-semibold tabular-nums text-accent-primary" />,
+                  second: <Text />,
+                }}
+              />
+            </Text>
+          </Tappable>
         </View>
         <IconButton
           icon={MoreVertical}

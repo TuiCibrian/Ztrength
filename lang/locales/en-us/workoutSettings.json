@@ -103,6 +103,20 @@
       "subtitle": "Decide how much of today's numbers the app chooses.",
       "suggest": "Suggest weights and reps",
       "suggestHint": "Each exercise starts from how its last session went: more load, more reps, a deload, or a repeat. You'll see why, and can undo it."
+    },
+    "previousColumn": {
+      "title": "Previous column",
+      "subtitle": "Choose which workout fills the Previous column. Suggestions and progression still use all your history.",
+      "any": "Any workout",
+      "routine": "This routine"
+    },
+    "records": {
+      "title": "Records",
+      "subtitle": "Shout-outs while you train. The cup on a set stays even when notices are off.",
+      "notices": "Record notices",
+      "noticesHint": "Show a notice above the list when a set beats your history. The cups on sets stay either way.",
+      "sound": "Record sound",
+      "soundHint": "Play a chime with the record notice, separately from the rest timer sound."
     }
   }
 }

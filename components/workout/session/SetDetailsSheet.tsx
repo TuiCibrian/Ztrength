@@ -1,4 +1,4 @@
-import { SkipForward, Trash2 } from 'lucide-react-native';
+import { SkipForward } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -30,7 +30,6 @@ export function SetDetailsSheet({
   initialSetNote,
   onSaveNote,
   onSkip,
-  onRemove,
   onClose,
 }: {
   title: string;
@@ -43,7 +42,6 @@ export function SetDetailsSheet({
   initialSetNote: string;
   onSaveNote: (note: string) => Promise<void>;
   onSkip: () => void;
-  onRemove?: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -133,17 +131,7 @@ export function SetDetailsSheet({
             {t('trainingFlow.setNoteFailed')}
           </Text>
         ) : null}
-        {onRemove ? (
-          <Button
-            label={t('trainingFlow.removeSet')}
-            icon={Trash2}
-            variant="roseOutline"
-            width="full"
-            disabled={busy || saving}
-            onPress={onRemove}
-          />
-        ) : null}
-        {canSkip && !onRemove ? (
+        {canSkip ? (
           <Button
             label={t('trainingFlow.skipSet')}
             icon={SkipForward}

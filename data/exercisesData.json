@@ -17,6 +17,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "90/90 Hamstring",
     "__freeExerciseDbId": "90_90_Hamstring"
   },
@@ -49,6 +50,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Adductor",
     "__freeExerciseDbId": "Adductor"
   },
@@ -59,6 +61,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Adductor/Groin",
     "__freeExerciseDbId": "Adductor_Groin"
   },
@@ -96,6 +99,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "All Fours Quad Stretch",
     "__freeExerciseDbId": "All_Fours_Quad_Stretch"
   },
@@ -250,6 +254,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Ankle On The Knee",
     "__freeExerciseDbId": "Ankle_On_The_Knee"
   },
@@ -260,6 +265,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Anterior Tibialis-SMR",
     "__freeExerciseDbId": "Anterior_Tibialis-SMR"
   },
@@ -836,6 +842,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0.6,
+    "trackingType": "distance_weight",
     "__exerciseName": "Bear Crawl Sled Drags",
     "__freeExerciseDbId": "Bear_Crawl_Sled_Drags"
   },
@@ -847,6 +854,7 @@
     "targetMuscles": ["pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Behind Head Chest Stretch",
     "__freeExerciseDbId": "Behind_Head_Chest_Stretch"
   },
@@ -1059,6 +1067,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Bicycling",
     "__freeExerciseDbId": "Bicycling"
   },
@@ -1070,6 +1079,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Bicycling, Stationary",
     "__freeExerciseDbId": "Bicycling_Stationary"
   },
@@ -1281,6 +1291,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["biceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Brachialis-SMR",
     "__freeExerciseDbId": "Brachialis-SMR"
   },
@@ -1623,6 +1634,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Calf Stretch Elbows Against Wall",
     "__freeExerciseDbId": "Calf_Stretch_Elbows_Against_Wall"
   },
@@ -1633,6 +1645,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Calf Stretch Hands Against Wall",
     "__freeExerciseDbId": "Calf_Stretch_Hands_Against_Wall"
   },
@@ -1653,6 +1666,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Calves-SMR",
     "__freeExerciseDbId": "Calves-SMR"
   },
@@ -1712,6 +1726,7 @@
     "targetMuscles": ["erector_spinae", "rhomboids", "traps"],
     "secondaryMuscles": ["rhomboids", "traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Cat Stretch",
     "__freeExerciseDbId": "Cat_Stretch"
   },
@@ -1755,6 +1770,7 @@
     "targetMuscles": ["hamstrings", "adductors"],
     "secondaryMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chair Leg Extended Stretch",
     "__freeExerciseDbId": "Chair_Leg_Extended_Stretch"
   },
@@ -1766,6 +1782,7 @@
     "targetMuscles": ["lats", "erector_spinae"],
     "secondaryMuscles": ["erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chair Lower Back Stretch",
     "__freeExerciseDbId": "Chair_Lower_Back_Stretch"
   },
@@ -1788,6 +1805,7 @@
     "targetMuscles": ["shoulders", "biceps", "pectoralis_major"],
     "secondaryMuscles": ["biceps", "pectoralis_major"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chair Upper Body Stretch",
     "__freeExerciseDbId": "Chair_Upper_Body_Stretch"
   },
@@ -1799,6 +1817,7 @@
     "targetMuscles": ["pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chest And Front Of Shoulder Stretch",
     "__freeExerciseDbId": "Chest_And_Front_Of_Shoulder_Stretch"
   },
@@ -1853,6 +1872,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["pectoralis_major"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chest Stretch on Stability Ball",
     "__freeExerciseDbId": "Chest_Stretch_on_Stability_Ball"
   },
@@ -1864,6 +1884,7 @@
     "targetMuscles": ["erector_spinae", "glutes", "rhomboids"],
     "secondaryMuscles": ["glutes", "rhomboids"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Child's Pose",
     "__freeExerciseDbId": "Childs_Pose"
   },
@@ -1875,6 +1896,7 @@
     "targetMuscles": ["upper_traps", "traps"],
     "secondaryMuscles": ["traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Chin To Chest Stretch",
     "__freeExerciseDbId": "Chin_To_Chest_Stretch"
   },
@@ -2257,6 +2279,7 @@
     ],
     "secondaryMuscles": ["rectus_abdominis", "abductors", "glutes", "hamstrings", "quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Crossover Reverse Lunge",
     "__freeExerciseDbId": "Crossover_Reverse_Lunge"
   },
@@ -2321,6 +2344,7 @@
     "targetMuscles": ["erector_spinae", "abductors", "glutes"],
     "secondaryMuscles": ["abductors", "glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Dancer's Stretch",
     "__freeExerciseDbId": "Dancers_Stretch"
   },
@@ -3038,6 +3062,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Dynamic Back Stretch",
     "__freeExerciseDbId": "Dynamic_Back_Stretch"
   },
@@ -3049,6 +3074,7 @@
     "targetMuscles": ["pectoralis_major", "rhomboids"],
     "secondaryMuscles": ["rhomboids"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Dynamic Chest Stretch",
     "__freeExerciseDbId": "Dynamic_Chest_Stretch"
   },
@@ -3081,6 +3107,7 @@
     "targetMuscles": ["pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Elbows Back",
     "__freeExerciseDbId": "Elbows_Back"
   },
@@ -3114,6 +3141,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Elliptical Trainer",
     "__freeExerciseDbId": "Elliptical_Trainer"
   },
@@ -3235,6 +3263,7 @@
       "traps"
     ],
     "loadMultiplier": 0.6,
+    "trackingType": "distance_weight",
     "__exerciseName": "Farmer's Walk",
     "__freeExerciseDbId": "Farmers_Walk"
   },
@@ -3351,6 +3380,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Foot-SMR",
     "__freeExerciseDbId": "Foot-SMR"
   },
@@ -3410,6 +3440,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Frog Hops",
     "__freeExerciseDbId": "Frog_Hops"
   },
@@ -3506,6 +3537,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Front Leg Raises",
     "__freeExerciseDbId": "Front_Leg_Raises"
   },
@@ -3659,6 +3691,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Groin and Back Stretch",
     "__freeExerciseDbId": "Groin_and_Back_Stretch"
   },
@@ -3669,6 +3702,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Groiners",
     "__freeExerciseDbId": "Groiners"
   },
@@ -3713,6 +3747,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Hamstring Stretch",
     "__freeExerciseDbId": "Hamstring_Stretch"
   },
@@ -3723,6 +3758,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Hamstring-SMR",
     "__freeExerciseDbId": "Hamstring-SMR"
   },
@@ -3941,6 +3977,7 @@
     "targetMuscles": ["abductors", "adductors"],
     "secondaryMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Hip Circles (prone)",
     "__freeExerciseDbId": "Hip_Circles_prone"
   },
@@ -3984,6 +4021,7 @@
     "targetMuscles": ["erector_spinae", "calves", "glutes"],
     "secondaryMuscles": ["calves", "glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Hug A Ball",
     "__freeExerciseDbId": "Hug_A_Ball"
   },
@@ -3995,6 +4033,7 @@
     "targetMuscles": ["erector_spinae", "glutes"],
     "secondaryMuscles": ["glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Hug Knees To Chest",
     "__freeExerciseDbId": "Hug_Knees_To_Chest"
   },
@@ -4039,6 +4078,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["abductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Iliotibial Tract-SMR",
     "__freeExerciseDbId": "Iliotibial_Tract-SMR"
   },
@@ -4049,6 +4089,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Inchworm",
     "__freeExerciseDbId": "Inchworm"
   },
@@ -4246,6 +4287,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Intermediate Groin Stretch",
     "__freeExerciseDbId": "Intermediate_Groin_Stretch"
   },
@@ -4256,6 +4298,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Intermediate Hip Flexor and Quad Stretch",
     "__freeExerciseDbId": "Intermediate_Hip_Flexor_and_Quad_Stretch"
   },
@@ -4324,6 +4367,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Iron Crosses (stretch)",
     "__freeExerciseDbId": "Iron_Crosses_stretch"
   },
@@ -4345,6 +4389,7 @@
     "mechanicType": "isolation",
     "targetMuscles": ["upper_traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Isometric Neck Exercise - Front And Back",
     "__freeExerciseDbId": "Isometric_Neck_Exercise_-_Front_And_Back"
   },
@@ -4355,6 +4400,7 @@
     "mechanicType": "isolation",
     "targetMuscles": ["upper_traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Isometric Neck Exercise - Sides",
     "__freeExerciseDbId": "Isometric_Neck_Exercise_-_Sides"
   },
@@ -4376,6 +4422,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["abductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "IT Band and Glute Stretch",
     "__freeExerciseDbId": "IT_Band_and_Glute_Stretch"
   },
@@ -4451,6 +4498,7 @@
     "targetMuscles": ["quadriceps", "glutes", "hamstrings"],
     "secondaryMuscles": ["glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Jogging, Treadmill",
     "__freeExerciseDbId": "Jogging_Treadmill"
   },
@@ -4717,6 +4765,7 @@
     "targetMuscles": ["glutes", "abductors", "erector_spinae"],
     "secondaryMuscles": ["abductors", "erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Knee Across The Body",
     "__freeExerciseDbId": "Knee_Across_The_Body"
   },
@@ -4728,6 +4777,7 @@
     "targetMuscles": ["calves", "hamstrings", "quadriceps"],
     "secondaryMuscles": ["hamstrings", "quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Knee Circles",
     "__freeExerciseDbId": "Knee_Circles"
   },
@@ -4790,6 +4840,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["forearms"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Kneeling Forearm Stretch",
     "__freeExerciseDbId": "Kneeling_Forearm_Stretch"
   },
@@ -4811,6 +4862,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Kneeling Hip Flexor",
     "__freeExerciseDbId": "Kneeling_Hip_Flexor"
   },
@@ -4934,6 +4986,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Latissimus Dorsi-SMR",
     "__freeExerciseDbId": "Latissimus_Dorsi-SMR"
   },
@@ -4999,6 +5052,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Leg-Up Hamstring Stretch",
     "__freeExerciseDbId": "Leg-Up_Hamstring_Stretch"
   },
@@ -5174,6 +5228,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Looking At Ceiling",
     "__freeExerciseDbId": "Looking_At_Ceiling"
   },
@@ -5216,6 +5271,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lower Back Curl",
     "__freeExerciseDbId": "Lower_Back_Curl"
   },
@@ -5226,6 +5282,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lower Back-SMR",
     "__freeExerciseDbId": "Lower_Back-SMR"
   },
@@ -5258,6 +5315,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lying Bent Leg Groin",
     "__freeExerciseDbId": "Lying_Bent_Leg_Groin"
   },
@@ -5319,6 +5377,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["abductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lying Crossover",
     "__freeExerciseDbId": "Lying_Crossover"
   },
@@ -5362,6 +5421,7 @@
     "targetMuscles": ["glutes", "abductors"],
     "secondaryMuscles": ["abductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lying Glute",
     "__freeExerciseDbId": "Lying_Glute"
   },
@@ -5373,6 +5433,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lying Hamstring",
     "__freeExerciseDbId": "Lying_Hamstring"
   },
@@ -5425,6 +5486,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Lying Prone Quadriceps",
     "__freeExerciseDbId": "Lying_Prone_Quadriceps"
   },
@@ -5575,6 +5637,7 @@
     "targetMuscles": ["rhomboids", "rectus_abdominis", "lats", "erector_spinae"],
     "secondaryMuscles": ["rectus_abdominis", "lats", "erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Middle Back Stretch",
     "__freeExerciseDbId": "Middle_Back_Stretch"
   },
@@ -5730,6 +5793,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["upper_traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Neck-SMR",
     "__freeExerciseDbId": "Neck-SMR"
   },
@@ -5771,6 +5835,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "On Your Side Quad Stretch",
     "__freeExerciseDbId": "On_Your_Side_Quad_Stretch"
   },
@@ -5781,6 +5846,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "On-Your-Back Quad Stretch",
     "__freeExerciseDbId": "On-Your-Back_Quad_Stretch"
   },
@@ -5791,6 +5857,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "One Arm Against Wall",
     "__freeExerciseDbId": "One_Arm_Against_Wall"
   },
@@ -5876,6 +5943,7 @@
     "targetMuscles": ["quadriceps", "rectus_abdominis", "biceps", "pectoralis_major"],
     "secondaryMuscles": ["rectus_abdominis", "biceps", "pectoralis_major"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "One Half Locust",
     "__freeExerciseDbId": "One_Half_Locust"
   },
@@ -5887,6 +5955,7 @@
     "targetMuscles": ["lats", "biceps"],
     "secondaryMuscles": ["biceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "One Handed Hang",
     "__freeExerciseDbId": "One_Handed_Hang"
   },
@@ -5898,6 +5967,7 @@
     "targetMuscles": ["glutes", "hamstrings", "erector_spinae"],
     "secondaryMuscles": ["hamstrings", "erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "One Knee To Chest",
     "__freeExerciseDbId": "One_Knee_To_Chest"
   },
@@ -6231,6 +6301,7 @@
     "targetMuscles": ["lats", "triceps"],
     "secondaryMuscles": ["triceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Overhead Lat",
     "__freeExerciseDbId": "Overhead_Lat"
   },
@@ -6280,6 +6351,7 @@
     "targetMuscles": ["rectus_abdominis", "pectoralis_major", "forearms", "lats", "triceps"],
     "secondaryMuscles": ["pectoralis_major", "forearms", "lats", "triceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Overhead Stretch",
     "__freeExerciseDbId": "Overhead_Stretch"
   },
@@ -6291,6 +6363,7 @@
     "targetMuscles": ["triceps", "lats"],
     "secondaryMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Overhead Triceps",
     "__freeExerciseDbId": "Overhead_Triceps"
   },
@@ -6387,6 +6460,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Pelvic Tilt Into Bridge",
     "__freeExerciseDbId": "Pelvic_Tilt_Into_Bridge"
   },
@@ -6397,6 +6471,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Peroneals Stretch",
     "__freeExerciseDbId": "Peroneals_Stretch"
   },
@@ -6407,6 +6482,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Peroneals-SMR",
     "__freeExerciseDbId": "Peroneals-SMR"
   },
@@ -6446,6 +6522,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Piriformis-SMR",
     "__freeExerciseDbId": "Piriformis-SMR"
   },
@@ -6456,6 +6533,7 @@
     "mechanicType": "isolation",
     "targetMuscles": ["rectus_abdominis", "transverse_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Plank",
     "__freeExerciseDbId": "Plank"
   },
@@ -6530,6 +6608,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Posterior Tibialis Stretch",
     "__freeExerciseDbId": "Posterior_Tibialis_Stretch"
   },
@@ -6757,6 +6836,7 @@
     ],
     "secondaryMuscles": ["calves", "pectoralis_major", "glutes", "quadriceps", "anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Prowler Sprint",
     "__freeExerciseDbId": "Prowler_Sprint"
   },
@@ -6893,6 +6973,7 @@
     "targetMuscles": ["erector_spinae", "anterior_deltoid"],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Pyramid",
     "__freeExerciseDbId": "Pyramid"
   },
@@ -6903,6 +6984,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Quad Stretch",
     "__freeExerciseDbId": "Quad_Stretch"
   },
@@ -6913,6 +6995,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Quadriceps-SMR",
     "__freeExerciseDbId": "Quadriceps-SMR"
   },
@@ -6968,6 +7051,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Rear Leg Raises",
     "__freeExerciseDbId": "Rear_Leg_Raises"
   },
@@ -6979,6 +7063,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Recumbent Bike",
     "__freeExerciseDbId": "Recumbent_Bike"
   },
@@ -7242,6 +7327,7 @@
     "targetMuscles": ["rhomboids", "traps"],
     "secondaryMuscles": ["traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Rhomboids-SMR",
     "__freeExerciseDbId": "Rhomboids-SMR"
   },
@@ -7270,6 +7356,7 @@
       "traps"
     ],
     "loadMultiplier": 0.6,
+    "trackingType": "distance_weight",
     "__exerciseName": "Rickshaw Carry",
     "__freeExerciseDbId": "Rickshaw_Carry"
   },
@@ -7379,6 +7466,7 @@
     "targetMuscles": ["quadriceps", "calves", "hamstrings"],
     "secondaryMuscles": ["calves", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Rope Jumping",
     "__freeExerciseDbId": "Rope_Jumping"
   },
@@ -7400,6 +7488,7 @@
     "targetMuscles": ["shoulders", "biceps", "pectoralis_major"],
     "secondaryMuscles": ["biceps", "pectoralis_major"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Round The World Shoulder Stretch",
     "__freeExerciseDbId": "Round_The_World_Shoulder_Stretch"
   },
@@ -7419,6 +7508,7 @@
     ],
     "secondaryMuscles": ["biceps", "calves", "glutes", "hamstrings", "erector_spinae", "rhomboids"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Rowing, Stationary",
     "__freeExerciseDbId": "Rowing_Stationary"
   },
@@ -7430,6 +7520,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Runner's Stretch",
     "__freeExerciseDbId": "Runners_Stretch"
   },
@@ -7441,6 +7532,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Running, Treadmill",
     "__freeExerciseDbId": "Running_Treadmill"
   },
@@ -7507,6 +7599,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Scissor Kick",
     "__freeExerciseDbId": "Scissor_Kick"
   },
@@ -7591,6 +7684,7 @@
     "targetMuscles": ["biceps", "pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["pectoralis_major", "anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Biceps",
     "__freeExerciseDbId": "Seated_Biceps"
   },
@@ -7636,6 +7730,7 @@
     "targetMuscles": ["calves", "hamstrings", "erector_spinae"],
     "secondaryMuscles": ["hamstrings", "erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Calf Stretch",
     "__freeExerciseDbId": "Seated_Calf_Stretch"
   },
@@ -7719,6 +7814,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Floor Hamstring Stretch",
     "__freeExerciseDbId": "Seated_Floor_Hamstring_Stretch"
   },
@@ -7730,6 +7826,7 @@
     "targetMuscles": ["shoulders", "pectoralis_major"],
     "secondaryMuscles": ["pectoralis_major"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Front Deltoid",
     "__freeExerciseDbId": "Seated_Front_Deltoid"
   },
@@ -7741,6 +7838,7 @@
     "targetMuscles": ["glutes", "adductors"],
     "secondaryMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Glute",
     "__freeExerciseDbId": "Seated_Glute"
   },
@@ -7763,6 +7861,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Hamstring",
     "__freeExerciseDbId": "Seated_Hamstring"
   },
@@ -7774,6 +7873,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Hamstring and Calf Stretch",
     "__freeExerciseDbId": "Seated_Hamstring_and_Calf_Stretch"
   },
@@ -7846,6 +7946,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Seated Overhead Stretch",
     "__freeExerciseDbId": "Seated_Overhead_Stretch"
   },
@@ -7951,6 +8052,7 @@
     "targetMuscles": ["shoulders", "lats"],
     "secondaryMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Shoulder Raise",
     "__freeExerciseDbId": "Shoulder_Raise"
   },
@@ -7961,6 +8063,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["shoulders"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Shoulder Stretch",
     "__freeExerciseDbId": "Shoulder_Stretch"
   },
@@ -7977,6 +8080,7 @@
     ],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side Bridge",
     "__freeExerciseDbId": "Side_Bridge"
   },
@@ -8030,6 +8134,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side Leg Raises",
     "__freeExerciseDbId": "Side_Leg_Raises"
   },
@@ -8041,6 +8146,7 @@
     "targetMuscles": ["adductors", "hamstrings"],
     "secondaryMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side Lying Groin Stretch",
     "__freeExerciseDbId": "Side_Lying_Groin_Stretch"
   },
@@ -8051,6 +8157,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["upper_traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side Neck Stretch",
     "__freeExerciseDbId": "Side_Neck_Stretch"
   },
@@ -8095,6 +8202,7 @@
     "targetMuscles": ["shoulders", "forearms", "lats"],
     "secondaryMuscles": ["forearms", "lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side Wrist Pull",
     "__freeExerciseDbId": "Side_Wrist_Pull"
   },
@@ -8105,6 +8213,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Side-Lying Floor Stretch",
     "__freeExerciseDbId": "Side-Lying_Floor_Stretch"
   },
@@ -8258,6 +8367,7 @@
     "targetMuscles": ["quadriceps", "abductors", "glutes", "hamstrings"],
     "secondaryMuscles": ["abductors", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Sit Squats",
     "__freeExerciseDbId": "Sit_Squats"
   },
@@ -8280,6 +8390,7 @@
     "targetMuscles": ["quadriceps", "abductors", "adductors", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["abductors", "adductors", "calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Skating",
     "__freeExerciseDbId": "Skating"
   },
@@ -8291,6 +8402,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0.6,
+    "trackingType": "distance_weight",
     "__exerciseName": "Sled Drag - Harness",
     "__freeExerciseDbId": "Sled_Drag_-_Harness"
   },
@@ -8330,6 +8442,7 @@
     ],
     "secondaryMuscles": ["calves", "pectoralis_major", "glutes", "hamstrings", "triceps"],
     "loadMultiplier": 0.6,
+    "trackingType": "distance_weight",
     "__exerciseName": "Sled Push",
     "__freeExerciseDbId": "Sled_Push"
   },
@@ -8769,6 +8882,7 @@
     "targetMuscles": ["rhomboids", "lats", "erector_spinae", "upper_traps", "traps"],
     "secondaryMuscles": ["lats", "erector_spinae", "upper_traps", "traps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Spinal Stretch",
     "__freeExerciseDbId": "Spinal_Stretch"
   },
@@ -8872,6 +8986,7 @@
     "targetMuscles": ["hamstrings", "calves", "glutes", "quadriceps"],
     "secondaryMuscles": ["calves", "glutes", "quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Split Squats",
     "__freeExerciseDbId": "Split_Squats"
   },
@@ -8959,6 +9074,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Stairmaster",
     "__freeExerciseDbId": "Stairmaster"
   },
@@ -9034,6 +9150,7 @@
     "targetMuscles": ["biceps", "pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["pectoralis_major", "anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Biceps Stretch",
     "__freeExerciseDbId": "Standing_Biceps_Stretch"
   },
@@ -9174,6 +9291,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Elevated Quad Stretch",
     "__freeExerciseDbId": "Standing_Elevated_Quad_Stretch"
   },
@@ -9195,6 +9313,7 @@
     "targetMuscles": ["calves", "hamstrings"],
     "secondaryMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Gastrocnemius Calf Stretch",
     "__freeExerciseDbId": "Standing_Gastrocnemius_Calf_Stretch"
   },
@@ -9205,6 +9324,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Hamstring and Calf Stretch",
     "__freeExerciseDbId": "Standing_Hamstring_and_Calf_Stretch"
   },
@@ -9216,6 +9336,7 @@
     "targetMuscles": ["abductors", "adductors"],
     "secondaryMuscles": ["adductors"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Hip Circles",
     "__freeExerciseDbId": "Standing_Hip_Circles"
   },
@@ -9226,6 +9347,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Hip Flexors",
     "__freeExerciseDbId": "Standing_Hip_Flexors"
   },
@@ -9246,6 +9368,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Lateral Stretch",
     "__freeExerciseDbId": "Standing_Lateral_Stretch"
   },
@@ -9399,6 +9522,7 @@
     "targetMuscles": ["erector_spinae", "glutes"],
     "secondaryMuscles": ["glutes"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Pelvic Tilt",
     "__freeExerciseDbId": "Standing_Pelvic_Tilt"
   },
@@ -9419,6 +9543,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Soleus And Achilles Stretch",
     "__freeExerciseDbId": "Standing_Soleus_And_Achilles_Stretch"
   },
@@ -9430,6 +9555,7 @@
     "targetMuscles": ["hamstrings", "calves"],
     "secondaryMuscles": ["calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Standing Toe Touches",
     "__freeExerciseDbId": "Standing_Toe_Touches"
   },
@@ -9474,6 +9600,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Step Mill",
     "__freeExerciseDbId": "Step_Mill"
   },
@@ -9530,6 +9657,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis", "transverse_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Stomach Vacuum",
     "__freeExerciseDbId": "Stomach_Vacuum"
   },
@@ -9682,6 +9810,7 @@
     "targetMuscles": ["erector_spinae", "glutes", "hamstrings"],
     "secondaryMuscles": ["glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Superman",
     "__freeExerciseDbId": "Superman"
   },
@@ -9820,6 +9949,7 @@
     "targetMuscles": ["hamstrings", "adductors", "calves"],
     "secondaryMuscles": ["adductors", "calves"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "The Straddle",
     "__freeExerciseDbId": "The_Straddle"
   },
@@ -9885,6 +10015,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Toe Touchers",
     "__freeExerciseDbId": "Toe_Touchers"
   },
@@ -9895,6 +10026,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rectus_abdominis", "external_obliques"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Torso Rotation",
     "__freeExerciseDbId": "Torso_Rotation"
   },
@@ -9906,6 +10038,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Trail Running/Walking",
     "__freeExerciseDbId": "Trail_Running_Walking"
   },
@@ -9939,6 +10072,7 @@
     "targetMuscles": ["triceps", "anterior_deltoid"],
     "secondaryMuscles": ["anterior_deltoid"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Tricep Side Stretch",
     "__freeExerciseDbId": "Tricep_Side_Stretch"
   },
@@ -9992,6 +10126,7 @@
     "targetMuscles": ["triceps", "lats"],
     "secondaryMuscles": ["lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Triceps Stretch",
     "__freeExerciseDbId": "Triceps_Stretch"
   },
@@ -10077,6 +10212,7 @@
     "mechanicType": "stretching",
     "targetMuscles": ["rhomboids"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Upper Back Stretch",
     "__freeExerciseDbId": "Upper_Back_Stretch"
   },
@@ -10088,6 +10224,7 @@
     "targetMuscles": ["hamstrings", "erector_spinae", "rhomboids"],
     "secondaryMuscles": ["erector_spinae", "rhomboids"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Upper Back-Leg Grab",
     "__freeExerciseDbId": "Upper_Back-Leg_Grab"
   },
@@ -10133,6 +10270,7 @@
     "targetMuscles": ["shoulders", "pectoralis_major", "lats"],
     "secondaryMuscles": ["pectoralis_major", "lats"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Upward Stretch",
     "__freeExerciseDbId": "Upward_Stretch"
   },
@@ -10178,6 +10316,7 @@
     "targetMuscles": ["quadriceps", "calves", "glutes", "hamstrings"],
     "secondaryMuscles": ["calves", "glutes", "hamstrings"],
     "loadMultiplier": 0,
+    "trackingType": "distance_duration",
     "__exerciseName": "Walking, Treadmill",
     "__freeExerciseDbId": "Walking_Treadmill"
   },
@@ -10210,6 +10349,7 @@
     "targetMuscles": ["triceps", "pectoralis_major", "anterior_deltoid"],
     "secondaryMuscles": ["pectoralis_major", "anterior_deltoid"],
     "loadMultiplier": 0.55,
+    "trackingType": "bodyweight_weighted",
     "__exerciseName": "Weighted Bench Dip",
     "__freeExerciseDbId": "Weighted_Bench_Dip"
   },
@@ -10242,6 +10382,7 @@
     "targetMuscles": ["lats", "biceps", "rhomboids"],
     "secondaryMuscles": ["biceps", "rhomboids"],
     "loadMultiplier": 0.99,
+    "trackingType": "bodyweight_weighted",
     "__exerciseName": "Weighted Pull Ups",
     "__freeExerciseDbId": "Weighted_Pull_Ups"
   },
@@ -10394,6 +10535,7 @@
     "targetMuscles": ["abductors", "glutes", "hamstrings", "erector_spinae"],
     "secondaryMuscles": ["glutes", "hamstrings", "erector_spinae"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "Windmills",
     "__freeExerciseDbId": "Windmills"
   },
@@ -10405,6 +10547,7 @@
     "targetMuscles": ["hamstrings", "calves", "glutes", "quadriceps"],
     "secondaryMuscles": ["calves", "glutes", "quadriceps"],
     "loadMultiplier": 0,
+    "trackingType": "duration",
     "__exerciseName": "World's Greatest Stretch",
     "__freeExerciseDbId": "Worlds_Greatest_Stretch"
   },
@@ -10464,6 +10607,7 @@
       "erector_spinae"
     ],
     "loadMultiplier": 2,
+    "trackingType": "distance_weight",
     "__exerciseName": "Yoke Walk",
     "__freeExerciseDbId": "Yoke_Walk"
   },

@@ -8,6 +8,7 @@ import {
   NOTIFICATION_ACTIONS,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_CHANNELS,
+  RECORD_CUE_NOTIFICATION_ID,
   REST_TIMER_HEADS_UP_NOTIFICATION_ID,
   REST_TIMER_NOTIFICATION_ID,
   REST_TIMER_REPEAT_NOTIFICATION_ID,
@@ -107,6 +108,16 @@ export class NotificationService {
     Notifications.setNotificationHandler({
       handleNotification: async (notification) => {
         const id = notification.request.identifier;
+        if (id === RECORD_CUE_NOTIFICATION_ID) {
+          return {
+            shouldShowAlert: false,
+            shouldPlaySound: true,
+            shouldSetBadge: false,
+            shouldShowBanner: false,
+            shouldShowList: false,
+          };
+        }
+
         const isWorkoutUpdate = id === 'active-workout-notification';
         const isRestAlertOverVisibleTimer =
           this.restCueVisible &&
@@ -161,6 +172,14 @@ export class NotificationService {
         importance: AndroidImportance.HIGH,
         sound: null,
         vibrationPattern: [0, 300, 150, 300],
+        lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
+      });
+
+      await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNELS.recordCue, {
+        name: i18n.t('notifications.channels.recordCue'),
+        importance: AndroidImportance.DEFAULT,
+        enableVibrate: false,
+        showBadge: false,
         lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
       });
 
@@ -777,7 +796,7 @@ export class NotificationService {
     return { permission: permissions.status, pending: scheduled.length };
   }
 
-  static async scheduleWorkoutDurationWarning(startedAt: number) {
+  static async scheduleWorkoutDurationWarning(startedAt: number, pausedMs = 0) {
     if (Platform.OS === 'web') {
       return;
     }
@@ -793,7 +812,8 @@ export class NotificationService {
     );
 
     const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
-    const secondsUntilFire = Math.floor((startedAt + FIVE_HOURS_MS - Date.now()) / 1000);
+    const paused = Number.isFinite(pausedMs) && pausedMs > 0 ? pausedMs : 0;
+    const secondsUntilFire = Math.floor((startedAt + paused + FIVE_HOURS_MS - Date.now()) / 1000);
 
     if (secondsUntilFire <= 0) {
       return;

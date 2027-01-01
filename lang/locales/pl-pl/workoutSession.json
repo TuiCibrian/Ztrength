@@ -74,6 +74,23 @@
       "guided": "Zmieniaj ciężar i powtórzenia przyciskami − i +, potem stuknij Zakończ serię.",
       "common": "Timer odpoczynku startuje po każdej serii. Serie rozgrzewkowe są oznaczone W i nie wliczają się do objętości ani rekordów.",
       "dismiss": "Rozumiem"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Czas",
+    "distance": "Dystans",
+    "timePlaceholder": "m:ss",
+    "repsShort": "powt.",
+    "record": {
+      "title": "Rekord: {{value}}",
+      "cup": "Rekord",
+      "weight": "Twój najcięższy ciężar w {{exercise}}. Wcześniej {{previous}}.",
+      "least_help": "Mniej pomocy w {{exercise}}. Wcześniej {{previous}}.",
+      "one_rep_max": "Twój najlepszy szacowany 1RM w {{exercise}}. Wcześniej {{previous}}.",
+      "volume": "Twój najlepszy wolumen serii w {{exercise}}. Wcześniej {{previous}}.",
+      "reps": "Najwięcej powtórzeń w {{exercise}}. Wcześniej {{previous}}.",
+      "duration": "Twój najdłuższy czas w {{exercise}}. Wcześniej {{previous}}.",
+      "distance": "Twój najdłuższy dystans w {{exercise}}. Wcześniej {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Dodaj serię",
     "removeSet": "Usuń serię",
+    "removeSetTitle": "Usunąć serię?",
+    "removeSetMessage": "Ta seria i zapisane w niej dane zostaną usunięte.",
     "addSetTo": "Dodaj serię do: {{name}}",
     "inline": "Wiersz",
     "guided": "Prowadzony",
@@ -173,6 +192,8 @@
     "complete": "Zakończ serię",
     "reopen": "Otwórz serię ponownie, aby poprawić",
     "details": "Wysiłek i szczegóły",
+    "effortAndNote": "Wysiłek i notatka",
+    "effortAndNoteHint": "Wysiłek, powtórzenia częściowe i notatka",
     "unrated": "Bez oceny",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} lub więcej RIR",
@@ -189,7 +210,7 @@
       "more": "Więcej"
     },
     "finish": "Zakończ trening",
-    "pause": "Pauza",
+    "leaveWorkout": "Opuść trening",
     "rest": "Odpoczynek",
     "restReady": "Timer odpoczynku",
     "skipRest": "Pomiń odpoczynek",
@@ -219,6 +240,8 @@
       "reps": "Powt."
     },
     "warmupShort": "W",
+    "dropSetShort": "D",
+    "failureShort": "U",
     "removeWarmups": "Usuń rozgrzewkę",
     "setTapHint": "Stuknij „Poprzednio”, aby powtórzyć serię, albo numer serii, aby ocenić wysiłek, dodać częściowe powtórzenia lub pominąć.",
     "previousExercise": "Poprzednie ćwiczenie",
@@ -290,7 +313,29 @@
       "description": "Jedno ćwiczenie naraz, z dużymi przyciskami"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "Pauza",
+    "pausedDuration": "Pauza · {{duration}}",
+    "pauseTimer": "Wstrzymaj licznik",
+    "pauseSheet": {
+      "title": "Trening wstrzymany",
+      "body": "Zegar jest zatrzymany. Czas pauzy nie wlicza się do czasu trwania.",
+      "pausedFor": "Wstrzymano od {{duration}}",
+      "continue": "Kontynuuj"
+    },
+    "setTypes": {
+      "normal": "Zwykła",
+      "normalHint": "Liczy się do objętości i rekordów",
+      "warmup": "Rozgrzewka",
+      "warmupHint": "Nie liczy się do objętości ani rekordów",
+      "drop_set": "Drop set",
+      "dropSetHint": "Bez przerwy wcześniej: zmniejsz ciężar i działaj dalej",
+      "failure": "Do upadku",
+      "failureHint": "Aż nie będziesz w stanie zrobić kolejnego powtórzenia"
+    },
+    "invalidDuration": "Wpisz czas w formacie m:ss lub h:mm:ss.",
+    "invalidDistance": "Wpisz dystans.",
+    "previousValue": "Ostatnio: {{value}}"
   },
   "weeklyReview": {
     "title": "Przegląd tygodnia",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "Najcięższy ciężar",
       "reps": "Najwięcej powtórzeń",
-      "volume": "Największa objętość"
+      "volume": "Największa objętość",
+      "one_rep_max": "Najlepszy szacowany 1RM",
+      "duration": "Najdłuższy czas",
+      "distance": "Najdłuższy dystans",
+      "least_help": "Najmniej pomocy"
     },
     "nutrition": "Odżywianie",
     "modes": {

@@ -15,7 +15,8 @@
       "cycle": "Przypomnienia o cyklu",
       "restTimer": "Timer odpoczynku",
       "workoutReminders": "Przypomnienia o treningach",
-      "restTimerQuiet": "Timer odpoczynku (bez dźwięku)"
+      "restTimerQuiet": "Timer odpoczynku (bez dźwięku)",
+      "recordCue": "Dźwięk rekordu"
     },
     "startNow": "Zacznij teraz",
     "types": {

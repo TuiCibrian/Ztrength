@@ -9,6 +9,33 @@
       "remove": "Remove exercise"
     },
     "dropSet": "Drop set",
-    "invalidValue": "A value is missing in {{name}}. Check its sets."
+    "invalidValue": "A value is missing in {{name}}. Check its sets.",
+    "saveAsRoutine": "Save as routine",
+    "saveAsRoutineDescription": "Create a routine from this workout",
+    "routineUpdate": {
+      "title": "Update routine \"{{name}}\"?",
+      "subtitle": "Today you did it differently:",
+      "update": "Update routine",
+      "keep": "Leave it as it was",
+      "updating": "Updating...",
+      "updated": "Routine updated",
+      "error": "Couldn't update the routine",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Warm-up",
+        "drop_set": "Drop set",
+        "failure": "Failure"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} more set in {{exercise}}",
+        "setsAdded_other": "{{count}} more sets in {{exercise}}",
+        "setsRemoved_one": "{{count}} fewer set in {{exercise}}",
+        "setsRemoved_other": "{{count}} fewer sets in {{exercise}}",
+        "exerciseAdded": "{{exercise}}, new exercise",
+        "exerciseRemoved": "{{exercise}} removed",
+        "setTypeChanged": "{{exercise}}, set {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Different exercise order"
+      }
+    }
   }
 }

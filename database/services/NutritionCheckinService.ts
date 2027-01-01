@@ -24,6 +24,7 @@ import {
   type WeightPoint,
 } from '@/utils/trendWeight';
 import { storedWeightToKg } from '@/utils/unitConversion';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 
 export interface NutritionCheckinInput {
   checkinDate: number;
@@ -224,7 +225,7 @@ export class NutritionCheckinService {
     const workoutsCount = workoutLogs.length;
     const activeMinutes = workoutLogs.reduce((sum, w) => {
       if (w.completedAt && w.startedAt) {
-        return sum + Math.round((w.completedAt - w.startedAt) / 60000);
+        return sum + Math.round(workoutDurationMs(w) / 60000);
       }
 
       return sum;
@@ -240,7 +241,7 @@ export class NutritionCheckinService {
 
     const prevActiveMinutes = prevWorkoutLogs.reduce((sum, w) => {
       if (w.completedAt && w.startedAt) {
-        return sum + Math.round((w.completedAt - w.startedAt) / 60000);
+        return sum + Math.round(workoutDurationMs(w) / 60000);
       }
 
       return sum;

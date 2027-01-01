@@ -25,7 +25,47 @@ jest.mock('@/components/cards/GenericCard', () => ({
 }));
 jest.mock('@/components/theme/NewNumericalInput', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({
+    label,
+    value,
+    onChange,
+  }: {
+    label?: string;
+    value?: number;
+    onChange?: (value: number) => void;
+  }) => (
+    <input
+      aria-label={label}
+      value={String(value ?? '')}
+      onChange={(event) => onChange?.(Number(event.target.value))}
+    />
+  ),
+}));
+jest.mock('@/components/theme/NumericTextField', () => ({
+  NumericTextField: ({
+    accessibilityLabel,
+    testID,
+    value,
+    onChangeText,
+    invalid,
+    time,
+  }: {
+    accessibilityLabel: string;
+    testID?: string;
+    value: string;
+    onChangeText?: (text: string) => void;
+    invalid?: boolean;
+    time?: boolean;
+  }) => (
+    <input
+      aria-label={accessibilityLabel}
+      data-testid={testID}
+      data-invalid={String(!!invalid)}
+      data-time={String(!!time)}
+      value={value}
+      onChange={(event) => onChangeText?.(event.target.value)}
+    />
+  ),
 }));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({
@@ -258,5 +298,108 @@ describe('EditPastWorkoutDataModal discard check', () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByText('common.discardChanges.title')).toBeNull();
+  });
+});
+
+describe('EditPastWorkoutDataModal typed sets', () => {
+  it('shows the time field for a duration exercise and edits it', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+    const timed = [
+      {
+        id: 's1',
+        weight: 0,
+        reps: 0,
+        partialReps: 0,
+        rest: 60,
+        repsInReserve: 0,
+        durationText: '1:00',
+      },
+    ];
+
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={onSave}
+        workoutId="w1"
+        exerciseId="fx-plank"
+        initialSets={timed}
+        units="metric"
+        trackingType="duration"
+      />
+    );
+
+    const field = screen.getByTestId('past-set-s1-duration') as HTMLInputElement;
+    expect(field.value).toBe('1:00');
+    expect(field.getAttribute('data-time')).toBe('true');
+    fireEvent.change(field, { target: { value: '1:30' } });
+    fireEvent.click(screen.getByText('common.saveChanges'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0][0].durationText).toBe('1:30');
+  });
+
+  it('blocks saving an unreadable time', () => {
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={jest.fn()}
+        workoutId="w1"
+        exerciseId="fx-plank"
+        initialSets={[
+          {
+            id: 's1',
+            weight: 0,
+            reps: 0,
+            partialReps: 0,
+            rest: 60,
+            repsInReserve: 0,
+            durationText: '1:99',
+          },
+        ]}
+        units="metric"
+        trackingType="duration"
+      />
+    );
+
+    expect(screen.getByText('common.saveChanges').closest('button')?.disabled).toBe(true);
+    expect(screen.getByTestId('past-set-s1-duration').getAttribute('data-invalid')).toBe('true');
+  });
+
+  it('shows and edits a legacy set as v8 weight and reps', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={onSave}
+        workoutId="w1"
+        exerciseId="fx-plank"
+        initialSets={[
+          {
+            id: 's1',
+            weight: 12,
+            reps: 60,
+            partialReps: 0,
+            rest: 60,
+            repsInReserve: 0,
+            durationText: '',
+          },
+        ]}
+        units="metric"
+        trackingType="duration"
+      />
+    );
+
+    expect(screen.queryByTestId('past-set-s1-duration')).toBeNull();
+    expect(screen.getByLabelText('common.increaseValue')).toBeTruthy();
+    const reps = screen.getByLabelText('workoutDetail.reps') as HTMLInputElement;
+    expect(reps.value).toBe('60');
+    fireEvent.change(reps, { target: { value: '65' } });
+    fireEvent.click(screen.getByText('common.saveChanges'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0][0]).toMatchObject({ weight: 12, reps: 65 });
   });
 });

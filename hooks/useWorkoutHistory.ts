@@ -15,6 +15,7 @@ import { type Theme } from '@/theme';
 import { formatAppInteger } from '@/utils/formatAppNumber';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
 import { handleError } from '@/utils/handleError';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   calculateDateRange,
   filterWorkoutsBySearch,
@@ -102,9 +103,7 @@ async function processWorkoutSimple(
   skipPRDetection: boolean = false
 ): Promise<ProcessedRecentWorkout> {
   const durationMinutes =
-    workout.completedAt && workout.startedAt
-      ? Math.round((workout.completedAt - workout.startedAt) / 60000)
-      : 0;
+    workout.completedAt && workout.startedAt ? Math.round(workoutDurationMs(workout) / 60000) : 0;
 
   let prCount: number | null = null;
   if (!skipPRDetection) {

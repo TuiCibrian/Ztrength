@@ -226,6 +226,22 @@ describe('buildYearInReview: imported sessions', () => {
     expect(result.trainingSeconds).toBe(45 * 60);
   });
 
+  it('excludes paused time from training time', () => {
+    const result = buildYearInReview({
+      ...emptyInput(2026),
+      workouts: [
+        workout({
+          startedAt: at('2026-02-02T09:00:00Z'),
+          completedAt: at('2026-02-02T10:00:00Z'),
+          pausedMs: 25 * 60_000,
+          timezone: '+00:00',
+        }),
+      ],
+    });
+
+    expect(result.trainingSeconds).toBe(35 * 60);
+  });
+
   it('gives no training time when no session has a known duration', () => {
     const result = buildYearInReview({
       ...emptyInput(2026),

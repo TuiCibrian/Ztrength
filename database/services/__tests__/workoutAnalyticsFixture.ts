@@ -16,6 +16,8 @@ export interface SetSpec {
   weight: number;
   reps: number;
   repsInReserve?: number;
+  durationS?: number;
+  distanceM?: number;
   difficultyLevel?: number;
   completionStatus?: 'planned' | 'performed' | 'skipped';
   setType?: string;
@@ -95,6 +97,8 @@ export function buildFixture(options: {
           created_at: Date.now(),
           updated_at: Date.now(),
           deleted_at: deletedAt,
+          ...(spec.durationS !== undefined ? { duration_s: spec.durationS } : {}),
+          ...(spec.distanceM !== undefined ? { distance_m: spec.distanceM } : {}),
         }
       )
     );
@@ -128,6 +132,7 @@ export function buildFixture(options: {
       name: exercise.name,
       muscle_group: exercise.muscleGroup,
       equipment_type: exercise.equipmentType,
+      tracking_type: exercise.trackingType,
       deleted_at: null,
     })
   );

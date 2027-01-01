@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { type StyleProp, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { SkinBox, useSkinInk } from '@/components/skin/SkinBox';
@@ -7,7 +8,7 @@ import { isPlated } from '@/utils/skin';
 import { type SkinBoxTone } from '@/utils/skinBox';
 
 type SkinTagProps = {
-  label: string;
+  label: ReactNode;
   tone: SkinBoxTone;
   displayFontOnPlated?: boolean;
   className?: string;

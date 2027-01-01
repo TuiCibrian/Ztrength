@@ -33,11 +33,11 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Workouts and training
 
 - [cardio](cardio.md): Log a walk or run by distance and time without starting a workout, and see it in history. Also: walk, run, cardio, distance, pace, calories, treadmill.
-- [exercise-library](exercise-library.md): Browse, search and open the built-in and custom exercises, with per-exercise units, notes, restrictions and rep ceilings. Also: exercises, catalogue, search, custom exercise, muscles, restrictions.
+- [exercise-library](exercise-library.md): Browse, search and open built-in and custom exercises, with tracking types, per-exercise units, notes, restrictions and rep ceilings. Also: exercises, catalogue, search, custom exercise, muscles, restrictions, tracking type, reps only, time, distance.
 - [gyms-and-plates](gyms-and-plates.md): Describe the equipment and plate sets of each gym, then use them for the plate calculator and weight steps. Also: gym, equipment, plates, bar weight, plate calculator, weight step.
-- [workout-history](workout-history.md): Browse, filter, open, edit and delete finished workouts, and import past training from Strong, Hevy or FitNotes CSV files. Also: past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout.
-- [workout-library](workout-library.md): Browse, create, edit, archive and schedule saved workouts and workout plans, and start one from the Workouts tab. Also: workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json.
-- [workout-session](workout-session.md): Log sets during a live workout with rest and work timers, automatic starting targets, swaps, warm-ups, and a summary when you finish. Also: log set, live workout, rest timer, reps, weight, finish workout, guided, inline, progression.
+- [workout-history](workout-history.md): Browse, filter, open, edit and delete finished workouts with typed sets and set types, and import past training from Strong, Hevy or FitNotes CSV files. Also: past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout, typed sets, set types, save as routine.
+- [workout-library](workout-library.md): Browse, create, edit, archive and schedule saved workouts and plans with typed sets, and start one from the Workouts tab. Also: workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json, tracking type, set types, save as routine.
+- [workout-session](workout-session.md): Log sets during a live workout with typed fields, set types, pause, records, rest and work timers, starting targets, swaps, warm-ups and a summary. Also: log set, live workout, rest timer, reps, weight, finish workout, guided, inline, progression, set types, tracking type, pause, records.
 
 ### Body, progress and cycle
 

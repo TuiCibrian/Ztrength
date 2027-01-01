@@ -2,12 +2,14 @@ import type { SessionBlock, SessionSetRowModel } from '@/components/workout/sess
 import {
   draftFromSet,
   linkEffortPatch,
+  reconcileDistanceDraft,
   reconcileWeightDraft,
   stampWeightPatch,
 } from '@/components/workout/session/setDraft';
 import type { Units } from '@/constants/settings';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
+import { setTrackingType } from '@/utils/exerciseTracking';
 import { normalizeNote } from '@/utils/noteText';
 import { clampRestSeconds, resolveRestSeconds } from '@/utils/restTimer';
 import type { ParsedLogSet, ParsedRestTimer } from '@/utils/workoutVoice/types';
@@ -25,12 +27,14 @@ export function buildVoiceLogSetDraft({
   existingDraft,
   slots,
   exerciseUnits,
+  distanceUnits,
   locale,
 }: {
   set: EnrichedWorkoutLogSet;
   existingDraft: Partial<SessionDraft> | undefined;
   slots: ParsedLogSet;
   exerciseUnits: Units;
+  distanceUnits?: Units;
   locale: string;
 }): { units: Units; draft: SessionDraft } {
   let units: Units = exerciseUnits;
@@ -40,17 +44,20 @@ export function buildVoiceLogSetDraft({
     units = 'metric';
   }
 
+  const resolvedDistanceUnits = distanceUnits ?? units;
+  const trackingType = setTrackingType(set);
   let draft: SessionDraft = {
-    ...draftFromSet(set, units, locale),
+    ...draftFromSet(set, units, locale, resolvedDistanceUnits),
     ...existingDraft,
     ...reconcileWeightDraft(existingDraft, units, locale),
+    ...reconcileDistanceDraft(existingDraft, resolvedDistanceUnits, locale, trackingType),
   };
 
   if (slots.weight !== null) {
     const weightText = formatNumber(slots.weight.value, locale, 2);
     draft = {
       ...draft,
-      ...stampWeightPatch({ weight: weightText }, units, locale),
+      ...stampWeightPatch({ weight: weightText }, units, locale, resolvedDistanceUnits),
     };
   }
 

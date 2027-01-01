@@ -20,6 +20,7 @@ import { WorkoutImportService } from '@/database/services/WorkoutImportService';
 import { validateExportDump } from '@/database/schemaToZod';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { type ExerciseResolution, sessionStartedAt } from '@/utils/workoutImport/commitPlan';
+import { calculateExerciseVolume } from '@/utils/workoutCalculator';
 import { proposeExerciseMatches } from '@/utils/workoutImport/exerciseMatch';
 import type {
   ImportedExerciseBlock,
@@ -339,6 +340,62 @@ describe('WorkoutImportService.commit', () => {
     expect(exercise.notes).toBe('45 s');
     const [only] = await setsOf(exercise.id);
     expect(only.reps).toBe(0);
+  });
+
+  it('keeps the v8 stored volume for a null-typed exercise', async () => {
+    await commit(
+      [session('null-volume', [block('Plank', [set({ weightKg: 20, reps: 10 })])])],
+      [['Plank', existing(plankId)]]
+    );
+
+    const log = await logByKey('null-volume');
+    expect(log.totalVolume).toBe(
+      calculateExerciseVolume(
+        [{ weight: 20, reps: 10, repsInReserve: 0 }],
+        { equipmentType: 'bodyweight' },
+        80
+      )
+    );
+  });
+
+  it('uses the tracking type and effective load for imported total volume', async () => {
+    await database.write(async () => {
+      const plank = await database.get<Exercise>('exercises').find(plankId);
+      await plank.update((record) => {
+        record.trackingType = 'bodyweight_weighted';
+      });
+    });
+    await commit(
+      [session('typed-volume', [block('Plank', [set({ weightKg: 10, reps: 5 })])])],
+      [['Plank', existing(plankId)]]
+    );
+
+    const weighted = await logByKey('typed-volume');
+    expect(weighted.totalVolume).toBe(
+      calculateExerciseVolume(
+        [{ weight: 10, reps: 5, repsInReserve: 0 }],
+        { equipmentType: 'bodyweight', trackingType: 'bodyweight_weighted' },
+        80
+      )
+    );
+
+    await database.write(async () => {
+      const plank = await database.get<Exercise>('exercises').find(plankId);
+      await plank.update((record) => {
+        record.trackingType = 'distance_duration';
+      });
+    });
+    await commit(
+      [
+        session('distance-volume', [
+          block('Plank', [set({ weightKg: 50, reps: 5, durationSeconds: 60, distanceM: 100 })]),
+        ]),
+      ],
+      [['Plank', existing(plankId)]]
+    );
+
+    const timed = await logByKey('distance-volume');
+    expect(timed.totalVolume).toBe(0);
   });
 
   it('writes a cardio session as a cardio log with no sets', async () => {

@@ -103,6 +103,20 @@
       "subtitle": "Bestimme, wie viel von den heutigen Werten die App auswählt.",
       "suggest": "Gewichte und Wdh. vorschlagen",
       "suggestHint": "Jede Übung startet anhand des Verlaufs ihrer letzten Einheit: mehr Gewicht, mehr Wdh., eine Entlastung oder eine Wiederholung. Du siehst den Grund und kannst es rückgängig machen."
+    },
+    "previousColumn": {
+      "title": "Spalte „Vorher“",
+      "subtitle": "Wähle, welches Training die Spalte „Vorher“ füllt. Vorschläge und Progression nutzen weiterhin deinen gesamten Verlauf.",
+      "any": "Jedes Training",
+      "routine": "Dieser Trainingsplan"
+    },
+    "records": {
+      "title": "Rekorde",
+      "subtitle": "Hinweise beim Training. Die Trophäe an einem Satz bleibt auch bei ausgeschalteten Hinweisen.",
+      "notices": "Rekordhinweise",
+      "noticesHint": "Zeigt einen Hinweis über der Liste, wenn ein Satz deinen Verlauf übertrifft. Die Trophäen an den Sätzen bleiben trotzdem.",
+      "sound": "Rekordton",
+      "soundHint": "Spielt einen Ton mit dem Rekordhinweis, getrennt vom Ton des Pausentimers."
     }
   }
 }

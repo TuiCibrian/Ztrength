@@ -54,6 +54,7 @@ const {
 } = require('./exercise-catalogue-mapping');
 const { resolveLoadMultiplier } = require('./exercise-load-multiplier-policy');
 const { POPULAR_EXERCISE_SLUGS } = require('./exercise-popularity-policy');
+const { TRACKING_TYPE_SLUGS, resolveTrackingType } = require('./exercise-tracking-type-policy');
 
 const repoRoot = path.join(__dirname, '..');
 const sourceRepo = process.argv[2] || path.join(repoRoot, '..', 'free-exercise-db');
@@ -86,6 +87,15 @@ async function main() {
     );
   }
 
+  const missingTrackingSlugs = Object.values(TRACKING_TYPE_SLUGS)
+    .flat()
+    .filter((slug) => !sourceSlugs.has(slug));
+  if (missingTrackingSlugs.length > 0) {
+    throw new Error(
+      `Tracking type slugs missing from free-exercise-db: ${missingTrackingSlugs.join(', ')}`
+    );
+  }
+
   // The frozen pre-free-exercise-db catalogue, kept only as the loadMultiplier anchor
   // scale (and as the Game Boy ROM's source). Reading the generator's own output here
   // would be circular.
@@ -102,6 +112,7 @@ async function main() {
     const equipmentType = resolveEquipment(entry);
     const mechanicType = resolveMechanic(entry);
     const secondaryMuscles = resolveSecondaryMuscles(entry);
+    const trackingType = resolveTrackingType(entry.id);
 
     return {
       exerciseIndex: firstExerciseIndex + i,
@@ -117,6 +128,7 @@ async function main() {
         anchorMultipliers,
         stats
       ),
+      ...(trackingType ? { trackingType } : {}),
       ...(POPULAR_EXERCISE_SLUGS.has(entry.id) ? { isPopular: true } : {}),
       __exerciseName: entry.name,
       __freeExerciseDbId: entry.id,

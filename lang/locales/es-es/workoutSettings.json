@@ -103,6 +103,20 @@
       "subtitle": "Decide cuántos de los números de hoy elige la app.",
       "suggest": "Sugerir pesos y repeticiones",
       "suggestHint": "Cada ejercicio empieza según cómo fue su última sesión: más carga, más repeticiones, una descarga o repetir. Verás el motivo y podrás deshacerlo."
+    },
+    "previousColumn": {
+      "title": "Columna «Anterior»",
+      "subtitle": "Elige qué entreno rellena la columna «Anterior». Las sugerencias y la progresión siguen usando todo el historial.",
+      "any": "Cualquier entreno",
+      "routine": "Esta rutina"
+    },
+    "records": {
+      "title": "Récords",
+      "subtitle": "Avisos mientras entrenas. La copa en una serie se queda aunque los avisos estén desactivados.",
+      "notices": "Avisos de récord",
+      "noticesHint": "Muestra un aviso sobre la lista cuando una serie supera tu historial. Las copas en las series se mantienen igualmente.",
+      "sound": "Sonido de récord",
+      "soundHint": "Reproduce un tono con el aviso de récord, aparte del sonido del temporizador de descanso."
     }
   }
 }

@@ -35,7 +35,12 @@ const LATEST_WEIGHT_KG = 80;
 let decryptCalls = 0;
 let weighIn: { value: number } | null = { value: LATEST_WEIGHT_KG };
 
-async function addExercise(id: string, loadMultiplier: number, muscleGroup = 'legs') {
+async function addExercise(
+  id: string,
+  loadMultiplier: number,
+  muscleGroup = 'legs',
+  trackingType?: string
+) {
   await database.write(async () => {
     await database.get<Exercise>('exercises').create((record) => {
       record._raw.id = id;
@@ -43,6 +48,7 @@ async function addExercise(id: string, loadMultiplier: number, muscleGroup = 'le
         name: id.replace('fx-', '').replace(/_/g, ' '),
         muscle_group: muscleGroup,
         load_multiplier: loadMultiplier,
+        ...(trackingType ? { tracking_type: trackingType } : {}),
         deleted_at: null,
       });
     });
@@ -91,6 +97,7 @@ async function addSet(
     rirRecorded?: boolean;
     setType?: string;
     performed?: boolean;
+    durationS?: number;
   } = {}
 ) {
   await database.write(async () => {
@@ -102,6 +109,7 @@ async function addSet(
         reps_in_reserve: set.rir ?? 2,
         rir_recorded: set.rirRecorded ?? true,
         set_type: set.setType ?? 'normal',
+        ...(set.durationS !== undefined ? { duration_s: set.durationS } : {}),
         completion_status: set.performed === false ? 'planned' : 'performed',
         set_order: 0,
         rest_time_after: 0,
@@ -181,6 +189,14 @@ describe('StrengthLevelRepository.fetchGradeState grades', () => {
     await trainLift(SQUAT, [{ weight: 100, reps: 12 }]);
 
     expect((await fetchGrades([SQUAT], NOW)).has(SQUAT)).toBe(false);
+  });
+
+  it('skips sets of a type with no load and reps', async () => {
+    const PLANK = 'fx-Plank';
+    await addExercise(PLANK, 1, 'core', 'duration');
+    await trainLift(PLANK, [{ weight: 0, reps: 30, durationS: 90 }]);
+
+    expect((await fetchGrades([PLANK], NOW)).has(PLANK)).toBe(false);
   });
 
   it('ignores deleted logs', async () => {

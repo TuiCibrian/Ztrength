@@ -15,7 +15,8 @@
       "cycle": "Lembretes do ciclo",
       "restTimer": "Temporizador de descanso",
       "workoutReminders": "Lembretes de treino",
-      "restTimerQuiet": "Cronômetro de descanso (sem som)"
+      "restTimerQuiet": "Cronômetro de descanso (sem som)",
+      "recordCue": "Som de recorde"
     },
     "startNow": "Iniciar Agora",
     "types": {

@@ -3,6 +3,7 @@ import {
   calculateAverage1RM,
   calculateCaloriesBurnedBySteps,
   calculateExerciseVolume,
+  calculatePreviewVolumeFromTemplateSets,
   calculateSessionVolumeFromSets,
   calculateSetVolume,
 } from '@/utils/workoutCalculator';
@@ -151,6 +152,27 @@ describe('calculateSessionVolumeFromSets and warm-ups', () => {
       completionStatus: 'performed' as const,
     };
     expect(calculateSessionVolumeFromSets([untyped], exercises, 80)).toBeGreaterThan(0);
+  });
+
+  it('leaves warm-ups out of the template preview but keeps drop and failure sets', () => {
+    const preview = (setType: string) => ({
+      exerciseId: 'bench',
+      targetWeight: 100,
+      targetReps: 5,
+      setType,
+    });
+    const normal = calculatePreviewVolumeFromTemplateSets([preview('normal')], exercises, 80);
+
+    expect(
+      calculatePreviewVolumeFromTemplateSets([preview('warmup'), preview('normal')], exercises, 80)
+    ).toBe(normal);
+    expect(
+      calculatePreviewVolumeFromTemplateSets(
+        [preview('drop_set'), preview('failure')],
+        exercises,
+        80
+      )
+    ).toBeCloseTo(normal * 2, 1);
   });
 });
 

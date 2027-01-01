@@ -2,6 +2,7 @@ import { type Model, Q } from '@nozbe/watermelondb';
 
 import { commitPrepared } from '@/database/commitPrepared';
 import { database } from '@/database/database-instance';
+import type Exercise from '@/database/models/Exercise';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
@@ -10,14 +11,16 @@ import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds } from '@/database/queryByIds';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import type { SubstitutionReason } from '@/utils/exerciseSubstitution';
+import { parseExerciseTrackingType, trackingFields } from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
 import { normalizeNote } from '@/utils/noteText';
 import { clampRestSeconds } from '@/utils/restTimer';
 import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription, serializeSetPrescription } from '@/utils/setPrescription';
 import {
+  isDropSet,
+  isFailureSet,
   isPlannedWorkoutSet,
-  isRemovableExtraSet,
   isWarmupSet,
   WARMUP_SET_TYPE,
 } from '@/utils/workoutSetCompletion';
@@ -65,22 +68,61 @@ function prepareInsertedSets(
   ];
 }
 
-async function suggestStartingSet(exerciseId: string) {
+function startingSetValues(
+  exerciseId: string,
+  weightKg: number,
+  reps: number,
+  trackingType: string | null | undefined
+) {
+  const fields = trackingFields(parseExerciseTrackingType(trackingType));
+  return {
+    exerciseId,
+    weightKg: fields.includes('weight') ? weightKg : 0,
+    reps: fields.includes('reps') ? reps : 0,
+  };
+}
+
+async function suggestStartingSet(exerciseId: string, exercise?: Exercise | null) {
   try {
     const { weightKg, reps } =
       await WorkoutTemplateService.getSuggestedWeightAndRepsForExercise(exerciseId);
 
-    return { exerciseId, weightKg, reps };
+    return startingSetValues(exerciseId, weightKg, reps, exercise?.trackingType);
   } catch (error) {
     handleError(error, 'WorkoutLogExerciseService.addExercises', { showSnackbar: false });
 
-    return { exerciseId, weightKg: 0, reps: 10 };
+    return startingSetValues(exerciseId, 0, 10, exercise?.trackingType);
+  }
+}
+
+async function trackingTypeOfExercise(
+  exerciseId: string | null | undefined
+): Promise<ReturnType<typeof parseExerciseTrackingType>> {
+  if (!exerciseId) {
+    return null;
+  }
+
+  try {
+    const exercise = await database.get<Exercise>('exercises').find(exerciseId);
+    return parseExerciseTrackingType(exercise?.trackingType);
+  } catch {
+    return null;
   }
 }
 
 export class WorkoutLogExerciseService {
   static async addExercises(workoutLogId: string, exerciseIds: string[]): Promise<void> {
-    const entries = await Promise.all(exerciseIds.map(suggestStartingSet));
+    const exercises =
+      exerciseIds.length > 0
+        ? await database
+            .get<Exercise>('exercises')
+            .query(Q.where('id', Q.oneOf(exerciseIds)))
+            .fetch()
+        : [];
+    const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+    const entries = await Promise.all(
+      exerciseIds.map((exerciseId) => suggestStartingSet(exerciseId, exerciseById.get(exerciseId)))
+    );
     const log = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
     await log.addAdHocExercises(entries);
   }
@@ -96,6 +138,11 @@ export class WorkoutLogExerciseService {
       if (original.exerciseId === newExerciseId) {
         return original.id;
       }
+
+      const replacementTrackingType = await trackingTypeOfExercise(newExerciseId);
+      const replacementFields = replacementTrackingType
+        ? trackingFields(replacementTrackingType)
+        : null;
 
       const sets = await database
         .get<WorkoutLogSet>('workout_log_sets')
@@ -188,6 +235,18 @@ export class WorkoutLogExerciseService {
               record.logExerciseId = replacementId;
               if (options.plannedWeightKg !== undefined) {
                 record.weight = Math.max(0, options.plannedWeightKg);
+              }
+
+              record.durationS = undefined;
+              record.distanceM = undefined;
+              if (replacementFields) {
+                if (!replacementFields.includes('weight')) {
+                  record.weight = 0;
+                }
+
+                if (!replacementFields.includes('reps')) {
+                  record.reps = 0;
+                }
               }
 
               record.prescriptionJson = undefined;
@@ -287,6 +346,11 @@ export class WorkoutLogExerciseService {
               writeSetEffort(record, null);
               record.completionStatus = 'planned';
               record.setType = WARMUP_SET_TYPE;
+              record.prescriptionJson = serializeSetPrescription({
+                plan: { weightKg: warmup.weightKg, reps: warmup.reps },
+                recommendation: { weightKg: warmup.weightKg, reps: warmup.reps },
+                warmupButton: true,
+              });
             })
           )
       );
@@ -306,13 +370,34 @@ export class WorkoutLogExerciseService {
         return false;
       }
 
+      const logExercise = await database
+        .get<WorkoutLogExercise>('workout_log_exercises')
+        .find(logExerciseId)
+        .catch(() => null);
+      const trackingType = await trackingTypeOfExercise(logExercise?.exerciseId);
+      const fields = trackingType ? trackingFields(trackingType) : null;
       const now = Date.now();
       const insertAt = own[own.length - 1].setOrder + 1;
-      const { reps, weight, restTimeAfter, repsInReserve, rirRecorded } = source;
-      const setType = isWarmupSet(source) ? 'normal' : source.setType;
+      const { durationS, distanceM, reps, weight, restTimeAfter, repsInReserve, rirRecorded } =
+        source;
+      const nextWeight = fields && !fields.includes('weight') ? 0 : weight;
+      const nextReps = fields && !fields.includes('reps') ? 0 : reps;
+      const nextDurationS = fields && !fields.includes('duration') ? undefined : durationS;
+      const nextDistanceM = fields && !fields.includes('distance') ? undefined : distanceM;
+      const setType =
+        isWarmupSet(source) || isDropSet(source) || isFailureSet(source)
+          ? 'normal'
+          : source.setType;
       const isUntouched = isPlannedWorkoutSet(source);
       const prescription = parseSetPrescription(source.prescriptionJson);
-      const values = { weightKg: weight, reps };
+      const values = { weightKg: nextWeight, reps: nextReps };
+      const typed = (value: { weightKg: number; reps: number }) =>
+        fields
+          ? {
+              weightKg: fields.includes('weight') ? value.weightKg : 0,
+              reps: fields.includes('reps') ? value.reps : 0,
+            }
+          : value;
 
       await commitPrepared(
         database,
@@ -321,8 +406,10 @@ export class WorkoutLogExerciseService {
           prepareInsertedSets(allSets, insertAt, now, [
             (record) => {
               record.logExerciseId = logExerciseId;
-              record.reps = reps;
-              record.weight = weight;
+              record.reps = nextReps;
+              record.weight = nextWeight;
+              record.durationS = nextDurationS;
+              record.distanceM = nextDistanceM;
               record.partials = 0;
               record.restTimeAfter = restTimeAfter;
               if (isUntouched) {
@@ -335,9 +422,10 @@ export class WorkoutLogExerciseService {
               record.completionStatus = 'planned';
               record.setType = setType;
               record.prescriptionJson = serializeSetPrescription({
-                plan: prescription?.plan ?? values,
-                recommendation: prescription?.recommendation ?? values,
-                planRepsInReserve: prescription?.planRepsInReserve,
+                plan: typed(prescription?.plan ?? values),
+                recommendation: typed(prescription?.recommendation ?? values),
+                planRepsInReserve:
+                  fields && !fields.includes('reps') ? undefined : prescription?.planRepsInReserve,
                 extra: true,
               });
             },
@@ -370,14 +458,54 @@ export class WorkoutLogExerciseService {
     });
   }
 
-  static async removeExtraSet(setId: string): Promise<boolean> {
+  static async removeSet(setId: string): Promise<boolean> {
     return await database.write(async () => {
-      const set = await database.get<WorkoutLogSet>('workout_log_sets').find(setId);
-      if (!isRemovableExtraSet(set, parseSetPrescription(set.prescriptionJson))) {
+      const collection = database.get<WorkoutLogSet>('workout_log_sets');
+      const set = await collection.find(setId);
+      if (set.deletedAt) {
         return false;
       }
 
-      await database.batch(prepareSoftDelete(set, Date.now()));
+      const siblings = await collection
+        .query(Q.where('log_exercise_id', set.logExerciseId), Q.where('deleted_at', Q.eq(null)))
+        .fetch();
+      if (siblings.length <= 1) {
+        return false;
+      }
+
+      const now = Date.now();
+      const removedPrescription = parseSetPrescription(set.prescriptionJson);
+      const adjustsPrescription =
+        isPlannedWorkoutSet(set) && !isWarmupSet(set) && !removedPrescription?.extra;
+      await commitPrepared(database, [set, ...siblings], () => {
+        const operations: Model[] = [prepareSoftDelete(set, now)];
+        if (adjustsPrescription) {
+          for (const sibling of siblings) {
+            if (sibling.id === set.id) {
+              continue;
+            }
+
+            const prescription = parseSetPrescription(sibling.prescriptionJson);
+            if (!prescription || prescription.workingSetCount === undefined) {
+              continue;
+            }
+
+            const remaining = prescription.workingSetCount - 1;
+            const { workingSetCount: _dropped, ...rest } = prescription;
+            operations.push(
+              sibling.prepareUpdate((record) => {
+                record.prescriptionJson =
+                  remaining > 0
+                    ? serializeSetPrescription({ ...rest, workingSetCount: remaining })
+                    : serializeSetPrescription(rest);
+                record.updatedAt = now;
+              })
+            );
+          }
+        }
+
+        return operations;
+      });
       return true;
     });
   }

@@ -15,6 +15,7 @@ import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateServi
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useFormFields } from '@/hooks/useFormFields';
 import type { WorkoutDraft } from '@/utils/drafts/schemas';
+import { parseExerciseTrackingType, trackingFields } from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
 import { normalizeNote } from '@/utils/noteText';
 import { type ProgressionRule, toProgressionRule } from '@/utils/progressionRuleSchema';
@@ -27,7 +28,12 @@ import {
   toggleSuperset,
   withRows,
 } from '@/utils/routineExercises';
-import { hasInvalidRow, type RoutineSetRow, rowsFromUniform } from '@/utils/routineSets';
+import {
+  hasInvalidRow,
+  type RoutineSetRow,
+  rowsFromUniform,
+  toTemplateSetRows,
+} from '@/utils/routineSets';
 import {
   extractExerciseMetadata,
   getExerciseIconConfig,
@@ -46,6 +52,7 @@ import { useTheme } from './useTheme';
 
 export interface UseWorkoutFormParams {
   templateId?: string;
+  sourceWorkoutLogId?: string;
   onSaveSuccess?: () => void;
   initialTitle?: string;
 }
@@ -73,6 +80,7 @@ function blankWorkout(title: string): WorkoutFields {
 
 export function useWorkoutForm({
   templateId,
+  sourceWorkoutLogId,
   onSaveSuccess,
   initialTitle,
 }: UseWorkoutFormParams = {}) {
@@ -82,6 +90,7 @@ export function useWorkoutForm({
   const { showSnackbar } = useSnackbar();
   const theme = useTheme();
   const isEditMode = !!templateId;
+  const isPrefillMode = !!sourceWorkoutLogId;
 
   const [form, setField, setForm] = useFormFields<WorkoutFields>(() =>
     blankWorkout(initialTitle ?? '')
@@ -98,7 +107,7 @@ export function useWorkoutForm({
   } = form;
   const [titleError, setTitleError] = useState<string | null>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(isEditMode);
+  const [isLoading, setIsLoading] = useState(isEditMode || isPrefillMode);
   const [isSaving, setIsSaving] = useState(false);
 
   const setDescription = useCallback((value: string) => setField('description', value), [setField]);
@@ -189,6 +198,52 @@ export function useWorkoutForm({
     runLoad();
   }, [isEditMode, loadTemplate]);
 
+  const loadPrefill = useCallback(async () => {
+    if (!sourceWorkoutLogId) {
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const prefill = await WorkoutTemplateService.getWorkoutRoutinePrefill(sourceWorkoutLogId);
+      if (!prefill) {
+        return;
+      }
+
+      setForm((current) => ({
+        ...current,
+        title: prefill.title,
+        type:
+          isWorkoutType(prefill.type) && prefill.type !== 'free'
+            ? prefill.type
+            : DEFAULT_WORKOUT_TYPE,
+        icon: prefill.icon ?? undefined,
+        days: [],
+        planIds: [],
+        exercises: appendExercises([], prefill.exercises),
+      }));
+    } catch (error) {
+      handleError(error, 'useWorkoutForm.loadPrefill', {
+        snackbarMessage: t('createWorkout.loadError'),
+        consoleMessage: 'Error loading workout for routine:',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [sourceWorkoutLogId, setForm, t]);
+
+  useEffect(() => {
+    if (!isPrefillMode) {
+      return;
+    }
+
+    const runLoad = () => {
+      void loadPrefill();
+    };
+
+    runLoad();
+  }, [isPrefillMode, loadPrefill]);
+
   const updateWorkoutTitle = useCallback(
     (value: string) => {
       setField('title', value);
@@ -224,10 +279,11 @@ export function useWorkoutForm({
               exercise.id
             ).catch(() => FALLBACK_SUGGESTION);
             const isBodyweight = isBodyweightExercise(exercise.equipmentType);
+            const fields = trackingFields(parseExerciseTrackingType(exercise.trackingType));
             const uniform = {
               sets: 1,
-              reps: suggestion.reps,
-              weight: isBodyweight ? 0 : suggestion.weightKg,
+              reps: fields.includes('reps') ? suggestion.reps : 0,
+              weight: isBodyweight || !fields.includes('weight') ? 0 : suggestion.weightKg,
               setType: 'normal',
             };
 
@@ -236,6 +292,7 @@ export function useWorkoutForm({
               id: exercise.id,
               name: exercise.name ?? '',
               isBodyweight,
+              trackingType: parseExerciseTrackingType(exercise.trackingType),
               restTimeAfter: defaultRestSeconds ?? DEFAULT_REST_SECONDS,
               setRows: rowsFromUniform(uniform),
             };
@@ -307,11 +364,7 @@ export function useWorkoutForm({
           icon,
           iconBgColor,
           iconColor,
-          setRows: exercise.setRows.map(({ reps, weightKg, setType }) => ({
-            reps,
-            weightKg,
-            setType,
-          })),
+          setRows: toTemplateSetRows(exercise.setRows, exercise.trackingType),
         };
       });
 
@@ -376,7 +429,11 @@ export function useWorkoutForm({
       const recordsById = new Map(records.map((record) => [record.id, record]));
       const restored = saved.exercises.flatMap(({ progression, ...rest }) => {
         const exercise = recordsById.get(rest.id);
-        const metadata = { ...rest, progression: toProgressionRule(progression) };
+        const metadata = {
+          ...rest,
+          trackingType: parseExerciseTrackingType(rest.trackingType),
+          progression: toProgressionRule(progression),
+        };
 
         return exercise
           ? [{ ...metadata, name: exercise.name ?? '', setRows: ensureRows(metadata) }]

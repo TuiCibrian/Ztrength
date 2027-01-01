@@ -82,6 +82,7 @@ jest.mock('@/data/exercisesData.json', () => [
     mechanicType: 'compound',
     targetMuscles: ['hamstrings'],
     loadMultiplier: 1.8,
+    trackingType: 'duration',
   },
   {
     exerciseIndex: 4,
@@ -270,7 +271,12 @@ function catalogueExercise(
   slug: string,
   name: string,
   index: number,
-  options: { equipmentType?: string; loadMultiplier?: number; muscleGroup?: string } = {}
+  options: {
+    equipmentType?: string;
+    loadMultiplier?: number;
+    muscleGroup?: string;
+    trackingType?: string | null;
+  } = {}
 ) {
   return {
     createdAt: 1,
@@ -285,6 +291,7 @@ function catalogueExercise(
     name,
     orderIndex: index - 1,
     source: 'app' as const,
+    trackingType: options.trackingType ?? null,
     updatedAt: 1,
   };
 }
@@ -300,7 +307,11 @@ function retiredExercise(id: string, name: string) {
 const currentCatalogue = () => [
   catalogueExercise('Bench_Press', 'Bench Press', 1),
   catalogueExercise('Squat', 'Squat', 2, { loadMultiplier: 1.4, muscleGroup: 'legs' }),
-  catalogueExercise('Deadlift', 'Deadlift', 3, { loadMultiplier: 1.8, muscleGroup: 'back' }),
+  catalogueExercise('Deadlift', 'Deadlift', 3, {
+    loadMultiplier: 1.8,
+    muscleGroup: 'back',
+    trackingType: 'duration',
+  }),
   catalogueExercise('Smith_Machine_Squat', 'Smith Machine Squat', 4, {
     equipmentType: 'smith_machine',
     loadMultiplier: 1.3,
@@ -428,6 +439,31 @@ describe('AppExerciseCatalogueService', () => {
     expect(
       mockDb.getTable('exercises').find(({ id }) => id === 'fx-Smith_Machine_Squat')?.equipmentType
     ).toBe('smith_machine');
+  });
+
+  it('writes the catalogue tracking type and clears it when the catalogue has none', async () => {
+    await AppExerciseCatalogueService.sync();
+
+    expect(mockDb.getTable('exercises').find(({ id }) => id === 'fx-Deadlift')?.trackingType).toBe(
+      'duration'
+    );
+    expect(
+      mockDb.getTable('exercises').find(({ id }) => id === 'fx-Bench_Press')?.trackingType
+    ).toBeUndefined();
+    expect(await AppExerciseCatalogueService.isComplete()).toBe(true);
+  });
+
+  it('stale tracking type is repaired by sync without touching other rows', async () => {
+    await AppExerciseCatalogueService.sync();
+    const bench = mockDb.getTable('exercises').find(({ id }) => id === 'fx-Bench_Press');
+    bench.trackingType = 'duration';
+
+    expect(await AppExerciseCatalogueService.isComplete()).toBe(false);
+    const report = await AppExerciseCatalogueService.sync();
+
+    expect(report.exercisesUpdated).toBe(1);
+    expect(bench.trackingType).toBeNull();
+    expect(await AppExerciseCatalogueService.isComplete()).toBe(true);
   });
 
   it('serializes concurrent reconciliation without preparing duplicate ids', async () => {

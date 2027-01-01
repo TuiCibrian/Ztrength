@@ -175,6 +175,76 @@ describe('CreateExerciseModal from the session picker', () => {
     expect(onClose).toHaveBeenCalled();
     expect(calls).toEqual(['created', 'closed']);
   });
+
+  it('starts at Weight and reps and shows its example', () => {
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+
+    expect(screen.getByText('exercises.trackingTypes.weight_reps')).toBeTruthy();
+    expect(screen.getByText('exercises.trackingTypes.descriptions.weight_reps')).toBeTruthy();
+  });
+
+  it('starts at Reps only when Bodyweight only is switched on, and back again', () => {
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('exercises.createExercise.bodyweightOnly'));
+    expect(screen.getByText('exercises.trackingTypes.reps_only')).toBeTruthy();
+    expect(screen.queryByText('exercises.trackingTypes.weight_reps')).toBeNull();
+
+    fireEvent.click(screen.getByText('exercises.createExercise.bodyweightOnly'));
+    expect(screen.getByText('exercises.trackingTypes.weight_reps')).toBeTruthy();
+    expect(screen.queryByText('exercises.trackingTypes.reps_only')).toBeNull();
+  });
+
+  it('saves the selected type with the new exercise', async () => {
+    createExercise.mockResolvedValue({ id: 'fx-new', name: 'Plank' });
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Plank' } });
+    fireEvent.click(screen.getByText('exercises.createExercise.selectPrimaryMuscle'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.primary.core'));
+    fireEvent.click(screen.getByText('exercises.trackingTypes.weight_reps'));
+    fireEvent.click(screen.getByText('exercises.trackingTypes.duration'));
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('exercises.createExercise.createButton'));
+    });
+
+    expect(createExercise).toHaveBeenCalledWith(
+      'Plank',
+      '',
+      'core',
+      'other',
+      'compound',
+      1.0,
+      undefined,
+      'user',
+      'duration'
+    );
+  });
+
+  it('saves Reps only by default when Bodyweight only is on', async () => {
+    createExercise.mockResolvedValue({ id: 'fx-new', name: 'Push-up' });
+    render(<CreateExerciseModal visible onClose={jest.fn()} />);
+    fireEvent.change(screen.getByLabelText(nameLabel), { target: { value: 'Push-up' } });
+    fireEvent.click(screen.getByText('exercises.createExercise.selectPrimaryMuscle'));
+    fireEvent.click(screen.getByText('exercises.createExercise.muscleGroups.primary.chest'));
+    fireEvent.click(screen.getByText('exercises.createExercise.bodyweightOnly'));
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('exercises.createExercise.createButton'));
+    });
+
+    expect(createExercise).toHaveBeenCalledWith(
+      'Push-up',
+      '',
+      'chest',
+      'bodyweight',
+      'compound',
+      1.0,
+      undefined,
+      'user',
+      'reps_only'
+    );
+  });
 });
 
 describe('CreateExerciseModal draft', () => {
@@ -274,5 +344,35 @@ describe('CreateExerciseModal draft', () => {
     });
 
     expect(mockDrafts.has('exercise')).toBe(false);
+  });
+
+  it('keeps the picked type in the draft', async () => {
+    const first = await openForm();
+    fireEvent.click(screen.getByText('exercises.trackingTypes.weight_reps'));
+    fireEvent.click(screen.getByText('exercises.trackingTypes.duration'));
+    first.unmount();
+    await openForm();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
+
+    expect(screen.getByText('exercises.trackingTypes.duration')).toBeTruthy();
+    expect(screen.getByText('exercises.trackingTypes.descriptions.duration')).toBeTruthy();
+  });
+
+  it('restores an older draft as Reps only when Bodyweight only was on', async () => {
+    mockDrafts.set('exercise', {
+      name: 'Push-up',
+      primaryMuscle: 'chest',
+      secondaryMuscles: [],
+      isBodyweightOnly: true,
+      videoUrl: '',
+    });
+    await openForm();
+    await act(async () => {
+      fireEvent.click(screen.getByText('common.draft.resume'));
+    });
+
+    expect(screen.getByText('exercises.trackingTypes.reps_only')).toBeTruthy();
   });
 });

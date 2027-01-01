@@ -5,19 +5,24 @@ import { Text, type TextStyle, View } from 'react-native';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
+import type { Units } from '@/constants/settings';
 import Exercise from '@/database/models/Exercise';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useIsCramped } from '@/hooks/useIsCramped';
 import { useTheme } from '@/hooks/useTheme';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
+import { setTypeMarkColor } from '@/utils/setTypeMark';
 import { isPlated, listCardTone, type PlatedSkin, tiltFor } from '@/utils/skin';
+import { workoutSetBadgeKey } from '@/utils/workoutSetCompletion';
 
-import { SetData, SetRow, SetTableHeader } from './WorkoutHistorySetRow';
+import { historyTableFields, SetData, SetRow, SetTableHeader } from './WorkoutHistorySetRow';
 
 export type ExerciseData = Pick<Exercise, 'id' | 'name'> & {
   time: string;
   exerciseNumber: number;
   sets: SetData[];
   setProgress?: number[];
+  trackingType?: ExerciseTrackingType | null;
   weightUnitKey?: 'workoutSession.kg' | 'workoutSession.lb';
 };
 
@@ -25,6 +30,7 @@ type ExerciseItemProps = {
   exercise: ExerciseData;
   isLast: boolean;
   weightUnitKey?: 'workoutSession.kg' | 'workoutSession.lb';
+  units?: Units;
   isPreview?: boolean;
 };
 
@@ -43,20 +49,31 @@ const STICKER_SIZE = 32;
 function SetTable({
   exercise,
   weightUnitKey = 'workoutSession.kg',
+  units = 'metric',
   isPreview = false,
 }: Omit<ExerciseItemProps, 'isLast'>) {
   const { t } = useTranslation();
+  const fields = historyTableFields(exercise.trackingType, exercise.sets, isPreview);
+  const weightUnitSuffix = t(weightUnitKey);
 
   return (
     <>
-      <SetTableHeader isPreview={isPreview} />
+      <SetTableHeader
+        fields={fields}
+        trackingType={exercise.trackingType}
+        weightUnit={weightUnitSuffix}
+        isPreview={isPreview}
+      />
       <View className="gap-1 p-2">
-        {exercise.sets.map((set) => (
+        {exercise.sets.map((set, index) => (
           <SetRow
-            key={set.setNumber}
+            key={index}
             set={set}
+            fields={fields}
+            trackingType={exercise.trackingType}
+            units={units}
             isPreview={isPreview}
-            weightUnitSuffix={t(weightUnitKey)}
+            weightUnitSuffix={weightUnitSuffix}
           />
         ))}
       </View>
@@ -107,6 +124,15 @@ function SetProgressBars({ exercise }: { exercise: ExerciseData }) {
       {exercise.setProgress.map((progress, index) => {
         const isSkipped = exercise.sets[index]?.isSkipped ?? false;
         const isCurrent = (exercise.sets[index]?.isCurrent ?? false) && !isSkipped;
+        const set = exercise.sets[index];
+        const badgeKey = workoutSetBadgeKey(set?.setType);
+        const label = badgeKey ? t(badgeKey) : t('workoutHistory.set', { number: index + 1 });
+        const badgeGround = isPlated(skin)
+          ? skin.tones[listCardTone(exercise.exerciseNumber - 1)].fill
+          : theme.colors.background.card;
+        const badgeColor = badgeKey
+          ? (setTypeMarkColor(theme, set?.setType, badgeGround) ?? null)
+          : null;
 
         return (
           <View key={index} className="flex-1 gap-1">
@@ -123,10 +149,11 @@ function SetProgressBars({ exercise }: { exercise: ExerciseData }) {
               className="text-xs"
               style={[
                 isCurrent ? look.currentLabelStyle : look.labelStyle,
+                badgeColor ? { color: badgeColor } : null,
                 { textDecorationLine: isSkipped ? 'line-through' : 'none' },
               ]}
             >
-              {t('workoutHistory.set', { number: index + 1 })}
+              {label}
             </Text>
           </View>
         );

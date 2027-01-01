@@ -170,7 +170,7 @@ describe('WorkoutProgressionService', () => {
       expect(mockDatabase.write).not.toHaveBeenCalled();
     });
 
-    it('does nothing in manual mode: the plan is copied exactly as it always was', async () => {
+    it('keeps the plan copied exactly in manual mode while still storing previous for the column', async () => {
       jest
         .spyOn(SettingsService, 'get')
         .mockImplementation(settingsGetMock({ workoutAutonomy: 'manual' }));
@@ -180,8 +180,15 @@ describe('WorkoutProgressionService', () => {
       expect(await WorkoutProgressionService.applyStartProgression('wl-1')).toBe(0);
 
       expect(sets[0].weight).toBe(60);
+      expect(sets[0].reps).toBe(8);
       expect(sets[0].adjustmentJson).toBeUndefined();
-      expect(mockDatabase.write).not.toHaveBeenCalled();
+      expect(sets[0].deletedAt).toBeNull();
+      expect(JSON.parse(sets[0].prescriptionJson)).toMatchObject({
+        plan: { weightKg: 60, reps: 8 },
+        recommendation: { weightKg: 60, reps: 8 },
+        previous: { weightKg: 62, reps: 8 },
+      });
+      expect(mockDatabase.write).toHaveBeenCalled();
     });
 
     it('leaves an exercise with no history exactly as planned', async () => {

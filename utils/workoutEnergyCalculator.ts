@@ -28,6 +28,7 @@ export interface MWEMExerciseInput {
 export interface MWEMSetInput {
   weight: number;
   reps: number;
+  durationS?: number | null;
 }
 
 export interface MWEMInput {
@@ -103,12 +104,13 @@ export function calculateExerciseKcal(input: MWEMInput): number {
       continue;
     }
 
-    if (set.reps <= 0) {
+    const effortCount = set.durationS != null && set.durationS > 0 ? set.durationS : set.reps;
+    if (effortCount <= 0) {
       continue;
     }
 
     const totalMass = set.weight + bodyMass;
-    const workJoules = totalMass * G * distance * set.reps;
+    const workJoules = totalMass * G * distance * effortCount;
     const kcal = workJoules / (J_TO_KCAL * EFFICIENCY);
     totalKcal += kcal * anaerobicFactor * loadMultiplier * genderFactor;
   }

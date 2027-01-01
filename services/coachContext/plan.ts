@@ -21,6 +21,7 @@ import {
   type PlanWorkout,
 } from '@/utils/coachContext/formatPlan';
 import type { Retriever, RetrieveRequest } from '@/utils/coachContext/types';
+import { parseExerciseTrackingType, trackingFields } from '@/utils/exerciseTracking';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
 function statusOf(item: TodayWorkout): PlanStatus {
@@ -79,32 +80,56 @@ async function plannedExercises(templateId: string): Promise<PlanExercise[]> {
     picked.map((row) => row.id),
     Q.where('deleted_at', Q.eq(null))
   );
-  const names = new Map(
+  const exercises = new Map(
     (
       await fetchByIds<Exercise>(
         'exercises',
         'id',
         picked.map((row) => row.exerciseId)
       )
-    ).map((exercise) => [exercise.id, exercise.name])
+    ).map((exercise) => [exercise.id, exercise])
   );
 
   return picked.flatMap((row) => {
-    const name = names.get(row.exerciseId);
-    if (!name) {
+    const exercise = exercises.get(row.exerciseId);
+    if (!exercise?.name) {
       return [];
     }
 
     const working = sets
       .filter((set) => set.templateExerciseId === row.id && set.setType !== WARMUP_SET_TYPE)
       .sort((a, b) => a.setOrder - b.setOrder);
+    const trackingType = exercise.trackingType ?? null;
+    const parsed = parseExerciseTrackingType(trackingType);
+    const fields = parsed ? trackingFields(parsed) : null;
+    const durationValues = working
+      .map((set) => set.targetDurationS)
+      .filter((value): value is number => typeof value === 'number' && value > 0);
+    const distanceValues = working
+      .map((set) => set.targetDistanceM)
+      .filter((value): value is number => typeof value === 'number' && value > 0);
+    const reps = repRange(working);
 
     return [
       {
-        name,
+        name: exercise.name,
         sets: working.length,
-        ...repRange(working),
+        repsMin: fields && !fields.includes('reps') ? null : reps.repsMin,
+        repsMax: fields && !fields.includes('reps') ? null : reps.repsMax,
         weightKg: sharedWeightKg(working),
+        trackingType,
+        ...(fields?.includes('duration') && durationValues.length > 0
+          ? {
+              durationMinS: Math.min(...durationValues),
+              durationMaxS: Math.max(...durationValues),
+            }
+          : {}),
+        ...(fields?.includes('distance') && distanceValues.length > 0
+          ? {
+              distanceMinM: Math.min(...distanceValues),
+              distanceMaxM: Math.max(...distanceValues),
+            }
+          : {}),
       },
     ];
   });

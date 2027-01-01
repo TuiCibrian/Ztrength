@@ -15,7 +15,8 @@
       "cycle": "Cyclusherinneringen",
       "restTimer": "Rusttimer",
       "workoutReminders": "Trainingsherinneringen",
-      "restTimerQuiet": "Rusttimer (zonder geluid)"
+      "restTimerQuiet": "Rusttimer (zonder geluid)",
+      "recordCue": "Recordgeluid"
     },
     "startNow": "Nu starten",
     "types": {

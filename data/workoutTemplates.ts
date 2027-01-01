@@ -16,6 +16,12 @@ export type RawWorkoutTemplate = {
   icon?: string;
 };
 
+export type RawWorkoutTemplateSetTarget = {
+  reps?: number;
+  durationS?: number;
+  distanceM?: number;
+};
+
 export type RawWorkoutTemplateExercise = {
   progression?: import('@/utils/progressionRuleSchema').ProgressionRule | null;
   exerciseSlug?: string;
@@ -27,6 +33,8 @@ export type RawWorkoutTemplateExercise = {
   notes?: string;
   restTimeAfter?: number;
   supersetGroup?: string;
+  trackingType?: string | null;
+  setTargets?: RawWorkoutTemplateSetTarget[];
 };
 
 export type RawWorkoutTemplateDefinition = Omit<RawWorkoutTemplate, 'description' | 'title'> & {

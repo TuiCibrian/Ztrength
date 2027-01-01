@@ -15,6 +15,7 @@ import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 import { isPlated } from '@/utils/skin';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -37,6 +38,7 @@ type FreeSessionExerciseCompleteModalProps = {
   units: Units;
   exerciseImageUrl?: string | null;
   equipmentType?: string | null;
+  trackingType?: ExerciseTrackingType | null;
   onAddNextExercise: () => void;
   onFinishWorkout: () => void;
   isFinishing?: boolean;
@@ -51,6 +53,7 @@ export function FreeSessionExerciseCompleteModal({
   units,
   exerciseImageUrl,
   equipmentType,
+  trackingType,
   onAddNextExercise,
   onFinishWorkout,
   isFinishing = false,
@@ -77,19 +80,26 @@ export function FreeSessionExerciseCompleteModal({
     const exerciseSets = sets.filter((s) => s.exerciseId === exerciseId);
     const completed = exerciseSets.filter(isResolvedWorkoutSet).length;
     const performedSets = exerciseSets.filter(isWorkingSet);
+    const resolvedTrackingType =
+      trackingType ?? performedSets.find((s) => s.trackingType != null)?.trackingType ?? null;
 
     const volume = calculateExerciseVolume(
       performedSets.map((s) => ({
         weight: s.weight ?? 0,
         reps: s.reps ?? 0,
         repsInReserve: s.repsInReserve ?? 0,
+        durationS: s.durationS,
+        distanceM: s.distanceM,
       })),
-      { equipmentType: equipmentType ?? undefined },
+      {
+        equipmentType: equipmentType ?? undefined,
+        trackingType: resolvedTrackingType,
+      },
       bodyWeightKg
     );
 
     return { setsCompleted: completed, totalVolumeKg: volume };
-  }, [sets, exerciseId, equipmentType, bodyWeightKg]);
+  }, [sets, exerciseId, equipmentType, trackingType, bodyWeightKg]);
 
   const displayVolume = kgToDisplay(totalVolumeKg, units);
   const displayVolumeStr =

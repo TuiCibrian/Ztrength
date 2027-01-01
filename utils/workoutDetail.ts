@@ -17,13 +17,24 @@ import {
 import { type Theme } from '@/theme';
 
 import { isCardioActivity } from './cardioEnergy';
+import {
+  type ExerciseTrackingType,
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  type TrackingField,
+  trackingFields,
+  weightFieldKind,
+} from './exerciseTracking';
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import { displayWeightKgNumeric } from './formatDisplayWeight';
+import { formatTrackingDistance, formatTrackingDurationClock } from './trackingFormat';
 import { getWeightUnitI18nKey } from './units';
 import { buildVolumeTrend, EMPTY_VOLUME_TREND, type VolumeTrend } from './volumeTrend';
 import { calculateSetVolume } from './workoutCalculator';
+import { workoutDurationMs } from './workoutDuration';
 import { getWorkoutIcon } from './workoutHistory';
 import {
+  isNumberedWorkoutSet,
   isPerformedWorkoutSet,
   isSkippedWorkoutSet,
   isWarmupSet,
@@ -32,15 +43,20 @@ import {
 
 export type WorkoutSet = Pick<WorkoutLogSet, 'reps' | 'repsInReserve' | 'rirRecorded'> & {
   setNumber: number;
+  setType: string;
   setNote?: string;
   weight: string;
   partial: string;
   isHighlighted: boolean;
   isSkipped: boolean;
   isWarmup: boolean;
+  duration?: string;
+  distance?: string;
+  isLegacyTracking: boolean;
 };
 
 export type WorkoutExercise = Pick<Exercise, 'id' | 'name'> & {
+  trackingType?: ExerciseTrackingType | null;
   muscleGroup?: string | null;
   performedSetCount: number;
   iconColor: string;
@@ -55,6 +71,7 @@ export type WorkoutDetailData = {
   date: Date;
   startedAt: number | null;
   completedAt: number | null;
+  pausedMs: number | null;
   totalTime: number;
   volume: number;
   calories: number;
@@ -70,7 +87,7 @@ function toCardioDetail(workoutLog: WorkoutLog): WorkoutDetailData['cardio'] {
     return undefined;
   }
 
-  const durationS = completedAt && startedAt ? Math.max(0, (completedAt - startedAt) / 1000) : 0;
+  const durationS = completedAt && startedAt ? workoutDurationMs(workoutLog) / 1000 : 0;
   return { distanceM, durationS, activity };
 }
 
@@ -79,7 +96,8 @@ function formatWeight(
   isBodyweight: boolean,
   t: TFunction,
   units: Units,
-  appNumberLocale: string
+  appNumberLocale: string,
+  weightKind: 'plain' | 'added' | 'assisted' = 'plain'
 ): string {
   const unitKey = getWeightUnitI18nKey(units);
   const rounded = displayWeightKgNumeric(weight, units);
@@ -87,6 +105,14 @@ function formatWeight(
     rounded % 1 === 0
       ? formatAppInteger(appNumberLocale, Math.round(rounded))
       : formatAppDecimal(appNumberLocale, rounded, 1);
+  if (weightKind === 'assisted') {
+    return weight > 0 ? `-${weightStr} ${t(unitKey)}` : `0 ${t(unitKey)}`;
+  }
+
+  if (weightKind === 'added') {
+    return weight > 0 ? `+${weightStr} ${t(unitKey)}` : `0 ${t(unitKey)}`;
+  }
+
   if (isBodyweight) {
     return weight > 0 ? `+${weightStr} ${t(unitKey)}` : t('workoutSession.bodyweight');
   }
@@ -171,6 +197,12 @@ export async function transformWorkoutToDetailData(
   const personalRecords = await WorkoutAnalytics.detectPersonalRecords(workoutLog, bodyWeightKg);
   const prSetIds = new Set<string>();
   personalRecords.forEach((pr) => {
+    if (pr.setId) {
+      prSetIds.add(pr.setId);
+
+      return;
+    }
+
     sets.filter(isWorkingSet).forEach((set) => {
       if (set.exerciseId !== pr.exerciseId) {
         return;
@@ -213,6 +245,7 @@ export async function transformWorkoutToDetailData(
     const exerciseName = exercise?.name ?? t('exercises.manageExerciseData.unknownExercise');
     const isBodyweight = exercise?.equipmentType?.toLowerCase().includes('bodyweight') || false;
     const exerciseUnits = unitsForExercise?.(exerciseId) ?? units;
+    const parsedTrackingType = parseExerciseTrackingType(exercise?.trackingType);
 
     const iconData = getWorkoutIcon(theme, exerciseName);
     const sortedSets = exerciseSets.sort((a, b) => (a.setOrder ?? 0) - (b.setOrder ?? 0));
@@ -222,16 +255,45 @@ export async function transformWorkoutToDetailData(
       const isSkipped = isSkippedWorkoutSet(set);
       const isHighlighted = !isSkipped && prSetIds.has(set.id);
       const isWarmup = isWarmupSet(set);
-      if (!isWarmup) {
+      const setType = set.setType ?? 'normal';
+      if (isNumberedWorkoutSet(set)) {
         workingSetNumber += 1;
       }
 
+      const resolved = parsedTrackingType
+        ? resolvedTrackingType(parsedTrackingType, {
+            weight: set.weight ?? 0,
+            reps: set.reps ?? 0,
+            durationS: set.durationS,
+            distanceM: set.distanceM,
+          })
+        : null;
+      const fields: readonly TrackingField[] = resolved
+        ? trackingFields(resolved)
+        : ['weight', 'reps'];
       return {
         setNumber: workingSetNumber,
+        setType,
         isWarmup,
-        weight: formatWeight(set.weight ?? 0, isBodyweight, t, exerciseUnits, appNumberLocale),
+        weight: formatWeight(
+          set.weight ?? 0,
+          isBodyweight,
+          t,
+          exerciseUnits,
+          appNumberLocale,
+          resolved ? weightFieldKind(parsedTrackingType) : 'plain'
+        ),
         reps: set.reps ?? 0,
         partial: (set.partials ?? 0) > 0 ? (set.partials ?? 0).toString() : '-',
+        duration:
+          fields.includes('duration') && set.durationS != null
+            ? formatTrackingDurationClock(set.durationS)
+            : '',
+        distance:
+          fields.includes('distance') && set.distanceM != null
+            ? formatTrackingDistance(parsedTrackingType, set.distanceM, units, appNumberLocale)
+            : '',
+        isLegacyTracking: parsedTrackingType !== null && resolved === null,
         repsInReserve: set.repsInReserve ?? 0,
         rirRecorded: set.rirRecorded,
         setNote: set.setNote,
@@ -245,6 +307,7 @@ export async function transformWorkoutToDetailData(
     return {
       id: exerciseId,
       name: exerciseName,
+      trackingType: parsedTrackingType,
       muscleGroup: exercise?.muscleGroup ?? null,
       performedSetCount: loggedSetCount,
       iconColor: iconData.iconBgColor,
@@ -257,7 +320,7 @@ export async function transformWorkoutToDetailData(
 
   const durationMinutes =
     workoutLog.completedAt && workoutLog.startedAt
-      ? Math.round((workoutLog.completedAt - workoutLog.startedAt) / 60000)
+      ? Math.round(workoutDurationMs(workoutLog) / 60000)
       : 0;
 
   const workoutDate = new Date(workoutLog.startedAt || workoutLog.completedAt || Date.now());
@@ -269,6 +332,7 @@ export async function transformWorkoutToDetailData(
     date: workoutDate,
     startedAt: workoutLog.startedAt,
     completedAt: workoutLog.completedAt ?? null,
+    pausedMs: workoutLog.pausedMs ?? null,
     totalTime: durationMinutes,
     volume: workoutLog.totalVolume || 0,
     calories: workoutLog.caloriesBurned || 0,
@@ -287,6 +351,8 @@ export type EditedExerciseSetInput = {
   rest: number;
   repsInReserve: number;
   rirRecorded?: boolean;
+  durationS?: number;
+  distanceM?: number;
 };
 
 export function buildEditedExerciseSetUpdates(
@@ -339,6 +405,8 @@ export function buildEditedExerciseSetUpdates(
           partials: s.partialReps,
           restTimeAfter: s.rest,
           repsInReserve: s.rirRecorded === false ? null : s.repsInReserve,
+          ...(s.durationS !== undefined ? { durationS: s.durationS } : {}),
+          ...(s.distanceM !== undefined ? { distanceM: s.distanceM } : {}),
           setOrder,
         };
 

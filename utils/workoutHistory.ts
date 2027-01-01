@@ -26,6 +26,7 @@ import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import type { Translate } from './translate';
 import { kgToDisplay } from './unitConversion';
 import { getWeightUnitI18nKey } from './units';
+import { workoutDurationMs } from './workoutDuration';
 import { isPerformedWorkoutSet } from './workoutSetCompletion';
 
 export type WorkoutType = 'strength' | 'cardio' | 'hiit' | 'yoga';
@@ -241,7 +242,7 @@ export async function processWorkouts(
     workouts.map(async (workout) => {
       const durationMinutes =
         workout.completedAt && workout.startedAt
-          ? Math.round((workout.completedAt - workout.startedAt) / 60000)
+          ? Math.round(workoutDurationMs(workout) / 60000)
           : 0;
 
       if (durationMinutes < filters.minDuration) {
@@ -297,9 +298,7 @@ export async function processWorkouts(
           value: formatDistance(appLocale, workout.distanceM ?? 0, units),
         });
         const elapsedSeconds =
-          workout.startedAt && workout.completedAt
-            ? Math.max(0, (workout.completedAt - workout.startedAt) / 1000)
-            : 0;
+          workout.startedAt && workout.completedAt ? workoutDurationMs(workout) / 1000 : 0;
         const pace = formatPace(appLocale, workout.distanceM ?? 0, elapsedSeconds, units);
         if (pace) {
           stats.push({ label: t('pastWorkoutHistory.stats.pace'), value: pace });

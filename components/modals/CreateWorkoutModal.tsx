@@ -32,6 +32,7 @@ type CreateWorkoutModalProps = {
   visible: boolean;
   onClose: () => void;
   templateId?: string;
+  sourceWorkoutLogId?: string;
   initialTitle?: string;
 };
 
@@ -45,6 +46,7 @@ function CreateWorkoutForm({
   visible,
   onClose,
   templateId,
+  sourceWorkoutLogId,
   initialTitle,
 }: CreateWorkoutModalProps) {
   const theme = useTheme();
@@ -91,12 +93,12 @@ function CreateWorkoutForm({
     applyArrangement,
     handleSave,
     showConfetti,
-  } = useWorkoutForm({ templateId, onSaveSuccess: handleSaved, initialTitle });
+  } = useWorkoutForm({ templateId, sourceWorkoutLogId, onSaveSuccess: handleSaved, initialTitle });
   const isDirty = useFormBaseline(draftValue, {
     ready: !isLoading,
-    resetKeys: [templateId, visible],
+    resetKeys: [templateId, sourceWorkoutLogId, visible],
   });
-  const draftEnabled = !templateId && !initialTitle;
+  const draftEnabled = !templateId && !sourceWorkoutLogId && !initialTitle;
   const draft = useFormDraft({
     kind: 'workout',
     schema: workoutDraftSchema,

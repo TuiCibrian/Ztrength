@@ -7,6 +7,7 @@ import Schedule from '@/database/models/Schedule';
 import type { ExerciseInWorkout } from '@/database/services/WorkoutTemplateService';
 import i18n, { DEFAULT_LANG } from '@/lang/lang';
 import { Theme } from '@/theme';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 
 import { formatAppDecimal, formatAppInteger } from './formatAppNumber';
 import type { ProgressionRule } from './progressionRuleSchema';
@@ -99,6 +100,7 @@ export interface ExerciseMetadata {
   reps: number;
   weight: number;
   isBodyweight: boolean;
+  trackingType?: ExerciseTrackingType | null;
   restTimeAfter?: number;
   groupId?: string;
   setType?: string;
@@ -113,6 +115,7 @@ export function extractExerciseMetadata(exercise: ExerciseInWorkout): ExerciseMe
     reps: exercise.reps,
     weight: exercise.weight,
     isBodyweight: exercise.isBodyweight,
+    trackingType: exercise.trackingType ?? null,
     restTimeAfter: exercise.restTimeAfter,
     groupId: exercise.groupId,
     setType: exercise.setType,

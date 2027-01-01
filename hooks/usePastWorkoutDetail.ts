@@ -21,6 +21,8 @@ import { useTheme } from './useTheme';
 const WORKOUT_LOG_SET_COLUMNS = [
   'reps',
   'weight',
+  'duration_s',
+  'distance_m',
   'partials',
   'notes',
   'rest_time_after',
@@ -55,6 +57,7 @@ export function usePastWorkoutDetail({
   const [rawSets, setRawSets] = useState<EnrichedWorkoutLogSet[] | null>(null);
   const [logExercises, setLogExercises] = useState<WorkoutLogExercise[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [templateId, setTemplateId] = useState<string | null>(null);
   const [externalId, setExternalId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -122,6 +125,7 @@ export function usePastWorkoutDetail({
               rawSets: null,
               logExercises: [],
               exercises: [],
+              templateId: null,
               externalId: null,
             });
           }
@@ -134,7 +138,11 @@ export function usePastWorkoutDetail({
             notes: le.notes,
           }));
 
-          const enrichedSets = WorkoutService.buildEnrichedSetsFromRecords(leMap, rawSetsArr);
+          const enrichedSets = WorkoutService.buildEnrichedSetsFromRecords(
+            leMap,
+            rawSetsArr,
+            exercisesArr
+          );
 
           return from(
             transformWorkoutToDetailData(
@@ -155,6 +163,7 @@ export function usePastWorkoutDetail({
               rawSets: enrichedSets,
               logExercises: logExs,
               exercises: exercisesArr,
+              templateId: log.templateId ?? null,
               externalId: log.externalId ?? null,
             })),
             catchError((err) => {
@@ -164,6 +173,7 @@ export function usePastWorkoutDetail({
                 rawSets: null,
                 logExercises: [],
                 exercises: [],
+                templateId: null,
                 externalId: null,
               });
             })
@@ -176,12 +186,14 @@ export function usePastWorkoutDetail({
           rawSets: sets,
           logExercises: logExs,
           exercises: exercisesArr,
+          templateId: logTemplateId,
           externalId: eid,
         }) => {
           setWorkout(transformed);
           setRawSets(sets);
           setLogExercises(logExs);
           setExercises(exercisesArr);
+          setTemplateId(logTemplateId);
           setExternalId(eid);
           setIsLoading(false);
         },
@@ -189,6 +201,7 @@ export function usePastWorkoutDetail({
           console.error('Past workout detail pipeline error:', err);
           setWorkout(null);
           setRawSets(null);
+          setTemplateId(null);
           setExternalId(null);
           setIsLoading(false);
         },
@@ -210,6 +223,7 @@ export function usePastWorkoutDetail({
         setRawSets(s);
         setLogExercises(logExs);
         setExercises(ex);
+        setTemplateId(log.templateId ?? null);
         setExternalId(log.externalId ?? null);
         return transformWorkoutToDetailData(
           log,
@@ -241,6 +255,7 @@ export function usePastWorkoutDetail({
     rawSets: active ? rawSets : null,
     logExercises,
     exercises,
+    templateId: active ? templateId : null,
     externalId,
     setExternalId,
     reload,

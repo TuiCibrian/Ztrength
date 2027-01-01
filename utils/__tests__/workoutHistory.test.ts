@@ -52,6 +52,7 @@ type LogOverrides = {
   workoutName?: string | null;
   startedAt?: number | null;
   completedAt?: number | null;
+  pausedMs?: number | null;
   totalVolume?: number | null;
   caloriesBurned?: number | null;
   type?: string | null;
@@ -336,6 +337,18 @@ describe('processWorkouts', () => {
     expect(item.stats).toEqual([
       { label: 'pastWorkoutHistory.stats.duration', value: '45 common.min' },
     ]);
+  });
+
+  it('subtracts paused time from the duration stat and the minimum duration filter', async () => {
+    const paused = workoutLog({ pausedMs: 20 * 60_000 });
+    const [item] = await processWorkouts([paused], ALL_WORKOUTS, t, 'metric', theme);
+    expect(item.stats[0]).toEqual({
+      label: 'pastWorkoutHistory.stats.duration',
+      value: '25 common.min',
+    });
+
+    const filters: WorkoutFilters = { ...ALL_WORKOUTS, minDuration: 30 };
+    await expect(processWorkouts([paused], filters, t, 'metric', theme)).resolves.toEqual([]);
   });
 
   it('uses the app language for the date and time', async () => {

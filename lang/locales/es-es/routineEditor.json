@@ -9,6 +9,33 @@
       "remove": "Quitar ejercicio"
     },
     "dropSet": "Serie descendente",
-    "invalidValue": "Falta un valor en {{name}}. Revisa sus series."
+    "invalidValue": "Falta un valor en {{name}}. Revisa sus series.",
+    "saveAsRoutine": "Guardar como rutina",
+    "saveAsRoutineDescription": "Crear una rutina a partir de este entrenamiento",
+    "routineUpdate": {
+      "title": "¿Actualizar la rutina «{{name}}»?",
+      "subtitle": "Hoy la hiciste distinta:",
+      "update": "Actualizar rutina",
+      "keep": "Dejarla como estaba",
+      "updating": "Actualizando...",
+      "updated": "Rutina actualizada",
+      "error": "No se pudo actualizar la rutina",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Calentamiento",
+        "drop_set": "Descendente",
+        "failure": "Al fallo"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} serie más en {{exercise}}",
+        "setsAdded_other": "{{count}} series más en {{exercise}}",
+        "setsRemoved_one": "{{count}} serie menos en {{exercise}}",
+        "setsRemoved_other": "{{count}} series menos en {{exercise}}",
+        "exerciseAdded": "{{exercise}}, ejercicio nuevo",
+        "exerciseRemoved": "{{exercise}} eliminado",
+        "setTypeChanged": "{{exercise}}, serie {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Otro orden de ejercicios"
+      }
+    }
   }
 }

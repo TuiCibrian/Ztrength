@@ -2,6 +2,7 @@ import type { WorkoutAutonomy } from '@/constants/settings';
 import { type ProgressionRule } from '@/utils/progressionRuleSchema';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import {
+  isDropSet,
   isPerformedWorkoutSet,
   isPlannedWorkoutSet,
   isWarmupSet,
@@ -56,7 +57,7 @@ export function selectRetargets<S extends RetargetableSet>({
     (row) => row.id !== set.id && row.setOrder > set.setOrder && isPlannedWorkoutSet(row)
   );
   const targets = (previousIsTopSet ? unfinished : unfinished.slice(0, 1)).filter(
-    (row) => !parseSetPrescription(row.prescriptionJson)?.override
+    (row) => !isDropSet(row) && !parseSetPrescription(row.prescriptionJson)?.override
   );
   if (targets.length === 0) {
     return null;

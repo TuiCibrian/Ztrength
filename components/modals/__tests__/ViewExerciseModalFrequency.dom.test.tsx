@@ -8,6 +8,8 @@ import type { ReactNode } from 'react';
 import ViewExerciseModal from '@/components/modals/ViewExerciseModal';
 
 let mockStrings: Record<string, unknown> = {};
+let mockFacts: { caption: string; value: string; tone: string }[] = [];
+const mockGetEditFields = jest.fn(() => []);
 
 const mockT = (key: string, options?: { value?: string }) => {
   const text = key
@@ -109,13 +111,17 @@ jest.mock('@/components/modals/ConfirmationModal', () => ({
   ConfirmationModal: () => mockNothing(),
 }));
 jest.mock('@/components/modals/ExerciseFactChips', () => ({
-  ExerciseFactChips: () => mockNothing(),
+  ExerciseFactChips: ({ facts }: { facts: typeof mockFacts }) => {
+    mockFacts = facts;
+    return null;
+  },
 }));
 jest.mock('@/components/modals/GenericEditModal', () => ({
   GenericEditModal: () => mockNothing(),
 }));
 jest.mock('@/components/modals/GenericEditModal/entityEditConfig', () => ({
-  getEditFields: () => [],
+  getEditFields: (...args: unknown[]) => mockGetEditFields(...args),
+  getExerciseTypeChangeConfirmation: jest.fn(),
 }));
 jest.mock('@/components/modals/GenericEditModal/useEditRecord', () => ({
   useEditRecord: () => ({ initialValues: {}, isLoading: false, error: null, save: jest.fn() }),
@@ -143,5 +149,28 @@ describe('ViewExerciseModal average frequency', () => {
 
     expect(card?.textContent?.match(/3\.5/g)).toHaveLength(1);
     expect(card?.textContent).toMatch(/^3\.5x \/ /);
+  });
+
+  it('shows the bundled exercise type without editing it', () => {
+    mockStrings = require('@/lang/locales/en-us/exercises.json');
+    mockGetEditFields.mockClear();
+    mockFacts = [];
+    const bundled = {
+      name: 'Plank',
+      muscleGroup: 'core',
+      equipmentType: 'bodyweight',
+      mechanicType: 'isolation',
+      source: 'app',
+      trackingType: 'duration',
+    };
+
+    render(<ViewExerciseModal visible onClose={jest.fn()} exercise={bundled as never} />);
+
+    expect(mockFacts).toEqual(
+      expect.arrayContaining([{ caption: 'Exercise type', value: 'Time', tone: 'lilac' }])
+    );
+    expect(mockGetEditFields).toHaveBeenCalledWith('exercise', undefined, {
+      exerciseSource: 'app',
+    });
   });
 });

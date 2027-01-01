@@ -9,6 +9,33 @@
       "remove": "Egzersizi kaldır"
     },
     "dropSet": "Düşen set",
-    "invalidValue": "{{name}} için bir değer eksik. Setleri kontrol et."
+    "invalidValue": "{{name}} için bir değer eksik. Setleri kontrol et.",
+    "saveAsRoutine": "Rutin olarak kaydet",
+    "saveAsRoutineDescription": "Bu antrenmandan bir rutin oluştur",
+    "routineUpdate": {
+      "title": "\"{{name}}\" rutini güncellensin mi?",
+      "subtitle": "Bugün farklı yaptın:",
+      "update": "Rutini güncelle",
+      "keep": "Olduğu gibi bırak",
+      "updating": "Güncelleniyor...",
+      "updated": "Rutin güncellendi",
+      "error": "Rutin güncellenemedi",
+      "setTypes": {
+        "normal": "Normal",
+        "warmup": "Isınma",
+        "drop_set": "Düşen set",
+        "failure": "Tükenişe kadar"
+      },
+      "changes": {
+        "setsAdded_one": "{{exercise}} için {{count}} set daha",
+        "setsAdded_other": "{{exercise}} için {{count}} set daha",
+        "setsRemoved_one": "{{exercise}} için {{count}} set daha az",
+        "setsRemoved_other": "{{exercise}} için {{count}} set daha az",
+        "exerciseAdded": "{{exercise}}, yeni hareket",
+        "exerciseRemoved": "{{exercise}} kaldırıldı",
+        "setTypeChanged": "{{exercise}}, {{set}}. set: {{from}} → {{to}}",
+        "orderChanged": "Hareket sırası farklı"
+      }
+    }
   }
 }

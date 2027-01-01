@@ -371,6 +371,48 @@ it('can complete a set without starting a rest, as when undoing a reopen', async
   hook.unmount();
 });
 
+it('starts no rest when the next planned set of the exercise is a drop set', async () => {
+  (getRestTimerEndAt as jest.Mock).mockResolvedValueOnce(null);
+  const rows = [
+    { ...set, id: 's1', logExerciseId: 'bench', setOrder: 1 },
+    {
+      ...set,
+      id: 's2',
+      logExerciseId: 'bench',
+      setOrder: 2,
+      setType: 'drop_set',
+    },
+  ];
+  const hook = renderHook(() => useWorkoutSessionController('log', rows, options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+
+  await act(() => hook.result.current.complete('s1', { weight: 60, reps: 10 }));
+
+  expect(WorkoutSessionService.saveSet).toHaveBeenCalledWith('log', 's1', 'performed', {
+    weight: 60,
+    reps: 10,
+  });
+  expect(NotificationService.scheduleRestTimerNotification).not.toHaveBeenCalled();
+  expect(hook.result.current.restSeconds).toBe(0);
+  hook.unmount();
+});
+
+it('starts rest after a set when the next planned set of the exercise is normal', async () => {
+  (getRestTimerEndAt as jest.Mock).mockResolvedValueOnce(null);
+  const rows = [
+    { ...set, id: 's1', logExerciseId: 'bench', setOrder: 1 },
+    { ...set, id: 's2', logExerciseId: 'bench', setOrder: 2, setType: 'normal' },
+  ];
+  const hook = renderHook(() => useWorkoutSessionController('log', rows, options));
+  await waitFor(() => expect(hook.result.current.busy).toBe(false));
+
+  await act(() => hook.result.current.complete('s1', { weight: 60, reps: 10 }));
+
+  expect(NotificationService.scheduleRestTimerNotification).toHaveBeenCalled();
+  expect(hook.result.current.restSeconds).toBeGreaterThan(0);
+  hook.unmount();
+});
+
 it('keeps the countdown when the reminder cannot be scheduled', async () => {
   (getRestTimerEndAt as jest.Mock).mockResolvedValueOnce(null);
   jest

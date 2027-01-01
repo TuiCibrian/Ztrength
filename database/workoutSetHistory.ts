@@ -1,6 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
+import type Exercise from '@/database/models/Exercise';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
@@ -17,6 +18,7 @@ export type CompletedSetHistory = {
   logs: WorkoutLog[];
   logExercises: WorkoutLogExercise[];
   sets: WorkoutLogSet[];
+  exercises?: Exercise[];
 };
 
 export async function fetchCompletedSetHistory({
@@ -52,6 +54,18 @@ export async function fetchCompletedSetHistory({
     logExercises.map((logExercise) => logExercise.id),
     Q.where('deleted_at', Q.eq(null))
   );
+  const historyExerciseIds = [
+    ...new Set(logExercises.map((logExercise) => logExercise.exerciseId)),
+  ];
+  const exercises =
+    historyExerciseIds.length > 0
+      ? await fetchByIds<Exercise>(
+          'exercises',
+          'id',
+          historyExerciseIds,
+          Q.where('deleted_at', Q.eq(null))
+        )
+      : [];
 
-  return { logs, logExercises, sets };
+  return { logs, logExercises, sets, exercises };
 }

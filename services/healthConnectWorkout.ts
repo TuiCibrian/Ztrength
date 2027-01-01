@@ -11,6 +11,7 @@ import { handleError } from '@/utils/handleError';
 import { resolveHealthActivity } from '@/utils/healthWorkoutActivity';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 
 import { healthConnectService, HealthConnectStatus } from './healthConnect';
 import { isHealthScopeEnabled } from './healthSyncScopes';
@@ -25,6 +26,7 @@ export interface CompletedWorkoutPayload {
   workoutName: string;
   startedAt: number;
   completedAt: number;
+  activeDurationMs?: number;
   totalVolume?: number;
   caloriesBurned?: number;
   workoutType?: string;
@@ -59,18 +61,18 @@ function mapWorkoutTypeToHealthConnect(
 
 function buildSegments(
   startedAt: number,
-  completedAt: number,
+  durationMs: number,
   segmentItems: SegmentItem[]
 ): { startTime: string; endTime: string; segmentType: number; repetitions: number }[] {
   if (segmentItems.length === 0) {
     return [];
   }
 
-  const durationMs = completedAt - startedAt;
-  const segmentDurationMs = durationMs / segmentItems.length;
+  const endTime = startedAt + Math.max(0, durationMs);
+  const segmentDurationMs = Math.max(0, durationMs) / segmentItems.length;
   return segmentItems.map((item, index) => {
     const segStart = startedAt + index * segmentDurationMs;
-    const segEnd = index === segmentItems.length - 1 ? completedAt : segStart + segmentDurationMs;
+    const segEnd = index === segmentItems.length - 1 ? endTime : segStart + segmentDurationMs;
     return {
       startTime: new Date(segStart).toISOString(),
       endTime: new Date(segEnd).toISOString(),
@@ -185,9 +187,12 @@ export async function writeWorkoutToHealthConnect(
 
     const notes = noteParts.length > 0 ? noteParts.join('\n') : undefined;
 
+    const activeDurationMs =
+      payload.activeDurationMs ??
+      workoutDurationMs({ startedAt: payload.startedAt, completedAt: payload.completedAt });
     const segments =
       payload.segmentItems && payload.segmentItems.length > 0
-        ? buildSegments(payload.startedAt, payload.completedAt, payload.segmentItems)
+        ? buildSegments(payload.startedAt, activeDurationMs, payload.segmentItems)
         : undefined;
 
     const record = {

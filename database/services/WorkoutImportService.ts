@@ -72,7 +72,7 @@ export interface ImportBatch {
 
 type ExerciseInfo = Pick<
   Exercise,
-  'id' | 'mechanicType' | 'muscleGroup' | 'equipmentType' | 'loadMultiplier'
+  'id' | 'mechanicType' | 'muscleGroup' | 'equipmentType' | 'loadMultiplier' | 'trackingType'
 >;
 
 interface CommitContext {
@@ -153,6 +153,8 @@ function strengthTotals(
       exerciseId,
       weight: set.weightKg,
       reps: set.reps,
+      durationS: set.durationSeconds ?? undefined,
+      distanceM: set.distanceM ?? undefined,
       completionStatus: 'performed' as const,
       setType: set.setType,
     }))
@@ -225,6 +227,8 @@ function prepareStrengthLog(
           record.logExerciseId = logExercise.id;
           record.reps = set.reps;
           record.weight = set.weightKg;
+          record.durationS = set.durationSeconds ?? undefined;
+          record.distanceM = set.distanceM ?? undefined;
           record.setNote = normalizeNote(set.setNote);
           record.partials = 0;
           record.restTimeAfter = 0;
@@ -357,6 +361,7 @@ function prepareCustomExercises(specs: readonly [fileName: string, spec: CustomE
       muscleGroup: spec.muscleGroup,
       equipmentType: spec.equipmentType,
       loadMultiplier: 1,
+      trackingType: null,
     });
   }
 
@@ -515,7 +520,13 @@ export class WorkoutImportService {
           ...custom.idByName,
         ]),
         volumeByExercise: new Map(
-          [...infoById].map(([id, info]) => [id, { equipmentType: info.equipmentType }])
+          [...infoById].map(([id, info]) => [
+            id,
+            {
+              equipmentType: info.equipmentType,
+              trackingType: info.trackingType ?? null,
+            },
+          ])
         ),
         exercises: [...infoById.values()],
       };

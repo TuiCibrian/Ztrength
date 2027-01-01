@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { BottomPopUp } from './BottomPopUp';
 
 export type BottomPopUpMenuItem = {
-  icon: ComponentType<{ size: number; color: string }>;
+  icon?: ComponentType<{ size: number; color: string }>;
   iconBgColor?: never;
   iconColor?: string;
   title: string;

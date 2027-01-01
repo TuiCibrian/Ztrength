@@ -19,7 +19,11 @@ import {
   REST_SECONDS_STEP,
 } from '@/constants/restTimer';
 import { SETTINGS } from '@/constants/settingDefinitions';
-import { REST_HEADS_UP_OPTIONS, type RestHeadsUpSeconds } from '@/constants/settings';
+import {
+  parsePreviousColumn,
+  REST_HEADS_UP_OPTIONS,
+  type RestHeadsUpSeconds,
+} from '@/constants/settings';
 import type ExerciseRestriction from '@/database/models/ExerciseRestriction';
 import { ExerciseRestrictionService } from '@/database/services/ExerciseRestrictionService';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -121,10 +125,13 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
   const {
     units,
     workoutAutonomy,
+    previousColumn,
     autoStartRestTimer,
     restGame,
     restTimerHaptics,
     restAlertSound,
+    recordNotices,
+    recordSound,
     restHapticStrength,
     restHeadsUpSeconds,
     defaultRestSeconds,
@@ -171,6 +178,25 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
                 onValueChange: (value) =>
                   void SettingsService.set(SETTINGS.workoutAutonomy, value ? 'suggest' : 'manual'),
               },
+            ]}
+          />
+        </View>
+
+        <View className="gap-4" testID="previous-column-settings">
+          {sectionHeader(
+            t('workoutSettings.previousColumn.title'),
+            t('workoutSettings.previousColumn.subtitle')
+          )}
+          <SegmentedControl
+            variant="pill"
+            fullWidth
+            value={previousColumn}
+            onValueChange={(value) =>
+              void SettingsService.set(SETTINGS.previousColumn, parsePreviousColumn(value))
+            }
+            options={[
+              { value: 'any', label: t('workoutSettings.previousColumn.any') },
+              { value: 'routine', label: t('workoutSettings.previousColumn.routine') },
             ]}
           />
         </View>
@@ -274,6 +300,29 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
           <Text className="text-sm" style={{ color: theme.colors.text.secondary }}>
             {t('workoutSettings.restTimer.defaultRestHint')}
           </Text>
+        </View>
+
+        <View className="gap-4" testID="record-settings">
+          {sectionHeader(t('workoutSettings.records.title'), t('workoutSettings.records.subtitle'))}
+          <ToggleInput
+            items={[
+              {
+                key: 'recordNotices',
+                label: t('workoutSettings.records.notices'),
+                subtitle: t('workoutSettings.records.noticesHint'),
+                value: recordNotices,
+                onValueChange: (value) => void SettingsService.set(SETTINGS.recordNotices, value),
+              },
+              {
+                key: 'recordSound',
+                label: t('workoutSettings.records.sound'),
+                subtitle: t('workoutSettings.records.soundHint'),
+                value: recordSound,
+                disabled: !recordNotices,
+                onValueChange: (value) => void SettingsService.set(SETTINGS.recordSound, value),
+              },
+            ]}
+          />
         </View>
 
         <View className="gap-4">

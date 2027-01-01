@@ -1,4 +1,5 @@
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
+import { liveVolumeKg, type TrackingContext } from '@/utils/exerciseTracking';
 import { type GymSnapshot, isBarLoadedEquipment } from '@/utils/gym';
 import { platesPerSide } from '@/utils/plateCalculator';
 import type { GuidanceState } from '@/utils/progressionProjection';
@@ -10,7 +11,13 @@ import {
 import { sameLoad } from '@/utils/sameLoad';
 import { isStartAdjustment } from '@/utils/setAdjustment';
 import { parseSetPrescription, type SetPrescription } from '@/utils/setPrescription';
-import { isPlannedWorkoutSet, isWarmupSet, isWorkingSet } from '@/utils/workoutSetCompletion';
+import {
+  isNumberedWorkoutSet,
+  isPlannedWorkoutSet,
+  isWarmupSet,
+  isWorkingSet,
+  nextPlannedSetIsDrop,
+} from '@/utils/workoutSetCompletion';
 
 export const GUIDANCE_STATE_KEYS = {
   rule: 'progression.states.rule',
@@ -56,7 +63,7 @@ export function buildSessionBlocks(sets: readonly EnrichedWorkoutLogSet[]): Sess
     let working = 0;
     const rows = blockSets.map((set) => ({
       set,
-      workingNumber: isWarmupSet(set) ? null : ++working,
+      workingNumber: isNumberedWorkoutSet(set) ? ++working : null,
       prescription: parseSetPrescription(set.prescriptionJson),
     }));
     return {
@@ -71,14 +78,31 @@ export function buildSessionBlocks(sets: readonly EnrichedWorkoutLogSet[]): Sess
   });
 }
 
-export function sessionTotals(sets: readonly EnrichedWorkoutLogSet[]): {
+export function sessionTotals(
+  sets: readonly EnrichedWorkoutLogSet[],
+  context: TrackingContext = {}
+): {
   workingSets: number;
   volumeKg: number;
 } {
   const done = sets.filter(isWorkingSet);
   return {
     workingSets: done.length,
-    volumeKg: done.reduce((sum, set) => sum + set.weight * set.reps, 0),
+    volumeKg: done.reduce(
+      (sum, set) =>
+        sum +
+        liveVolumeKg(
+          { equipmentType: set.equipmentType, trackingType: set.trackingType },
+          {
+            weight: set.weight,
+            reps: set.reps,
+            durationS: set.durationS,
+            distanceM: set.distanceM,
+          },
+          context
+        ),
+      0
+    ),
   };
 }
 
@@ -127,6 +151,16 @@ export function guidanceStateFor(
 
 const recommendsChange = ({ plan, recommendation }: SetPrescription): boolean =>
   !sameLoad(plan.weightKg, recommendation.weightKg) || plan.reps !== recommendation.reps;
+
+export function workTimerRestSuppressed(
+  sets: readonly EnrichedWorkoutLogSet[],
+  block: Pick<SessionBlock, 'focus'> | undefined,
+  timedSetId?: string | null
+): boolean {
+  const timedSet = timedSetId ? sets.find((set) => set.id === timedSetId) : undefined;
+  const anchor = timedSet ?? block?.focus;
+  return anchor ? nextPlannedSetIsDrop(sets, anchor) : false;
+}
 
 export function canRevertStartAdjustment(block: SessionBlock): boolean {
   return block.rows.some(({ set, prescription }) => {

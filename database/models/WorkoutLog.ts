@@ -35,6 +35,8 @@ export default class WorkoutLog extends Model {
   @field('session_variant') sessionVariant?: WorkoutSessionVariant;
   @field('started_at') declare startedAt: number;
   @field('completed_at') completedAt?: number;
+  @field('paused_at') pausedAt?: number;
+  @field('paused_ms') pausedMs?: number;
   @field('timezone') timezone?: string;
   @field('total_volume') totalVolume?: number;
   @field('calories_burned') caloriesBurned?: number;
@@ -112,11 +114,13 @@ export default class WorkoutLog extends Model {
       const ex = exerciseById.get(le.exerciseId);
       const sets = setsByLogExId.get(le.id) ?? [];
       return {
-        exercise: { equipmentType: ex?.equipmentType },
+        exercise: { equipmentType: ex?.equipmentType, trackingType: ex?.trackingType },
         sets: sets.map((s: WorkoutLogSet) => ({
           weight: s.weight,
           reps: s.reps,
           repsInReserve: s.repsInReserve,
+          durationS: s.durationS,
+          distanceM: s.distanceM,
         })),
       };
     });
@@ -130,6 +134,8 @@ export default class WorkoutLog extends Model {
     data: {
       reps?: number;
       weight?: number;
+      durationS?: number;
+      distanceM?: number;
       partials?: number;
       restTimeAfter?: number;
       repsInReserve?: number;
@@ -160,7 +166,20 @@ export default class WorkoutLog extends Model {
         updatedSet.weight = data.weight;
       }
 
-      if (data.reps !== undefined || data.weight !== undefined) {
+      if (data.durationS !== undefined) {
+        updatedSet.durationS = data.durationS;
+      }
+
+      if (data.distanceM !== undefined) {
+        updatedSet.distanceM = data.distanceM;
+      }
+
+      if (
+        data.reps !== undefined ||
+        data.weight !== undefined ||
+        data.durationS !== undefined ||
+        data.distanceM !== undefined
+      ) {
         updatedSet.adjustmentJson = undefined;
       }
 
@@ -400,6 +419,40 @@ export default class WorkoutLog extends Model {
   }
 
   @writer
+  async pauseWorkout(at: number = Date.now()): Promise<void> {
+    if (this.completedAt) {
+      throw new Error('Workout is already completed');
+    }
+
+    if (this.pausedAt != null) {
+      return;
+    }
+
+    await this.update((log) => {
+      log.pausedAt = at;
+      log.updatedAt = at;
+    });
+  }
+
+  @writer
+  async resumeWorkout(at: number = Date.now()): Promise<void> {
+    if (this.completedAt) {
+      throw new Error('Workout is already completed');
+    }
+
+    const pausedAt = this.pausedAt;
+    if (pausedAt == null) {
+      return;
+    }
+
+    await this.update((log) => {
+      log.pausedMs = (log.pausedMs ?? 0) + Math.max(0, at - pausedAt);
+      log.pausedAt = undefined;
+      log.updatedAt = at;
+    });
+  }
+
+  @writer
   async completeWorkout(bodyWeightKg: number, completedAt?: number): Promise<void> {
     if (this.completedAt) {
       throw new Error('Workout is already completed');
@@ -407,6 +460,9 @@ export default class WorkoutLog extends Model {
 
     const totalVolume = await this.calculateVolume(bodyWeightKg);
     const now = Date.now();
+    const resolvedCompletedAt = completedAt ?? now;
+    const openPauseMs =
+      this.pausedAt != null ? Math.max(0, resolvedCompletedAt - this.pausedAt) : 0;
     const sets = await this.getAllSets();
 
     const skippedSetUpdates = sets.filter(isPlannedWorkoutSet).map((set) =>
@@ -416,8 +472,13 @@ export default class WorkoutLog extends Model {
       })
     );
     const completedLog = this.prepareUpdate((log) => {
-      log.completedAt = completedAt ?? now;
+      log.completedAt = resolvedCompletedAt;
       log.totalVolume = totalVolume;
+      if (this.pausedAt != null || this.pausedMs != null) {
+        log.pausedMs = (this.pausedMs ?? 0) + openPauseMs;
+        log.pausedAt = undefined;
+      }
+
       log.updatedAt = now;
     });
 

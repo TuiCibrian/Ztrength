@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react';
 
 import { useWorkTimer } from '@/hooks/useWorkTimer';
@@ -24,9 +25,10 @@ jest.mock('@/utils/restTimerHaptics', () => ({ playRestBeat: jest.fn() }));
 const notifications = NotificationService as jest.Mocked<typeof NotificationService>;
 
 describe('useWorkTimer', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.useFakeTimers();
     jest.clearAllMocks();
+    await AsyncStorage.clear();
   });
   afterEach(() => jest.useRealTimers());
 
@@ -135,6 +137,98 @@ describe('useWorkTimer', () => {
     expect(notifications.cancelWorkTimerNotification).not.toHaveBeenCalled();
   });
 
+  describe('pause', () => {
+    const setupPaused = (initialPaused = false, onFinish: () => boolean = () => false) =>
+      renderHook(
+        ({ paused }: { paused: boolean }) =>
+          useWorkTimer({
+            hapticsEnabled: true,
+            hapticStrength: 'standard',
+            onFinish,
+            paused,
+            workoutLogId: 'log',
+          }),
+        { initialProps: { paused: initialPaused } }
+      );
+
+    it('freezes a running timer, cancels its notification, and continues with what was left', () => {
+      const onFinish = jest.fn(() => false);
+      const { result, rerender } = setupPaused(false, onFinish);
+      act(() => result.current.open());
+      act(() => result.current.start());
+      act(() => {
+        jest.advanceTimersByTime(10_000);
+      });
+      expect(result.current.remaining).toBe(20);
+
+      notifications.cancelWorkTimerNotification.mockClear();
+      rerender({ paused: true });
+
+      expect(result.current.remaining).toBe(20);
+      expect(notifications.cancelWorkTimerNotification).toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(30_000);
+      });
+      expect(result.current.remaining).toBe(20);
+      expect(onFinish).not.toHaveBeenCalled();
+
+      rerender({ paused: false });
+      expect(result.current.remaining).toBe(20);
+      expect(notifications.scheduleWorkTimerNotification).toHaveBeenLastCalledWith(20);
+
+      act(() => {
+        jest.advanceTimersByTime(5_000);
+      });
+      expect(result.current.remaining).toBe(15);
+    });
+
+    it('starts already frozen while the workout is paused', () => {
+      const { result } = setupPaused(true);
+      act(() => result.current.open());
+      act(() => result.current.start());
+
+      expect(result.current.mode).toBe('running');
+      expect(result.current.remaining).toBe(30);
+      expect(notifications.scheduleWorkTimerNotification).not.toHaveBeenCalled();
+      act(() => {
+        jest.advanceTimersByTime(10_000);
+      });
+      expect(result.current.remaining).toBe(30);
+    });
+
+    it('restores a frozen timer after the app is closed and reopened while paused', async () => {
+      const first = setupPaused(false);
+      act(() => first.result.current.open());
+      act(() => first.result.current.start());
+      act(() => {
+        jest.advanceTimersByTime(10_000);
+      });
+      first.rerender({ paused: true });
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(await AsyncStorage.getItem('workout_work_timer_log')).toContain(
+        '"remainingSeconds":20'
+      );
+      first.unmount();
+
+      const second = setupPaused(true);
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+      expect(second.result.current.mode).toBe('running');
+      expect(second.result.current.remaining).toBe(20);
+
+      second.rerender({ paused: false });
+      expect(second.result.current.remaining).toBe(20);
+      expect(notifications.scheduleWorkTimerNotification).toHaveBeenLastCalledWith(20);
+      second.unmount();
+    });
+  });
+
   describe('rest handoff', () => {
     const runOut = (onFinish: () => boolean) => {
       const hook = setup(onFinish);
@@ -166,5 +260,16 @@ describe('useWorkTimer', () => {
       const result = runOut(() => false);
       expect(result.current.consumeRestHandoff(true)).toBe(false);
     });
+  });
+
+  it('starts a timed set for the duration it asks for', () => {
+    const { result } = setup();
+
+    act(() => result.current.start(90));
+
+    expect(result.current.mode).toBe('running');
+    expect(result.current.seconds).toBe(90);
+    expect(result.current.remaining).toBe(90);
+    expect(notifications.scheduleWorkTimerNotification).toHaveBeenCalledWith(90);
   });
 });

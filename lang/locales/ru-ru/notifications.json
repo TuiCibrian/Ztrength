@@ -15,7 +15,8 @@
       "cycle": "Напоминания цикла",
       "restTimer": "Таймер отдыха",
       "workoutReminders": "Напоминания о тренировках",
-      "restTimerQuiet": "Таймер отдыха (без звука)"
+      "restTimerQuiet": "Таймер отдыха (без звука)",
+      "recordCue": "Звук рекорда"
     },
     "startNow": "Начать сейчас",
     "types": {

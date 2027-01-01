@@ -68,6 +68,32 @@
       "bodyweight": "Vücut ağırlığı",
       "equipment": "Ekipman"
     },
+    "trackingTypes": {
+      "title": "Egzersiz türü",
+      "weight_reps": "Ağırlık ve tekrar",
+      "reps_only": "Sadece tekrar",
+      "bodyweight_weighted": "Ağırlıklı vücut ağırlığı",
+      "bodyweight_assisted": "Destekli vücut ağırlığı",
+      "duration": "Süre",
+      "duration_weight": "Süre ve ağırlık",
+      "distance_duration": "Mesafe ve süre",
+      "distance_weight": "Mesafe ve ağırlık",
+      "descriptions": {
+        "weight_reps": "Bench press, curl",
+        "reps_only": "Şınav, zıplama",
+        "bodyweight_weighted": "Barfiks, dip: kilo ekle",
+        "bodyweight_assisted": "Makine veya lastik: kilo çıkar",
+        "duration": "Plank, esneme",
+        "duration_weight": "Diskli plank",
+        "distance_duration": "Koşu bandı, kürek, bisiklet",
+        "distance_weight": "Çiftçi yürüyüşü"
+      }
+    },
+    "typeChange": {
+      "title": "Egzersiz türü değiştirilsin mi?",
+      "message": "Eski setlerin olduğu gibi kalır. Hiçbir değer silinmez veya dönüştürülmez.",
+      "confirm": "Türü değiştir"
+    },
     "emptyGroupMessage": "{{muscleGroup}} egzersizlerini görmek için dokun.",
     "createExercise": {
       "title": "Egzersiz oluştur",

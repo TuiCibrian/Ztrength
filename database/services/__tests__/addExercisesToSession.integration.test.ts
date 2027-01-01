@@ -1,6 +1,7 @@
 import '@/database/services/__tests__/cycleTestSetup';
 
 import { database } from '@/database/database-instance';
+import Exercise from '@/database/models/Exercise';
 import WorkoutLog from '@/database/models/WorkoutLog';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import WorkoutLogSet from '@/database/models/WorkoutLogSet';
@@ -81,6 +82,30 @@ describe('WorkoutLogExerciseService.addExercises', () => {
       [0, 10],
       [40, 8],
     ]);
+  });
+
+  it('does not give a new time exercise its projected reps', async () => {
+    const exercise = await database.write(() =>
+      database.get<Exercise>('exercises').create((record) => {
+        record.name = 'Plank';
+        record.description = '';
+        record.muscleGroup = 'core';
+        record.equipmentType = 'bodyweight';
+        record.mechanicType = 'isolation';
+        record.source = 'user';
+        record.loadMultiplier = 0;
+        record.trackingType = 'duration';
+        record.createdAt = 1000;
+        record.updatedAt = 1000;
+      })
+    );
+    suggest.mockResolvedValue({ weightKg: 0, reps: 14 });
+    const log = await createLog();
+
+    await WorkoutLogExerciseService.addExercises(log.id, [exercise.id]);
+
+    const blocks = await blocksOf(log);
+    expect(blocks[0].sets[0]).toMatchObject({ weight: 0, reps: 0, status: 'planned' });
   });
 
   it('refuses a completed workout and writes nothing', async () => {

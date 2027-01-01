@@ -1,14 +1,63 @@
-export type RoutineSetType = 'normal' | 'warmup' | 'drop_set';
+import {
+  type ExerciseTrackingType,
+  parseExerciseTrackingType,
+  trackingFields,
+} from '@/utils/exerciseTracking';
+import { parseTrackingDurationClock } from '@/utils/trackingFormat';
 
-export type RoutineSetField = 'reps' | 'weight';
+import { isDropSet, isFailureSet, isNumberedWorkoutSet } from './workoutSetCompletion';
+
+export type RoutineSetType = 'normal' | 'warmup' | 'drop_set' | 'failure';
+
+export type RoutineSetField = 'reps' | 'weight' | 'duration' | 'distance';
 
 export type RoutineSetRow = {
   reps: number;
   weightKg: number;
   setType: string;
+  durationS?: number;
+  distanceM?: number;
   repsText?: string;
   weightText?: string;
+  durationText?: string;
+  distanceText?: string;
 };
+
+export type RoutineTemplateSetRow = {
+  reps: number;
+  weightKg: number;
+  setType: string;
+  durationS?: number;
+  distanceM?: number;
+};
+
+export function toTemplateSetRows(
+  rows: readonly RoutineSetRow[],
+  trackingType: ExerciseTrackingType | string | null | undefined
+): RoutineTemplateSetRow[] {
+  const parsedType = parseExerciseTrackingType(trackingType);
+  const fields = trackingFields(parsedType);
+
+  return rows.map(({ reps, weightKg, setType, durationS, distanceM }) => {
+    const typedValues = {
+      setType,
+      ...(durationS !== undefined ? { durationS } : {}),
+      ...(distanceM !== undefined ? { distanceM } : {}),
+    };
+    const hasTyped =
+      (fields.includes('duration') && durationS !== undefined) ||
+      (fields.includes('distance') && distanceM !== undefined);
+    if (!parsedType || !hasTyped) {
+      return { reps, weightKg, ...typedValues };
+    }
+
+    return {
+      reps: fields.includes('reps') ? reps : 0,
+      weightKg: fields.includes('weight') ? weightKg : 0,
+      ...typedValues,
+    };
+  });
+}
 
 export type UniformSets = {
   sets: number;
@@ -36,13 +85,28 @@ export function summarizeRows(rows: readonly RoutineSetRow[]): Required<UniformS
   };
 }
 
-export function addSet(rows: readonly RoutineSetRow[]): RoutineSetRow[] {
+export function addSet(
+  rows: readonly RoutineSetRow[],
+  trackingType?: ExerciseTrackingType | string | null
+): RoutineSetRow[] {
   const last = rows[rows.length - 1];
+  const parsedType = parseExerciseTrackingType(trackingType);
+  const fields = parsedType ? trackingFields(parsedType) : null;
 
   return [
     ...rows,
     last
-      ? { reps: last.reps, weightKg: last.weightKg, setType: last.setType }
+      ? {
+          reps: fields && !fields.includes('reps') ? 0 : last.reps,
+          weightKg: fields && !fields.includes('weight') ? 0 : last.weightKg,
+          ...(last.durationS !== undefined && (!fields || fields.includes('duration'))
+            ? { durationS: last.durationS }
+            : {}),
+          ...(last.distanceM !== undefined && (!fields || fields.includes('distance'))
+            ? { distanceM: last.distanceM }
+            : {}),
+          setType: isDropSet(last) || isFailureSet(last) ? 'normal' : last.setType,
+        }
       : { reps: 0, weightKg: 0, setType: 'normal' },
   ];
 }
@@ -79,6 +143,16 @@ export function parseRepsText(text: string): number | null {
   return /^\d+$/.test(trimmed) && Number(trimmed) > 0 ? Number(trimmed) : null;
 }
 
+export function parseRoutineDurationText(text: string): number | null {
+  const parsed = parseTrackingDurationClock(text);
+  return parsed !== null && parsed > 0 ? parsed : null;
+}
+
+export function parseRoutineDistanceText(text: string): number | null {
+  const parsed = parseWeightText(text);
+  return parsed !== null && parsed > 0 ? parsed : null;
+}
+
 export function isInvalidField(
   row: RoutineSetRow,
   field: RoutineSetField,
@@ -88,17 +162,28 @@ export function isInvalidField(
     return row.repsText !== undefined && parseRepsText(row.repsText) === null;
   }
 
-  if (row.weightText === undefined || (isBodyweight && row.weightText.trim() === '')) {
-    return false;
+  if (field === 'weight') {
+    if (row.weightText === undefined || (isBodyweight && row.weightText.trim() === '')) {
+      return false;
+    }
+
+    return parseWeightText(row.weightText) === null;
   }
 
-  return parseWeightText(row.weightText) === null;
+  if (field === 'duration') {
+    return row.durationText !== undefined && parseRoutineDurationText(row.durationText) === null;
+  }
+
+  return row.distanceText !== undefined && parseRoutineDistanceText(row.distanceText) === null;
 }
 
 export function hasInvalidRow(rows: readonly RoutineSetRow[], isBodyweight: boolean): boolean {
   return rows.some(
     (row) =>
-      isInvalidField(row, 'reps', isBodyweight) || isInvalidField(row, 'weight', isBodyweight)
+      isInvalidField(row, 'reps', isBodyweight) ||
+      isInvalidField(row, 'weight', isBodyweight) ||
+      isInvalidField(row, 'duration', isBodyweight) ||
+      isInvalidField(row, 'distance', isBodyweight)
   );
 }
 
@@ -127,6 +212,33 @@ export function typeWeight(
   });
 }
 
+export function typeDuration(
+  rows: readonly RoutineSetRow[],
+  index: number,
+  text: string
+): RoutineSetRow[] {
+  const duration = parseRoutineDurationText(text);
+
+  return setSetValues(rows, index, {
+    durationText: text,
+    ...(duration === null ? {} : { durationS: duration }),
+  });
+}
+
+export function typeDistance(
+  rows: readonly RoutineSetRow[],
+  index: number,
+  text: string,
+  toMeters: (value: number) => number
+): RoutineSetRow[] {
+  const typed = parseRoutineDistanceText(text);
+
+  return setSetValues(rows, index, {
+    distanceText: text,
+    ...(typed === null ? {} : { distanceM: toMeters(typed) }),
+  });
+}
+
 export function settleField(
   rows: readonly RoutineSetRow[],
   index: number,
@@ -139,7 +251,15 @@ export function settleField(
     }
 
     const settled = { ...row };
-    delete settled[field === 'reps' ? 'repsText' : 'weightText'];
+    if (field === 'reps') {
+      delete settled.repsText;
+    } else if (field === 'weight') {
+      delete settled.weightText;
+    } else if (field === 'duration') {
+      delete settled.durationText;
+    } else {
+      delete settled.distanceText;
+    }
 
     return settled;
   });
@@ -148,5 +268,5 @@ export function settleField(
 export function setNumbers(rows: readonly RoutineSetRow[]): (number | null)[] {
   let working = 0;
 
-  return rows.map((row) => (row.setType === 'warmup' ? null : ++working));
+  return rows.map((row) => (isNumberedWorkoutSet(row) ? ++working : null));
 }

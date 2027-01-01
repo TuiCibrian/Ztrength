@@ -298,6 +298,28 @@ describe('VoiceLogSetSheet', () => {
     expect(rirField().readOnly).toBe(true);
   });
 
+  it('saves distance with account units even when weight uses an imperial override', async () => {
+    const onSave = jest.fn(() => Promise.resolve(true));
+    renderSheet({
+      units: 'imperial',
+      distanceUnits: 'metric',
+      trackingType: 'distance_duration',
+      initialDraft: { weight: '', reps: '', duration: '10:00', distance: '10' },
+      manual: true,
+      onSave,
+    });
+
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toMatchObject({
+      weight: 0,
+      reps: 0,
+      durationS: 600,
+      distanceM: 10000,
+    });
+  });
+
   it('closes without calling onSave when dismissed without tapping Save', () => {
     const { onSave, onClose } = renderSheet();
 

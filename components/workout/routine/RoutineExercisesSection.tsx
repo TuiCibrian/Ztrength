@@ -1,9 +1,7 @@
 import { Q } from '@nozbe/watermelondb';
 import {
   ArrowUpDown,
-  ChevronsDown,
   Dumbbell,
-  Flame,
   Link2,
   StickyNote,
   Trash2,
@@ -24,6 +22,7 @@ import {
   progressionRuleSummary,
 } from '@/components/workout/ProgressionRuleEditor';
 import { RestDurationSheet } from '@/components/workout/session/RestDurationSheet';
+import { SetTypeSheet } from '@/components/workout/session/SetTypeSheet';
 import type Exercise from '@/database/models/Exercise';
 import { fetchByIds } from '@/database/queryByIds';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
@@ -34,12 +33,8 @@ import { useTheme } from '@/hooks/useTheme';
 import type { ProgressionRule } from '@/utils/progressionRuleSchema';
 import { resolveRestSeconds } from '@/utils/restTimer';
 import type { RoutineExercise } from '@/utils/routineExercises';
-import {
-  removeSet,
-  type RoutineSetRow,
-  type RoutineSetType,
-  setSetType,
-} from '@/utils/routineSets';
+import { removeSet, type RoutineSetRow, setNumbers, setSetType } from '@/utils/routineSets';
+import { workoutSetBadgeKey, workoutSetTypeNameKey } from '@/utils/workoutSetCompletion';
 
 import { RoutineExerciseCard } from './RoutineExerciseCard';
 import { RoutineNotesSheet } from './RoutineNotesSheet';
@@ -86,7 +81,7 @@ export function RoutineExercisesSection({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { defaultRestSeconds } = useSettings();
+  const { defaultRestSeconds, units: accountUnits } = useSettings();
   const { unitsFor } = useExerciseUserSettings();
   const { formatInteger } = useFormatAppNumber();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -158,35 +153,6 @@ export function RoutineExercisesSection({
     ];
   };
 
-  const setMenuItems = (exercise: RoutineExercise, index: number): BottomPopUpMenuItem[] => {
-    const current = exercise.setRows[index]?.setType;
-    const typeItem = (type: RoutineSetType, title: string, icon: typeof Dumbbell) => ({
-      icon,
-      title,
-      selected: current === type,
-      testID: `routine-set-type-${type}`,
-      onPress: () => updateRows(exercise.key, (rows) => setSetType(rows, index, type)),
-    });
-
-    return [
-      typeItem('normal', t('workouts.addExercise.setType.normal'), Dumbbell),
-      typeItem('warmup', t('workouts.addExercise.setType.warmup'), Flame),
-      typeItem('drop_set', t('routineEditor.dropSet'), ChevronsDown),
-      ...(exercise.setRows.length > 1
-        ? [
-            {
-              icon: Trash2,
-              iconColor: theme.colors.status.error,
-              titleColor: theme.colors.status.error,
-              title: t('trainingFlow.removeSet'),
-              testID: 'routine-set-remove',
-              onPress: () => updateRows(exercise.key, (rows) => removeSet(rows, index)),
-            },
-          ]
-        : []),
-    ];
-  };
-
   const renderPanel = () => {
     if (!panel) {
       return null;
@@ -238,15 +204,41 @@ export function RoutineExercisesSection({
             items={exerciseMenuItems(exercise)}
           />
         );
-      case 'set':
+      case 'set': {
+        const row = exercise.setRows[panel.index];
+        if (!row) {
+          return null;
+        }
+
+        const numbers = setNumbers(exercise.setRows);
+        const number = numbers[panel.index];
+        const normalMark = formatInteger(
+          numbers.slice(0, panel.index).filter((value) => value != null).length + 1,
+          { useGrouping: false }
+        );
+        let title = t(workoutSetTypeNameKey(row.setType));
+        if (workoutSetBadgeKey(row.setType) === null && number != null) {
+          title = t('trainingFlow.setLabel', { number: formatInteger(number) });
+        }
+
         return (
-          <BottomPopUpMenu
-            visible
+          <SetTypeSheet
+            title={title}
+            normalMark={normalMark}
+            current={row.setType}
+            onSelect={(type) =>
+              updateRows(exercise.key, (rows) => setSetType(rows, panel.index, type))
+            }
+            onRemove={
+              exercise.setRows.length > 1
+                ? () => updateRows(exercise.key, (rows) => removeSet(rows, panel.index))
+                : undefined
+            }
             onClose={close}
-            title={exercise.name}
-            items={setMenuItems(exercise, panel.index)}
           />
         );
+      }
+
       case 'rest':
         return (
           <RestDurationSheet
@@ -310,6 +302,7 @@ export function RoutineExercisesSection({
               exercise={exercise}
               model={modelsById.get(exercise.id)}
               units={unitsFor(exercise.id)}
+              distanceUnits={accountUnits}
               restSeconds={restOf(exercise)}
               ruleSummary={
                 exercise.progression

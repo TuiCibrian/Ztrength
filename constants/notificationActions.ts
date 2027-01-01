@@ -5,6 +5,7 @@ export const NOTIFICATION_CHANNELS = {
   restTimer: 'rest-timer',
   restTimerQuiet: 'rest-timer-quiet',
   workoutReminders: 'workout-reminders',
+  recordCue: 'record-cue',
 } as const;
 
 export const NOTIFICATION_CATEGORIES = {
@@ -31,6 +32,8 @@ export const REST_TIMER_NOTIFICATION_ID = 'rest-timer-notification';
 export const REST_TIMER_HEADS_UP_NOTIFICATION_ID = 'rest-timer-heads-up-notification';
 export const WORK_TIMER_NOTIFICATION_ID = 'work-timer-notification';
 export const REST_TIMER_REPEAT_NOTIFICATION_ID = 'rest-timer-repeat-notification';
+export const RECORD_CUE_NOTIFICATION_ID = 'record-cue-notification';
+export const RECORD_CUE_CHANNEL_ID = NOTIFICATION_CHANNELS.recordCue;
 export const UNFINISHED_WORKOUT_NOTIFICATION_ID = 'unfinished-workout-notification';
 export const GOAL_AT_RISK_NOTIFICATION_TYPE = 'goal-at-risk';
 export const COMEBACK_WELCOME_NOTIFICATION_TYPE = 'comeback-welcome';

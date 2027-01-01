@@ -21,8 +21,15 @@ import type {
 } from './coachAI';
 import { findExerciseByName } from './exerciseSearch';
 import { isExerciseSuggestible, rankSubstitutes } from './exerciseSubstitution';
+import {
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+  trackingFields,
+} from './exerciseTracking';
 import { roundToDecimalPlaces } from './roundDecimal';
+import { formatTrackingDisplaySummary } from './trackingFormat';
 import { kgToDisplay } from './unitConversion';
+import { workoutDurationMs } from './workoutDuration';
 import { isWorkingSet } from './workoutSetCompletion';
 
 export async function processCalculateVolumeResponse(
@@ -213,7 +220,18 @@ export async function buildWorkoutCompletedSummaryForLLM(
     const { workoutLog, sets, exercises } =
       await WorkoutService.getWorkoutWithDetails(workoutLogId);
     const exerciseMap = new Map(exercises.map((ex) => [ex.id, ex]));
-    const byExercise = new Map<string, { reps: number; weight: number }[]>();
+    const byExercise = new Map<
+      string,
+      {
+        trackingType: string | null;
+        sets: {
+          reps: number;
+          weight: number;
+          durationS?: number | null;
+          distanceM?: number | null;
+        }[];
+      }
+    >();
     for (const set of sets.filter(isWorkingSet)) {
       const ex = exerciseMap.get(set.exerciseId ?? '');
       if (!ex) {
@@ -222,10 +240,18 @@ export async function buildWorkoutCompletedSummaryForLLM(
 
       const name = ex.name ?? 'Exercise';
       if (!byExercise.has(name)) {
-        byExercise.set(name, []);
+        byExercise.set(name, {
+          trackingType: (ex as { trackingType?: string | null }).trackingType ?? null,
+          sets: [],
+        });
       }
 
-      byExercise.get(name)!.push({ reps: set.reps ?? 0, weight: toDisplay(set.weight ?? 0) });
+      byExercise.get(name)!.sets.push({
+        reps: set.reps ?? 0,
+        weight: toDisplay(set.weight ?? 0),
+        durationS: set.durationS,
+        distanceM: set.distanceM,
+      });
     }
 
     if (format === 'json') {
@@ -238,19 +264,45 @@ export async function buildWorkoutCompletedSummaryForLLM(
           workoutLog.caloriesBurned != null && workoutLog.caloriesBurned > 0
             ? workoutLog.caloriesBurned
             : undefined,
-        exercises: Array.from(byExercise.entries()).map(([name, setList]) => ({
+        exercises: Array.from(byExercise.entries()).map(([name, data]) => ({
           name,
-          sets: setList.map((s) => ({ reps: s.reps, weight: s.weight })),
+          sets: data.sets.map((s) => {
+            const parsed = parseExerciseTrackingType(data.trackingType);
+            const resolved = parsed ? resolvedTrackingType(parsed, s) : null;
+            const fields = resolved ? trackingFields(resolved) : null;
+            if (fields && (fields.includes('duration') || fields.includes('distance'))) {
+              return {
+                ...(fields.includes('reps') ? { reps: s.reps } : {}),
+                ...(fields.includes('weight') ? { weight: s.weight } : {}),
+                ...(fields.includes('duration') ? { durationS: s.durationS ?? 0 } : {}),
+                ...(fields.includes('distance') ? { distanceM: s.distanceM ?? 0 } : {}),
+              };
+            }
+
+            return { reps: s.reps, weight: s.weight };
+          }),
         })),
       };
       const jsonStr = JSON.stringify(workoutData, null, 2);
       return `I have just completed the workout "${workoutLog.workoutName}":\n${jsonStr}`;
     }
 
-    const exerciseParts = Array.from(byExercise.entries()).map(([name, setList]) => {
-      const parts = setList.map((s) => `${s.reps} reps @ ${s.weight} ${unit}`);
-      const summary =
-        setList.length === 1 ? parts[0] : `${setList.length} sets: ${parts.join(', ')}`;
+    const exerciseParts = Array.from(byExercise.entries()).map(([name, data]) => {
+      const parsed = parseExerciseTrackingType(data.trackingType);
+      const displayUnits = unit === 'lbs' ? 'imperial' : 'metric';
+      const parts = data.sets.map((s) => {
+        const resolved = parsed ? resolvedTrackingType(parsed, s) : null;
+        const typed = resolved
+          ? formatTrackingDisplaySummary(parsed, s, {
+              unit,
+              units: displayUnits,
+              locale: i18n.language ?? 'en-US',
+              repsLabel: 'reps',
+            })
+          : null;
+        return typed ?? `${s.reps} reps @ ${s.weight} ${unit}`;
+      });
+      const summary = parts.length === 1 ? parts[0] : `${parts.length} sets: ${parts.join(', ')}`;
       return `${name} (${summary})`;
     });
     const calories =
@@ -296,19 +348,37 @@ export async function prepareWorkoutDataForAI(workoutLogId: string): Promise<str
     const workoutData = {
       title: workoutLog.workoutName,
       date: new Date(workoutLog.startedAt).toISOString(),
-      duration: workoutLog.completedAt
-        ? Math.round((workoutLog.completedAt - workoutLog.startedAt) / 60000)
-        : 0,
-      exercises: Array.from(exercisesByName.entries()).map(([name, data]) => ({
-        name,
-        muscleGroup: data.exercise.muscleGroup,
-        sets: data.sets.map((set) => ({
-          reps: set.reps,
-          weight: set.weight,
-          partials: set.partials || 0,
-          repsInReserve: set.repsInReserve || 0,
-        })),
-      })),
+      duration: workoutLog.completedAt ? Math.round(workoutDurationMs(workoutLog) / 60000) : 0,
+      exercises: Array.from(exercisesByName.entries()).map(([name, data]) => {
+        const parsed = parseExerciseTrackingType(data.exercise.trackingType);
+        return {
+          name,
+          muscleGroup: data.exercise.muscleGroup,
+          sets: data.sets.map((set) => {
+            const resolved = parsed
+              ? resolvedTrackingType(parsed, {
+                  weight: set.weight,
+                  reps: set.reps,
+                  durationS: set.durationS,
+                  distanceM: set.distanceM,
+                })
+              : null;
+            const fields = resolved ? trackingFields(resolved) : null;
+            return {
+              reps: set.reps,
+              weight: set.weight,
+              ...(fields?.includes('duration') && set.durationS != null
+                ? { durationS: set.durationS }
+                : {}),
+              ...(fields?.includes('distance') && set.distanceM != null
+                ? { distanceM: set.distanceM }
+                : {}),
+              partials: set.partials || 0,
+              repsInReserve: set.repsInReserve || 0,
+            };
+          }),
+        };
+      }),
     };
 
     return JSON.stringify(workoutData);

@@ -9,6 +9,7 @@ import { fetchByIds } from '@/database/queryByIds';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { localDayStartMs, wallClockDateInTimezone } from '@/utils/calendarDate';
 import type { TrainingEntry } from '@/utils/trainingProfile';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
 export type TrainingWorkout = TrainingEntry & { name: string; startedAt: number };
@@ -36,9 +37,7 @@ export class TrainingProfileRepository {
       name: log.workoutName ?? '',
       startedAt: log.startedAt,
       day: localDayStartMs(wallClockDateInTimezone(log.startedAt, log.timezone)),
-      durationMinutes: log.completedAt
-        ? Math.max(0, Math.round((log.completedAt - log.startedAt) / 60000))
-        : 0,
+      durationMinutes: Math.max(0, Math.round(workoutDurationMs(log) / 60000)),
       volumeKg: log.totalVolume ?? 0,
     }));
   }

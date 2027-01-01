@@ -52,6 +52,8 @@ export const workoutFlow: FlowRunner = async (ctx) => {
   await ctx.settle(800);
   await clickTopmost(page.getByTestId(completeIds[1].replace(/-complete$/, '-details')));
   await ctx.settle(800);
+  await clickTopmost(page.getByTestId('set-type-details'));
+  await ctx.settle(800);
   await clickTopmost(page.getByRole('button', { name: tf('skipSet'), exact: true }));
   await ctx.settle(800);
   await clickTopmost(page.getByTestId(completeIds[completeIds.length - 4]));

@@ -14,14 +14,17 @@ import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { TrackingTypePicker } from '@/components/workout/TrackingTypePicker';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { isFormDirty } from '@/utils/formDirty';
 import { handleError } from '@/utils/handleError';
 
+import { ConfirmationModal } from './ConfirmationModal';
 import { DatePickerInput } from './DatePickerInput';
 import { DatePickerModal } from './DatePickerModal';
 import { DiscardChangesModal } from './DiscardChangesModal';
@@ -32,8 +35,10 @@ import type {
   EditFormValues,
   GenericEditModalProps,
   NumberFieldConfig,
+  SaveConfirmationKeys,
   SelectFieldConfig,
   TextFieldConfig,
+  TrackingTypeFieldConfig,
 } from './GenericEditModal/types';
 
 // TODO: improve Meals modal so it's possible to add/remove foods from it, maybe use the existing modal
@@ -45,6 +50,7 @@ export function GenericEditModal({
   fields,
   initialValues,
   onSave,
+  confirmSave,
   isLoading = false,
   loadError,
   submitLabel,
@@ -56,10 +62,11 @@ export function GenericEditModal({
     (previous) => (previous === undefined || visible ? initialValues : previous.value),
     [visible ? initialValues : null]
   );
+  const nested = useCloseAfterNestedModals(onClose);
   const guard = useDiscardGuard({
     visible,
     isDirty: isFormDirty(formValues, initialValues),
-    onDiscard: onClose,
+    onDiscard: nested.closeAfterNested,
   });
   const [isSaving, setIsSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useSubModalState<Record<string, string>>(visible, {});
@@ -67,6 +74,8 @@ export function GenericEditModal({
   const [currentDateFieldKey, setCurrentDateFieldKey] = useState<string | null>(null);
   const [selectMenuVisible, setSelectMenuVisible] = useSubModalVisibility(visible);
   const [currentSelectFieldKey, setCurrentSelectFieldKey] = useState<string | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] =
+    useSubModalState<SaveConfirmationKeys | null>(visible, null);
 
   const handleFieldChange = (key: string, value: any) => {
     setFormValues((prev) => ({
@@ -120,15 +129,11 @@ export function GenericEditModal({
     return Object.keys(errors).length === 0;
   };
 
-  const handleSave = async () => {
-    if (!validateForm()) {
-      return;
-    }
-
+  const persistSave = async (values: EditFormValues) => {
     setIsSaving(true);
     try {
-      await onSave(formValues);
-      onClose();
+      await onSave(values);
+      nested.closeAfterNested();
     } catch (error) {
       handleError(error, 'GenericEditModal.handleSave', {
         snackbarMessage: error instanceof Error ? error.message : t('common.saveError'),
@@ -137,6 +142,35 @@ export function GenericEditModal({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleSave = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    if (confirmSave) {
+      setIsSaving(true);
+      let confirmation: SaveConfirmationKeys | null = null;
+      try {
+        confirmation = await confirmSave(formValues, initialValues);
+      } catch (error) {
+        handleError(error, 'GenericEditModal.handleSave', {
+          snackbarMessage: error instanceof Error ? error.message : t('common.saveError'),
+          snackbarOptions: { subtitle: t('common.saveErrorSubtitle') },
+        });
+        return;
+      } finally {
+        setIsSaving(false);
+      }
+
+      if (confirmation) {
+        setPendingConfirmation(confirmation);
+        return;
+      }
+    }
+
+    await persistSave(formValues);
   };
 
   const createBottomMenuItems = (
@@ -452,6 +486,19 @@ export function GenericEditModal({
         );
       }
 
+      case 'trackingType': {
+        const trackingField = field as TrackingTypeFieldConfig;
+        return (
+          <TrackingTypePicker
+            key={field.key}
+            label={label}
+            value={(value as string | null | undefined) ?? null}
+            readOnly={trackingField.readOnly}
+            onChange={(trackingType) => handleFieldChange(field.key, trackingType)}
+          />
+        );
+      }
+
       default:
         return null;
     }
@@ -470,7 +517,9 @@ export function GenericEditModal({
             className="mt-4"
           />
         </View>
-        <DiscardChangesModal {...guard.confirmationProps} />
+        <NestedModalScope closer={nested}>
+          <DiscardChangesModal {...guard.confirmationProps} />
+        </NestedModalScope>
       </FullScreenModal>
     );
   }
@@ -509,7 +558,21 @@ export function GenericEditModal({
           ))}
         </View>
       )}
-      <DiscardChangesModal {...guard.confirmationProps} />
+      <NestedModalScope closer={nested}>
+        <DiscardChangesModal {...guard.confirmationProps} />
+        <ConfirmationModal
+          visible={pendingConfirmation !== null}
+          onClose={() => setPendingConfirmation(null)}
+          onConfirm={async () => {
+            setPendingConfirmation(null);
+            await persistSave(formValues);
+          }}
+          title={pendingConfirmation ? t(pendingConfirmation.titleKey) : ''}
+          message={pendingConfirmation ? t(pendingConfirmation.messageKey) : ''}
+          confirmLabel={pendingConfirmation ? t(pendingConfirmation.confirmLabelKey) : ''}
+          variant="primary"
+        />
+      </NestedModalScope>
     </FullScreenModal>
   );
 }

@@ -68,6 +68,32 @@
       "bodyweight": "Z masą ciała",
       "equipment": "Ze sprzętem"
     },
+    "trackingTypes": {
+      "title": "Typ ćwiczenia",
+      "weight_reps": "Ciężar i powtórzenia",
+      "reps_only": "Tylko powtórzenia",
+      "bodyweight_weighted": "Masa ciała z obciążeniem",
+      "bodyweight_assisted": "Masa ciała z asystą",
+      "duration": "Czas",
+      "duration_weight": "Czas i ciężar",
+      "distance_duration": "Dystans i czas",
+      "distance_weight": "Dystans i ciężar",
+      "descriptions": {
+        "weight_reps": "Wyciskanie na ławce, biceps",
+        "reps_only": "Pompki, skoki",
+        "bodyweight_weighted": "Podciąganie, dipy: dodaj kilogramy",
+        "bodyweight_assisted": "Maszyna lub gumy: odejmij kilogramy",
+        "duration": "Deska, rozciąganie",
+        "duration_weight": "Deska z talerzem",
+        "distance_duration": "Bieżnia, wioślarz, rower",
+        "distance_weight": "Spacer farmera"
+      }
+    },
+    "typeChange": {
+      "title": "Zmienić typ ćwiczenia?",
+      "message": "Stare serie pozostają bez zmian. Nic nie zostanie usunięte ani przeliczone.",
+      "confirm": "Zmień typ"
+    },
     "emptyGroupMessage": "Stuknij, aby zobaczyć ćwiczenia dla grupy: {{muscleGroup}}.",
     "createExercise": {
       "title": "Utwórz ćwiczenie",

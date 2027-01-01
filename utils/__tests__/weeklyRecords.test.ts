@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import type { PersonalRecord } from '@/database/services/WorkoutAnalytics';
-import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+import { formatRecordSet, joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 
 const t = ((key: string, options?: { first?: string; second?: string }) =>
   key === 'common.joinDot'
@@ -78,5 +78,56 @@ describe('joinRecordTypes', () => {
 
   it('returns an empty string for no types', () => {
     expect(joinRecordTypes([], t)).toBe('');
+  });
+});
+
+describe('formatRecordSet', () => {
+  const options = {
+    units: 'metric' as const,
+    locale: 'en-US',
+    weightUnit: 'kg',
+    repsLabel: 'reps',
+  };
+
+  it('shows the typed signed weight for weighted and assisted exercises', () => {
+    expect(
+      formatRecordSet(
+        {
+          trackingType: 'bodyweight_weighted',
+          newRecord: { weight: 10, reps: 8, volume: 0 },
+        },
+        options
+      )
+    ).toBe('+10 kg × 8');
+    expect(
+      formatRecordSet(
+        {
+          trackingType: 'bodyweight_assisted',
+          newRecord: { weight: 20, reps: 8, volume: 0 },
+        },
+        options
+      )
+    ).toBe('-20 kg × 8');
+  });
+
+  it('shows the typed value for time and distance records', () => {
+    expect(
+      formatRecordSet(
+        {
+          trackingType: 'duration',
+          newRecord: { weight: 0, reps: 0, volume: 0, durationS: 65 },
+        },
+        options
+      )
+    ).toBe('1:05');
+    expect(
+      formatRecordSet(
+        {
+          trackingType: 'reps_only',
+          newRecord: { weight: 0, reps: 15, volume: 0 },
+        },
+        options
+      )
+    ).toBe('15 reps');
   });
 });

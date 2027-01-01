@@ -74,6 +74,23 @@
       "guided": "Passe Gewicht und Wdh. mit − und + an und tippe dann auf Satz abschließen.",
       "common": "Der Pausentimer startet nach jedem Satz. Aufwärmsätze sind mit W markiert und zählen nicht zu Volumen oder Rekorden.",
       "dismiss": "Verstanden"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Zeit",
+    "distance": "Distanz",
+    "timePlaceholder": "m:ss",
+    "repsShort": "Wdh.",
+    "record": {
+      "title": "Rekord: {{value}}",
+      "cup": "Rekord",
+      "weight": "Dein höchstes Gewicht bei {{exercise}}. Vorher {{previous}}.",
+      "least_help": "Weniger Hilfe bei {{exercise}}. Vorher {{previous}}.",
+      "one_rep_max": "Dein bestes geschätztes 1RM bei {{exercise}}. Vorher {{previous}}.",
+      "volume": "Dein bestes Satzvolumen bei {{exercise}}. Vorher {{previous}}.",
+      "reps": "Die meisten Wiederholungen bei {{exercise}}. Vorher {{previous}}.",
+      "duration": "Deine längste Zeit bei {{exercise}}. Vorher {{previous}}.",
+      "distance": "Deine längste Strecke bei {{exercise}}. Vorher {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Satz hinzufügen",
     "removeSet": "Satz entfernen",
+    "removeSetTitle": "Satz entfernen?",
+    "removeSetMessage": "Dieser Satz und die eingetragenen Werte werden gelöscht.",
     "addSetTo": "Satz zu {{name}} hinzufügen",
     "inline": "Liste",
     "guided": "Geführt",
@@ -173,6 +192,8 @@
     "complete": "Satz abschließen",
     "reopen": "Satz zur Korrektur wieder öffnen",
     "details": "Anstrengung und Details",
+    "effortAndNote": "Anstrengung und Notiz",
+    "effortAndNoteHint": "Anstrengung, Teilwdh. und Notiz",
     "unrated": "Nicht bewertet",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} RIR oder mehr",
@@ -189,7 +210,7 @@
       "more": "Mehr"
     },
     "finish": "Training beenden",
-    "pause": "Pause",
+    "leaveWorkout": "Training verlassen",
     "rest": "Pause",
     "restReady": "Pausentimer",
     "skipRest": "Pause überspringen",
@@ -219,6 +240,8 @@
       "reps": "Wdh."
     },
     "warmupShort": "W",
+    "dropSetShort": "D",
+    "failureShort": "V",
     "removeWarmups": "Aufwärmsätze entfernen",
     "setTapHint": "Tippe auf „Vorher“, um ihn zu wiederholen, oder auf eine Satznummer für Anstrengung, Teilwdh. oder zum Überspringen.",
     "previousExercise": "Vorherige Übung",
@@ -290,7 +313,29 @@
       "description": "Eine Übung nach der anderen, mit großen Tasten"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "Pausiert",
+    "pausedDuration": "Pausiert · {{duration}}",
+    "pauseTimer": "Timer pausieren",
+    "pauseSheet": {
+      "title": "Training pausiert",
+      "body": "Die Uhr steht. Pausenzeit zählt nicht zur Dauer.",
+      "pausedFor": "Seit {{duration}} pausiert",
+      "continue": "Weiter"
+    },
+    "setTypes": {
+      "normal": "Normal",
+      "normalHint": "Zählt für Volumen und Rekorde",
+      "warmup": "Aufwärmen",
+      "warmupHint": "Zählt nicht für Volumen oder Rekorde",
+      "drop_set": "Drop-Set",
+      "dropSetHint": "Keine Pause davor: Gewicht senken und weiter",
+      "failure": "Bis zum Versagen",
+      "failureHint": "Bis keine weitere Wiederholung mehr geht"
+    },
+    "invalidDuration": "Gib die Zeit als m:ss oder h:mm:ss ein.",
+    "invalidDistance": "Gib die Distanz ein.",
+    "previousValue": "Letztes Mal: {{value}}"
   },
   "weeklyReview": {
     "title": "Wochenrückblick",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "Schwerstes Gewicht",
       "reps": "Meiste Wdh.",
-      "volume": "Meistes Volumen"
+      "volume": "Meistes Volumen",
+      "one_rep_max": "Bestes geschätztes 1RM",
+      "duration": "Längste Zeit",
+      "distance": "Längste Strecke",
+      "least_help": "Wenigste Hilfe"
     },
     "nutrition": "Ernährung",
     "modes": {

@@ -648,10 +648,19 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/workout/WorkoutReminderExplainerSheet.tsx': {
     unaudited: 'opened only by tapping a workout reminder notification, which web never delivers',
   },
+  'components/workout/RoutineUpdateSheet.tsx': {
+    unaudited: 'not scripted yet: finish a routine workout that changed',
+  },
   'components/workout/session/ExerciseMenuSheet.tsx': { flow: 'workout-session (exercise menu)' },
+  'components/workout/session/PauseSheet.tsx': {
+    unaudited: 'not scripted yet: live workout → tap the duration',
+  },
   'components/workout/session/ProgressionWhySheet.tsx': { flow: 'workout-session (why)' },
   'components/workout/session/RestDurationSheet.tsx': { flow: 'workout-session (rest duration)' },
   'components/workout/session/SetDetailsSheet.tsx': { flow: 'workout-session (set details)' },
+  'components/workout/session/SetTypeSheet.tsx': {
+    unaudited: 'not scripted yet: live workout → tap a set number',
+  },
   'components/workout/session/VoiceLogSetSheet.tsx': {
     unaudited:
       'not scripted yet: it opens only from a spoken command with a trained workout voice head',

@@ -68,6 +68,32 @@
       "bodyweight": "Körpergewicht",
       "equipment": "Gerät"
     },
+    "trackingTypes": {
+      "title": "Übungstyp",
+      "weight_reps": "Gewicht und Wiederholungen",
+      "reps_only": "Nur Wiederholungen",
+      "bodyweight_weighted": "Körpergewicht mit Zusatzgewicht",
+      "bodyweight_assisted": "Unterstütztes Körpergewicht",
+      "duration": "Zeit",
+      "duration_weight": "Zeit und Gewicht",
+      "distance_duration": "Distanz und Zeit",
+      "distance_weight": "Distanz und Gewicht",
+      "descriptions": {
+        "weight_reps": "Bankdrücken, Curl",
+        "reps_only": "Liegestütze, Sprünge",
+        "bodyweight_weighted": "Klimmzüge, Dips: Kilos hinzufügen",
+        "bodyweight_assisted": "Maschine oder Band: Kilos abziehen",
+        "duration": "Unterarmstütz, Dehnübungen",
+        "duration_weight": "Unterarmstütz mit Scheibe",
+        "distance_duration": "Laufband, Rudergerät, Rad",
+        "distance_weight": "Farmer's Walk"
+      }
+    },
+    "typeChange": {
+      "title": "Übungstyp ändern?",
+      "message": "Deine bisherigen Sätze bleiben genau wie sie sind. Es wird nichts gelöscht oder umgerechnet.",
+      "confirm": "Typ ändern"
+    },
     "emptyGroupMessage": "Tippe, um {{muscleGroup}}-Übungen anzuzeigen.",
     "createExercise": {
       "title": "Übung erstellen",

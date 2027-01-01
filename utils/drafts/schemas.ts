@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { TrackMealIngredient } from '@/utils/coachAI';
+import { EXERCISE_TRACKING_TYPES } from '@/utils/exerciseTracking';
 import { VOLUME_UNIT_IDS } from '@/utils/foodVolume';
 import type { Ingredient } from '@/utils/mealIngredients';
 import { ADDED_FAT_LEVELS, MEAL_ORIGINS } from '@/utils/mealPhotoDraft';
@@ -109,6 +110,7 @@ export const exerciseDraftSchema = z.object({
   primaryMuscle: z.string().nullable(),
   secondaryMuscles: z.array(z.string()),
   isBodyweightOnly: z.boolean(),
+  trackingType: z.enum(EXERCISE_TRACKING_TYPES).optional(),
   image: z.string().optional(),
   videoUrl: z.string(),
 });
@@ -130,6 +132,7 @@ export const workoutDraftSchema = z.object({
       reps: z.number(),
       weight: z.number(),
       isBodyweight: z.boolean(),
+      trackingType: z.string().nullable().optional(),
       restTimeAfter: z.number().optional(),
       groupId: z.string().optional(),
       setType: z.string().optional(),
@@ -141,8 +144,12 @@ export const workoutDraftSchema = z.object({
             reps: z.number(),
             weightKg: z.number(),
             setType: z.string(),
+            durationS: z.number().optional(),
+            distanceM: z.number().optional(),
             repsText: z.string().optional(),
             weightText: z.string().optional(),
+            durationText: z.string().optional(),
+            distanceText: z.string().optional(),
           })
         )
         .optional(),

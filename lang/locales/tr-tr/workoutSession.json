@@ -74,6 +74,23 @@
       "guided": "Ağırlığı ve tekrarı − ve + ile ayarla, sonra Seti tamamla'ya dokun.",
       "common": "Dinlenme zamanlayıcısı her setten sonra başlar. Isınma setleri W ile işaretlenir ve hacmine ya da rekorlarına sayılmaz.",
       "dismiss": "Anladım"
+    },
+    "addedWeightUnit": "+{{unit}}",
+    "assistedWeightUnit": "-{{unit}}",
+    "time": "Süre",
+    "distance": "Mesafe",
+    "timePlaceholder": "m:ss",
+    "repsShort": "tekrar",
+    "record": {
+      "title": "Rekor: {{value}}",
+      "cup": "Rekor",
+      "weight": "{{exercise}} için en yüksek ağırlığın. Önce {{previous}}.",
+      "least_help": "{{exercise}} için daha az yardım. Önce {{previous}}.",
+      "one_rep_max": "{{exercise}} için en iyi tahmini 1RM'in. Önce {{previous}}.",
+      "volume": "{{exercise}} için en iyi set hacmin. Önce {{previous}}.",
+      "reps": "{{exercise}} için en çok tekrar. Önce {{previous}}.",
+      "duration": "{{exercise}} için en uzun süre. Önce {{previous}}.",
+      "distance": "{{exercise}} için en uzun mesafe. Önce {{previous}}."
     }
   },
   "progression": {
@@ -164,6 +181,8 @@
   "trainingFlow": {
     "addSet": "Set ekle",
     "removeSet": "Seti kaldır",
+    "removeSetTitle": "Set kaldırılsın mı?",
+    "removeSetMessage": "Bu set ve kaydettiğin değerler silinecek.",
     "addSetTo": "{{name}} için set ekle",
     "inline": "Satır içi",
     "guided": "Yönlendirmeli",
@@ -173,6 +192,8 @@
     "complete": "Seti tamamla",
     "reopen": "Düzeltme için seti yeniden aç",
     "details": "Efor ve ayrıntılar",
+    "effortAndNote": "Efor ve not",
+    "effortAndNoteHint": "Efor, kısmi tekrarlar ve not",
     "unrated": "Puanlanmadı",
     "rir": "{{value}} RIR",
     "rirOrMore": "{{value}} veya daha fazla RIR",
@@ -189,7 +210,7 @@
       "more": "Daha fazla"
     },
     "finish": "Antrenmanı bitir",
-    "pause": "Duraklat",
+    "leaveWorkout": "Antrenmandan çık",
     "rest": "Dinlenme",
     "restReady": "Dinlenme zamanlayıcısı",
     "skipRest": "Dinlenmeyi atla",
@@ -219,6 +240,8 @@
       "reps": "Tekrar"
     },
     "warmupShort": "W",
+    "dropSetShort": "D",
+    "failureShort": "T",
     "removeWarmups": "Isınmaları kaldır",
     "setTapHint": "Tekrarlamak için “Önceki”e, efor, kısmi tekrar ya da atlamak için set numarasına dokun.",
     "previousExercise": "Önceki egzersiz",
@@ -290,7 +313,29 @@
       "description": "Büyük düğmelerle, her seferinde bir egzersiz"
     },
     "minus15Short": "−15",
-    "plus15Short": "+15"
+    "plus15Short": "+15",
+    "paused": "Duraklatıldı",
+    "pausedDuration": "Duraklatıldı · {{duration}}",
+    "pauseTimer": "Sayacı duraklat",
+    "pauseSheet": {
+      "title": "Antrenman duraklatıldı",
+      "body": "Saat durdu. Duraklatma süresi toplam süreye sayılmaz.",
+      "pausedFor": "{{duration}} süredir duraklatıldı",
+      "continue": "Devam et"
+    },
+    "setTypes": {
+      "normal": "Normal",
+      "normalHint": "Hacim ve rekorlara sayılır",
+      "warmup": "Isınma",
+      "warmupHint": "Hacim ve rekorlara sayılmaz",
+      "drop_set": "Düşen set",
+      "dropSetHint": "Öncesinde dinlenme yok: ağırlığı düşür ve devam et",
+      "failure": "Tükenişe kadar",
+      "failureHint": "Başka bir tekrar yapamayana kadar"
+    },
+    "invalidDuration": "Süreyi m:ss veya h:mm:ss olarak gir.",
+    "invalidDistance": "Mesafeyi gir.",
+    "previousValue": "Geçen sefer: {{value}}"
   },
   "weeklyReview": {
     "title": "Haftalık değerlendirme",
@@ -307,7 +352,11 @@
     "prTypes": {
       "weight": "En ağır ağırlık",
       "reps": "En çok tekrar",
-      "volume": "En yüksek hacim"
+      "volume": "En yüksek hacim",
+      "one_rep_max": "En iyi tahmini 1RM",
+      "duration": "En uzun süre",
+      "distance": "En uzun mesafe",
+      "least_help": "En az yardım"
     },
     "nutrition": "Beslenme",
     "modes": {

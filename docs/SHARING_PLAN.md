@@ -78,6 +78,9 @@ Nothing is uploaded anywhere.
     sharing ("2 exercises will be simplified"), never silently dropped.
   - Supersets map to `supersetGroup`, rest to `restSeconds`, a rep range to `minReps`/`reps`, and the
     template note to `notes` (capped at `NOTES_MAX`).
+  - Exercises tracked by time or distance keep `trackingType` and per-set `setTargets` (`reps`,
+    `durationS`, `distanceM`) in the `musclog-workout-plan` document; weights are still left out and
+    reported in `losses`.
   - A custom exercise with no catalogue slug can't be matched by the receiver: Phase 3 adds it to the
     contract. Until then it's listed in the report and left out.
 - **Link:** `buildCompressedOpenUrl('workout', document)` next to `buildOpenHttpsUrl` (`utils/openLink.ts`).

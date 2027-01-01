@@ -19,6 +19,7 @@ import { isCardioActivity } from '@/utils/cardioEnergy';
 import { formatDistance } from '@/utils/cardioFormat';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 
 const SHOWN_EXERCISES = 3;
 
@@ -53,7 +54,7 @@ export function ProfileFeedCard({ item, user, today, onOpen, onMenu }: ProfileFe
     { scope: 'ProfileFeedCard.records' }
   );
   const name = log.workoutName ?? '';
-  const seconds = Math.max(0, ((log.completedAt ?? log.startedAt) - log.startedAt) / 1000);
+  const seconds = workoutDurationMs(log) / 1000;
   const distance =
     isCardioActivity(log.activity) && (log.distanceM ?? 0) > 0 ? (log.distanceM ?? 0) : null;
   const hidden = exercises.length - SHOWN_EXERCISES;

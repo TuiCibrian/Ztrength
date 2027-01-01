@@ -15,7 +15,8 @@
       "cycle": "Cycle reminders",
       "restTimer": "Rest timer",
       "workoutReminders": "Workout reminders",
-      "restTimerQuiet": "Rest timer (no sound)"
+      "restTimerQuiet": "Rest timer (no sound)",
+      "recordCue": "Record sound"
     },
     "startNow": "Start now",
     "types": {

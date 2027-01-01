@@ -1,6 +1,15 @@
 import type { EquipmentType, Gender } from '@/database/models';
-import WorkoutLogSet from '@/database/models/WorkoutLogSet';
+import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 
+import {
+  calculate1RM,
+  calculateAverage1RM,
+  estimated1RMKg,
+  type ExerciseTrackingType,
+  type FormulaType,
+  storedVolumeKg,
+  type TrackingValues,
+} from './exerciseTracking';
 import { roundToDecimalPlaces } from './roundDecimal';
 import {
   isPerformedWorkoutSet,
@@ -8,10 +17,17 @@ import {
   type WorkoutSetCompletionStatus,
 } from './workoutSetCompletion';
 
-export type WorkoutSetInput = Pick<WorkoutLogSet, 'weight' | 'reps' | 'repsInReserve'>;
+export { calculate1RM, calculateAverage1RM };
+export type { FormulaType };
+
+export type WorkoutSetInput = Pick<WorkoutLogSet, 'weight' | 'reps' | 'repsInReserve'> & {
+  durationS?: number | null;
+  distanceM?: number | null;
+};
 
 export type ExerciseVolumeData = {
   equipmentType?: EquipmentType | string;
+  trackingType?: ExerciseTrackingType | null;
 };
 
 export interface ExerciseWithSets {
@@ -19,15 +35,37 @@ export interface ExerciseWithSets {
   sets: WorkoutSetInput[];
 }
 
+export type TrackedSetValues = {
+  weight?: number | null;
+  reps?: number | null;
+  repsInReserve?: number | null;
+  durationS?: number | null;
+  distanceM?: number | null;
+};
+
 export function calculateSetVolume(
   weight: number,
   reps: number,
   repsInReserve: number | undefined,
   equipmentType: string | undefined,
+  bodyWeightKg: number,
+  trackingType: ExerciseTrackingType | null = null
+): number {
+  return roundToDecimalPlaces(
+    storedVolumeKg(
+      { equipmentType, trackingType },
+      { weight, reps, repsInReserve },
+      { bodyWeightKg }
+    )
+  );
+}
+
+export function calculateTrackedSetVolume(
+  set: TrackedSetValues,
+  exercise: ExerciseVolumeData,
   bodyWeightKg: number
 ): number {
-  const added = equipmentType === 'bodyweight' ? bodyWeightKg || 0 : 0;
-  return roundToDecimalPlaces(calculateAverage1RM(weight + added, reps, repsInReserve ?? 0));
+  return roundToDecimalPlaces(storedVolumeKg(exercise, set as TrackingValues, { bodyWeightKg }));
 }
 
 export function calculateExerciseVolume(
@@ -35,11 +73,9 @@ export function calculateExerciseVolume(
   exercise: ExerciseVolumeData,
   bodyWeightKg: number
 ): number {
-  const added = exercise.equipmentType === 'bodyweight' ? bodyWeightKg || 0 : 0;
   let total = 0;
   for (const set of sets) {
-    const rir = set.repsInReserve ?? 0;
-    total += calculateAverage1RM(set.weight + added, set.reps, rir);
+    total += storedVolumeKg(exercise, set as TrackingValues, { bodyWeightKg });
   }
 
   return roundToDecimalPlaces(total);
@@ -52,11 +88,13 @@ export function calculateWorkoutVolume(
   let totalVolume = 0;
 
   for (const { exercise, sets } of exercises) {
-    const addedWeight = exercise?.equipmentType === 'bodyweight' ? bodyWeightKg || 0 : 0;
+    const exerciseData = {
+      equipmentType: exercise?.equipmentType,
+      trackingType: exercise?.trackingType,
+    };
 
     for (const set of sets) {
-      const rir = set.repsInReserve ?? 0;
-      totalVolume += calculateAverage1RM(set.weight + addedWeight, set.reps, rir);
+      totalVolume += storedVolumeKg(exerciseData, set as TrackingValues, { bodyWeightKg });
     }
   }
 
@@ -69,6 +107,8 @@ export function calculateSessionVolumeFromSets(
     weight?: number;
     reps?: number;
     repsInReserve?: number;
+    durationS?: number | null;
+    distanceM?: number | null;
     completionStatus?: WorkoutSetCompletionStatus | null;
     setType?: string | null;
   }[],
@@ -92,11 +132,13 @@ export function calculateSessionVolumeFromSets(
   for (const [exerciseId, exerciseSets] of byExercise) {
     const ex = exerciseById.get(exerciseId);
     parts.push({
-      exercise: { equipmentType: ex?.equipmentType },
+      exercise: { equipmentType: ex?.equipmentType, trackingType: ex?.trackingType },
       sets: exerciseSets.map((s) => ({
         weight: s.weight ?? 0,
         reps: s.reps ?? 0,
         repsInReserve: s.repsInReserve ?? 0,
+        durationS: s.durationS,
+        distanceM: s.distanceM,
       })),
     });
   }
@@ -109,12 +151,15 @@ export function calculatePreviewVolumeFromTemplateSets(
     exerciseId?: string;
     targetReps?: number;
     targetWeight?: number;
+    targetDurationS?: number | null;
+    targetDistanceM?: number | null;
+    setType?: string | null;
   }[],
   exerciseById: Map<string, ExerciseVolumeData>,
   bodyWeightKg: number
 ): number {
   const byExercise = new Map<string, typeof templateSets>();
-  for (const s of templateSets) {
+  for (const s of templateSets.filter((set) => !isWarmupSet(set))) {
     const id = s.exerciseId ?? '';
     if (!byExercise.has(id)) {
       byExercise.set(id, []);
@@ -127,11 +172,13 @@ export function calculatePreviewVolumeFromTemplateSets(
   for (const [exerciseId, exerciseSets] of byExercise) {
     const ex = exerciseById.get(exerciseId);
     parts.push({
-      exercise: { equipmentType: ex?.equipmentType },
+      exercise: { equipmentType: ex?.equipmentType, trackingType: ex?.trackingType },
       sets: exerciseSets.map((s) => ({
         weight: s.targetWeight ?? 0,
         reps: s.targetReps ?? 0,
         repsInReserve: 0,
+        durationS: s.targetDurationS,
+        distanceM: s.targetDistanceM,
       })),
     });
   }
@@ -139,118 +186,28 @@ export function calculatePreviewVolumeFromTemplateSets(
   return calculateWorkoutVolume(parts, bodyWeightKg);
 }
 
-export type FormulaType =
-  'Epley' | 'Brzycki' | 'Lander' | 'Lombardi' | 'Mayhew' | 'OConner' | 'Wathen';
-
-export function calculateAverage1RM(weight: number, reps: number, rir: number = 0): number {
-  const formulas: FormulaType[] = [
-    'Epley',
-    'Brzycki',
-    'Lander',
-    'Lombardi',
-    'Mayhew',
-    'OConner',
-    'Wathen',
-  ];
-
-  let total1RM = 0;
-  let validFormulas = 0;
-
-  formulas.forEach((formula) => {
-    const oneRM = calculate1RM(weight, reps, formula, rir);
-    if (oneRM !== null && Number.isFinite(oneRM) && oneRM > 0) {
-      total1RM += oneRM;
-      validFormulas++;
-    }
-  });
-
-  return validFormulas > 0 ? total1RM / validFormulas : 0;
-}
-
-/**
- * Calculates the estimated one-rep max (1RM) using a specific formula.
- *
- * All formulas have been validated against their published sources:
- * - Brzycki (1993): Most commonly used, accurate for 2-10 reps
- * - Epley (1985): Good for general use, slightly more conservative
- * - Lander (1985): Similar to Brzycki, reliable for moderate rep ranges
- * - Lombardi (1989): Uses power function, works well for low reps
- * - Mayhew et al. (1992): Exponential model, accurate across wide rep range
- * - O'Connor et al. (1989): Linear model, conservative estimates
- * - Wathen (1994): Exponential model, good for higher rep ranges
- *
- * @param weight - The weight lifted in the set
- * @param reps - Number of repetitions performed
- * @param formula - The formula to use for calculation
- * @param rir - Reps in Reserve (RIR) - adjusts for submaximal effort
- * @returns Estimated 1RM, or null if formula is not recognized
- */
-export function calculate1RM(
-  weight: number,
-  reps: number,
-  formula: FormulaType,
-  rir: number = 0
-): number | null {
-  const adjustedReps = reps + rir;
-
-  try {
-    switch (formula) {
-      case 'Brzycki': {
-        const denominator = 1.0278 - 0.0278 * adjustedReps;
-        if (denominator <= 0) {
-          return null;
-        }
-
-        return weight / denominator;
-      }
-
-      case 'Epley': {
-        return weight * (1 + adjustedReps / 30);
-      }
-
-      case 'Lander': {
-        const denominator = 1.013 - 0.0267123 * adjustedReps;
-        if (denominator <= 0) {
-          return null;
-        }
-
-        return weight / denominator;
-      }
-
-      case 'Lombardi': {
-        return weight * Math.pow(adjustedReps, 0.1);
-      }
-
-      case 'Mayhew': {
-        return weight / (0.522 + 0.419 * Math.exp(-0.055 * adjustedReps));
-      }
-
-      case 'OConner': {
-        return weight * (1 + 0.025 * adjustedReps);
-      }
-
-      case 'Wathen': {
-        return weight / (0.488 + 0.539 * Math.exp(-0.035 * adjustedReps));
-      }
-
-      default: {
-        return null;
-      }
-    }
-  } catch {
-    return null;
-  }
-}
-
 export function calculateEstimated1RMForSet(
   weight: number,
   reps: number,
   repsInReserve: number | undefined,
   equipmentType: string | undefined,
+  bodyWeightKg: number,
+  trackingType: ExerciseTrackingType | null = null,
+  values?: { durationS?: number | null; distanceM?: number | null }
+): number {
+  return estimated1RMKg(
+    { equipmentType, trackingType },
+    { weight, reps, repsInReserve, durationS: values?.durationS, distanceM: values?.distanceM },
+    { bodyWeightKg }
+  );
+}
+
+export function calculateTracked1RM(
+  set: TrackedSetValues,
+  exercise: ExerciseVolumeData,
   bodyWeightKg: number
 ): number {
-  const added = equipmentType === 'bodyweight' ? bodyWeightKg || 0 : 0;
-  return calculateAverage1RM(weight + added, reps, repsInReserve ?? 0);
+  return estimated1RMKg(exercise, set as TrackingValues, { bodyWeightKg });
 }
 
 export function calculateWeightForTargetRIR(

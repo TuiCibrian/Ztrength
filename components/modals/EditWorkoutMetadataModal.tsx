@@ -1,4 +1,3 @@
-import { differenceInMinutes } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
@@ -12,6 +11,7 @@ import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useTheme } from '@/hooks/useTheme';
 import { formatWorkoutDuration } from '@/utils/workout';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import { getWorkoutIcon } from '@/utils/workoutHistory';
 
 import { DatePickerInput } from './DatePickerInput';
@@ -36,6 +36,7 @@ type EditWorkoutMetadataModalProps = {
   }) => Promise<void> | void;
   initialStartedAt: number;
   initialCompletedAt: number;
+  initialPausedMs?: number | null;
   workoutLogId?: string;
   logExercises?: WorkoutLogExercise[];
   exercises?: Exercise[];
@@ -47,6 +48,7 @@ export default function EditWorkoutMetadataModal({
   onSave,
   initialStartedAt,
   initialCompletedAt,
+  initialPausedMs,
   workoutLogId,
   logExercises,
   exercises,
@@ -114,7 +116,16 @@ export default function EditWorkoutMetadataModal({
   );
 
   const isInvalidRange = completedAt.getTime() < startedAt.getTime();
-  const totalMinutes = Math.max(0, differenceInMinutes(completedAt, startedAt));
+  const totalMinutes = Math.max(
+    0,
+    Math.floor(
+      workoutDurationMs({
+        startedAt: startedAt.getTime(),
+        completedAt: completedAt.getTime(),
+        pausedMs: initialPausedMs,
+      }) / 60000
+    )
+  );
   const durationDisplay = formatWorkoutDuration(totalMinutes);
 
   const handleDateSelect = (date: Date) => {

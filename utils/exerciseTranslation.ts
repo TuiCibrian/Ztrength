@@ -1,3 +1,17 @@
+import { type ExerciseTrackingType, parseExerciseTrackingType } from '@/utils/exerciseTracking';
+
+export function getTrackingTypeTranslationKey(
+  trackingType?: ExerciseTrackingType | string | null
+): string {
+  return `exercises.trackingTypes.${parseExerciseTrackingType(trackingType) ?? 'weight_reps'}`;
+}
+
+export function getTrackingTypeDescriptionKey(
+  trackingType?: ExerciseTrackingType | string | null
+): string {
+  return `exercises.trackingTypes.descriptions.${parseExerciseTrackingType(trackingType) ?? 'weight_reps'}`;
+}
+
 export function getMuscleGroupTranslationKey(muscleGroup?: string | null): string {
   const normalized = muscleGroup?.toLowerCase() || '';
 

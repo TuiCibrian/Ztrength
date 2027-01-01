@@ -86,7 +86,9 @@ describe('importShareEnvelope — workout plan', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (mockDatabase.batch as jest.Mock).mockImplementation(async () => {
-      expect(isInsideWrite()).toBe(true);
+      if (!isInsideWrite()) {
+        throw new Error('batch ran outside a database write');
+      }
     });
   });
 
@@ -139,6 +141,41 @@ describe('importShareEnvelope — workout plan', () => {
       day_of_week: 'Monday',
       reminder_time: '10:00',
     });
+  });
+
+  it('imports a v8 share without the new tracking columns and carries them when present', async () => {
+    const v8 = workoutPlanEnvelope();
+    const { created: oldCreated } = wire({
+      exercises: [{ id: 'fx-Bench', name: 'Bench', source: 'app', deleted_at: null }],
+    });
+    await importShareEnvelope({ envelope: validateShareEnvelope(v8) });
+    expect(oldCreated.workout_template_sets[0]._raw).toMatchObject({
+      target_reps: 8,
+      target_weight: 42,
+    });
+    expect(oldCreated.workout_template_sets[0]._raw.target_duration_s).toBeUndefined();
+
+    const withTracking = workoutPlanEnvelope();
+    withTracking.records.exercises[1] = {
+      ...withTracking.records.exercises[1],
+      tracking_type: 'bodyweight_weighted',
+    };
+    withTracking.records.workout_template_sets[0] = {
+      ...withTracking.records.workout_template_sets[0],
+      target_duration_s: 60,
+      target_distance_m: 50,
+    };
+    const { created } = wire({
+      exercises: [{ id: 'fx-Bench', name: 'Bench', source: 'app', deleted_at: null }],
+    });
+    await importShareEnvelope({ envelope: validateShareEnvelope(withTracking) });
+
+    expect(created.workout_template_sets[0]._raw).toMatchObject({
+      target_duration_s: 60,
+      target_distance_m: 50,
+    });
+    const copiedExercise = created.exercises.find((row: any) => row._raw.name === 'Missing');
+    expect(copiedExercise?._raw.tracking_type).toBe('bodyweight_weighted');
   });
 
   it('remembers a missing catalogue exercise and reuses it on a later receipt', async () => {

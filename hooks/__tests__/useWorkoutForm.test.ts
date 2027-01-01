@@ -51,6 +51,7 @@ jest.mock('../../database/services/WorkoutTemplateService', () => ({
     convertTemplateExercisesToUI: jest.fn(),
     saveTemplate: jest.fn(),
     getSuggestedWeightAndRepsForExercise: jest.fn(),
+    getWorkoutRoutinePrefill: jest.fn(),
   },
 }));
 
@@ -134,6 +135,7 @@ describe('hooks/useWorkoutForm', () => {
     jest.clearAllMocks();
     mockRouterBack.mockClear();
     mockWorkoutUtils.validateWorkoutTitle.mockReturnValue({ valid: true });
+    mockWorkoutTemplateService.getWorkoutRoutinePrefill.mockResolvedValue(null);
     (fetchByIds as jest.Mock).mockResolvedValue([mockExercise]);
     mockWorkoutTemplateService.getSuggestedWeightAndRepsForExercise.mockResolvedValue({
       weightKg: 40,
@@ -283,6 +285,77 @@ describe('hooks/useWorkoutForm', () => {
       expect(mockWorkoutTemplateService.getTemplateWithDetails).not.toHaveBeenCalled();
     });
 
+    it('preserves typed targets and old targets on open and through an unrelated save', async () => {
+      mockWorkoutTemplateService.getTemplateWithDetails.mockResolvedValue({
+        template: { name: 'Timed', description: '', workoutInsightsType: 'none' } as any,
+        templateExercises: [],
+        sets: [],
+        schedule: [],
+      });
+      mockWorkoutTemplateService.convertTemplateExercisesToUI.mockResolvedValue([
+        {
+          id: 'ex-duration',
+          label: 'Plank',
+          sets: 1,
+          reps: 0,
+          weight: 0,
+          isBodyweight: true,
+          trackingType: 'duration',
+          setRows: [{ reps: 0, weightKg: 0, setType: 'normal', durationS: 90 }],
+        },
+        {
+          id: 'ex-old',
+          label: 'Legacy',
+          sets: 1,
+          reps: 8,
+          weight: 15,
+          isBodyweight: false,
+          trackingType: null,
+          setRows: [{ reps: 8, weightKg: 15, setType: 'normal', durationS: 120, distanceM: 30 }],
+        },
+      ] as any);
+      mockWorkoutUtils.transformScheduleDays.mockReturnValue([]);
+
+      const { result } = renderHook(() => useWorkoutForm({ templateId: 'template-1' }));
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(result.current.exercises[0].setRows).toEqual([
+        { reps: 0, weightKg: 0, setType: 'normal', durationS: 90 },
+      ]);
+      expect(result.current.exercises[1].setRows).toEqual([
+        { reps: 8, weightKg: 15, setType: 'normal', durationS: 120, distanceM: 30 },
+      ]);
+
+      act(() => {
+        result.current.setWorkoutTitle('Timed renamed');
+      });
+      await act(async () => {
+        await result.current.handleSave();
+      });
+
+      expect(mockWorkoutTemplateService.saveTemplate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          templateId: 'template-1',
+          name: 'Timed renamed',
+          exercises: [
+            expect.objectContaining({
+              id: 'ex-duration',
+              setRows: [{ reps: 0, weightKg: 0, setType: 'normal', durationS: 90 }],
+            }),
+            expect.objectContaining({
+              id: 'ex-old',
+              setRows: [
+                { reps: 8, weightKg: 15, setType: 'normal', durationS: 120, distanceM: 30 },
+              ],
+            }),
+          ],
+        })
+      );
+    });
+
     it('should set description to empty string when template.description is null', async () => {
       const mockTemplate = {
         name: 'My Workout',
@@ -335,6 +408,122 @@ describe('hooks/useWorkoutForm', () => {
       });
 
       expect(result.current.description).toBe('');
+    });
+  });
+
+  describe('loadPrefill', () => {
+    it('fills the routine editor from a free workout and saves only when asked', async () => {
+      mockWorkoutTemplateService.getWorkoutRoutinePrefill.mockResolvedValue({
+        title: 'Free training',
+        type: 'free',
+        icon: 'dumbbell',
+        exercises: [
+          {
+            id: 'ex-1',
+            name: 'Bench Press',
+            sets: 2,
+            reps: 8,
+            weight: 60,
+            isBodyweight: false,
+            restTimeAfter: 90,
+            notes: 'Pause',
+            progression: null,
+            setRows: [
+              { reps: 8, weightKg: 60, setType: 'normal' },
+              { reps: 8, weightKg: 60, setType: 'drop_set' },
+            ],
+          },
+        ],
+      });
+
+      const { result } = renderHook(() =>
+        useWorkoutForm({ sourceWorkoutLogId: 'free-log', onSaveSuccess: mockOnSaveSuccess })
+      );
+
+      expect(result.current.isLoading).toBe(true);
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(mockWorkoutTemplateService.getWorkoutRoutinePrefill).toHaveBeenCalledWith('free-log');
+      expect(mockWorkoutTemplateService.saveTemplate).not.toHaveBeenCalled();
+      expect(result.current.workoutTitle).toBe('Free training');
+      expect(result.current.workoutType).toBe('strength');
+      expect(result.current.icon).toBe('dumbbell');
+      expect(result.current.exercises).toHaveLength(1);
+      expect(result.current.exercises[0]).toMatchObject({
+        id: 'ex-1',
+        name: 'Bench Press',
+        notes: 'Pause',
+        restTimeAfter: 90,
+        setRows: [
+          { reps: 8, weightKg: 60, setType: 'normal' },
+          { reps: 8, weightKg: 60, setType: 'drop_set' },
+        ],
+      });
+
+      act(() => {
+        result.current.setWorkoutTitle('Push day');
+      });
+
+      await act(async () => {
+        await result.current.handleSave();
+      });
+
+      expect(mockWorkoutTemplateService.saveTemplate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          templateId: undefined,
+          name: 'Push day',
+          exercises: [
+            expect.objectContaining({
+              id: 'ex-1',
+              label: 'Bench Press',
+              restTimeAfter: 90,
+              notes: 'Pause',
+              setRows: [
+                { reps: 8, weightKg: 60, setType: 'normal' },
+                { reps: 8, weightKg: 60, setType: 'drop_set' },
+              ],
+            }),
+          ],
+        })
+      );
+      expect(mockOnSaveSuccess).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a normal workout type and edits the prefilled name', async () => {
+      mockWorkoutTemplateService.getWorkoutRoutinePrefill.mockResolvedValue({
+        title: 'Upper A',
+        type: 'calisthenics',
+        exercises: [],
+      });
+
+      const { result } = renderHook(() => useWorkoutForm({ sourceWorkoutLogId: 'free-log' }));
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(result.current.workoutTitle).toBe('Upper A');
+      expect(result.current.workoutType).toBe('calisthenics');
+    });
+
+    it('reports a prefill load failure without saving', async () => {
+      const error = new Error('missing workout');
+      mockWorkoutTemplateService.getWorkoutRoutinePrefill.mockRejectedValue(error);
+
+      const { result } = renderHook(() => useWorkoutForm({ sourceWorkoutLogId: 'free-log' }));
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(mockHandleError).toHaveBeenCalledWith(
+        error,
+        'useWorkoutForm.loadPrefill',
+        expect.objectContaining({ snackbarMessage: 'createWorkout.loadError' })
+      );
+      expect(mockWorkoutTemplateService.saveTemplate).not.toHaveBeenCalled();
     });
   });
 
@@ -413,6 +602,40 @@ describe('hooks/useWorkoutForm', () => {
       expect(result.current.exercises[0].setRows).toEqual([
         { reps: 10, weightKg: 0, setType: 'normal' },
       ]);
+    });
+
+    it('projects no reps onto a time exercise added to a routine and saves it without time', async () => {
+      (fetchByIds as jest.Mock).mockResolvedValue([
+        { id: 'ex-plank', name: 'Plank', equipmentType: 'bodyweight', trackingType: 'duration' },
+      ]);
+      const { result } = renderHook(() => useWorkoutForm());
+
+      await act(async () => {
+        await result.current.addExercises(['ex-plank']);
+      });
+
+      expect(result.current.exercises[0].setRows).toEqual([
+        { reps: 0, weightKg: 0, setType: 'normal' },
+      ]);
+
+      act(() => {
+        result.current.setWorkoutTitle('Core');
+      });
+      await act(async () => {
+        await result.current.handleSave();
+      });
+
+      expect(mockWorkoutTemplateService.saveTemplate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          exercises: [
+            expect.objectContaining({
+              id: 'ex-plank',
+              trackingType: 'duration',
+              setRows: [{ reps: 0, weightKg: 0, setType: 'normal' }],
+            }),
+          ],
+        })
+      );
     });
 
     it('rejects so that the picker stays open when the exercises cannot be read', async () => {

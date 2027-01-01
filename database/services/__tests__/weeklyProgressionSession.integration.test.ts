@@ -13,6 +13,9 @@ import NutritionTargetPeriod from '@/database/models/NutritionTargetPeriod';
 import WeeklyReview from '@/database/models/WeeklyReview';
 import Exercise from '@/database/models/Exercise';
 import WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
+import WorkoutTemplate from '@/database/models/WorkoutTemplate';
+import WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
+import WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { WeeklyReviewService } from '@/database/services/WeeklyReviewService';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
@@ -539,6 +542,47 @@ it('does not offer a completed-only candidate as Next up', async () => {
   } finally {
     candidates.mockRestore();
   }
+});
+
+it('keeps routine time targets in the next-time projection of a typed exercise', async () => {
+  const template = await database.write(async () => {
+    const ex = database.get<Exercise>('exercises').prepareCreate((record) => {
+      record.name = 'Plank';
+      record.equipmentType = 'bodyweight';
+      record.mechanicType = 'isolation';
+      record.trackingType = 'duration';
+    });
+    const routine = database.get<WorkoutTemplate>('workout_templates').prepareCreate((record) => {
+      record.name = 'Core';
+      record.createdAt = 1;
+      record.updatedAt = 1;
+    });
+    const row = database
+      .get<WorkoutTemplateExercise>('workout_template_exercises')
+      .prepareCreate((record) => {
+        record.templateId = routine.id;
+        record.exerciseId = ex.id;
+        record.exerciseOrder = 1;
+        record.createdAt = 1;
+        record.updatedAt = 1;
+      });
+    const set = database
+      .get<WorkoutTemplateSet>('workout_template_sets')
+      .prepareCreate((record) => {
+        record.templateExerciseId = row.id;
+        record.setOrder = 1;
+        record.targetWeight = 0;
+        record.targetReps = 60;
+        record.targetDurationS = 90;
+        record.setType = 'normal';
+      });
+    await database.batch(ex, routine, row, set);
+    return routine;
+  });
+
+  const preview = await WorkoutProgressionService.projectTemplate(template.id);
+
+  expect(preview[0].sets[0]).toMatchObject({ durationS: 90 });
 });
 
 it('a split partial block cannot trigger a full-success linear load increase', async () => {

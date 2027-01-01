@@ -34,6 +34,50 @@ const project = (rule: ProgressionRule, sessions: HistorySession[] = []) =>
   });
 
 describe('explicit progression projections', () => {
+  it('holds last time numbers for tracking types outside progression', () => {
+    for (const trackingType of [
+      'bodyweight_assisted',
+      'duration',
+      'duration_weight',
+      'distance_duration',
+      'distance_weight',
+    ] as const) {
+      const projection = projectExerciseProgression({
+        planned,
+        history: [history([12, 12, 12])],
+        rule: defaultProgressionRule('double_progression'),
+        step,
+        automatic: true,
+        progressionMode: 'weight_first',
+        isCompound: true,
+        isBodyweight: false,
+        trackingType,
+      });
+
+      expect(projection.sets).toEqual(planned);
+      expect(projection.changes).toEqual([]);
+      expect(projection.rule).toBeNull();
+    }
+  });
+
+  it('keeps progressing explicit weight_reps, reps_only and bodyweight_weighted', () => {
+    for (const trackingType of ['weight_reps', 'reps_only', 'bodyweight_weighted'] as const) {
+      const projection = projectExerciseProgression({
+        planned,
+        history: [history([12, 12, 12])],
+        rule: defaultProgressionRule('double_progression'),
+        step,
+        automatic: true,
+        progressionMode: 'weight_first',
+        isCompound: true,
+        isBodyweight: true,
+        trackingType,
+      });
+
+      expect(projection.changes.length).toBeGreaterThan(0);
+    }
+  });
+
   it('adds a rep to each corresponding set', () =>
     expect(
       project(defaultProgressionRule('double_progression'), [history([10, 9, 8])]).sets.map(

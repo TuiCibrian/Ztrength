@@ -48,15 +48,27 @@ export type IconFieldConfig = BaseFieldConfig & {
   type: 'icon';
 };
 
+export type TrackingTypeFieldConfig = BaseFieldConfig & {
+  type: 'trackingType';
+  readOnly?: boolean;
+};
+
 export type EditFieldConfig =
   | TextFieldConfig
   | NumberFieldConfig
   | BooleanFieldConfig
   | SelectFieldConfig
   | DateFieldConfig
-  | IconFieldConfig;
+  | IconFieldConfig
+  | TrackingTypeFieldConfig;
 
 export type EditFormValues = Record<string, string | number | boolean | undefined | null>;
+
+export type SaveConfirmationKeys = {
+  titleKey: string;
+  messageKey: string;
+  confirmLabelKey: string;
+};
 
 export type GenericEditModalProps = {
   visible: boolean;
@@ -65,6 +77,10 @@ export type GenericEditModalProps = {
   fields: EditFieldConfig[];
   initialValues: EditFormValues;
   onSave: (values: EditFormValues) => Promise<void>;
+  confirmSave?: (
+    values: EditFormValues,
+    initialValues: EditFormValues
+  ) => Promise<SaveConfirmationKeys | null>;
   isLoading?: boolean;
   loadError?: string;
   submitLabel?: string;

@@ -10,6 +10,7 @@ import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { TextInput } from '@/components/theme/TextInput';
 import { ToggleInput } from '@/components/theme/ToggleInput';
+import { TrackingTypePicker } from '@/components/workout/TrackingTypePicker';
 import { type MuscleGroup } from '@/database/models';
 import type Exercise from '@/database/models/Exercise';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -23,6 +24,7 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
 import { type ExerciseDraft, exerciseDraftSchema } from '@/utils/drafts/schemas';
+import { type ExerciseTrackingType, parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import { deleteExerciseImage, saveExerciseImage } from '@/utils/file';
 import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
@@ -47,13 +49,17 @@ const SECONDARY_MUSCLES_KEYS: (MuscleGroup | 'abs' | 'forearms' | 'traps' | 'glu
   'glutes',
 ];
 
-type ExerciseFields = Omit<ExerciseDraft, 'image'> & { imageUri: string | undefined };
+type ExerciseFields = Omit<ExerciseDraft, 'image' | 'trackingType'> & {
+  trackingType: ExerciseTrackingType;
+  imageUri: string | undefined;
+};
 
 const BLANK_EXERCISE: ExerciseFields = {
   name: '',
   primaryMuscle: null,
   secondaryMuscles: [],
   isBodyweightOnly: false,
+  trackingType: 'weight_reps',
   imageUri: undefined,
   videoUrl: '',
 };
@@ -93,6 +99,7 @@ function CreateExerciseForm({
     primaryMuscle,
     secondaryMuscles,
     isBodyweightOnly,
+    trackingType,
     imageUri,
     videoUrl,
   } = form;
@@ -104,8 +111,14 @@ function CreateExerciseForm({
     onDiscard: onClose,
   });
 
-  const restoreDraft = ({ image, ...saved }: ExerciseDraft) => {
-    setForm({ ...saved, imageUri: fromStoredImage(image) });
+  const restoreDraft = ({ image, trackingType: savedType, ...saved }: ExerciseDraft) => {
+    setForm({
+      ...saved,
+      trackingType:
+        parseExerciseTrackingType(savedType) ??
+        (saved.isBodyweightOnly ? 'reps_only' : 'weight_reps'),
+      imageUri: fromStoredImage(image),
+    });
   };
 
   const { imageUri: draftImageUri, ...typedFields } = form;
@@ -156,7 +169,9 @@ function CreateExerciseForm({
         equipmentType,
         'compound',
         1.0,
-        imageUri
+        imageUri,
+        'user',
+        trackingType
       );
       draft.complete();
       onCreated?.(exercise);
@@ -194,6 +209,21 @@ function CreateExerciseForm({
     setField('secondaryMuscles', (previous) =>
       previous.includes(muscle) ? previous.filter((m) => m !== muscle) : [...previous, muscle]
     );
+  };
+
+  const toggleBodyweightOnly = (value: boolean) => {
+    setField('isBodyweightOnly', value);
+    setField('trackingType', (current) => {
+      if (value && current === 'weight_reps') {
+        return 'reps_only';
+      }
+
+      if (!value && current === 'reps_only') {
+        return 'weight_reps';
+      }
+
+      return current;
+    });
   };
 
   const handleSelectPrimaryMuscle = (muscle: string) => {
@@ -323,9 +353,14 @@ function CreateExerciseForm({
               label: t('exercises.createExercise.bodyweightOnly'),
               subtitle: t('exercises.createExercise.bodyweightOnlySubtitle'),
               value: isBodyweightOnly,
-              onValueChange: (value) => setField('isBodyweightOnly', value),
+              onValueChange: toggleBodyweightOnly,
             },
           ]}
+        />
+
+        <TrackingTypePicker
+          value={trackingType}
+          onChange={(value) => setField('trackingType', value)}
         />
 
         <View style={{ gap: theme.spacing.gap.md }}>

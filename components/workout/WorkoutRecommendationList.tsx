@@ -7,11 +7,19 @@ import { SkinTag } from '@/components/theme/SkinTag';
 import type { TemplateRecommendation } from '@/database/services/WorkoutProgressionService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import {
+  hasTrackingValues,
+  parseExerciseTrackingType,
+  type TrackingValues,
+} from '@/utils/exerciseTracking';
 import { counterpartAt } from '@/utils/progressionRules';
+import { setTypeMarkColor } from '@/utils/setTypeMark';
 import { isPlated, listCardTone } from '@/utils/skin';
+import { formatTrackingSetSummary } from '@/utils/trackingFormat';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { workoutSetBadgeKey } from '@/utils/workoutSetCompletion';
 
 import { GuidanceBadgeLine } from './session/GuidanceSummary';
 import { useAdjustmentMessage } from './useAdjustmentMessage';
@@ -29,15 +37,51 @@ function fallbackHintKey(row: TemplateRecommendation) {
 
 function RecommendationRow({ row, index }: { row: TemplateRecommendation; index: number }) {
   const { t } = useTranslation();
-  const { skin } = useTheme();
+  const theme = useTheme();
+  const { skin } = theme;
   const { unitsFor } = useExerciseUserSettings();
-  const { locale, formatInteger } = useFormatAppNumber();
+  const { units: distanceUnits } = useSettings();
+  const { locale } = useFormatAppNumber();
   const units = unitsFor(row.exercise.id);
   const message = useAdjustmentMessage(row.changes[0]?.adjustment, units);
   const changed = new Set(row.changes.map((change) => change.setId));
   const weightUnit = t(getWeightUnitI18nKey(units));
-  const load = (weightKg: number, reps: number) =>
-    `${formatDisplayWeightKg(locale, units, weightKg)} ${weightUnit} × ${formatInteger(reps, { useGrouping: false })}`;
+  const trackingType = parseExerciseTrackingType(row.exercise.trackingType);
+  const summary = (values: TrackingValues) =>
+    formatTrackingSetSummary(trackingType, values, {
+      units,
+      distanceUnits,
+      locale,
+      weightUnit,
+      repsLabel: t('workoutSession.repsShort'),
+    });
+  const loadLabel = (values: TrackingValues, setType?: string) => {
+    const badgeKey = workoutSetBadgeKey(setType);
+    const text = summary(values);
+    if (!badgeKey) {
+      return text;
+    }
+
+    const color = setTypeMarkColor(theme, setType) ?? theme.colors.text.primary;
+    return (
+      <>
+        <Text style={{ color }}>{t(badgeKey)} </Text>
+        {text}
+      </>
+    );
+  };
+
+  const targetSets = row.sets.filter(
+    (set) =>
+      trackingType === null ||
+      hasTrackingValues(trackingType, {
+        weight: set.weight,
+        reps: set.reps,
+        durationS: set.durationS,
+        distanceM: set.distanceM,
+      })
+  );
+
   const previous = row.sets
     .map((_, index) => counterpartAt(row.previous?.sets ?? [], index))
     .filter((set): set is NonNullable<typeof set> => set != null);
@@ -48,7 +92,14 @@ function RecommendationRow({ row, index }: { row: TemplateRecommendation; index:
     <Text className="text-xs text-text-secondary" numberOfLines={2}>
       {t('trainingFlow.lastTimeList', {
         sets: previous
-          .map((set) => load(set.weightKg, set.reps))
+          .map((set) =>
+            summary({
+              weight: set.weightKg,
+              reps: set.reps,
+              durationS: set.durationS,
+              distanceM: set.distanceM,
+            })
+          )
           .reduce((first, second) => t('common.joinDot', { first, second })),
       })}
     </Text>
@@ -69,16 +120,26 @@ function RecommendationRow({ row, index }: { row: TemplateRecommendation; index:
           <View className="flex-row">
             <GuidanceBadgeLine state={row.status} rule={row.rule} />
           </View>
-          <View className="flex-row flex-wrap items-center gap-2">
-            {row.sets.map((set) => (
-              <SkinTag
-                key={set.id}
-                label={load(set.weight, set.reps)}
-                tone={changed.has(set.id) ? 'primary' : 'neutral'}
-                textClassName="pr-1 text-sm font-semibold tabular-nums text-text-primary"
-              />
-            ))}
-          </View>
+          {targetSets.length ? (
+            <View testID="recommendation-targets" className="flex-row flex-wrap items-center gap-2">
+              {targetSets.map((set) => (
+                <SkinTag
+                  key={set.id}
+                  label={loadLabel(
+                    {
+                      weight: set.weight,
+                      reps: set.reps,
+                      durationS: set.durationS,
+                      distanceM: set.distanceM,
+                    },
+                    set.setType
+                  )}
+                  tone={changed.has(set.id) ? 'primary' : 'neutral'}
+                  textClassName="pr-1 text-sm font-semibold tabular-nums text-text-primary"
+                />
+              ))}
+            </View>
+          ) : null}
           {footnotes}
         </View>
       </PlatedBandCard>
@@ -93,20 +154,30 @@ function RecommendationRow({ row, index }: { row: TemplateRecommendation; index:
         </Text>
         <GuidanceBadgeLine state={row.status} rule={row.rule} />
       </View>
-      <View className="flex-row flex-wrap items-center gap-1.5">
-        {row.sets.map((set) => (
-          <View
-            key={set.id}
-            className={`rounded-control px-2.5 py-1.5 ${changed.has(set.id) ? 'bg-accent-primary/10' : 'bg-bg-tint'}`}
-          >
-            <Text
-              className={`text-sm font-semibold ${changed.has(set.id) ? 'text-accent-primary' : 'text-text-primary'}`}
+      {targetSets.length ? (
+        <View testID="recommendation-targets" className="flex-row flex-wrap items-center gap-1.5">
+          {targetSets.map((set) => (
+            <View
+              key={set.id}
+              className={`rounded-control px-2.5 py-1.5 ${changed.has(set.id) ? 'bg-accent-primary/10' : 'bg-bg-tint'}`}
             >
-              {load(set.weight, set.reps)}
-            </Text>
-          </View>
-        ))}
-      </View>
+              <Text
+                className={`text-sm font-semibold ${changed.has(set.id) ? 'text-accent-primary' : 'text-text-primary'}`}
+              >
+                {loadLabel(
+                  {
+                    weight: set.weight,
+                    reps: set.reps,
+                    durationS: set.durationS,
+                    distanceM: set.distanceM,
+                  },
+                  set.setType
+                )}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {footnotes}
     </SkinBox>
   );

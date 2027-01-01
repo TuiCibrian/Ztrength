@@ -1162,8 +1162,10 @@ export class ProgressService {
             weight: s.weight,
             reps: s.reps,
             repsInReserve: s.repsInReserve,
+            durationS: s.durationS,
+            distanceM: s.distanceM,
           })),
-          { equipmentType: exercise?.equipmentType },
+          { equipmentType: exercise?.equipmentType, trackingType: exercise?.trackingType ?? null },
           bodyWeightKg
         );
         muscleGroupVolume[muscleGroup] = (muscleGroupVolume[muscleGroup] || 0) + volume;

@@ -20,6 +20,7 @@ import type { GymSnapshot } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
 import { normalizeNote } from '@/utils/noteText';
 import { WARMUP_REST_SECONDS, type WarmupSetPrescription } from '@/utils/warmupSets';
+import type { WorkoutSetType } from '@/utils/workoutSetCompletion';
 
 export type SessionExerciseTarget = { set: EnrichedWorkoutLogSet; exercise: Exercise };
 
@@ -126,7 +127,10 @@ export function useSessionExerciseActions({
     runSaving('addSet', () => WorkoutLogExerciseService.addSet(logExerciseId));
 
   const removeSet = (setId: string) =>
-    runSaving('removeSet', () => WorkoutLogExerciseService.removeExtraSet(setId));
+    runSaving('removeSet', () => WorkoutLogExerciseService.removeSet(setId));
+
+  const setSetType = (setId: string, setType: WorkoutSetType) =>
+    runSaving('setSetType', () => WorkoutSessionService.setSetType(setId, setType));
 
   const setRest = (id: string, seconds: number) =>
     runSaving('setRest', () => WorkoutLogExerciseService.setPendingRest(id, seconds));
@@ -159,5 +163,14 @@ export function useSessionExerciseActions({
     await refresh();
   };
 
-  return { replaceExercise, warmups, addSet, removeSet, setRest, saveSetNote, saveNotes };
+  return {
+    replaceExercise,
+    warmups,
+    addSet,
+    removeSet,
+    setSetType,
+    setRest,
+    saveSetNote,
+    saveNotes,
+  };
 }

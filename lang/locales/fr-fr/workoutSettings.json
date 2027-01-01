@@ -103,6 +103,20 @@
       "subtitle": "Choisis la part des valeurs du jour que l’application décide.",
       "suggest": "Suggérer les poids et les rép.",
       "suggestHint": "Chaque exercice démarre selon le déroulement de sa dernière séance : plus de charge, plus de rép., une décharge ou une reprise. Tu verras pourquoi, et tu peux annuler."
+    },
+    "previousColumn": {
+      "title": "Colonne « Précédent »",
+      "subtitle": "Choisis quelle séance remplit la colonne Précédent. Les suggestions et la progression utilisent toujours tout ton historique.",
+      "any": "N'importe quelle séance",
+      "routine": "Cette routine"
+    },
+    "records": {
+      "title": "Records",
+      "subtitle": "Des annonces pendant l'entraînement. La coupe sur une série reste même si les annonces sont désactivées.",
+      "notices": "Annonces de record",
+      "noticesHint": "Affiche une annonce au-dessus de la liste quand une série bat ton historique. Les coupes sur les séries restent dans tous les cas.",
+      "sound": "Son de record",
+      "soundHint": "Joue un son avec l’annonce de record, indépendamment du son du minuteur de repos."
     }
   }
 }

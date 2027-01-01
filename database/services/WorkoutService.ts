@@ -25,6 +25,11 @@ import {
   setActiveWorkoutLogId,
 } from '@/utils/activeWorkoutStorage';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
+import {
+  enrichSetsWithExerciseTracking,
+  type ExerciseTrackingType,
+  type TrackingExerciseRef,
+} from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
@@ -35,6 +40,7 @@ import { getCurrentTimezone } from '@/utils/timezone';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
 import { calculateExerciseVolume } from '@/utils/workoutCalculator';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   estimateWorkoutKcalFromSets,
   type WorkoutEnergyProfile,
@@ -62,6 +68,8 @@ export type EnrichedWorkoutLogSet = WorkoutLogSetSnapshot & {
   supersetSlotId?: string;
   progressionJson?: string;
   exerciseId: string;
+  equipmentType?: string | null;
+  trackingType?: ExerciseTrackingType | null;
   groupId?: string;
   notes?: string;
   adjustment?: SetAdjustment;
@@ -85,6 +93,8 @@ type WorkoutSetUpdateFields = {
   setId: string;
   reps?: number;
   weight?: number;
+  durationS?: number;
+  distanceM?: number;
   partials?: number;
   restTimeAfter?: number;
   repsInReserve?: number | null;
@@ -469,6 +479,7 @@ export class WorkoutService {
             workoutName: completedWorkout.workoutName,
             startedAt: completedWorkout.startedAt,
             completedAt: completedWorkout.completedAt!,
+            activeDurationMs: workoutDurationMs(completedWorkout),
             totalVolume: completedWorkout.totalVolume,
             caloriesBurned: completedWorkout.caloriesBurned ?? undefined,
             workoutType: completedWorkout.type ?? undefined,
@@ -499,6 +510,54 @@ export class WorkoutService {
       }
 
       throw new Error('Failed to complete workout: Unknown error');
+    }
+  }
+
+  static async pauseWorkout(workoutLogId: string, pausedAt?: number): Promise<WorkoutLog> {
+    try {
+      return await withWorkoutRepair(async () => {
+        const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+        if (workoutLog.deletedAt) {
+          throw new Error('Workout log has been deleted');
+        }
+
+        if (workoutLog.completedAt) {
+          throw new Error('Workout is already completed');
+        }
+
+        await workoutLog.pauseWorkout(pausedAt);
+        return workoutLog;
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to pause workout: ${error.message}`);
+      }
+
+      throw new Error('Failed to pause workout: Unknown error');
+    }
+  }
+
+  static async resumeWorkout(workoutLogId: string, resumedAt?: number): Promise<WorkoutLog> {
+    try {
+      return await withWorkoutRepair(async () => {
+        const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+        if (workoutLog.deletedAt) {
+          throw new Error('Workout log has been deleted');
+        }
+
+        if (workoutLog.completedAt) {
+          throw new Error('Workout is already completed');
+        }
+
+        await workoutLog.resumeWorkout(resumedAt);
+        return workoutLog;
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to resume workout: ${error.message}`);
+      }
+
+      throw new Error('Failed to resume workout: Unknown error');
     }
   }
 
@@ -552,7 +611,8 @@ export class WorkoutService {
       notes?: string;
       progressionJson?: string;
     }[],
-    rawSets: WorkoutLogSet[]
+    rawSets: WorkoutLogSet[],
+    exercises?: readonly TrackingExerciseRef[]
   ): EnrichedWorkoutLogSet[] {
     const logExerciseMap = new Map<
       string,
@@ -575,7 +635,7 @@ export class WorkoutService {
       });
     });
 
-    return rawSets.map((set) => {
+    const enriched = rawSets.map((set) => {
       const snapshot = toWorkoutLogSetSnapshot(set);
       const logExercise = logExerciseMap.get(snapshot.logExerciseId);
 
@@ -594,6 +654,7 @@ export class WorkoutService {
             : null) ?? undefined,
       };
     });
+    return exercises ? enrichSetsWithExerciseTracking(enriched, exercises) : enriched;
   }
 
   static async getWorkoutWithDetails(workoutLogId: string): Promise<{
@@ -631,6 +692,9 @@ export class WorkoutService {
               .fetch()
           : [];
 
+      const exerciseIds = [...new Set(logExercises.map((le) => le.exerciseId))].filter(Boolean);
+      const exercises =
+        exerciseIds.length > 0 ? await fetchByIds<Exercise>('exercises', 'id', exerciseIds) : [];
       const sets = WorkoutService.buildEnrichedSetsFromRecords(
         logExercises.map((le) => ({
           id: le.id,
@@ -640,12 +704,9 @@ export class WorkoutService {
           notes: le.notes,
           progressionJson: le.progressionJson,
         })),
-        rawSets
+        rawSets,
+        exercises
       );
-
-      const exerciseIds = [...new Set(logExercises.map((le) => le.exerciseId))].filter(Boolean);
-      const exercises =
-        exerciseIds.length > 0 ? await fetchByIds<Exercise>('exercises', 'id', exerciseIds) : [];
 
       return {
         workoutLog,
@@ -796,6 +857,8 @@ export class WorkoutService {
                 record.logExerciseId = logExercise.id;
                 record.reps = update.reps ?? 0;
                 record.weight = update.weight ?? 0;
+                record.durationS = update.durationS;
+                record.distanceM = update.distanceM;
                 record.partials = update.partials ?? 0;
                 record.restTimeAfter = update.restTimeAfter ?? 0;
                 writeSetEffort(record, update.repsInReserve);
@@ -819,6 +882,14 @@ export class WorkoutService {
 
               if (update.weight !== undefined) {
                 record.weight = update.weight;
+              }
+
+              if (update.durationS !== undefined) {
+                record.durationS = update.durationS;
+              }
+
+              if (update.distanceM !== undefined) {
+                record.distanceM = update.distanceM;
               }
 
               if (update.partials !== undefined) {
@@ -1338,6 +1409,8 @@ export class WorkoutService {
               set.setOrder = originalSet.setOrder;
               set.reps = originalSet.reps;
               set.weight = originalSet.weight;
+              set.durationS = originalSet.durationS;
+              set.distanceM = originalSet.distanceM;
               set.partials = 0;
               set.restTimeAfter = originalSet.restTimeAfter;
               writeSetEffort(set, null);

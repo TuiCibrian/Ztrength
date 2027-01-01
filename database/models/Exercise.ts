@@ -1,6 +1,8 @@
 import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, writer } from '@nozbe/watermelondb/decorators';
 
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
+
 import WorkoutLog from './WorkoutLog';
 import WorkoutLogExercise from './WorkoutLogExercise';
 import WorkoutTemplateExercise from './WorkoutTemplateExercise';
@@ -57,6 +59,7 @@ export default class Exercise extends Model {
   @field('image_url') imageUrl?: string;
   @field('muscle_group') declare muscleGroup: MuscleGroup;
   @field('equipment_type') declare equipmentType: EquipmentType;
+  @field('tracking_type') trackingType?: ExerciseTrackingType | null;
   @field('mechanic_type') declare mechanicType: MechanicType;
   @field('source') source?: ExerciseSource;
   @field('catalogue_origin_id') catalogueOriginId?: string;

@@ -94,4 +94,54 @@ describe('ExerciseItem set progress', () => {
       /(^|\s)(font-)?bold(\s|$)/
     );
   });
+
+  it('shows the type letter for drop and failure sets in the row and its progress bar', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <ExerciseItem
+        exercise={{
+          ...exercise,
+          sets: [set(1), set(2, { setType: 'drop_set' })],
+        }}
+        isLast
+      />
+    );
+
+    expect(screen.getAllByText('trainingFlow.dropSetShort')).toHaveLength(2);
+  });
+
+  it('shows time instead of weight and reps for a duration exercise', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <ExerciseItem
+        exercise={{
+          ...exercise,
+          trackingType: 'duration',
+          sets: [{ ...set(1), weight: 0, reps: 0, durationS: 90 }],
+        }}
+        isLast
+      />
+    );
+
+    expect(screen.getByText('1:30')).toBeTruthy();
+    expect(screen.getByText('workoutSession.time')).toBeTruthy();
+  });
+
+  it('shows an old set without time as weight and reps', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <ExerciseItem
+        exercise={{
+          ...exercise,
+          trackingType: 'duration',
+          sets: [{ ...set(1), weight: 0, reps: 60 }],
+        }}
+        isLast
+      />
+    );
+
+    expect(screen.getByText('0workoutSession.kg')).toBeTruthy();
+    expect(screen.getByText('60')).toBeTruthy();
+    expect(screen.queryByText('workoutSession.time')).toBeNull();
+  });
 });

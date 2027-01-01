@@ -103,6 +103,20 @@
       "subtitle": "Bepaal hoeveel van de cijfers van vandaag de app kiest.",
       "suggest": "Gewichten en herhalingen voorstellen",
       "suggestHint": "Elke oefening start op basis van je vorige sessie: meer gewicht, meer herhalingen, een deload of herhalen. Je ziet waarom en kunt het ongedaan maken."
+    },
+    "previousColumn": {
+      "title": "Kolom 'Vorige'",
+      "subtitle": "Kies welke training de kolom Vorige vult. Suggesties en progressie blijven je hele geschiedenis gebruiken.",
+      "any": "Elke training",
+      "routine": "Deze routine"
+    },
+    "records": {
+      "title": "Records",
+      "subtitle": "Meldingen tijdens het trainen. De beker op een set blijft ook als meldingen uit staan.",
+      "notices": "Recordmeldingen",
+      "noticesHint": "Toon een melding boven de lijst als een set je geschiedenis verslaat. De bekers op sets blijven altijd staan.",
+      "sound": "Recordgeluid",
+      "soundHint": "Speel een geluid bij de recordmelding, los van het geluid van de rusttimer."
     }
   }
 }

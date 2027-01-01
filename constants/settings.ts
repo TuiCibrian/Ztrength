@@ -172,6 +172,10 @@ export const HAPTIC_FEEDBACK_SETTING_TYPE = 'haptic_feedback';
 
 export const REST_ALERT_SOUND_SETTING_TYPE = 'rest_alert_sound';
 
+export const RECORD_NOTICES_SETTING_TYPE = 'record_notices';
+
+export const RECORD_SOUND_SETTING_TYPE = 'record_sound';
+
 export const REST_HAPTIC_STRENGTH_SETTING_TYPE = 'rest_haptic_strength';
 
 export const REST_HEADS_UP_SECONDS_SETTING_TYPE = 'rest_heads_up_seconds';
@@ -282,6 +286,16 @@ export const DEFAULT_WORKOUT_AUTONOMY: WorkoutAutonomy = 'suggest';
 
 export function parseWorkoutAutonomy(raw: string | null | undefined): WorkoutAutonomy {
   return raw === 'manual' || raw === 'suggest' ? raw : DEFAULT_WORKOUT_AUTONOMY;
+}
+
+export const PREVIOUS_COLUMN_SETTING_TYPE = 'previous_column';
+
+export type PreviousColumn = 'any' | 'routine';
+
+export const DEFAULT_PREVIOUS_COLUMN: PreviousColumn = 'any';
+
+export function parsePreviousColumn(raw: string | null | undefined): PreviousColumn {
+  return raw === 'routine' ? 'routine' : DEFAULT_PREVIOUS_COLUMN;
 }
 
 const FOOD_SEARCH_PROVIDERS = ['openfood', 'usda', 'musclog', 'cnf'] as const;

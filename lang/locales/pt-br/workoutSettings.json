@@ -103,6 +103,20 @@
       "subtitle": "Decida quantos dos números de hoje o app escolhe.",
       "suggest": "Sugerir cargas e repetições",
       "suggestHint": "Cada exercício começa conforme foi a última sessão: mais carga, mais repetições, uma redução ou repetir. Você vê o motivo e pode desfazer."
+    },
+    "previousColumn": {
+      "title": "Coluna «Anterior»",
+      "subtitle": "Escolha qual treino preenche a coluna Anterior. As sugestões e a progressão continuam usando todo o seu histórico.",
+      "any": "Qualquer treino",
+      "routine": "Esta rotina"
+    },
+    "records": {
+      "title": "Recordes",
+      "subtitle": "Avisos durante o treino. O troféu na série continua mesmo com os avisos desligados.",
+      "notices": "Avisos de recorde",
+      "noticesHint": "Mostre um aviso acima da lista quando uma série supera seu histórico. Os troféus nas séries continuam de qualquer forma.",
+      "sound": "Som de recorde",
+      "soundHint": "Toca um som com o aviso de recorde, separado do som do cronômetro de descanso."
     }
   }
 }

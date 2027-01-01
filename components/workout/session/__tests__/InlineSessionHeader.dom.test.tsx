@@ -40,9 +40,14 @@ jest.mock('@/components/theme/IconButton', () => ({
     }),
 }));
 
-function renderHeader(showTimer: boolean) {
+function renderHeader(showTimer: boolean, paused = false) {
   jest.mocked(useTheme).mockReturnValue(THEMES['kinetic-silver']);
-  const handlers = { onPause: jest.fn(), onTimer: jest.fn(), onFinish: jest.fn() };
+  const handlers = {
+    onDurationPress: jest.fn(),
+    onPause: jest.fn(),
+    onTimer: jest.fn(),
+    onFinish: jest.fn(),
+  };
   render(
     <InlineSessionHeader
       title="Day 1"
@@ -53,6 +58,7 @@ function renderHeader(showTimer: boolean) {
       timerOpen={false}
       showTimer={showTimer}
       busy={false}
+      paused={paused}
       {...handlers}
     />
   );
@@ -61,15 +67,26 @@ function renderHeader(showTimer: boolean) {
 
 describe('InlineSessionHeader', () => {
   it('shows the session totals and reports each action', () => {
-    const { onPause, onTimer, onFinish } = renderHeader(true);
+    const { onDurationPress, onPause, onTimer, onFinish } = renderHeader(true);
     expect(screen.getByTestId('session-stat-duration').textContent).toBe('720s');
     expect(screen.getByTestId('session-stat-volume').textContent).toContain('520');
     expect(screen.getByTestId('session-stat-sets').textContent).toBe('1');
 
-    fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.pause' }));
+    fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.pauseTimer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.leaveWorkout' }));
     fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.restReady' }));
     fireEvent.click(screen.getByRole('button', { name: 'trainingFlow.finish' }));
-    expect([onPause, onTimer, onFinish].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1]);
+    expect([onDurationPress, onPause, onTimer, onFinish].map((fn) => fn.mock.calls.length)).toEqual(
+      [1, 1, 1, 1]
+    );
+  });
+
+  it('marks the duration as paused when the workout is paused', () => {
+    renderHeader(true, true);
+    expect(screen.getByTestId('session-stat-duration').textContent).toBe('720s');
+    expect(screen.queryByText('trainingFlow.stats.duration')).toBeNull();
+    expect(screen.getByText('trainingFlow.paused')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'trainingFlow.paused' })).toBeTruthy();
   });
 
   it('hides the clock while there is nothing to rest from', () => {

@@ -68,6 +68,32 @@
       "bodyweight": "Poids du corps",
       "equipment": "Matériel"
     },
+    "trackingTypes": {
+      "title": "Type d'exercice",
+      "weight_reps": "Poids et répétitions",
+      "reps_only": "Répétitions uniquement",
+      "bodyweight_weighted": "Poids du corps lesté",
+      "bodyweight_assisted": "Poids du corps assisté",
+      "duration": "Temps",
+      "duration_weight": "Temps et poids",
+      "distance_duration": "Distance et temps",
+      "distance_weight": "Distance et poids",
+      "descriptions": {
+        "weight_reps": "Développé couché, curl",
+        "reps_only": "Pompes, sauts",
+        "bodyweight_weighted": "Tractions, dips : ajoute des kilos",
+        "bodyweight_assisted": "Machine ou élastique : retire des kilos",
+        "duration": "Planche, étirements",
+        "duration_weight": "Planche avec disque",
+        "distance_duration": "Tapis, rameur, vélo",
+        "distance_weight": "Marche du fermier"
+      }
+    },
+    "typeChange": {
+      "title": "Changer le type d'exercice ?",
+      "message": "Tes anciennes séries restent exactement telles quelles. Rien n'est supprimé ni converti.",
+      "confirm": "Changer le type"
+    },
     "emptyGroupMessage": "Touche pour voir les exercices {{muscleGroup}}.",
     "createExercise": {
       "title": "Créer un exercice",

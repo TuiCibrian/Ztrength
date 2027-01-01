@@ -13,6 +13,8 @@ import { useKeyedState } from '@/hooks/useKeyedState';
 const WORKOUT_TEMPLATE_SET_COLUMNS = [
   'target_reps',
   'target_weight',
+  'target_duration_s',
+  'target_distance_m',
   'rest_time_after',
   'set_order',
   'set_type',
@@ -39,6 +41,8 @@ function buildEnrichedTemplateSets(
       templateExerciseId: set.templateExerciseId,
       targetReps: set.targetReps,
       targetWeight: set.targetWeight,
+      targetDurationS: set.targetDurationS,
+      targetDistanceM: set.targetDistanceM,
       restTimeAfter: set.restTimeAfter,
       setOrder: set.setOrder,
       setType: set.setType,

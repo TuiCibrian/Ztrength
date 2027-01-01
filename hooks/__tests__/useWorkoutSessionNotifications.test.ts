@@ -86,10 +86,31 @@ describe('useWorkoutSessionNotifications', () => {
     );
   });
 
-  it('schedules the duration warning from the start time', () => {
+  it('schedules the duration warning from the start time and paused time', () => {
     render();
 
-    expect(service.scheduleWorkoutDurationWarning).toHaveBeenCalledWith(1_000);
+    expect(service.scheduleWorkoutDurationWarning).toHaveBeenCalledWith(1_000, 0);
+  });
+
+  it('cancels the five-hour warning and unfinished reminder while paused', () => {
+    render({
+      workoutLog: { ...activeLog, pausedAt: 2_000, pausedMs: 1_000 },
+      resolvedSetCount: 2,
+    });
+
+    expect(service.scheduleWorkoutDurationWarning).not.toHaveBeenCalled();
+    expect(service.cancelWorkoutDurationWarning).toHaveBeenCalled();
+    expect(service.scheduleUnfinishedWorkoutReminder).not.toHaveBeenCalled();
+    expect(service.cancelUnfinishedWorkoutReminder).toHaveBeenCalled();
+  });
+
+  it('reschedules the duration warning after a pause, counting only active time', () => {
+    render({
+      workoutLog: { ...activeLog, pausedMs: 600_000 },
+      resolvedSetCount: 2,
+    });
+
+    expect(service.scheduleWorkoutDurationWarning).toHaveBeenCalledWith(1_000, 600_000);
   });
 
   it('schedules the unfinished reminder only once a set is resolved', () => {

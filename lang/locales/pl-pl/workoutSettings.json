@@ -103,6 +103,20 @@
       "subtitle": "Zdecyduj, ile dzisiejszych wartości wybiera aplikacja.",
       "suggest": "Sugeruj ciężary i powtórzenia",
       "suggestHint": "Każde ćwiczenie startuje od tego, jak poszła jego ostatnia sesja: więcej ciężaru, więcej powtórzeń, odciążenie albo powtórka. Zobaczysz dlaczego i możesz to cofnąć."
+    },
+    "previousColumn": {
+      "title": "Kolumna „Poprzednio”",
+      "subtitle": "Wybierz, który trening wypełnia kolumnę Poprzednio. Podpowiedzi i progresja nadal korzystają z całej historii.",
+      "any": "Dowolny trening",
+      "routine": "Ta rutyna"
+    },
+    "records": {
+      "title": "Rekordy",
+      "subtitle": "Powiadomienia podczas treningu. Puchar na serii zostaje nawet po wyłączeniu powiadomień.",
+      "notices": "Powiadomienia o rekordach",
+      "noticesHint": "Pokaż powiadomienie nad listą, gdy seria bije twoją historię. Puchary na seriach zostają niezależnie od tego.",
+      "sound": "Dźwięk rekordu",
+      "soundHint": "Odtwórz dźwięk przy powiadomieniu o rekordzie, osobno od dźwięku timera przerwy."
     }
   }
 }

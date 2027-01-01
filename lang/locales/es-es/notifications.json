@@ -15,7 +15,8 @@
       "cycle": "Recordatorios del ciclo",
       "restTimer": "Temporizador de descanso",
       "workoutReminders": "Recordatorios de entrenamiento",
-      "restTimerQuiet": "Temporizador de descanso (sin sonido)"
+      "restTimerQuiet": "Temporizador de descanso (sin sonido)",
+      "recordCue": "Sonido de récord"
     },
     "startNow": "Iniciar Ahora",
     "types": {

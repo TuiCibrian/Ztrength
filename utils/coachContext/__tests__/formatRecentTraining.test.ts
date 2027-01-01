@@ -57,4 +57,33 @@ describe('formatRecentTraining', () => {
   it('returns null without workouts', () => {
     expect(formatRecentTraining({ unit: 'kg', workouts: [], shortCount: 2 })).toBeNull();
   });
+
+  it('names time for a time set instead of reps', () => {
+    const block = formatRecentTraining({
+      unit: 'kg',
+      shortCount: 1,
+      workouts: [
+        {
+          day: new Date(2026, 11, 3, 7),
+          name: 'Core',
+          durationMinutes: 20,
+          volume: 0,
+          exercises: [
+            {
+              name: 'Plank',
+              loaded: false,
+              topSet: {
+                weight: 0,
+                reps: 0,
+                durationS: 90,
+                trackingType: 'duration',
+              },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(block?.long).toContain('Plank top set 1:30');
+  });
 });

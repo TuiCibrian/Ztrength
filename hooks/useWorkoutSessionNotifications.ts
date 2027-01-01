@@ -16,6 +16,8 @@ type SessionNotificationLog = {
   workoutName: string;
   startedAt: number;
   completedAt?: number;
+  pausedAt?: number;
+  pausedMs?: number;
 };
 
 type UseWorkoutSessionNotificationsParams = {
@@ -38,6 +40,9 @@ export function useWorkoutSessionNotifications({
   const workoutName = workoutLog?.workoutName || t('freeTraining.title');
   const logId = workoutLog?.id;
   const startedAt = workoutLog?.startedAt;
+  const pausedAt = workoutLog?.pausedAt;
+  const pausedMs = workoutLog?.pausedMs ?? 0;
+  const isPaused = pausedAt != null;
   const isFinished = Boolean(workoutLog?.completedAt);
   const notificationDuration = activeWorkoutClock(
     elapsed.hours,
@@ -67,16 +72,23 @@ export function useWorkoutSessionNotifications({
   }, [logId, isFinished, workoutName, notificationDuration, currentExerciseName]);
 
   useEffect(() => {
-    if (logId && !isFinished && resolvedSetCount > 0) {
+    if (logId && !isFinished && !isPaused && resolvedSetCount > 0) {
       void NotificationService.scheduleUnfinishedWorkoutReminder(workoutName);
+    } else if (logId && !isFinished && isPaused) {
+      void NotificationService.cancelUnfinishedWorkoutReminder();
     }
-  }, [logId, isFinished, resolvedSetCount, workoutName]);
+  }, [logId, isFinished, isPaused, resolvedSetCount, workoutName]);
 
   useEffect(() => {
-    if (logId && !isFinished && startedAt !== undefined) {
+    if (logId && !isFinished && !isPaused && startedAt !== undefined) {
       inBackground(
-        NotificationService.scheduleWorkoutDurationWarning(startedAt),
+        NotificationService.scheduleWorkoutDurationWarning(startedAt, pausedMs),
         'WorkoutSessionScreen.scheduleWorkoutDurationWarning'
+      );
+    } else if (logId && !isFinished && isPaused) {
+      inBackground(
+        NotificationService.cancelWorkoutDurationWarning(),
+        'WorkoutSessionScreen.cancelWorkoutDurationWarning'
       );
     }
 
@@ -90,7 +102,7 @@ export function useWorkoutSessionNotifications({
         'WorkoutSessionScreen.cancelWorkoutDurationWarning'
       );
     };
-  }, [logId, isFinished, startedAt]);
+  }, [logId, isFinished, isPaused, startedAt, pausedMs]);
 
   useEffect(() => {
     if (!isFinished) {

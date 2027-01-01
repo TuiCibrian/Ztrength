@@ -8,12 +8,13 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { QuietButton } from '@/components/theme/QuietButton';
 import { TextButton } from '@/components/theme/TextButton';
 import { useAdjustmentMessage } from '@/components/workout/useAdjustmentMessage';
-import type { Units } from '@/constants/settings';
+import type { PreviousColumn, Units } from '@/constants/settings';
 import type Exercise from '@/database/models/Exercise';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
+import { setTrackingType } from '@/utils/exerciseTracking';
 import { longPressHaptic } from '@/utils/feedbackHaptics';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
@@ -85,6 +86,8 @@ export function InlineExerciseCard({
   exercise,
   state,
   units,
+  distanceUnits: distanceUnitsProp,
+  previousColumn,
   currentSetId,
   drafts,
   valuesFor,
@@ -100,13 +103,17 @@ export function InlineExerciseCard({
   onEditRest,
   onEdit,
   onComplete,
-  onDetails,
+  onSetType,
+  onRunTimer,
   onAddSet,
+  recordSetIds,
 }: {
   block: SessionBlock;
   exercise: Exercise;
   state: GuidanceState;
   units: Units;
+  distanceUnits?: Units;
+  previousColumn: PreviousColumn;
   currentSetId?: string;
   drafts: Record<string, Partial<SessionDraft>>;
   valuesFor: (setId: string) => SessionDraft;
@@ -122,8 +129,10 @@ export function InlineExerciseCard({
   onEditRest?: () => void;
   onEdit: (setId: string, patch: Partial<SessionDraft>) => void;
   onComplete: (setId: string) => void;
-  onDetails: (setId: string) => void;
+  onSetType: (setId: string) => void;
+  onRunTimer?: (setId: string) => void;
   onAddSet: () => void;
+  recordSetIds?: ReadonlySet<string>;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -131,6 +140,10 @@ export function InlineExerciseCard({
   const durationLabel = useDurationLabel();
   const plated = isPlated(theme.skin);
   const weightUnit = t(getWeightUnitI18nKey(units));
+  const distanceUnits = distanceUnitsProp ?? units;
+  const headerTrackingType = block.rows.some((row) => setTrackingType(row.set) !== null)
+    ? exercise.trackingType
+    : null;
 
   return (
     <SkinBox
@@ -187,7 +200,11 @@ export function InlineExerciseCard({
         />
       </View>
 
-      <SetTableHeader weightUnit={weightUnit} />
+      <SetTableHeader
+        weightUnit={weightUnit}
+        distanceUnits={distanceUnits}
+        trackingType={headerTrackingType}
+      />
       {block.rows.map((row) => (
         <InlineSetRow
           key={row.set.id}
@@ -195,13 +212,17 @@ export function InlineExerciseCard({
           draft={drafts[row.set.id]}
           values={valuesFor(row.set.id)}
           units={units}
+          distanceUnits={distanceUnits}
           weightUnit={weightUnit}
+          previousColumn={previousColumn}
           isCurrent={row.set.id === currentSetId}
           busy={busy}
+          isRecord={recordSetIds?.has(row.set.id) ?? false}
           invalidField={problem?.setId === row.set.id ? problem.field : null}
           onEdit={(draft) => onEdit(row.set.id, draft)}
           onComplete={() => onComplete(row.set.id)}
-          onDetails={() => onDetails(row.set.id)}
+          onSetType={() => onSetType(row.set.id)}
+          onRunTimer={onRunTimer ? () => onRunTimer(row.set.id) : undefined}
         />
       ))}
 

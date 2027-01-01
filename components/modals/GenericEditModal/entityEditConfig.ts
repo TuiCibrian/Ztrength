@@ -2,7 +2,7 @@ import type { Model } from '@nozbe/watermelondb';
 
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import type { Units } from '@/constants/settings';
-import type { EquipmentType, MealType, MechanicType } from '@/database/models';
+import type { EquipmentType, ExerciseSource, MealType, MechanicType } from '@/database/models';
 import type UserMetric from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseService } from '@/database/services/ExerciseService';
@@ -15,6 +15,7 @@ import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
+import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import { getCurrentTimezone, isTimezoneOffset } from '@/utils/timezone';
 import {
   displayToCm,
@@ -27,9 +28,11 @@ import {
 } from '@/utils/unitConversion';
 import { WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 
-import type { EditFieldConfig, EditFormValues } from './types';
+import type { EditFieldConfig, EditFormValues, SaveConfirmationKeys } from './types';
 
 export type SaveRecordContext = { units: Units };
+
+export type EditFieldsContext = { exerciseSource?: ExerciseSource | null };
 
 export type GenericEditVariant = Exclude<DataLogModalVariant, 'food'>;
 
@@ -129,9 +132,12 @@ function coerceTimezoneInput(value: unknown): string | undefined {
   return value === undefined ? undefined : String(value).trim();
 }
 
-export function getEditFields(entityType: GenericEditVariant, units?: Units): EditFieldConfig[] {
+export function getEditFields(
+  entityType: GenericEditVariant,
+  units?: Units,
+  context?: EditFieldsContext
+): EditFieldConfig[] {
   const weightUnitLabel = units === 'imperial' ? 'lbs' : 'kg';
-  const lengthUnitLabel = units === 'imperial' ? 'in' : 'cm';
   switch (entityType) {
     case 'meal':
       return [
@@ -192,6 +198,12 @@ export function getEditFields(entityType: GenericEditVariant, units?: Units): Ed
             value: et,
             label: `exercises.equipmentTypes.${et}`,
           })),
+        },
+        {
+          type: 'trackingType',
+          key: 'trackingType',
+          label: 'exercises.trackingTypes.title',
+          readOnly: context?.exerciseSource === 'app',
         },
         {
           type: 'select',
@@ -519,6 +531,7 @@ export async function getInitialValues(
         equipmentType: recordAny.equipmentType ?? 'other',
         mechanicType: recordAny.mechanicType ?? 'compound',
         loadMultiplier: recordAny.loadMultiplier ?? 1.0,
+        trackingType: parseExerciseTrackingType(recordAny.trackingType),
       };
 
     case 'foodPortion':
@@ -607,7 +620,8 @@ export async function saveRecord(
       });
       break;
 
-    case 'exercise':
+    case 'exercise': {
+      const trackingType = parseExerciseTrackingType(values.trackingType);
       await ExerciseService.updateExercise(recordId, {
         name: values.name as string | undefined,
         description: values.description as string | undefined,
@@ -615,8 +629,10 @@ export async function saveRecord(
         equipmentType: values.equipmentType as string | undefined,
         mechanicType: values.mechanicType as string | undefined,
         loadMultiplier: values.loadMultiplier as number | undefined,
+        ...(trackingType ? { trackingType } : {}),
       });
       break;
+    }
 
     case 'foodPortion': {
       let gramWeight = values.gramWeight as number | undefined;
@@ -736,6 +752,28 @@ export async function saveRecord(
   }
 }
 
+export async function getExerciseTypeChangeConfirmation(
+  exerciseId: string,
+  values: EditFormValues,
+  initialValues: EditFormValues
+): Promise<SaveConfirmationKeys | null> {
+  const previousType = parseExerciseTrackingType(initialValues.trackingType);
+  const nextType = parseExerciseTrackingType(values.trackingType);
+  if (nextType === null || nextType === previousType) {
+    return null;
+  }
+
+  if (!(await ExerciseService.hasExerciseHistory(exerciseId))) {
+    return null;
+  }
+
+  return {
+    titleKey: 'exercises.typeChange.title',
+    messageKey: 'exercises.typeChange.message',
+    confirmLabelKey: 'exercises.typeChange.confirm',
+  };
+}
+
 export function getCreateFields(entityType: GenericEditVariant, units?: Units): EditFieldConfig[] {
   if (entityType === 'chatMessage') {
     return [
@@ -817,6 +855,7 @@ export function getCreateInitialValues(
         equipmentType: 'other',
         mechanicType: 'compound',
         loadMultiplier: 1.0,
+        trackingType: 'weight_reps',
       };
 
     case 'foodPortion':

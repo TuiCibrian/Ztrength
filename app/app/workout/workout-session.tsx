@@ -24,6 +24,7 @@ import { ExerciseNotesSheet } from '@/components/workout/ExerciseNotesSheet';
 import { PlateCalculatorSheet } from '@/components/workout/PlateCalculatorSheet';
 import { RestAlertsPrompt } from '@/components/workout/RestAlertsPrompt';
 import { InlineSessionHeader } from '@/components/workout/session/InlineSessionHeader';
+import { PauseSheet } from '@/components/workout/session/PauseSheet';
 import { ProgressionWhySheet } from '@/components/workout/session/ProgressionWhySheet';
 import { useClockFormat } from '@/components/workout/session/RestTimerBar';
 import {
@@ -44,6 +45,7 @@ import { DEVICES_ROUTE } from '@/constants/devicesRoute';
 import type { Units } from '@/constants/settings';
 import { useSnackbar } from '@/context/SnackbarContext';
 import { useVoiceCommands } from '@/context/VoiceCommandContext';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutLogExerciseService } from '@/database/services/WorkoutLogExerciseService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useActiveGym } from '@/hooks/useActiveGym';
@@ -68,10 +70,16 @@ import {
 import { useWorkoutSessionNotifications } from '@/hooks/useWorkoutSessionNotifications';
 import { localRouterStore } from '@/services/localModels/modelStore';
 import { hasWorkoutVoiceHead, routeWorkoutVoiceSentence } from '@/services/workoutVoiceRouter';
+import { type ExerciseTrackingType, setTrackingType } from '@/utils/exerciseTracking';
 import { isBarLoadedEquipment } from '@/utils/gym';
 import { handleError } from '@/utils/handleError';
 import { formatDuration } from '@/utils/workout';
-import { isPerformedWorkoutSet, isResolvedWorkoutSet } from '@/utils/workoutSetCompletion';
+import {
+  isPerformedWorkoutSet,
+  isResolvedWorkoutSet,
+  workoutSetBadgeKey,
+  workoutSetTypeNameKey,
+} from '@/utils/workoutSetCompletion';
 import { getFirstUnloggedInEffectiveOrder } from '@/utils/workoutSupersetOrder';
 import {
   buildVoiceLogSetDraft,
@@ -104,6 +112,7 @@ type SessionPanel =
   | 'voiceLogSet'
   | 'voiceSkipSet'
   | 'voiceNextExercise'
+  | 'pause'
   | null;
 
 type VoiceLogSetState = {
@@ -113,6 +122,7 @@ type VoiceLogSetState = {
   units: Units;
   draft: SessionDraft;
   manual: boolean;
+  trackingType?: ExerciseTrackingType | null;
 };
 
 type VoiceSkipSetState = {
@@ -188,6 +198,10 @@ export default function WorkoutSessionScreen() {
     setSelectedLogExerciseId(id);
     setCurrentLogExercise(id ?? null);
   }, [sets, params.exerciseId, params.logExerciseId, setCurrentLogExercise]);
+  const [bodyWeightKg, setBodyWeightKg] = useState(0);
+  useEffect(() => {
+    void UserMetricService.getUserBodyWeightKgForVolume().then(setBodyWeightKg);
+  }, []);
   const [panel, setPanel] = useState<SessionPanel>(null);
   const [finishing, setFinishing] = useState(false);
   const finishingRef = useRef(false);
@@ -196,7 +210,12 @@ export default function WorkoutSessionScreen() {
     autoRest: autoStartRestTimer,
     defaultRest: defaultRestSeconds,
     refresh,
+    pausedAt: workoutLog?.pausedAt ?? null,
+    pausedMs: workoutLog?.pausedMs ?? null,
   });
+  const isPaused = controller.paused;
+  const pausedAt = controller.pausedAt;
+  const pausedMs = controller.pausedMs;
   const restBar = useRestBarState({
     view: controller.view,
     resting: controller.restSeconds > 0,
@@ -209,7 +228,12 @@ export default function WorkoutSessionScreen() {
       showSnackbar('error', t('trainingFlow.saveError'));
     }
   }, [saveError, showSnackbar, t]);
-  const time = useSessionTotalTime({ startTime: workoutLog?.startedAt });
+  const time = useSessionTotalTime({
+    startTime: workoutLog?.startedAt,
+    pausedAt,
+    pausedMs,
+  });
+  const elapsedSeconds = time.hours * 3600 + time.minutes * 60 + time.seconds;
   const duration = formatDuration(time.hours, time.minutes, time.seconds);
 
   const actionSet =
@@ -310,6 +334,27 @@ export default function WorkoutSessionScreen() {
     }
   };
 
+  const openPause = async () => {
+    if (!workoutLog) {
+      return;
+    }
+
+    if (controller.paused) {
+      setPanel('pause');
+      return;
+    }
+
+    if (await controller.pause()) {
+      setPanel('pause');
+    }
+  };
+
+  const resumeFromPause = async () => {
+    if (await controller.resume()) {
+      setPanel(null);
+    }
+  };
+
   const onAction = (logExerciseId: string, action: TrainingViewAction) => {
     setActionLogExerciseId(logExerciseId);
     if (controller.view === 'guided') {
@@ -359,10 +404,13 @@ export default function WorkoutSessionScreen() {
     }
   };
 
-  const formatSetLabel = (workingNumber: number | null) =>
-    workingNumber == null
-      ? t('workoutSession.warmup.badge')
-      : t('trainingFlow.setLabel', { number: formatInteger(workingNumber) });
+  const formatSetLabel = (workingNumber: number | null, setType: string | null | undefined) => {
+    if (workoutSetBadgeKey(setType) || workingNumber == null) {
+      return t(workoutSetTypeNameKey(setType));
+    }
+
+    return t('trainingFlow.setLabel', { number: formatInteger(workingNumber) });
+  };
 
   const executeWorkoutVoiceAction = (action: WorkoutVoiceAction) => {
     const blocks = buildSessionBlocks(sets);
@@ -384,24 +432,28 @@ export default function WorkoutSessionScreen() {
           return;
         }
 
-        const { units, draft } = buildVoiceLogSetDraft({
+        const { units: weightUnits, draft } = buildVoiceLogSetDraft({
           set: row.set,
           existingDraft: controller.drafts[row.set.id],
           slots: action.slots,
           exerciseUnits: unitsFor(currentExercise.id),
+          distanceUnits: units,
           locale,
         });
         setVoiceLogSetState({
           setId: row.set.id,
           exerciseName: currentExercise.name,
-          setLabel: formatSetLabel(row.workingNumber),
-          units,
+          setLabel: formatSetLabel(row.workingNumber, row.set.setType),
+          units: weightUnits,
           draft,
           manual:
             action.slots.weight !== null ||
             action.slots.reps !== null ||
             controller.drafts[row.set.id]?.weight !== undefined ||
-            controller.drafts[row.set.id]?.reps !== undefined,
+            controller.drafts[row.set.id]?.reps !== undefined ||
+            controller.drafts[row.set.id]?.duration !== undefined ||
+            controller.drafts[row.set.id]?.distance !== undefined,
+          trackingType: setTrackingType(row.set),
         });
         setPanel('voiceLogSet');
 
@@ -419,7 +471,7 @@ export default function WorkoutSessionScreen() {
         setVoiceSkipSetState({
           setId: row.set.id,
           exerciseName: currentExercise.name,
-          setLabel: formatSetLabel(row.workingNumber),
+          setLabel: formatSetLabel(row.workingNumber, row.set.setType),
         });
         setPanel('voiceSkipSet');
 
@@ -571,13 +623,13 @@ export default function WorkoutSessionScreen() {
       const existing = sets.find((set) => set.id === id);
       const reopening = !!existing && isPerformedWorkoutSet(existing);
       if (!reopening) {
-        await ble.finishSetRecording(id, values.reps);
+        await ble.finishSetRecording(id, values.reps ?? 0);
       }
 
       const completed = await controller.complete(id, values, completeOptions);
       if (completed) {
         if (!reopening) {
-          ble.attachRecordingToSet(id, values.reps);
+          ble.attachRecordingToSet(id, values.reps ?? 0);
         }
 
         selectExercise(undefined);
@@ -691,7 +743,9 @@ export default function WorkoutSessionScreen() {
           exerciseName={voiceLogSetState.exerciseName}
           setLabel={voiceLogSetState.setLabel}
           units={voiceLogSetState.units}
+          distanceUnits={units}
           initialDraft={voiceLogSetState.draft}
+          trackingType={voiceLogSetState.trackingType}
           locale={locale}
           busy={viewController.busy}
           manual={voiceLogSetState.manual}
@@ -730,6 +784,17 @@ export default function WorkoutSessionScreen() {
             nextExercise: voiceNextExerciseState.nextExerciseName,
           })}
           confirmLabel={t('voiceInput.workout.nextExercise.confirm')}
+        />
+      );
+    } else if (panel === 'pause') {
+      modal = (
+        <PauseSheet
+          visible
+          stoppedSeconds={elapsedSeconds}
+          pausedAt={pausedAt}
+          busy={viewController.busy}
+          onContinue={() => void resumeFromPause()}
+          onClose={close}
         />
       );
     } else if (panel === 'settings') {
@@ -850,7 +915,7 @@ export default function WorkoutSessionScreen() {
   }
 
   const done = sets.filter(isResolvedWorkoutSet).length;
-  const totals = sessionTotals(sets);
+  const totals = sessionTotals(sets, { bodyWeightKg });
   let content;
   if (session.isLoading) {
     content = (
@@ -895,6 +960,7 @@ export default function WorkoutSessionScreen() {
         onWarmups={actions.warmups}
         onAddSet={onAddSet}
         onRemoveSet={actions.removeSet}
+        onSetSetType={actions.setSetType}
         onSaveSetNote={actions.saveSetNote}
         onAddExercise={() => setPanel('add')}
         onFinish={() => setPanel('end')}
@@ -909,6 +975,11 @@ export default function WorkoutSessionScreen() {
         restBar={restBar}
         onVoiceTranscript={workoutVoiceAvailable ? handleVoiceTranscript : undefined}
         sessionFrameHeight={sessionFrameHeight}
+        bodyWeightKg={bodyWeightKg}
+        paused={isPaused}
+        pausedAt={pausedAt}
+        workoutLogId={workoutLog.id}
+        workoutStartedAt={workoutLog.startedAt}
         controls={
           ble.device ? (
             <SessionSensorBar
@@ -936,13 +1007,15 @@ export default function WorkoutSessionScreen() {
           {controller.view === 'inline' ? (
             <InlineSessionHeader
               title={workoutLog?.workoutName || t('freeTraining.title')}
-              elapsedSeconds={time.hours * 3600 + time.minutes * 60 + time.seconds}
+              elapsedSeconds={elapsedSeconds}
               volumeKg={totals.volumeKg}
               workingSets={totals.workingSets}
               units={units}
               timerOpen={restBar.visible}
               showTimer={sets.length > 0}
               busy={viewController.busy}
+              paused={isPaused}
+              onDurationPress={() => void openPause()}
               onPause={() => router.push('/app/workout/workouts')}
               onTimer={restBar.pressClock}
               onFinish={() => setPanel('end')}
@@ -955,6 +1028,8 @@ export default function WorkoutSessionScreen() {
               total={sets.length}
               view={controller.view}
               onViewChange={(value) => void controller.changeView(value)}
+              paused={isPaused}
+              onDurationPress={() => void openPause()}
               onPause={() => router.push('/app/workout/workouts')}
               onMore={() => setPanel('more')}
             />

@@ -17,12 +17,14 @@ import ExerciseMuscle, { type MuscleRole } from '@/database/models/ExerciseMuscl
 import Muscle from '@/database/models/Muscle';
 import { fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
 import { appExerciseId, buildExerciseCloudUrl } from '@/utils/exerciseImage';
+import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
 
 import { MuscleService } from './MuscleService';
 
 interface CatalogueExerciseFields {
   muscleGroup: MuscleGroup;
   equipmentType: EquipmentType;
+  trackingType: ExerciseTrackingType | null;
   mechanicType: MechanicType;
   loadMultiplier: number;
   orderIndex: number;
@@ -35,6 +37,7 @@ function catalogueExerciseFields(entry: ExerciseCatalogueEntry): CatalogueExerci
   return {
     muscleGroup: entry.muscleGroup,
     equipmentType: entry.equipmentType,
+    trackingType: entry.trackingType ?? null,
     mechanicType: entry.mechanicType,
     loadMultiplier: entry.loadMultiplier,
     orderIndex: entry.exerciseIndex - 1,
@@ -84,6 +87,10 @@ function fieldMatches<TKey extends keyof CatalogueExerciseFields>(
 ): boolean {
   if (key === 'loadMultiplier') {
     return Math.abs((stored as number) - (desired as number)) <= 0.001;
+  }
+
+  if (key === 'trackingType') {
+    return (stored ?? null) === (desired ?? null);
   }
 
   return stored === desired;
@@ -239,7 +246,12 @@ export class AppExerciseCatalogueService {
               exercise.name = entry.name;
               exercise.description = entry.description;
               exercise.source = 'app';
-              Object.assign(exercise, catalogueExerciseFields(entry));
+              const { trackingType, ...fields } = catalogueExerciseFields(entry);
+              Object.assign(exercise, fields);
+              if (trackingType) {
+                exercise.trackingType = trackingType;
+              }
+
               exercise.searchText = searchText;
               exercise.createdAt = now;
               exercise.updatedAt = now;

@@ -125,5 +125,8 @@
     "activityLevel": 2,
     "fitnessGoal": "general",
     "liftingExperience": "beginner"
+  },
+  "records": {
+    "noticeSeconds": 4
   }
 }

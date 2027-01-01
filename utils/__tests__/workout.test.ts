@@ -189,6 +189,7 @@ describe('utils/workout', () => {
           reps: 12,
           weight: 50,
           isBodyweight: false,
+          trackingType: null,
           groupId: 'group-123',
         });
       });

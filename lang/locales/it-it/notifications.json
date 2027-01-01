@@ -15,7 +15,8 @@
       "cycle": "Promemoria del ciclo",
       "restTimer": "Timer di recupero",
       "workoutReminders": "Promemoria allenamento",
-      "restTimerQuiet": "Timer di recupero (senza suono)"
+      "restTimerQuiet": "Timer di recupero (senza suono)",
+      "recordCue": "Suono del record"
     },
     "startNow": "Inizia ora",
     "types": {

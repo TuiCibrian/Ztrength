@@ -103,6 +103,20 @@
       "subtitle": "Bugünkü sayıların ne kadarını uygulamanın seçeceğini belirle.",
       "suggest": "Ağırlık ve tekrar öner",
       "suggestHint": "Her egzersiz, son seansının nasıl geçtiğine göre başlar: daha fazla yük, daha fazla tekrar, yük azaltma ya da tekrar. Nedenini görürsün ve geri alabilirsin."
+    },
+    "previousColumn": {
+      "title": "Önceki sütunu",
+      "subtitle": "Önceki sütununu hangi antrenmanın dolduracağını seç. Öneriler ve ilerleme hâlâ tüm geçmişini kullanır.",
+      "any": "Herhangi bir antrenman",
+      "routine": "Bu program"
+    },
+    "records": {
+      "title": "Rekorlar",
+      "subtitle": "Antrenman sırasında bildirimler. Bildirimler kapalı olsa da setteki kupa kalır.",
+      "notices": "Rekor bildirimleri",
+      "noticesHint": "Bir set geçmişini geçtiğinde listenin üstünde bildirim göster. Setteki kupalar her durumda kalır.",
+      "sound": "Rekor sesi",
+      "soundHint": "Rekor bildirimiyle bir ses çal, dinlenme zamanlayıcısı sesinden ayrı."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { parseTimezoneOffsetMinutes } from '@/utils/timezone';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   type TrainingTimeBucket,
   YEAR_MEAL_TYPES,
@@ -199,7 +200,13 @@ function trainingSecondsOf(sessions: YearSession[]): number | null {
   }
 
   const milliseconds = timed.reduce(
-    (sum, { workout }) => sum + Math.max(0, (workout.completedAt ?? 0) - workout.startedAt),
+    (sum, { workout }) =>
+      sum +
+      workoutDurationMs({
+        startedAt: workout.startedAt,
+        completedAt: workout.completedAt,
+        pausedMs: workout.pausedMs,
+      }),
     0
   );
 

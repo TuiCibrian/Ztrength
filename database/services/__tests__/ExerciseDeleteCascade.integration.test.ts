@@ -190,4 +190,71 @@ describe('Exercise deletion and template startWorkout cascade', () => {
     expect(logSets).toHaveLength(1);
     expect(logSets[0].logExerciseId).toBe(logExercises[0].id);
   });
+
+  it('copies template duration and distance targets into the started session set', async () => {
+    const ex = await createExercise('Timed Plank');
+    const { template, templateExercises, templateSets } = await createTemplateWithExercises([ex]);
+    await database.write(async () => {
+      await templateSets[0].update((record) => {
+        record.targetReps = 0;
+        record.targetWeight = 10;
+        record.targetDurationS = 120;
+        record.targetDistanceM = 40;
+        record.updatedAt = NOW;
+      });
+    });
+
+    const log = await template.startWorkout();
+    const sets = await database.get<WorkoutLogSet>('workout_log_sets').query().fetch();
+
+    expect(sets).toHaveLength(1);
+    expect(sets[0]).toMatchObject({
+      logExerciseId: expect.any(String),
+      durationS: 120,
+      distanceM: 40,
+    });
+    expect(templateExercises).toHaveLength(1);
+    expect(log.id).toBeDefined();
+  });
+
+  it('starts a routine saved without a time without projected reps or unused weight', async () => {
+    const ex = await createExercise('Plank');
+    await database.write(() => ex.update((record) => (record.trackingType = 'duration')));
+    const { template, templateSets } = await createTemplateWithExercises([ex]);
+    await database.write(() => {
+      return templateSets[0].update((record) => {
+        record.targetReps = 14;
+        record.targetWeight = 10;
+        record.updatedAt = NOW;
+      });
+    });
+
+    await template.startWorkout();
+    const sets = await database.get<WorkoutLogSet>('workout_log_sets').query().fetch();
+
+    expect(sets).toHaveLength(1);
+    expect(sets[0]).toMatchObject({ reps: 0, weight: 0 });
+    expect(sets[0].durationS).toBeFalsy();
+    expect(sets[0].distanceM).toBeFalsy();
+  });
+
+  it('copies the time and drops unused fields when a typed routine starts', async () => {
+    const ex = await createExercise('Plank');
+    await database.write(() => ex.update((record) => (record.trackingType = 'duration')));
+    const { template, templateSets } = await createTemplateWithExercises([ex]);
+    await database.write(() =>
+      templateSets[0].update((record) => {
+        record.targetReps = 14;
+        record.targetWeight = 10;
+        record.targetDurationS = 90;
+        record.updatedAt = NOW;
+      })
+    );
+
+    await template.startWorkout();
+    const sets = await database.get<WorkoutLogSet>('workout_log_sets').query().fetch();
+
+    expect(sets[0]).toMatchObject({ reps: 0, weight: 0, durationS: 90 });
+    expect(sets[0].distanceM).toBeFalsy();
+  });
 });

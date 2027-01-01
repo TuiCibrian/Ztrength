@@ -15,33 +15,31 @@ import {
   localDayKeyPlusCalendarDaysFromNow,
   MS_PER_SOLAR_DAY,
 } from '@/utils/calendarDate';
-import { calculateEstimated1RMForSet, calculateSetVolume } from '@/utils/workoutCalculator';
+import {
+  detectExerciseRecords,
+  type PersonalRecord,
+  type RecordKind,
+  type RecordSetInput,
+} from '@/utils/exerciseRecords';
+import {
+  effectiveLoadKg,
+  isTimeOrDistanceTrackingType,
+  parseExerciseTrackingType,
+  resolvedTrackingType,
+} from '@/utils/exerciseTracking';
+import { calculateTracked1RM, calculateTrackedSetVolume } from '@/utils/workoutCalculator';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
 import { SettingsService } from './SettingsService';
 import { UserMetricService } from './UserMetricService';
 
+export type { PersonalRecord, RecordKind };
+
 type EnrichedSet = WorkoutLogSetSnapshot & {
   exerciseId: string;
   workoutLogId: string;
+  workoutStartedAt?: number;
 };
-
-export interface PersonalRecord {
-  exerciseId: string;
-  exerciseName: string;
-  previousBest: {
-    weight: number;
-    reps: number;
-    volume: number;
-    date: number;
-  };
-  newRecord: {
-    weight: number;
-    reps: number;
-    volume: number;
-  };
-  type: 'weight' | 'reps' | 'volume';
-}
 
 export interface ProgressiveOverloadDataPoint {
   date: number;
@@ -81,6 +79,34 @@ function maxBy<T>(items: readonly T[], value: (item: T) => number): T {
   return items.reduce((best, current) => (value(current) > value(best) ? current : best));
 }
 
+function toRecordSetInput(set: EnrichedSet, workoutStartedAt?: number): RecordSetInput {
+  return {
+    id: set.id,
+    weight: set.weight,
+    reps: set.reps,
+    durationS: set.durationS,
+    distanceM: set.distanceM,
+    repsInReserve: set.repsInReserve,
+    setType: set.setType,
+    completionStatus: set.completionStatus,
+    setOrder: set.setOrder,
+    createdAt: set.createdAt,
+    workoutStartedAt: set.workoutStartedAt ?? workoutStartedAt,
+  };
+}
+
+function isProgressiveOverloadSet(
+  exercise: Pick<Exercise, 'trackingType'>,
+  set: WorkoutLogSetSnapshot
+): boolean {
+  const resolved = resolvedTrackingType(exercise.trackingType, set);
+  if (resolved === null) {
+    return (set.reps ?? 0) !== 0;
+  }
+
+  return !isTimeOrDistanceTrackingType(resolved);
+}
+
 export class WorkoutAnalytics {
   private static async getEnrichedSetsForWorkout(workoutLog: WorkoutLog): Promise<EnrichedSet[]> {
     const logExercises = await workoutLog.logExercises.fetch();
@@ -91,7 +117,7 @@ export class WorkoutAnalytics {
     }
 
     const logExerciseIds = activeExercises.map((le) => le.id);
-    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds);
 
     const logExerciseMap = new Map<string, { exerciseId: string; workoutLogId: string }>();
     activeExercises.forEach((le) => {
@@ -108,9 +134,10 @@ export class WorkoutAnalytics {
     });
   }
 
-  private static async getHistoricalSetsForExercise(
+  private static async getCompletedHistorySets(
     exerciseId: string,
-    excludeWorkoutId: string
+    excludeWorkoutId: string,
+    beforeStartedAt: number
   ): Promise<EnrichedSet[]> {
     const logExercises = await database
       .get<WorkoutLogExercise>('workout_log_exercises')
@@ -126,14 +153,14 @@ export class WorkoutAnalytics {
     }
 
     const logExerciseIds = logExercises.map((le) => le.id);
-    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds);
 
     const logExerciseMap = new Map<string, { exerciseId: string; workoutLogId: string }>();
     logExercises.forEach((le) => {
       logExerciseMap.set(le.id, { exerciseId: le.exerciseId, workoutLogId: le.workoutLogId });
     });
 
-    return toPerformedWorkoutLogSetSnapshots(rawSets).map((set) => {
+    const historicalSets = toPerformedWorkoutLogSetSnapshots(rawSets).map((set) => {
       const data = logExerciseMap.get(set.logExerciseId);
       return {
         ...set,
@@ -141,6 +168,36 @@ export class WorkoutAnalytics {
         workoutLogId: data?.workoutLogId ?? '',
       };
     });
+    const uniqueWorkoutIds = [
+      ...new Set(historicalSets.map((set) => set.workoutLogId).filter(Boolean)),
+    ];
+    if (uniqueWorkoutIds.length === 0) {
+      return [];
+    }
+
+    const completedWorkouts = await fetchByIds<WorkoutLog>(
+      'workout_logs',
+      'id',
+      uniqueWorkoutIds,
+      ...COMPLETED_LIVE_WORKOUT_CLAUSES,
+      Q.where('started_at', Q.lt(beforeStartedAt))
+    );
+    const startedById = new Map(
+      completedWorkouts.map((workout) => [workout.id, workout.startedAt ?? 0])
+    );
+
+    return historicalSets
+      .filter((set) => startedById.has(set.workoutLogId))
+      .map((set) => ({ ...set, workoutStartedAt: startedById.get(set.workoutLogId) }));
+  }
+
+  static async getExerciseRecordHistory(
+    exerciseId: string,
+    excludeWorkoutId: string,
+    beforeStartedAt: number
+  ): Promise<RecordSetInput[]> {
+    const sets = await this.getCompletedHistorySets(exerciseId, excludeWorkoutId, beforeStartedAt);
+    return sets.map((set) => toRecordSetInput(set));
   }
 
   static async detectPersonalRecords(
@@ -169,144 +226,25 @@ export class WorkoutAnalytics {
         continue;
       }
 
-      const volFor = (s: EnrichedSet) =>
-        calculateSetVolume(
-          s.weight ?? 0,
-          s.reps ?? 0,
-          s.repsInReserve,
-          exercise.equipmentType,
-          bwKg
-        );
-
-      const bestSet = maxBy(logSets, volFor);
-      const maxWeightSet = maxBy(logSets, (s) => s.weight ?? 0);
-      const maxRepsSet = maxBy(logSets, (s) => s.reps ?? 0);
-
-      const historicalSets = await this.getHistoricalSetsForExercise(exerciseId, workoutLog.id);
-
-      const uniqueWorkoutIds = [...new Set(historicalSets.map((s) => s.workoutLogId ?? ''))].filter(
-        Boolean
+      const historicalSets = await this.getCompletedHistorySets(
+        exerciseId,
+        workoutLog.id,
+        workoutLog.startedAt ?? 0
       );
-      const completedWorkouts =
-        uniqueWorkoutIds.length > 0
-          ? await fetchByIds<WorkoutLog>(
-              'workout_logs',
-              'id',
-              uniqueWorkoutIds,
-              ...COMPLETED_LIVE_WORKOUT_CLAUSES,
-              Q.where('started_at', Q.lt(workoutLog.startedAt))
-            )
-          : [];
-      const completedWorkoutIds = new Set(completedWorkouts.map((log) => log.id));
-
-      const validHistoricalSets = historicalSets.filter((s) =>
-        completedWorkoutIds.has(s.workoutLogId ?? '')
-      );
-
-      if (validHistoricalSets.length === 0) {
-        const currentVolume = volFor(bestSet);
-        records.push({
+      const currentInputs = logSets.map((set) => toRecordSetInput(set, workoutLog.startedAt ?? 0));
+      records.push(
+        ...detectExerciseRecords({
+          exercise: {
+            equipmentType: exercise.equipmentType,
+            trackingType: exercise.trackingType,
+          },
           exerciseId,
           exerciseName: exercise.name ?? '',
-          previousBest: {
-            weight: 0,
-            reps: 0,
-            volume: 0,
-            date: 0,
-          },
-          newRecord: {
-            weight: bestSet.weight ?? 0,
-            reps: bestSet.reps ?? 0,
-            volume: currentVolume,
-          },
-          type: 'volume',
-        });
-        continue;
-      }
-
-      const bestHistorical = maxBy(validHistoricalSets, volFor);
-      const bestHistoricalWeightSet = maxBy(validHistoricalSets, (s) => s.weight ?? 0);
-      const bestHistoricalRepsSet = maxBy(validHistoricalSets, (s) => s.reps ?? 0);
-
-      const bestHistoricalVolume = volFor(bestHistorical);
-      const bestHistoricalWeight = bestHistoricalWeightSet.weight ?? 0;
-      const bestHistoricalReps = bestHistoricalRepsSet.reps ?? 0;
-
-      const currentVolume = volFor(bestSet);
-
-      try {
-        const completedWorkoutById = new Map(completedWorkouts.map((log) => [log.id, log]));
-        const historicalWorkout =
-          completedWorkoutById.get(bestHistorical.workoutLogId ?? '') ??
-          (await database.get<WorkoutLog>('workout_logs').find(bestHistorical.workoutLogId ?? ''));
-        const historicalWeightDate =
-          completedWorkoutById.get(bestHistoricalWeightSet.workoutLogId ?? '')?.startedAt ??
-          historicalWorkout.startedAt ??
-          0;
-        const historicalRepsDate =
-          completedWorkoutById.get(bestHistoricalRepsSet.workoutLogId ?? '')?.startedAt ??
-          historicalWorkout.startedAt ??
-          0;
-
-        if (currentVolume > bestHistoricalVolume) {
-          records.push({
-            exerciseId,
-            exerciseName: exercise.name ?? '',
-            previousBest: {
-              weight: bestHistorical.weight ?? 0,
-              reps: bestHistorical.reps ?? 0,
-              volume: bestHistoricalVolume,
-              date: historicalWorkout.startedAt ?? 0,
-            },
-            newRecord: {
-              weight: bestSet.weight ?? 0,
-              reps: bestSet.reps ?? 0,
-              volume: currentVolume,
-            },
-            type: 'volume',
-          });
-        }
-
-        if ((maxWeightSet.weight ?? 0) > bestHistoricalWeight) {
-          records.push({
-            exerciseId,
-            exerciseName: exercise.name ?? '',
-            previousBest: {
-              weight: bestHistoricalWeight,
-              reps: 0,
-              volume: 0,
-              date: historicalWeightDate,
-            },
-            newRecord: {
-              weight: maxWeightSet.weight ?? 0,
-              reps: maxWeightSet.reps ?? 0,
-              volume: volFor(maxWeightSet),
-            },
-            type: 'weight',
-          });
-        }
-
-        if ((maxRepsSet.reps ?? 0) > bestHistoricalReps) {
-          records.push({
-            exerciseId,
-            exerciseName: exercise.name ?? '',
-            previousBest: {
-              weight: 0,
-              reps: bestHistoricalReps,
-              volume: 0,
-              date: historicalRepsDate,
-            },
-            newRecord: {
-              weight: maxRepsSet.weight ?? 0,
-              reps: maxRepsSet.reps ?? 0,
-              volume: volFor(maxRepsSet),
-            },
-            type: 'reps',
-          });
-        }
-      } catch {
-        continue;
-      }
+          currentSets: currentInputs,
+          historicalSets: historicalSets.map((set) => toRecordSetInput(set)),
+          context: { bodyWeightKg: bwKg },
+        })
+      );
     }
 
     return records;
@@ -335,17 +273,19 @@ export class WorkoutAnalytics {
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
 
     const logExerciseIds = logExercises.map((le) => le.id);
-    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds);
 
     const logExerciseMap = new Map<string, string>();
     logExercises.forEach((le) => {
       logExerciseMap.set(le.id, le.workoutLogId);
     });
 
-    const sets = toPerformedWorkoutLogSetSnapshots(rawSets).map((set) => ({
-      ...set,
-      workoutLogId: logExerciseMap.get(set.logExerciseId) ?? '',
-    }));
+    const sets = toPerformedWorkoutLogSetSnapshots(rawSets)
+      .map((set) => ({
+        ...set,
+        workoutLogId: logExerciseMap.get(set.logExerciseId) ?? '',
+      }))
+      .filter((set) => isProgressiveOverloadSet(exercise, set));
 
     let validSets = sets;
     if (timeframe) {
@@ -375,13 +315,7 @@ export class WorkoutAnalytics {
     }
 
     const volFor = (set: (typeof sets)[0]) =>
-      calculateSetVolume(
-        set.weight ?? 0,
-        set.reps ?? 0,
-        set.repsInReserve,
-        exercise.equipmentType,
-        bodyWeightKg
-      );
+      calculateTrackedSetVolume(set, exercise, bodyWeightKg);
 
     const workoutData = new Map<string, (typeof sets)[0]>();
 
@@ -403,15 +337,9 @@ export class WorkoutAnalytics {
           weight: set.weight ?? 0,
           reps: set.reps ?? 0,
           volume: volFor(set),
-          estimated1RM: calculateEstimated1RMForSet(
-            set.weight ?? 0,
-            set.reps ?? 0,
-            set.repsInReserve,
-            exercise.equipmentType,
-            bodyWeightKg
-          ),
+          estimated1RM: calculateTracked1RM(set, exercise, bodyWeightKg),
         });
-      } catch (error) {
+      } catch {
         continue;
       }
     }
@@ -436,11 +364,37 @@ export class WorkoutAnalytics {
     const logExerciseIds = logExercises.map((le) => le.id);
     const logExerciseMap = new Map(logExercises.map((le) => [le.id, le.workoutLogId]));
 
-    const sets = await fetchPerformedWorkingSets(
+    let exercise: Exercise | null = null;
+    try {
+      exercise = await database.get<Exercise>('exercises').find(exerciseId);
+    } catch {
+      exercise = null;
+    }
+
+    const trackingType = parseExerciseTrackingType(exercise?.trackingType);
+    const rawSets = await fetchPerformedWorkingSets(
       logExerciseIds,
       Q.where('reps', 1),
-      Q.where('weight', Q.gte(targetWeight))
+      ...(trackingType === null ? [Q.where('weight', Q.gte(targetWeight))] : [])
     );
+
+    let sets = toPerformedWorkoutLogSetSnapshots(rawSets);
+    if (trackingType !== null && exercise) {
+      const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+      const trackedExercise = { trackingType, equipmentType: exercise.equipmentType };
+      sets = sets.filter((set) => {
+        const resolved = resolvedTrackingType(trackingType, set);
+        if (resolved === null) {
+          return (set.weight ?? 0) >= targetWeight;
+        }
+
+        if (isTimeOrDistanceTrackingType(resolved)) {
+          return false;
+        }
+
+        return effectiveLoadKg(trackedExercise, set, { bodyWeightKg }).loadKg >= targetWeight;
+      });
+    }
 
     if (sets.length === 0) {
       return null;
@@ -514,11 +468,13 @@ export class WorkoutAnalytics {
     const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
     const logExerciseIds = validLogExercises.map((le) => le.id);
 
-    const rawSets = await fetchPerformedWorkingSets(logExerciseIds, Q.where('reps', Q.notEq(0)));
+    const rawSets = await fetchPerformedWorkingSets(logExerciseIds);
 
     const logExerciseMap = new Map(validLogExercises.map((le) => [le.id, le.workoutLogId]));
 
-    const sets = toPerformedWorkoutLogSetSnapshots(rawSets);
+    const sets = toPerformedWorkoutLogSetSnapshots(rawSets).filter((set) =>
+      isProgressiveOverloadSet(exercise, set)
+    );
 
     const setsByWorkout = new Map<string, typeof sets>();
     for (const set of sets) {
@@ -548,15 +504,7 @@ export class WorkoutAnalytics {
         return (current.createdAt ?? 0) < (earliest.createdAt ?? 0) ? current : earliest;
       });
 
-      firstSet1RMs.push(
-        calculateEstimated1RMForSet(
-          firstSet.weight,
-          firstSet.reps,
-          firstSet.repsInReserve,
-          exercise.equipmentType,
-          bodyWeightKg
-        )
-      );
+      firstSet1RMs.push(calculateTracked1RM(firstSet, exercise, bodyWeightKg));
     }
 
     if (firstSet1RMs.length === 0) {
@@ -599,13 +547,16 @@ export class WorkoutAnalytics {
           continue;
         }
 
-        const volume = calculateSetVolume(
-          set.weight ?? 0,
-          set.reps ?? 0,
-          set.repsInReserve,
-          exercise.equipmentType,
-          bodyWeightKg
-        );
+        const resolved = resolvedTrackingType(exercise.trackingType, set);
+        if (resolved === null && (set.reps ?? 0) === 0) {
+          continue;
+        }
+
+        if (resolved !== null && isTimeOrDistanceTrackingType(resolved)) {
+          continue;
+        }
+
+        const volume = calculateTrackedSetVolume(set, exercise, bodyWeightKg);
         const muscleGroup = exercise.muscleGroup ?? '';
 
         if (!muscleGroupVolume.has(muscleGroup)) {
@@ -633,7 +584,17 @@ export class WorkoutAnalytics {
       return null;
     }
 
-    const best = maxBy(dataPoints, (dp) => dp.weight);
+    let assisted = false;
+    try {
+      const exercise = await database.get<Exercise>('exercises').find(exerciseId);
+      assisted = parseExerciseTrackingType(exercise.trackingType) === 'bodyweight_assisted';
+    } catch {
+      assisted = false;
+    }
+
+    const best = assisted
+      ? dataPoints.reduce((lowest, point) => (point.weight < lowest.weight ? point : lowest))
+      : maxBy(dataPoints, (dp) => dp.weight);
     const units = await SettingsService.getUnits();
     const unit = units === 'imperial' ? 'lbs' : 'kg';
     return { weight: Math.round(best.weight * 10) / 10, unit };

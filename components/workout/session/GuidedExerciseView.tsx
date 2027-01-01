@@ -8,6 +8,8 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  Timer,
+  Trophy,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ImageBackground, Text, View } from 'react-native';
@@ -20,19 +22,33 @@ import { ListAddButton } from '@/components/theme/ListAddButton';
 import { ListRow } from '@/components/theme/ListRow';
 import { NumericTextField } from '@/components/theme/NumericTextField';
 import { TextButton } from '@/components/theme/TextButton';
-import type { Units } from '@/constants/settings';
+import type { PreviousColumn, Units } from '@/constants/settings';
 import type Exercise from '@/database/models/Exercise';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useExerciseImageSource } from '@/hooks/useExerciseImageSource';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
+import {
+  distanceFieldScale,
+  isLegacyTrackingSet,
+  setTrackingType,
+  type TrackingField,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
+import { previousForColumn } from '@/utils/setPrescription';
 import { isPlated } from '@/utils/skin';
+import { formatTrackingSetSummary, stepTrackingDurationText } from '@/utils/trackingFormat';
+import { getDistanceUnitLabel, getShortDistanceUnitLabel } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
+import {
+  isPerformedWorkoutSet,
+  workoutSetBadgeKey,
+  workoutSetTypeNameKey,
+} from '@/utils/workoutSetCompletion';
 
 import {
   ExerciseActionChips,
@@ -70,19 +86,27 @@ function StepperField({
   editable,
   adjusted,
   invalid,
+  time,
   testID,
   onChange,
+  onStep,
+  onTimer,
+  timerLabel,
 }: {
   label: string;
   unit?: string;
   adjusted?: boolean;
   invalid?: boolean;
+  time?: boolean;
   value: string;
   step: number;
   locale: string;
   editable: boolean;
   testID: string;
   onChange: (value: string) => void;
+  onStep?: (direction: -1 | 1) => void;
+  onTimer?: () => void;
+  timerLabel?: string;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -94,7 +118,9 @@ function StepperField({
       accessibilityLabel={`${label} ${direction > 0 ? '+' : '−'}`}
       size="lg"
       disabled={!editable}
-      onPress={() => onChange(stepInput(value, direction * step, locale, digits))}
+      onPress={() =>
+        onStep ? onStep(direction) : onChange(stepInput(value, direction * step, locale, digits))
+      }
     />
   );
   return (
@@ -110,18 +136,28 @@ function StepperField({
       </View>
       <NumericTextField
         size="hero"
-        accessibilityLabel={label}
+        accessibilityLabel={unit ? `${label} (${unit})` : label}
         accessibilityHint={adjusted ? t('trainingFlow.adjustedHint') : undefined}
         testID={testID}
         value={value}
         editable={editable}
         onChangeText={onChange}
-        integer={wholeNumbers}
+        integer={time ? false : wholeNumbers}
+        time={time}
         marked={!!adjusted}
         invalid={invalid}
       />
       <View className="flex-row gap-3">
         {button(-1)}
+        {onTimer ? (
+          <IconButton
+            icon={Timer}
+            accessibilityLabel={timerLabel ?? t('workTimer.start')}
+            size="lg"
+            disabled={!editable}
+            onPress={onTimer}
+          />
+        ) : null}
         {button(1)}
       </View>
     </SkinBox>
@@ -136,6 +172,8 @@ export function GuidedExerciseView({
   values,
   state,
   units,
+  distanceUnits: distanceUnitsProp,
+  previousColumn,
   weightStep,
   exerciseIndex,
   exerciseCount,
@@ -151,7 +189,10 @@ export function GuidedExerciseView({
   onAction,
   onEdit,
   onDetails,
+  onSetType,
+  onRunTimer,
   onAddSet,
+  isRecord = false,
 }: {
   block: SessionBlock;
   exercise: Exercise;
@@ -160,6 +201,8 @@ export function GuidedExerciseView({
   values: SessionDraft;
   state: GuidanceState;
   units: Units;
+  distanceUnits?: Units;
+  previousColumn: PreviousColumn;
   weightStep: number;
   exerciseIndex: number;
   exerciseCount: number;
@@ -175,7 +218,10 @@ export function GuidedExerciseView({
   onAction: (action: SessionExerciseAction) => void;
   onEdit: (patch: Partial<SessionDraft>) => void;
   onDetails: () => void;
+  onSetType: () => void;
+  onRunTimer?: () => void;
   onAddSet: () => void;
+  isRecord?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -183,6 +229,7 @@ export function GuidedExerciseView({
   const { skin } = theme;
   const plated = isPlated(skin);
   const { locale, formatInteger } = useFormatAppNumber();
+  const distanceUnits = distanceUnitsProp ?? units;
   const image = useExerciseImageSource(exercise.imageUrl);
   const category = useExerciseCategory(exercise);
   const { set, workingNumber, prescription } = row;
@@ -191,8 +238,128 @@ export function GuidedExerciseView({
   const weightAdjusted = !done && draft?.weight === undefined && appAdjusted.weight;
   const repsAdjusted = !done && draft?.reps === undefined && appAdjusted.reps;
   const isLastWorkingSet = workingNumber != null && workingNumber === block.workingCount;
-  const previous = prescription?.previous;
+  const badgeKey = workoutSetBadgeKey(set.setType);
+  const setBadgeLabel = badgeKey
+    ? t(workoutSetTypeNameKey(set.setType))
+    : t('workoutSession.setOf', {
+        current: formatInteger(workingNumber ?? 0),
+        total: formatInteger(block.workingCount),
+      });
+  const previous = previousForColumn(prescription, previousColumn);
   const weightUnit = t(getWeightUnitI18nKey(units));
+  const trackingType = setTrackingType({
+    trackingType: exercise.trackingType,
+    completionStatus: set.completionStatus,
+    weight: set.weight,
+    reps: set.reps,
+    durationS: set.durationS,
+    distanceM: set.distanceM,
+  });
+  const fields = trackingFields(trackingType);
+  const legacyPerformed = done && isLegacyTrackingSet(exercise.trackingType ?? null, set);
+  const weightKind = weightFieldKind(trackingType);
+  let weightDisplayUnit = weightUnit;
+  if (weightKind === 'added') {
+    weightDisplayUnit = t('workoutSession.addedWeightUnit', { unit: weightUnit });
+  } else if (weightKind === 'assisted') {
+    weightDisplayUnit = t('workoutSession.assistedWeightUnit', { unit: weightUnit });
+  }
+
+  const distanceUnit =
+    distanceFieldScale(trackingType) === 'short'
+      ? getShortDistanceUnitLabel(distanceUnits)
+      : getDistanceUnitLabel(distanceUnits);
+  const previousSummary = previous
+    ? formatTrackingSetSummary(
+        trackingType,
+        {
+          weight: previous.weightKg,
+          reps: previous.reps,
+          durationS: previous.durationS,
+          distanceM: previous.distanceM,
+        },
+        {
+          units,
+          distanceUnits,
+          locale,
+          weightUnit,
+          repsLabel: t('workoutSession.repsShort'),
+        }
+      )
+    : null;
+  const renderField = (field: TrackingField) => {
+    if (field === 'weight') {
+      return (
+        <StepperField
+          key="weight"
+          label={t('workoutSession.weight')}
+          unit={weightDisplayUnit}
+          value={values.weight}
+          step={weightStep}
+          locale={locale}
+          editable={!done}
+          adjusted={weightAdjusted}
+          invalid={invalidField === 'weight'}
+          testID={`set-${set.id}-weight`}
+          onChange={(weight) => onEdit({ weight })}
+        />
+      );
+    }
+
+    if (field === 'reps') {
+      return (
+        <StepperField
+          key="reps"
+          label={t('workoutSession.reps')}
+          value={values.reps}
+          step={1}
+          locale={locale}
+          editable={!done}
+          adjusted={repsAdjusted}
+          invalid={invalidField === 'reps'}
+          testID={`set-${set.id}-reps`}
+          onChange={(reps) => onEdit({ reps })}
+        />
+      );
+    }
+
+    if (field === 'duration') {
+      return (
+        <StepperField
+          key="duration"
+          label={t('workoutSession.time')}
+          value={values.duration ?? ''}
+          step={5}
+          locale={locale}
+          editable={!done}
+          invalid={invalidField === 'duration'}
+          time
+          testID={`set-${set.id}-duration`}
+          onChange={(duration) => onEdit({ duration })}
+          onStep={(direction) =>
+            onEdit({ duration: stepTrackingDurationText(values.duration, direction * 5) })
+          }
+          onTimer={onRunTimer && !done ? onRunTimer : undefined}
+          timerLabel={t('workTimer.start')}
+        />
+      );
+    }
+
+    return (
+      <StepperField
+        key="distance"
+        label={t('workoutSession.distance')}
+        unit={distanceUnit}
+        value={values.distance ?? ''}
+        step={distanceFieldScale(trackingType) === 'short' ? 1 : 0.1}
+        locale={locale}
+        editable={!done}
+        invalid={invalidField === 'distance'}
+        testID={`set-${set.id}-distance`}
+        onChange={(distance) => onEdit({ distance })}
+      />
+    );
+  };
 
   return (
     <View testID={`guided-${block.logExerciseId}`}>
@@ -228,28 +395,36 @@ export function GuidedExerciseView({
                 cutScale={0.45}
                 faceStyle={{ paddingHorizontal: 12, paddingVertical: 6 }}
               >
-                <Text
-                  className="text-sm font-semibold"
-                  style={[displayFont, { color: skin.tones.yellow.ink }]}
-                >
-                  {workingNumber == null
-                    ? t('workoutSession.warmup.badge')
-                    : t('workoutSession.setOf', {
-                        current: formatInteger(workingNumber),
-                        total: formatInteger(block.workingCount),
-                      })}
-                </Text>
+                <View className="flex-row items-center gap-1">
+                  <Text
+                    className="text-sm font-semibold"
+                    style={[displayFont, { color: skin.tones.yellow.ink }]}
+                  >
+                    {setBadgeLabel}
+                  </Text>
+                  {isRecord ? (
+                    <View
+                      accessible
+                      accessibilityLabel={t('workoutSession.record.cup')}
+                      testID={`set-${set.id}-record-cup`}
+                    >
+                      <Trophy size={15} color={skin.tones.yellow.ink} />
+                    </View>
+                  ) : null}
+                </View>
               </SkinSurface>
             ) : (
-              <View className="rounded-tag bg-accent-primary px-3.5 py-1.5">
-                <Text className="text-sm font-semibold text-text-on-accent">
-                  {workingNumber == null
-                    ? t('workoutSession.warmup.badge')
-                    : t('workoutSession.setOf', {
-                        current: formatInteger(workingNumber),
-                        total: formatInteger(block.workingCount),
-                      })}
-                </Text>
+              <View className="flex-row items-center gap-1 rounded-tag bg-accent-primary px-3.5 py-1.5">
+                <Text className="text-sm font-semibold text-text-on-accent">{setBadgeLabel}</Text>
+                {isRecord ? (
+                  <View
+                    accessible
+                    accessibilityLabel={t('workoutSession.record.cup')}
+                    testID={`set-${set.id}-record-cup`}
+                  >
+                    <Trophy size={15} color={theme.colors.text.onAccent} />
+                  </View>
+                ) : null}
               </View>
             )}
             {isLastWorkingSet ? (
@@ -288,18 +463,18 @@ export function GuidedExerciseView({
 
         <ExerciseNotes notes={notes} onPress={() => onAction('notes')} />
 
-        {previous ? (
+        {previous && previousSummary ? (
           <TextButton
-            label={t('trainingFlow.previous', {
-              weight: formatDisplayWeightKg(locale, units, previous.weightKg),
-              reps: formatInteger(previous.reps, { useGrouping: false }),
-              unit: weightUnit,
-            })}
+            label={t('trainingFlow.previousValue', { value: previousSummary })}
             accessibilityLabel={t('trainingFlow.usePrevious')}
             tone="muted"
             align="center"
             disabled={done}
-            onPress={() => onEdit(draftFromPrevious(values, previous, units, locale))}
+            onPress={() =>
+              onEdit(
+                draftFromPrevious(values, previous, units, locale, trackingType, distanceUnits)
+              )
+            }
             testID={`set-${set.id}-previous`}
           />
         ) : (
@@ -308,31 +483,30 @@ export function GuidedExerciseView({
           </Text>
         )}
 
-        <View className="flex-row gap-3">
-          <StepperField
-            label={t('workoutSession.weight')}
-            unit={weightUnit}
-            value={values.weight}
-            step={weightStep}
-            locale={locale}
-            editable={!done}
-            adjusted={weightAdjusted}
-            invalid={invalidField === 'weight'}
-            testID={`set-${set.id}-weight`}
-            onChange={(weight) => onEdit({ weight })}
-          />
-          <StepperField
-            label={t('workoutSession.reps')}
-            value={values.reps}
-            step={1}
-            locale={locale}
-            editable={!done}
-            adjusted={repsAdjusted}
-            invalid={invalidField === 'reps'}
-            testID={`set-${set.id}-reps`}
-            onChange={(reps) => onEdit({ reps })}
-          />
-        </View>
+        {legacyPerformed ? (
+          <SkinBox className="items-center rounded-card border border-border-light bg-bg-card p-4">
+            <Text className="text-center text-base font-semibold tabular-nums text-text-primary">
+              {formatTrackingSetSummary(
+                exercise.trackingType,
+                {
+                  weight: set.weight,
+                  reps: set.reps,
+                  durationS: set.durationS,
+                  distanceM: set.distanceM,
+                },
+                {
+                  units,
+                  distanceUnits,
+                  locale,
+                  weightUnit,
+                  repsLabel: t('workoutSession.repsShort'),
+                }
+              )}
+            </Text>
+          </SkinBox>
+        ) : (
+          <View className="flex-row gap-3">{fields.map(renderField)}</View>
+        )}
 
         <RirQuickPick
           value={values.rir}
@@ -356,6 +530,13 @@ export function GuidedExerciseView({
           onAction={onAction}
           disabled={busy}
           canSwap={block.doneCount < block.rows.length}
+        />
+
+        <ListRow
+          title={t('workouts.addExercise.setType.label')}
+          value={t(workoutSetTypeNameKey(set.setType))}
+          onPress={onSetType}
+          testID={`set-${set.id}-type`}
         />
 
         <ListRow

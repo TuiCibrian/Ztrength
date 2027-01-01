@@ -8,7 +8,14 @@ import { NumericTextField } from '@/components/theme/NumericTextField';
 import type { Units } from '@/constants/settings';
 import type { SessionSetValues } from '@/database/services/WorkoutSessionService';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
+import {
+  type ExerciseTrackingType,
+  type TrackingField,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import { handleError } from '@/utils/handleError';
+import { sanitizeTrackingDurationText } from '@/utils/trackingFormat';
 import { getWeightUnitI18nKey } from '@/utils/units';
 
 import { RirQuickPick } from './RirQuickPick';
@@ -23,6 +30,8 @@ import {
 const INVALID_FIELD_KEYS = {
   weight: 'trainingFlow.invalidWeight',
   reps: 'trainingFlow.invalidReps',
+  duration: 'trainingFlow.invalidDuration',
+  distance: 'trainingFlow.invalidDistance',
   rir: 'trainingFlow.invalidRir',
   rpe: 'trainingFlow.invalidRpe',
   partials: 'trainingFlow.invalidPartials',
@@ -33,7 +42,9 @@ export type VoiceLogSetSheetProps = {
   exerciseName: string;
   setLabel: string;
   units: Units;
+  distanceUnits?: Units;
   initialDraft: SessionDraft;
+  trackingType?: ExerciseTrackingType | null;
   locale: string;
   busy: boolean;
   manual: boolean;
@@ -46,7 +57,9 @@ function VoiceLogSetSheetBody({
   exerciseName,
   setLabel,
   units,
+  distanceUnits: distanceUnitsProp,
   initialDraft,
+  trackingType,
   locale,
   busy,
   manual,
@@ -57,14 +70,74 @@ function VoiceLogSetSheetBody({
   const [draft, setDraft] = useState<SessionDraft>(initialDraft);
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
+  const distanceUnits = distanceUnitsProp ?? units;
 
-  const invalidField = setDraftProblem(draft, locale);
+  const fields = trackingFields(trackingType);
+  const weightKind = weightFieldKind(trackingType);
+  const invalidField = setDraftProblem(draft, locale, trackingType);
   const effortProblems = effortDraftProblems(draft, locale);
   const unitLabel = t(getWeightUnitI18nKey(units));
+  let weightUnitLabel = unitLabel;
+  if (weightKind === 'added') {
+    weightUnitLabel = t('workoutSession.addedWeightUnit', { unit: unitLabel });
+  } else if (weightKind === 'assisted') {
+    weightUnitLabel = t('workoutSession.assistedWeightUnit', { unit: unitLabel });
+  }
+
   const editable = !busy && !saving;
 
   const updateDraft = (patch: Partial<SessionDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
+  };
+
+  const setFieldValue = (field: TrackingField, text: string) => {
+    if (field === 'duration') {
+      updateDraft({ duration: sanitizeTrackingDurationText(text) });
+
+      return;
+    }
+
+    if (field === 'distance') {
+      updateDraft({ distance: text });
+
+      return;
+    }
+
+    if (field === 'weight') {
+      updateDraft({ weight: text });
+
+      return;
+    }
+
+    updateDraft({ reps: text });
+  };
+
+  const fieldValue = (field: TrackingField) => {
+    if (field === 'weight') {
+      return draft.weight;
+    }
+
+    if (field === 'reps') {
+      return draft.reps;
+    }
+
+    if (field === 'duration') {
+      return draft.duration ?? '';
+    }
+
+    return draft.distance ?? '';
+  };
+
+  const fieldLabel = (field: TrackingField) => {
+    if (field === 'weight') {
+      return t('workoutSession.weight');
+    }
+
+    if (field === 'reps') {
+      return t('workoutSession.reps');
+    }
+
+    return field === 'duration' ? t('workoutSession.time') : t('workoutSession.distance');
   };
 
   const handleSave = async () => {
@@ -75,8 +148,14 @@ function VoiceLogSetSheetBody({
     savingRef.current = true;
     setSaving(true);
     try {
-      const retyped = draft.weight !== initialDraft.weight || draft.reps !== initialDraft.reps;
-      const saved = await onSave(valuesFromDraft(draft, units, locale, manual || retyped));
+      const retyped =
+        draft.weight !== initialDraft.weight ||
+        draft.reps !== initialDraft.reps ||
+        draft.duration !== initialDraft.duration ||
+        draft.distance !== initialDraft.distance;
+      const saved = await onSave(
+        valuesFromDraft(draft, units, locale, manual || retyped, trackingType, distanceUnits)
+      );
       if (saved) {
         onClose();
       }
@@ -111,37 +190,29 @@ function VoiceLogSetSheetBody({
       }
     >
       <View className="gap-4 pb-2" testID="voice-log-set-sheet">
-        <View className="flex-row gap-3">
-          <View className="min-w-0 flex-1 gap-1">
-            <View className="flex-row items-center gap-1">
-              <Text className="text-xs font-semibold text-text-secondary">
-                {t('workoutSession.weight')}
-              </Text>
-              <Text className="text-xs font-medium text-text-tertiary">{unitLabel}</Text>
+        <View className="flex-row flex-wrap gap-3">
+          {fields.map((field) => (
+            <View key={field} className="min-w-0 flex-1 gap-1">
+              <View className="flex-row items-center gap-1">
+                <Text className="text-xs font-semibold text-text-secondary">
+                  {fieldLabel(field)}
+                </Text>
+                {field === 'weight' ? (
+                  <Text className="text-xs font-medium text-text-tertiary">{weightUnitLabel}</Text>
+                ) : null}
+              </View>
+              <NumericTextField
+                accessibilityLabel={fieldLabel(field)}
+                testID={`voice-log-set-${field}`}
+                value={fieldValue(field)}
+                editable={editable}
+                onChangeText={(text) => setFieldValue(field, text)}
+                integer={field === 'reps'}
+                time={field === 'duration'}
+                invalid={invalidField === field}
+              />
             </View>
-            <NumericTextField
-              accessibilityLabel={t('workoutSession.weight')}
-              testID="voice-log-set-weight"
-              value={draft.weight}
-              editable={editable}
-              onChangeText={(weight) => updateDraft({ weight })}
-              invalid={invalidField === 'weight'}
-            />
-          </View>
-          <View className="min-w-0 flex-1 gap-1">
-            <Text className="text-xs font-semibold text-text-secondary">
-              {t('workoutSession.reps')}
-            </Text>
-            <NumericTextField
-              accessibilityLabel={t('workoutSession.reps')}
-              testID="voice-log-set-reps"
-              value={draft.reps}
-              editable={editable}
-              onChangeText={(reps) => updateDraft({ reps })}
-              integer
-              invalid={invalidField === 'reps'}
-            />
-          </View>
+          ))}
         </View>
 
         <View className="gap-1">

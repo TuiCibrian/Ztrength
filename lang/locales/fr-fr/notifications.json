@@ -15,7 +15,8 @@
       "cycle": "Rappels de cycle",
       "restTimer": "Minuteur de repos",
       "workoutReminders": "Rappels de séance",
-      "restTimerQuiet": "Minuteur de repos (sans son)"
+      "restTimerQuiet": "Minuteur de repos (sans son)",
+      "recordCue": "Son de record"
     },
     "startNow": "Commencer maintenant",
     "types": {

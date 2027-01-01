@@ -68,6 +68,32 @@
       "bodyweight": "Peso corporal",
       "equipment": "Equipo"
     },
+    "trackingTypes": {
+      "title": "Tipo de ejercicio",
+      "weight_reps": "Peso y repeticiones",
+      "reps_only": "Solo repeticiones",
+      "bodyweight_weighted": "Peso corporal con lastre",
+      "bodyweight_assisted": "Peso corporal asistido",
+      "duration": "Tiempo",
+      "duration_weight": "Tiempo y peso",
+      "distance_duration": "Distancia y tiempo",
+      "distance_weight": "Distancia y peso",
+      "descriptions": {
+        "weight_reps": "Press de banca, curl",
+        "reps_only": "Flexiones, saltos",
+        "bodyweight_weighted": "Dominadas, fondos: suma kilos",
+        "bodyweight_assisted": "Máquina o goma: resta kilos",
+        "duration": "Plancha, estiramientos",
+        "duration_weight": "Plancha con disco",
+        "distance_duration": "Cinta, remo, bici",
+        "distance_weight": "Paseo del granjero"
+      }
+    },
+    "typeChange": {
+      "title": "¿Cambiar el tipo de ejercicio?",
+      "message": "Las series anteriores se quedan tal como están. No se borra ni se convierte ningún valor.",
+      "confirm": "Cambiar tipo"
+    },
     "emptyGroupMessage": "Toca para ver los ejercicios de {{muscleGroup}}.",
     "createExercise": {
       "title": "Crear ejercicio",

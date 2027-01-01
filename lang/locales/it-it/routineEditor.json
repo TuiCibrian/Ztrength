@@ -9,6 +9,33 @@
       "remove": "Rimuovi esercizio"
     },
     "dropSet": "Serie a scalare",
-    "invalidValue": "Manca un valore in {{name}}. Controlla le serie."
+    "invalidValue": "Manca un valore in {{name}}. Controlla le serie.",
+    "saveAsRoutine": "Salva come routine",
+    "saveAsRoutineDescription": "Crea una routine da questo allenamento",
+    "routineUpdate": {
+      "title": "Aggiornare la routine «{{name}}»?",
+      "subtitle": "Oggi l'hai fatta diversamente:",
+      "update": "Aggiorna routine",
+      "keep": "Lasciala com'era",
+      "updating": "Aggiornamento...",
+      "updated": "Routine aggiornata",
+      "error": "Impossibile aggiornare la routine",
+      "setTypes": {
+        "normal": "Normale",
+        "warmup": "Riscaldamento",
+        "drop_set": "Serie discendente",
+        "failure": "Cedimento"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} serie in più su {{exercise}}",
+        "setsAdded_other": "{{count}} serie in più su {{exercise}}",
+        "setsRemoved_one": "{{count}} serie in meno su {{exercise}}",
+        "setsRemoved_other": "{{count}} serie in meno su {{exercise}}",
+        "exerciseAdded": "{{exercise}}, nuovo esercizio",
+        "exerciseRemoved": "{{exercise}} rimosso",
+        "setTypeChanged": "{{exercise}}, serie {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Ordine degli esercizi diverso"
+      }
+    }
   }
 }

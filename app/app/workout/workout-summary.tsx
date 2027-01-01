@@ -10,9 +10,12 @@ import { ComebackSummaryLine } from '@/components/comeback/ComebackSummaryLine';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { ConfirmationModal } from '@/components/modals/ConfirmationModal';
+import CreateWorkoutModal from '@/components/modals/CreateWorkoutModal';
 import { HOME_ROUTE } from '@/components/navigation/navDestinations';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
+import { Button } from '@/components/theme/Button';
 import { ErrorStateCard } from '@/components/theme/ErrorStateCard';
+import { RoutineUpdateSheet } from '@/components/workout/RoutineUpdateSheet';
 import { WorkoutSessionFeedback } from '@/components/workout/WorkoutSessionFeedback';
 import { WorkoutSummaryProgression } from '@/components/workout/WorkoutSummaryProgression';
 import { WorkoutSummaryCelebration } from '@/components/WorkoutSummaryCelebration';
@@ -24,6 +27,10 @@ import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import {
+  type RoutineUpdateSuggestion,
+  WorkoutTemplateService,
+} from '@/database/services/WorkoutTemplateService';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useKeepScreenAwake } from '@/hooks/useKeepScreenAwake';
 import { useKeyedState } from '@/hooks/useKeyedState';
@@ -31,7 +38,7 @@ import { useNativeShareText } from '@/hooks/useNativeShareText';
 import { useSettings } from '@/hooks/useSettings';
 import { useSetupNudge } from '@/hooks/useSetupNudge';
 import { useTheme } from '@/hooks/useTheme';
-import AiService from '@/services/AiService';
+import AiServiceClient from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
 import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
@@ -42,6 +49,7 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { getWeightUnitI18nKey } from '@/utils/units';
 import { formatWorkoutDuration } from '@/utils/workout';
 import { buildWorkoutCompletedSummaryForLLM } from '@/utils/workoutAI';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 import { JUST_FINISHED_WINDOW_MS, playWorkoutSummaryHaptic } from '@/utils/workoutSummaryHaptic';
 
 const REVIEW_MOMENT_DELAY_MS = 2500;
@@ -75,6 +83,10 @@ export default function WorkoutSummaryScreen() {
   const [isFeedbackLoading, setIsFeedbackLoading] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showHealthPrompt, setShowHealthPrompt] = useState(false);
+  const [routineSuggestion, setRoutineSuggestion] = useState<RoutineUpdateSuggestion | null>(null);
+  const [isUpdatingRoutine, setIsUpdatingRoutine] = useState(false);
+  const [isFreeWorkout, setIsFreeWorkout] = useState(false);
+  const [showCreateRoutine, setShowCreateRoutine] = useState(false);
 
   useKeepScreenAwake('workout-feedback', isFeedbackLoading);
 
@@ -139,9 +151,25 @@ export default function WorkoutSummaryScreen() {
           personalRecordsData = await WorkoutAnalytics.detectPersonalRecords(workoutLog);
         }
 
+        setIsFreeWorkout(!completedWorkout.templateId);
+        inBackground(
+          (async () => {
+            try {
+              const suggestion =
+                await WorkoutTemplateService.getRoutineUpdateSuggestion(workoutLogId);
+              setRoutineSuggestion(suggestion);
+            } catch (routineError) {
+              handleError(routineError, 'WorkoutSummaryScreen.routineSuggestion', {
+                showSnackbar: false,
+              });
+            }
+          })(),
+          'WorkoutSummaryScreen.routineSuggestion'
+        );
+
         let durationStr = `0 ${t('common.min')}`;
         if (completedWorkout.startedAt && completedWorkout.completedAt) {
-          const durationMs = completedWorkout.completedAt - completedWorkout.startedAt;
+          const durationMs = workoutDurationMs(completedWorkout);
           const durationMinutes = Math.round(durationMs / 60000);
           const { value, suffix } = formatWorkoutDuration(durationMinutes);
           durationStr = suffix ? `${value} ${suffix}` : value;
@@ -272,6 +300,26 @@ export default function WorkoutSummaryScreen() {
     router.navigate(HOME_ROUTE);
   };
 
+  const handleUpdateRoutine = async () => {
+    if (!workoutLogId || isUpdatingRoutine) {
+      return;
+    }
+
+    setIsUpdatingRoutine(true);
+    try {
+      const result = await WorkoutTemplateService.applyRoutineUpdateFromWorkout(workoutLogId);
+      setRoutineSuggestion(null);
+      if (result.updated) {
+        showSnackbar('success', t('routineEditor.routineUpdate.updated'));
+      }
+    } catch (err) {
+      handleError(err, 'workout-summary.updateRoutine', { showSnackbar: false });
+      showSnackbar('error', t('routineEditor.routineUpdate.error'));
+    } finally {
+      setIsUpdatingRoutine(false);
+    }
+  };
+
   const handleShareSummary = async () => {
     const lines = [
       t('workoutSummary.shareText'),
@@ -305,7 +353,7 @@ export default function WorkoutSummaryScreen() {
 
     setIsFeedbackLoading(true);
     try {
-      const aiConfig = await AiService.getAiConfig();
+      const aiConfig = await AiServiceClient.getAiConfig();
       if (!aiConfig) {
         showSnackbar('error', t('ai.settings.notConfigured'));
         return;
@@ -381,9 +429,38 @@ export default function WorkoutSummaryScreen() {
       >
         {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
         <ComebackSummaryLine />
+        {workoutLogId && isFreeWorkout ? (
+          <Button
+            label={t('routineEditor.saveAsRoutine')}
+            variant="outline"
+            size="md"
+            width="full"
+            onPress={() => setShowCreateRoutine(true)}
+            testID="workout-save-as-routine"
+          />
+        ) : null}
         {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
       </WorkoutSummaryCelebration>
       {showConfetti ? <ConfettiOverlay /> : null}
+      {routineSuggestion && !showHealthPrompt ? (
+        <RoutineUpdateSheet
+          visible
+          templateName={routineSuggestion.templateName}
+          changes={routineSuggestion.changes}
+          exerciseNames={routineSuggestion.exerciseNames}
+          isUpdating={isUpdatingRoutine}
+          onUpdate={handleUpdateRoutine}
+          onLeave={() => setRoutineSuggestion(null)}
+        />
+      ) : null}
+      {workoutLogId && isFreeWorkout && !showHealthPrompt ? (
+        <CreateWorkoutModal
+          visible={showCreateRoutine}
+          onClose={() => setShowCreateRoutine(false)}
+          sourceWorkoutLogId={workoutLogId}
+        />
+      ) : null}
+      {/* eslint-disable-next-line local/no-sibling-modals -- the health prompt is shown on load, before any other sheet can be opened */}
       <ConfirmationModal
         visible={showHealthPrompt}
         onClose={() => setShowHealthPrompt(false)}

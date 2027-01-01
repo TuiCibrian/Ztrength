@@ -1,5 +1,6 @@
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
 import { SettingsService } from '@/database/services/SettingsService';
+import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { retrieveRecentTraining } from '@/services/coachContext/recentTraining';
 import type { RetrieveRequest } from '@/utils/coachContext/types';
@@ -12,9 +13,14 @@ jest.mock('@/database/services/SettingsService', () => ({
   SettingsService: { getWorkoutHistoryDays: jest.fn() },
 }));
 
+jest.mock('@/database/services/UserMetricService', () => ({
+  UserMetricService: { getUserBodyWeightKgForVolume: jest.fn() },
+}));
+
 const mockedHistory = WorkoutService.getWorkoutHistory as jest.Mock;
 const mockedDetails = WorkoutService.getWorkoutWithDetails as jest.Mock;
 const mockedHistoryDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
+const mockedBodyWeight = UserMetricService.getUserBodyWeightKgForVolume as jest.Mock;
 
 const request: RetrieveRequest = {
   message: 'what did I train',
@@ -40,6 +46,7 @@ describe('retrieveRecentTraining', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedHistoryDays.mockResolvedValue('30');
+    mockedBodyWeight.mockResolvedValue(80);
   });
 
   it('reads the recent completed workouts with the configured cap', async () => {
@@ -94,6 +101,69 @@ describe('retrieveRecentTraining', () => {
     expect(block?.long).toContain('Push A (volume 800 kg, 52 min)');
     expect(block?.long).toContain('Bench Press top set 80 kg x 5');
     expect(block?.short).toContain('Push A: volume 800 kg.');
+  });
+
+  it('computes the volume line with the tracking type and effective load', async () => {
+    const startedAt = Date.UTC(2026, 11, 3, 6);
+    mockedHistory.mockResolvedValue([workout('typed', startedAt, 'Typed')]);
+    mockedDetails.mockResolvedValue({
+      workoutLog: workout('typed', startedAt, 'Typed'),
+      exercises: [
+        {
+          id: 'fx-assisted',
+          name: 'Assisted Dip',
+          equipmentType: 'bodyweight',
+          trackingType: 'bodyweight_assisted',
+        },
+        {
+          id: 'fx-plank',
+          name: 'Plank',
+          equipmentType: 'bodyweight',
+          trackingType: 'duration',
+        },
+        {
+          id: 'fx-legacy',
+          name: 'Legacy Press',
+          equipmentType: 'bodyweight',
+          trackingType: null,
+        },
+      ],
+      logExercises: [
+        { id: 'le1', exerciseId: 'fx-assisted' },
+        { id: 'le2', exerciseId: 'fx-plank' },
+        { id: 'le3', exerciseId: 'fx-legacy' },
+      ],
+      sets: [
+        {
+          logExerciseId: 'le1',
+          weight: 25,
+          reps: 5,
+          setType: 'normal',
+          completionStatus: 'performed',
+        },
+        {
+          logExerciseId: 'le2',
+          weight: 40,
+          reps: 10,
+          durationS: 90,
+          setType: 'normal',
+          completionStatus: 'performed',
+        },
+        {
+          logExerciseId: 'le3',
+          weight: 20,
+          reps: 5,
+          setType: 'normal',
+          completionStatus: 'performed',
+        },
+      ],
+    });
+
+    const block = await retrieveRecentTraining(request);
+
+    expect(block?.long).toContain('volume 375 kg');
+    expect(block?.long).not.toContain('volume 625 kg');
+    expect(block?.long).not.toContain('volume 125 kg');
   });
 
   it('reports the workouts kept, fewer for the short form', async () => {

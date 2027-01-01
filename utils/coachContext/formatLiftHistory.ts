@@ -1,13 +1,22 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
+import { compareTrackingSets, resolvedTrackingType } from '@/utils/exerciseTracking';
+import { formatTrackingDisplaySummary } from '@/utils/trackingFormat';
 
-export type LiftSet = { weight: number; reps: number; rir: number | null };
+export type LiftSet = {
+  weight: number;
+  reps: number;
+  durationS?: number | null;
+  distanceM?: number | null;
+  rir: number | null;
+};
 
 export type LiftSession = { day: Date; sets: LiftSet[] };
 
 export type LiftHistoryInput = {
   exerciseName: string;
   unit: 'kg' | 'lbs';
+  trackingType?: string | null;
   loaded: boolean;
   sessions: LiftSession[];
   totalSessions: number;
@@ -20,14 +29,45 @@ function oneDecimal(value: number): string {
 }
 
 function setText(set: LiftSet, input: LiftHistoryInput): string {
-  const work = input.loaded
-    ? `${oneDecimal(set.weight)} ${input.unit} x ${set.reps}`
-    : `${set.reps} reps`;
+  const resolved = input.trackingType
+    ? resolvedTrackingType(input.trackingType, {
+        weight: set.weight,
+        reps: set.reps,
+        durationS: set.durationS,
+        distanceM: set.distanceM,
+      })
+    : null;
+  const summary = resolved
+    ? formatTrackingDisplaySummary(
+        input.trackingType,
+        {
+          weight: set.weight,
+          reps: set.reps,
+          durationS: set.durationS,
+          distanceM: set.distanceM,
+        },
+        {
+          unit: input.unit,
+          units: input.unit === 'lbs' ? 'imperial' : 'metric',
+          locale: 'en-US',
+          repsLabel: 'reps',
+        }
+      )
+    : null;
+  const work =
+    summary ??
+    (input.loaded ? `${oneDecimal(set.weight)} ${input.unit} x ${set.reps}` : `${set.reps} reps`);
 
   return set.rir === null ? work : `${work} @RIR ${set.rir}`;
 }
 
-function topSet(sets: LiftSet[]): LiftSet {
+function topSet(sets: LiftSet[], trackingType?: string | null): LiftSet {
+  if (trackingType) {
+    return sets.reduce((best, set) =>
+      compareTrackingSets({ trackingType }, set, best) > 0 ? set : best
+    );
+  }
+
   return sets.reduce((best, set) =>
     set.weight > best.weight || (set.weight === best.weight && set.reps > best.reps) ? set : best
   );
@@ -54,7 +94,7 @@ export function formatLiftHistory(input: LiftHistoryInput): ContextText | null {
     .slice(0, input.shortCount)
     .map(
       (session) =>
-        `- ${coachDayLabel(session.day)}: top set ${setText(topSet(session.sets), input)}.`
+        `- ${coachDayLabel(session.day)}: top set ${setText(topSet(session.sets, input.trackingType), input)}.`
     );
 
   return {

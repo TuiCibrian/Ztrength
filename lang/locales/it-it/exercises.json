@@ -68,6 +68,32 @@
       "bodyweight": "Corpo libero",
       "equipment": "Attrezzatura"
     },
+    "trackingTypes": {
+      "title": "Tipo di esercizio",
+      "weight_reps": "Peso e ripetizioni",
+      "reps_only": "Solo ripetizioni",
+      "bodyweight_weighted": "Peso corporeo con zavorra",
+      "bodyweight_assisted": "Peso corporeo assistito",
+      "duration": "Tempo",
+      "duration_weight": "Tempo e peso",
+      "distance_duration": "Distanza e tempo",
+      "distance_weight": "Distanza e peso",
+      "descriptions": {
+        "weight_reps": "Panca, curl",
+        "reps_only": "Piegamenti, salti",
+        "bodyweight_weighted": "Trazioni, dip: aggiungi chili",
+        "bodyweight_assisted": "Macchina o elastico: togli chili",
+        "duration": "Plank, stretching",
+        "duration_weight": "Plank con disco",
+        "distance_duration": "Tapis roulant, vogatore, bici",
+        "distance_weight": "Farmer's walk"
+      }
+    },
+    "typeChange": {
+      "title": "Cambiare il tipo di esercizio?",
+      "message": "Le serie precedenti restano così come sono. Nulla viene eliminato o convertito.",
+      "confirm": "Cambia tipo"
+    },
     "emptyGroupMessage": "Tocca per vedere gli esercizi di {{muscleGroup}}.",
     "createExercise": {
       "title": "Crea esercizio",

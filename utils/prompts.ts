@@ -31,6 +31,7 @@ import {
 } from '@/utils/coachContext/contextSources';
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import { coachRules } from '@/utils/rules/coach';
+import { workoutDurationMs } from '@/utils/workoutDuration';
 
 import { asBirthday } from './ageGate';
 import {
@@ -361,7 +362,7 @@ export const getMinimalUserStats = async (user: User | null): Promise<string> =>
       const { value } = await latestBodyFat.getDecrypted();
       parts.push(`${Math.round(value)}%BF`);
     }
-  } catch (error) {}
+  } catch {}
 
   if (user.fitnessGoal) {
     parts.push(user.fitnessGoal);
@@ -387,7 +388,7 @@ export const getMinimalWorkoutSummary = async (
     const totalVolumeStr = `${formatDisplayWeightKg(locale, resolvedUnits, totalVolumeKg)} ${resolvedUnits === 'imperial' ? 'lbs' : 'kg'}`;
 
     return `User finished "${workoutLog.workoutName}" on ${new Date(workoutLog.startedAt).toLocaleDateString(locale)}: ${totalVolumeStr} volume, ${exerciseCount} exercises, ${setCount} sets.`;
-  } catch (error) {
+  } catch {
     return '';
   }
 };
@@ -482,9 +483,7 @@ function buildWorkoutSummaryFromDetails(
   const workoutData = {
     title: workoutLog.workoutName,
     date: new Date(workoutLog.startedAt).toISOString(),
-    duration: workoutLog.completedAt
-      ? Math.round((workoutLog.completedAt - workoutLog.startedAt) / 60000)
-      : 0,
+    duration: workoutLog.completedAt ? Math.round(workoutDurationMs(workoutLog) / 60000) : 0,
     totalVolume: totalVolumeWithUnit,
     exhaustionLevel: workoutLog.exhaustionLevel,
     workoutScore: workoutLog.workoutScore,

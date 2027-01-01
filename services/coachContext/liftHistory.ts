@@ -6,6 +6,7 @@ import { historyReach } from '@/services/coachContext/sharedHistory';
 import { attempt } from '@/utils/attempt';
 import { formatLiftHistory, type LiftSession } from '@/utils/coachContext/formatLiftHistory';
 import type { Retriever } from '@/utils/coachContext/types';
+import { isTimeOrDistanceTrackingType, resolvedTrackingType } from '@/utils/exerciseTracking';
 import { coachRules } from '@/utils/rules/coach';
 import { bestEstimated1RmKg } from '@/utils/strengthLevel';
 import { kgToDisplay } from '@/utils/unitConversion';
@@ -64,30 +65,37 @@ export const retrieveLiftHistory: Retriever = async (request) => {
   const shown = allSessions.slice(0, coachRules.retrieval.liftSessionsLong);
   const loaded = shown.some((session) => session.sets.some((set) => set.weight > 0));
 
+  const exerciseRecord = history.exercises?.find((item) => item.id === exercise.exerciseId);
+  const trackingType = exerciseRecord?.trackingType ?? null;
   const sessions: LiftSession[] = shown.map((session) => ({
     day: new Date(session.startedAt),
     sets: session.sets.map((set) => ({
       weight: kgToDisplay(set.weight, units),
       reps: set.reps,
+      durationS: set.durationS,
+      distanceM: set.distanceM,
       rir: set.rirRecorded ? set.repsInReserve : null,
     })),
   }));
 
   const bestKg = bestEstimated1RmKg(
     shown.flatMap((session) =>
-      session.sets.map((set) => ({
-        weightKg: set.weight,
-        reps: set.reps,
-        repsInReserve: set.repsInReserve,
-        rirRecorded: set.rirRecorded === true,
-        isWorkingSet: true,
-      }))
+      session.sets
+        .filter((set) => !isTimeOrDistanceTrackingType(resolvedTrackingType(trackingType, set)))
+        .map((set) => ({
+          weightKg: set.weight,
+          reps: set.reps,
+          repsInReserve: set.repsInReserve,
+          rirRecorded: set.rirRecorded === true,
+          isWorkingSet: true,
+        }))
     )
   );
 
   const text = formatLiftHistory({
     exerciseName: exercise.name,
     unit: getWeightUnit(units),
+    trackingType,
     loaded,
     sessions,
     totalSessions: allSessions.length,

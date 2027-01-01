@@ -10,6 +10,8 @@ export type WorkoutLogSetSnapshot = {
   logExerciseId: string;
   reps: number;
   weight: number;
+  durationS?: number;
+  distanceM?: number;
   partials?: number;
   setNote?: string;
   restTimeAfter: number;
@@ -50,6 +52,14 @@ function optionalNumberValue(
   return typeof model === 'number' ? model : undefined;
 }
 
+function noteValue(raw: Record<string, unknown>, set: WorkoutLogSet): string | undefined {
+  if (!Object.prototype.hasOwnProperty.call(raw, 'notes')) {
+    return set.setNote ?? undefined;
+  }
+
+  return typeof raw.notes === 'string' ? raw.notes : undefined;
+}
+
 export function toWorkoutLogSetSnapshot(set: WorkoutLogSet): WorkoutLogSetSnapshot {
   const raw = rawRecord(set);
   const rawStatus = Object.prototype.hasOwnProperty.call(raw, 'completion_status')
@@ -62,12 +72,10 @@ export function toWorkoutLogSetSnapshot(set: WorkoutLogSet): WorkoutLogSetSnapsh
       typeof raw.log_exercise_id === 'string' ? raw.log_exercise_id : set.logExerciseId,
     reps: numberValue(raw.reps, set.reps, 0),
     weight: numberValue(raw.weight, set.weight, 0),
+    durationS: optionalNumberValue(raw, 'duration_s', set.durationS),
+    distanceM: optionalNumberValue(raw, 'distance_m', set.distanceM),
     partials: optionalNumberValue(raw, 'partials', set.partials),
-    setNote: Object.prototype.hasOwnProperty.call(raw, 'notes')
-      ? typeof raw.notes === 'string'
-        ? raw.notes
-        : undefined
-      : (set.setNote ?? undefined),
+    setNote: noteValue(raw, set),
     restTimeAfter: numberValue(raw.rest_time_after, set.restTimeAfter, 0),
     repsInReserve: numberValue(raw.reps_in_reserve, set.repsInReserve, 0),
     completionStatus: isWorkoutSetCompletionStatus(rawStatus) ? rawStatus : undefined,

@@ -16,10 +16,9 @@ import { WorkoutService } from '@/database/services/WorkoutService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
-import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import { joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
+import { formatRecordSet, joinRecordTypes, summarizeWeeklyRecords } from '@/utils/weeklyRecords';
 
 import { WorkoutRecommendationList } from './WorkoutRecommendationList';
 
@@ -27,7 +26,7 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const successInk = useSkinInk('success');
-  const { locale, formatInteger } = useFormatAppNumber();
+  const { locale } = useFormatAppNumber();
   const { unitsFor } = useExerciseUserSettings();
   const [error, setError] = useState(false);
   const [records, setRecords] = useState<PersonalRecord[]>([]);
@@ -90,7 +89,15 @@ export function WorkoutSummaryProgression({ logId }: { logId: string }) {
                     </Text>
                   </View>
                   <Text className="ml-auto shrink-0 text-sm font-semibold tabular-nums text-text-primary">
-                    {`${formatDisplayWeightKg(locale, units, record.best.weight)} ${t(getWeightUnitI18nKey(units))} × ${formatInteger(record.best.reps)}`}
+                    {formatRecordSet(
+                      { newRecord: record.best, trackingType: record.trackingType },
+                      {
+                        units,
+                        locale,
+                        weightUnit: t(getWeightUnitI18nKey(units)),
+                        repsLabel: t('workoutSession.repsShort'),
+                      }
+                    )}
                   </Text>
                 </View>
               </SkinBox>

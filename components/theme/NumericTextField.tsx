@@ -1,6 +1,7 @@
+import type { LucideIcon } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import type { TextInputInstance, ViewStyle } from 'react-native';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { ReliefWell } from '@/components/skin/ReliefSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
@@ -8,6 +9,13 @@ import { useTheme } from '@/hooks/useTheme';
 import { isPlated, isRelief } from '@/utils/skin';
 
 export type NumericTextFieldSize = 'hero' | 'field' | 'cell';
+
+type NumericTextFieldAction = {
+  icon: LucideIcon;
+  accessibilityLabel: string;
+  onPress: () => void;
+  disabled?: boolean;
+};
 
 type NumericTextFieldProps = {
   value: string;
@@ -18,6 +26,8 @@ type NumericTextFieldProps = {
   size?: NumericTextFieldSize;
   width?: number;
   integer?: boolean;
+  time?: boolean;
+  action?: NumericTextFieldAction;
   placeholder?: string;
   marked?: boolean;
   invalid?: boolean;
@@ -45,6 +55,8 @@ export function NumericTextField({
   size = 'field',
   width,
   integer = false,
+  time = false,
+  action,
   placeholder,
   marked = false,
   invalid = false,
@@ -68,8 +80,23 @@ export function NumericTextField({
   const drawn = surface || (focused && size !== 'hero');
   const accent = isPlated(skin) ? skin.tones.primary.fill : theme.colors.accent.primary;
 
+  const Action = action?.icon;
+  let keyboardType: 'numbers-and-punctuation' | 'number-pad' | 'decimal-pad' = 'decimal-pad';
+  if (time) {
+    keyboardType = 'numbers-and-punctuation';
+  } else if (integer) {
+    keyboardType = 'number-pad';
+  }
+
+  let inputMode: 'text' | 'numeric' | 'decimal' = 'decimal';
+  if (time) {
+    inputMode = 'text';
+  } else if (integer) {
+    inputMode = 'numeric';
+  }
+
   const field = (
-    <>
+    <View style={{ position: 'relative', width: '100%', justifyContent: 'center' }}>
       <TextInput
         ref={inputRef}
         accessibilityLabel={accessibilityLabel}
@@ -78,8 +105,8 @@ export function NumericTextField({
         value={value}
         editable={editable}
         onChangeText={onChangeText}
-        keyboardType={integer ? 'number-pad' : 'decimal-pad'}
-        inputMode={integer ? 'numeric' : 'decimal'}
+        keyboardType={keyboardType}
+        inputMode={inputMode}
         // Android's native select-on-focus is unreliable; select explicitly instead, as the theme
         // `TextInput` does.
         selectTextOnFocus={Platform.OS === 'ios'}
@@ -96,6 +123,7 @@ export function NumericTextField({
         style={{
           minHeight: metrics.minHeight,
           padding: 0,
+          paddingRight: action ? 14 : 0,
           color: marked ? accent : theme.colors.text.primary,
           fontSize: metrics.fontSize,
           fontWeight: weight,
@@ -122,7 +150,28 @@ export function NumericTextField({
           </Text>
         </View>
       ) : null}
-    </>
+      {action && Action ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={action.accessibilityLabel}
+          disabled={action.disabled}
+          hitSlop={8}
+          onPress={action.onPress}
+          style={{
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: 18,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: action.disabled ? theme.colors.opacity.medium : 1,
+          }}
+        >
+          <Action size={theme.iconSize.xs} color={theme.colors.text.secondary} />
+        </Pressable>
+      ) : null}
+    </View>
   );
 
   if (isPlated(skin)) {

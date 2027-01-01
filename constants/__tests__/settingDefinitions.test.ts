@@ -71,6 +71,16 @@ describe('SETTINGS', () => {
   });
 });
 
+describe('previous column setting', () => {
+  it('defaults to all workouts and reads this routine', () => {
+    expect(SETTINGS.previousColumn.defaultValue).toBe('any');
+    expect(SETTINGS.previousColumn.parse('routine')).toBe('routine');
+    expect(SETTINGS.previousColumn.parse('any')).toBe('any');
+    expect(SETTINGS.previousColumn.parse('something-newer')).toBe('any');
+    expect(SETTINGS.previousColumn.serialize('routine')).toBe('routine');
+  });
+});
+
 describe('food weight units setting', () => {
   const setting = SETTINGS.showFoodWeightUnits;
 
@@ -99,6 +109,14 @@ describe('rest alert settings', () => {
     expect(SETTINGS.restAlertSound.defaultValue).toBe('on');
     expect(SETTINGS.restHapticStrength.defaultValue).toBe('standard');
     expect(SETTINGS.restHeadsUpSeconds.defaultValue).toBe(10);
+  });
+
+  it('turns record notices and their sound on by default, apart from the rest sound', () => {
+    expect(SETTINGS.recordNotices.defaultValue).toBe(true);
+    expect(SETTINGS.recordSound.defaultValue).toBe(true);
+    expect(SETTINGS.recordSound.type).not.toBe(SETTINGS.restAlertSound.type);
+    expect(SETTINGS.recordSound.parse('false')).toBe(false);
+    expect(SETTINGS.recordNotices.parse('')).toBe(false);
   });
 
   it('reads anything unrecognized as the default, since rows can come from a newer build', () => {

@@ -602,7 +602,7 @@ describe('WorkoutService', () => {
 
   describe('getUpcomingScheduledWorkouts', () => {
     it('should return templates for correct day of week', async () => {
-      const date = new Date('2024-01-15');
+      const date = new Date(2024, 0, 15);
       const schedule = createMockSchedule({
         templateId: 'template-1',
         dayOfWeek: 'Monday',
@@ -627,7 +627,7 @@ describe('WorkoutService', () => {
     });
 
     it('should return empty array when no schedules for day', async () => {
-      const date = new Date('2024-01-15');
+      const date = new Date(2024, 0, 15);
 
       installTables({ workout_plans: [], workout_plan_templates: [], schedules: [] });
 
@@ -637,7 +637,7 @@ describe('WorkoutService', () => {
     });
 
     it('uses weekly membership days and ignores a planned template standalone schedule', async () => {
-      const date = new Date('2024-01-15');
+      const date = new Date(2024, 0, 15);
       const template = createMockWorkoutTemplate({ id: 'template-1', deletedAt: null });
       installTables({
         workout_plans: [{ id: 'plan-1', cycleType: 'weekly' }],
@@ -652,7 +652,7 @@ describe('WorkoutService', () => {
     });
 
     it('excludes rotating members and reactivates standalone rows after unfiling', async () => {
-      const date = new Date('2024-01-19');
+      const date = new Date(2024, 0, 19);
       const template = createMockWorkoutTemplate({ id: 'template-1', deletedAt: null });
       installTables({
         workout_plans: [{ id: 'rotation', cycleType: 'rotating' }],
@@ -1406,6 +1406,56 @@ describe('WorkoutService', () => {
         ['set-2', 'ex-2'],
       ]);
       expect(result.exercises).toEqual([exercise1, exercise2]);
+    });
+
+    it('enriches sets with the current exercise tracking type and equipment', async () => {
+      const workoutLog = createMockWorkoutLog({
+        id: 'workout-1',
+        deletedAt: null,
+      });
+      const logExercise = createMockWorkoutLogExercise({ id: 'le-1', exerciseId: 'ex-plank' });
+      const timedSet = createMockWorkoutLogSet({
+        id: 'set-1',
+        logExerciseId: 'le-1',
+        weight: 0,
+        reps: 0,
+        durationS: 90,
+        setOrder: 1,
+      });
+      const legacySet = createMockWorkoutLogSet({
+        id: 'set-2',
+        logExerciseId: 'le-1',
+        weight: 0,
+        reps: 60,
+        durationS: undefined,
+        setOrder: 2,
+      });
+      const exercise = createMockExercise({
+        id: 'ex-plank',
+        equipmentType: 'bodyweight',
+        trackingType: 'duration',
+      });
+
+      installTables({
+        exercises: [exercise],
+        workout_log_exercises: [logExercise],
+        workout_log_sets: [timedSet, legacySet],
+        workout_logs: { find: jest.fn().mockResolvedValue(workoutLog) },
+      });
+
+      const result = await WorkoutService.getWorkoutWithDetails('workout-1');
+
+      expect(result.sets[0]).toMatchObject({
+        trackingType: 'duration',
+        equipmentType: 'bodyweight',
+        durationS: 90,
+      });
+      expect(result.sets[1]).toMatchObject({
+        trackingType: 'duration',
+        equipmentType: 'bodyweight',
+        reps: 60,
+      });
+      expect(result.sets[1].durationS).toBeUndefined();
     });
 
     it('returns migrated skipped template placeholders without read-time repair', async () => {

@@ -26,3 +26,20 @@ it('counts actual completed short sessions and excludes later maintenance activi
     includesNutrition: false,
   });
 });
+
+it('does not count paused time as training minutes', () => {
+  const report = buildGraduationReport(
+    {
+      ...DEFAULT_COMEBACK_STATE,
+      status: 'ended',
+      track: 'workout',
+      startedAt: 0,
+      endedAt: 3_600_000,
+    },
+    [{ startedAt: 0, completedAt: 3_600_000, pausedMs: 1_200_000, sessionVariant: 'adaptive_10' }],
+    0,
+    3_600_000
+  );
+
+  expect(report.trainingMinutes).toBe(40);
+});

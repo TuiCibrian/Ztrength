@@ -1,3 +1,4 @@
+import { valuesFromDraft } from '@/components/workout/session/setDraft';
 import { WorkoutSessionService } from '@/database/services/WorkoutSessionService';
 import { database } from '@/database/database-instance';
 import { MAX_NOTE_LENGTH } from '@/utils/noteText';
@@ -290,5 +291,399 @@ describe('WorkoutSessionService.saveSetNote', () => {
 
     expect(set.setNote).toBe('Keep');
     expect(database.batch).not.toHaveBeenCalled();
+  });
+});
+
+describe('WorkoutSessionService.setSetType', () => {
+  beforeEach(() => {
+    (database.batch as jest.Mock).mockClear();
+  });
+
+  it('changes the type of a performed set and bumps the log', async () => {
+    const set = row('s1', 1, 'performed', { setType: 'normal', weight: 80, reps: 8 });
+    install([set]);
+    const log = mockRecords['workout_logs:log-1'];
+    log.prepareUpdate = jest.fn((updater: (draft: any) => void) => {
+      updater(log);
+      return log;
+    });
+
+    await WorkoutSessionService.setSetType('s1', 'warmup');
+
+    expect(set.setType).toBe('warmup');
+    expect(log.updatedAt).toEqual(expect.any(Number));
+    expect(database.batch).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks a failure set 0 in reserve only when the person had not rated it', async () => {
+    const unrated = row('s1', 1, 'performed', {
+      setType: 'normal',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([unrated]);
+
+    await WorkoutSessionService.setSetType('s1', 'failure');
+
+    expect(unrated).toMatchObject({
+      setType: 'failure',
+      repsInReserve: 0,
+      rirRecorded: true,
+    });
+    expect(JSON.parse(unrated.prescriptionJson)).toMatchObject({
+      failureRir: true,
+      plan: { weightKg: 80, reps: 8 },
+      recommendation: { weightKg: 80, reps: 8 },
+    });
+
+    const rated = row('s2', 2, 'performed', {
+      setType: 'normal',
+      rirRecorded: true,
+      repsInReserve: 2,
+      weight: 80,
+      reps: 8,
+    });
+    install([rated]);
+
+    await WorkoutSessionService.setSetType('s2', 'failure');
+
+    expect(rated).toMatchObject({ setType: 'failure', repsInReserve: 2, rirRecorded: true });
+  });
+
+  it('clears on changing back only a 0 in reserve the failure type set', async () => {
+    const auto = row('s1', 1, 'performed', {
+      setType: 'failure',
+      repsInReserve: 0,
+      rirRecorded: true,
+      prescriptionJson: JSON.stringify({
+        plan: { weightKg: 80, reps: 8 },
+        recommendation: { weightKg: 80, reps: 8 },
+        failureRir: true,
+        override: 'manual',
+      }),
+    });
+    install([auto]);
+
+    await WorkoutSessionService.setSetType('s1', 'normal');
+
+    expect(auto).toMatchObject({
+      setType: 'normal',
+      repsInReserve: 0,
+      rirRecorded: false,
+    });
+    expect(JSON.parse(auto.prescriptionJson)).toEqual({
+      plan: { weightKg: 80, reps: 8 },
+      recommendation: { weightKg: 80, reps: 8 },
+      override: 'manual',
+    });
+
+    const rated = row('s2', 2, 'performed', {
+      setType: 'failure',
+      repsInReserve: 0,
+      rirRecorded: true,
+      prescriptionJson: JSON.stringify({
+        plan: { weightKg: 80, reps: 8 },
+        recommendation: { weightKg: 80, reps: 8 },
+      }),
+    });
+    install([rated]);
+
+    await WorkoutSessionService.setSetType('s2', 'drop_set');
+
+    expect(rated).toMatchObject({
+      setType: 'drop_set',
+      repsInReserve: 0,
+      rirRecorded: true,
+    });
+    expect(JSON.parse(rated.prescriptionJson)).not.toHaveProperty('failureRir');
+  });
+
+  it('marks a failure set 0 in reserve when it is saved without a rating, but keeps a rating', async () => {
+    const unrated = row('s1', 1, 'performed', {
+      setType: 'failure',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([unrated]);
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', { weight: 80, reps: 8 });
+
+    expect(unrated).toMatchObject({ repsInReserve: 0, rirRecorded: true });
+    expect(JSON.parse(unrated.prescriptionJson)).toMatchObject({ failureRir: true });
+
+    const rated = row('s2', 2, 'performed', {
+      setType: 'failure',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([rated]);
+
+    await WorkoutSessionService.saveSet('log-1', 's2', 'performed', {
+      weight: 80,
+      reps: 8,
+      repsInReserve: 2,
+    });
+
+    expect(rated).toMatchObject({ repsInReserve: 2, rirRecorded: true });
+    expect(JSON.parse(rated.prescriptionJson)).not.toHaveProperty('failureRir');
+  });
+
+  it('drops the automatic failure marker when the person saves another effort', async () => {
+    const auto = row('s1', 1, 'performed', {
+      setType: 'failure',
+      repsInReserve: 0,
+      rirRecorded: true,
+      prescriptionJson: JSON.stringify({
+        plan: { weightKg: 80, reps: 8 },
+        recommendation: { weightKg: 80, reps: 8 },
+        failureRir: true,
+      }),
+    });
+    install([auto]);
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+      weight: 80,
+      reps: 8,
+      repsInReserve: 2,
+    });
+
+    expect(auto).toMatchObject({ repsInReserve: 2, rirRecorded: true });
+    expect(JSON.parse(auto.prescriptionJson)).not.toHaveProperty('failureRir');
+  });
+
+  it('keeps an explicitly rated 0 in reserve when the failure set changes back', async () => {
+    const set = row('s1', 1, 'performed', {
+      setType: 'failure',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([set]);
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', { weight: 80, reps: 8 });
+    expect(JSON.parse(set.prescriptionJson)).toMatchObject({ failureRir: true });
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+      weight: 80,
+      reps: 8,
+      repsInReserve: 0,
+    });
+    expect(JSON.parse(set.prescriptionJson)).not.toHaveProperty('failureRir');
+
+    await WorkoutSessionService.setSetType('s1', 'normal');
+    expect(set).toMatchObject({ setType: 'normal', repsInReserve: 0, rirRecorded: true });
+  });
+
+  it('clears the automatic failure marker when RPE 10 saves an explicit 0 in reserve', async () => {
+    const set = row('s1', 1, 'performed', {
+      setType: 'failure',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([set]);
+    const values = valuesFromDraft(
+      { weight: '80', reps: '8', rpe: '10' },
+      'metric',
+      'en-US',
+      false
+    );
+
+    expect(values.repsInReserve).toBe(0);
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', values);
+    expect(JSON.parse(set.prescriptionJson)).not.toHaveProperty('failureRir');
+
+    await WorkoutSessionService.setSetType('s1', 'normal');
+    expect(set).toMatchObject({ setType: 'normal', repsInReserve: 0, rirRecorded: true });
+  });
+
+  it('still clears the unrated automatic 0 when the failure set changes back', async () => {
+    const set = row('s1', 1, 'performed', {
+      setType: 'failure',
+      rirRecorded: false,
+      weight: 80,
+      reps: 8,
+    });
+    install([set]);
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', { weight: 80, reps: 8 });
+    expect(JSON.parse(set.prescriptionJson)).toMatchObject({ failureRir: true });
+
+    await WorkoutSessionService.setSetType('s1', 'normal');
+    expect(set).toMatchObject({ setType: 'normal', repsInReserve: 0, rirRecorded: false });
+    expect(JSON.parse(set.prescriptionJson)).not.toHaveProperty('failureRir');
+  });
+
+  it('rejects an unknown type, a completed session and a deleted set', async () => {
+    const set = row('s1', 1, 'performed', { setType: 'normal' });
+    install([set]);
+
+    await expect(WorkoutSessionService.setSetType('s1', 'myo_rep' as never)).rejects.toThrow(
+      'Invalid set type'
+    );
+
+    mockRecords['workout_logs:log-1'].completedAt = 5;
+    await expect(WorkoutSessionService.setSetType('s1', 'warmup')).rejects.toThrow(
+      'Session is no longer editable'
+    );
+
+    mockRecords['workout_logs:log-1'].completedAt = null;
+    set.deletedAt = 5;
+    await expect(WorkoutSessionService.setSetType('s1', 'warmup')).rejects.toThrow(
+      'Session is no longer editable'
+    );
+  });
+});
+
+describe('WorkoutSessionService.saveSet tracking fields', () => {
+  beforeEach(() => {
+    mockGym = null;
+    mockUnits = 'metric';
+    mockAutonomy.mockResolvedValue('suggest');
+  });
+
+  it('stores only the fields of the type and zeroes a stale target reps value', async () => {
+    const timed = row('s1', 1, 'planned', {
+      weight: 40,
+      reps: 12,
+      durationS: undefined,
+      distanceM: 99,
+    });
+    install([timed], 'bodyweight', 'isolation');
+    mockRecords['exercises:ex-1'].trackingType = 'duration';
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+      weight: 40,
+      reps: 12,
+      durationS: 90,
+      distanceM: 99,
+    });
+
+    expect(timed).toMatchObject({ weight: 0, reps: 0, durationS: 90, distanceM: 0 });
+  });
+
+  it('rejects a time set without time and a distance set without distance', async () => {
+    const timed = row('s1', 1, 'planned', { durationS: 45 });
+    install([timed]);
+    mockRecords['exercises:ex-1'].trackingType = 'duration';
+
+    await expect(
+      WorkoutSessionService.saveSet('log-1', 's1', 'performed', { weight: 0, reps: 10 })
+    ).rejects.toThrow('Invalid set duration');
+
+    const distance = row('s2', 2, 'planned', { durationS: 60, distanceM: 100 });
+    install([distance]);
+    mockRecords['exercises:ex-1'].trackingType = 'distance_duration';
+    await expect(
+      WorkoutSessionService.saveSet('log-1', 's2', 'performed', {
+        weight: 0,
+        reps: 0,
+        durationS: 60,
+      })
+    ).rejects.toThrow('Invalid set distance');
+  });
+
+  it('allows assistance above body weight and stores the time with weight for a loaded hold', async () => {
+    const assisted = row('s1', 1, 'planned');
+    install([assisted], 'bodyweight', 'compound');
+    mockRecords['exercises:ex-1'].trackingType = 'bodyweight_assisted';
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+      weight: 200,
+      reps: 8,
+    });
+    expect(assisted).toMatchObject({ weight: 200, reps: 8, durationS: 0, distanceM: 0 });
+
+    const hold = row('s2', 2, 'planned');
+    install([hold]);
+    mockRecords['exercises:ex-1'].trackingType = 'duration_weight';
+    await WorkoutSessionService.saveSet('log-1', 's2', 'performed', {
+      weight: 15,
+      reps: 9,
+      durationS: 45,
+      distanceM: 9,
+    });
+    expect(hold).toMatchObject({ weight: 15, reps: 0, durationS: 45, distanceM: 0 });
+  });
+
+  it('never rewrites an old set when its status changes without values', async () => {
+    const legacy = row('s1', 1, 'performed', {
+      weight: 0,
+      reps: 60,
+      durationS: undefined,
+      distanceM: undefined,
+    });
+    install([legacy], 'bodyweight', 'isolation');
+    mockRecords['exercises:ex-1'].trackingType = 'duration';
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'planned');
+
+    expect(legacy).toMatchObject({ reps: 60, weight: 0 });
+    expect(legacy.durationS).toBeUndefined();
+    expect(legacy.distanceM).toBeUndefined();
+  });
+
+  it('rejects a planned typed set that lacks the values of its type instead of saving it as v8', async () => {
+    const planned = row('s1', 1, 'planned', {
+      weight: 12,
+      reps: 60,
+      durationS: undefined,
+      distanceM: undefined,
+    });
+    install([planned], 'bodyweight', 'isolation');
+    mockRecords['exercises:ex-1'].trackingType = 'duration';
+
+    await expect(
+      WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+        weight: 12,
+        reps: 65,
+        durationS: 0,
+      })
+    ).rejects.toThrow('Invalid set duration');
+
+    const plannedDistance = row('s2', 2, 'planned', {
+      weight: 0,
+      reps: 14,
+      durationS: undefined,
+      distanceM: undefined,
+    });
+    install([plannedDistance], 'bodyweight', 'isolation');
+    mockRecords['exercises:ex-1'].trackingType = 'distance_duration';
+
+    await expect(
+      WorkoutSessionService.saveSet('log-1', 's2', 'performed', {
+        weight: 0,
+        reps: 0,
+        durationS: 60,
+      })
+    ).rejects.toThrow('Invalid set distance');
+  });
+
+  it('saves an already performed legacy set as v8 and keeps its typed fields absent', async () => {
+    const legacy = row('s1', 1, 'performed', {
+      weight: 12,
+      reps: 60,
+      durationS: undefined,
+      distanceM: undefined,
+    });
+    install([legacy], 'bodyweight', 'isolation');
+    mockRecords['exercises:ex-1'].trackingType = 'duration';
+
+    await WorkoutSessionService.saveSet('log-1', 's1', 'performed', {
+      weight: 12,
+      reps: 65,
+      durationS: 0,
+    });
+
+    expect(legacy).toMatchObject({
+      completionStatus: 'performed',
+      weight: 12,
+      reps: 65,
+    });
+    expect(legacy.durationS).toBeUndefined();
+    expect(legacy.distanceM).toBeUndefined();
   });
 });

@@ -9,6 +9,33 @@
       "remove": "Oefening verwijderen"
     },
     "dropSet": "Dropset",
-    "invalidValue": "Er ontbreekt een waarde bij {{name}}. Controleer de sets."
+    "invalidValue": "Er ontbreekt een waarde bij {{name}}. Controleer de sets.",
+    "saveAsRoutine": "Opslaan als routine",
+    "saveAsRoutineDescription": "Maak een routine van deze training",
+    "routineUpdate": {
+      "title": "Routine '{{name}}' bijwerken?",
+      "subtitle": "Vandaag deed je het anders:",
+      "update": "Routine bijwerken",
+      "keep": "Laten zoals het was",
+      "updating": "Bijwerken...",
+      "updated": "Routine bijgewerkt",
+      "error": "De routine kon niet worden bijgewerkt",
+      "setTypes": {
+        "normal": "Normaal",
+        "warmup": "Opwarming",
+        "drop_set": "Drop set",
+        "failure": "Tot falen"
+      },
+      "changes": {
+        "setsAdded_one": "{{count}} set meer bij {{exercise}}",
+        "setsAdded_other": "{{count}} sets meer bij {{exercise}}",
+        "setsRemoved_one": "{{count}} set minder bij {{exercise}}",
+        "setsRemoved_other": "{{count}} sets minder bij {{exercise}}",
+        "exerciseAdded": "{{exercise}}, nieuwe oefening",
+        "exerciseRemoved": "{{exercise}} verwijderd",
+        "setTypeChanged": "{{exercise}}, set {{set}}: {{from}} → {{to}}",
+        "orderChanged": "Andere volgorde van oefeningen"
+      }
+    }
   }
 }

@@ -151,6 +151,9 @@ const trainingRulesSchema = z.strictObject({
     fitnessGoal: z.enum(['hypertrophy', 'strength', 'endurance', 'weight_loss', 'general']),
     liftingExperience: z.enum(['beginner', 'intermediate', 'advanced']),
   }),
+  records: z.strictObject({
+    noticeSeconds: z.number().int().min(1).max(15),
+  }),
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

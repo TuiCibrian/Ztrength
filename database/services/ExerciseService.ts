@@ -11,6 +11,8 @@ import Exercise, {
   type MuscleGroup,
 } from '@/database/models/Exercise';
 import type ExerciseAlias from '@/database/models/ExerciseAlias';
+import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
+import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type WorkoutTemplateExercise from '@/database/models/WorkoutTemplateExercise';
 import type WorkoutTemplateSet from '@/database/models/WorkoutTemplateSet';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -23,6 +25,7 @@ import {
 } from '@/database/queryByIds';
 import { ExerciseUsageRepository } from '@/database/repositories/ExerciseUsageRepository';
 import i18n from '@/lang/lang';
+import { type ExerciseTrackingType, parseExerciseTrackingType } from '@/utils/exerciseTracking';
 
 export interface ExerciseListFilters {
   muscleGroup?: string;
@@ -126,6 +129,25 @@ export class ExerciseService {
     }
   }
 
+  static async hasExerciseHistory(exerciseId: string): Promise<boolean> {
+    const logExercises = await database
+      .get<WorkoutLogExercise>('workout_log_exercises')
+      .query(Q.where('exercise_id', exerciseId), Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+    if (logExercises.length === 0) {
+      return false;
+    }
+
+    const sets = await fetchByIds<WorkoutLogSet>(
+      'workout_log_sets',
+      'log_exercise_id',
+      logExercises.map((logExercise) => logExercise.id),
+      Q.where('deleted_at', Q.eq(null)),
+      Q.take(1)
+    );
+    return sets.length > 0;
+  }
+
   static async createExercise(
     name: string,
     description: string,
@@ -134,10 +156,12 @@ export class ExerciseService {
     mechanicType: MechanicType | string,
     loadMultiplier: number = 1.0,
     imageUrl?: string,
-    source: ExerciseSource = 'user'
+    source: ExerciseSource = 'user',
+    trackingType?: ExerciseTrackingType | null
   ): Promise<Exercise> {
     return await database.write(async () => {
       const now = Date.now();
+      const parsedTrackingType = parseExerciseTrackingType(trackingType);
 
       return await database.get<Exercise>('exercises').create((exercise) => {
         exercise.name = name;
@@ -148,6 +172,10 @@ export class ExerciseService {
         exercise.mechanicType = mechanicType as MechanicType;
         exercise.source = source;
         exercise.loadMultiplier = loadMultiplier;
+        if (parsedTrackingType) {
+          exercise.trackingType = parsedTrackingType;
+        }
+
         exercise.searchText = computeExerciseSearchText(exercise, []);
         exercise.createdAt = now;
         exercise.updatedAt = now;
@@ -165,6 +193,7 @@ export class ExerciseService {
       equipmentType?: EquipmentType | string;
       mechanicType?: MechanicType | string;
       loadMultiplier?: number;
+      trackingType?: ExerciseTrackingType | null;
     }
   ): Promise<Exercise> {
     return await database.write(async () => {
@@ -175,6 +204,8 @@ export class ExerciseService {
       }
 
       const aliases = updates.name !== undefined ? await fetchAliasTexts(id) : [];
+      const parsedTrackingType = parseExerciseTrackingType(updates.trackingType);
+      const canChangeTrackingType = exercise.source !== 'app';
 
       if (exercise.source === 'app') {
         await forgetExerciseCatalogueSync();
@@ -208,6 +239,10 @@ export class ExerciseService {
 
         if (updates.loadMultiplier !== undefined) {
           record.loadMultiplier = updates.loadMultiplier;
+        }
+
+        if (updates.trackingType !== undefined && canChangeTrackingType && parsedTrackingType) {
+          record.trackingType = parsedTrackingType;
         }
 
         record.updatedAt = Date.now();
@@ -400,6 +435,7 @@ export class ExerciseService {
       }
 
       const now = Date.now();
+      const originalTrackingType = parseExerciseTrackingType(originalExercise.trackingType);
 
       return await database.get<Exercise>('exercises').create((exercise) => {
         exercise.name = i18n.t('common.copyName', { name: originalExercise.name });
@@ -410,6 +446,10 @@ export class ExerciseService {
         exercise.mechanicType = originalExercise.mechanicType;
         exercise.source = 'user';
         exercise.loadMultiplier = originalExercise.loadMultiplier;
+        if (originalTrackingType) {
+          exercise.trackingType = originalTrackingType;
+        }
+
         exercise.searchText = computeExerciseSearchText(exercise, []);
         exercise.createdAt = now;
         exercise.updatedAt = now;

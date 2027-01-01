@@ -1,9 +1,13 @@
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
+import { setTrackingType } from '@/utils/exerciseTracking';
+import { parseTrackingDistanceInput } from '@/utils/trackingFormat';
 
 import {
+  draftFromPrevious,
   draftFromSet,
   linkEffortPatch,
   liveWeightKg,
+  reconcileDistanceDraft,
   reconcileWeightDraft,
   effortDraftProblems,
   setDraftProblem,
@@ -37,6 +41,55 @@ describe('draftFromSet', () => {
     );
     expect(
       draftFromSet(set({ completionStatus: 'performed', repsInReserve: 2 }), 'metric', 'en-US').rir
+    ).toBe('2');
+  });
+
+  it('hides the automatic failure 0 RIR but keeps a rating the person gave', () => {
+    expect(
+      draftFromSet(
+        set({
+          setType: 'failure',
+          completionStatus: 'performed',
+          rirRecorded: true,
+          repsInReserve: 0,
+          prescriptionJson: JSON.stringify({
+            plan: { weightKg: 0, reps: 10 },
+            recommendation: { weightKg: 0, reps: 10 },
+            failureRir: true,
+          }),
+        }),
+        'metric',
+        'en-US'
+      ).rir
+    ).toBe('');
+    expect(
+      draftFromSet(
+        set({
+          setType: 'failure',
+          completionStatus: 'performed',
+          rirRecorded: true,
+          repsInReserve: 0,
+        }),
+        'metric',
+        'en-US'
+      ).rir
+    ).toBe('0');
+    expect(
+      draftFromSet(
+        set({
+          setType: 'failure',
+          completionStatus: 'performed',
+          rirRecorded: true,
+          repsInReserve: 2,
+          prescriptionJson: JSON.stringify({
+            plan: { weightKg: 0, reps: 10 },
+            recommendation: { weightKg: 0, reps: 10 },
+            failureRir: true,
+          }),
+        }),
+        'metric',
+        'en-US'
+      ).rir
     ).toBe('2');
   });
 });
@@ -140,6 +193,25 @@ describe('typed weights across a unit switch', () => {
       )
     ).toBeNull();
     expect(reconcileWeightDraft({ weight: '60' }, 'imperial', 'en-US')).toBeNull();
+  });
+
+  it('stamps and reconciles a typed distance across a unit switch', () => {
+    expect(stampWeightPatch({ distance: '5' }, 'metric', 'en-US')).toEqual({
+      distance: '5',
+      distanceUnits: 'metric',
+      distanceLocale: 'en-US',
+    });
+
+    const patch = reconcileDistanceDraft(
+      { distance: '5', distanceUnits: 'metric', distanceLocale: 'en-US' },
+      'imperial',
+      'en-US',
+      'distance_duration'
+    )!;
+    expect(Number(patch.distance!.replace(',', '.'))).toBeCloseTo(3.11, 2);
+    expect(
+      parseTrackingDistanceInput('distance_duration', patch.distance, 'imperial', 'en-US')
+    ).toBeCloseTo(5005.06, 1);
   });
 });
 
@@ -249,5 +321,336 @@ describe('effort field ranges', () => {
   it('blocks completing a set, after weight and reps are checked', () => {
     expect(setDraftProblem({ ...base, rpe: '400' }, 'en-US')).toBe('rpe');
     expect(setDraftProblem({ ...base, reps: '', rpe: '400' }, 'en-US')).toBe('reps');
+  });
+});
+
+describe('tracking type drafts', () => {
+  it('fills time and distance for their types and leaves an old set empty instead of converting reps', () => {
+    const timed = draftFromSet(
+      set({ trackingType: 'duration', durationS: 90, reps: 0, weight: 0 }),
+      'metric',
+      'en-US'
+    );
+    expect(timed.duration).toBe('1:30');
+    expect(timed.distance).toBeUndefined();
+
+    const oldTimed = draftFromSet(
+      set({
+        trackingType: 'duration',
+        durationS: undefined,
+        reps: 60,
+        weight: 0,
+        completionStatus: 'performed',
+      }),
+      'metric',
+      'en-US'
+    );
+    expect(oldTimed.duration).toBeUndefined();
+    expect(oldTimed).not.toHaveProperty('duration');
+
+    const distance = draftFromSet(
+      set({ trackingType: 'distance_duration', distanceM: 5000, durationS: 1500 }),
+      'metric',
+      'en-US'
+    );
+    expect(distance.distance).toBe('5');
+    expect(distance.duration).toBe('25:00');
+
+    const shortDistance = draftFromSet(
+      set({ trackingType: 'distance_weight', distanceM: 30, weight: 20 }),
+      'metric',
+      'en-US'
+    );
+    expect(shortDistance.distance).toBe('30');
+  });
+
+  it('fills time and distance from a previous set only when it has them', () => {
+    const current = draftFromSet(set(), 'metric', 'en-US');
+    const filled = draftFromPrevious(
+      current,
+      { weightKg: 0, reps: 0, durationS: 75, distanceM: 5000 },
+      'metric',
+      'en-US',
+      'distance_duration'
+    );
+    expect(filled.duration).toBe('1:15');
+    expect(filled.distance).toBe('5');
+
+    const legacy = draftFromPrevious(
+      current,
+      { weightKg: 0, reps: 60 },
+      'metric',
+      'en-US',
+      'duration'
+    );
+    expect(legacy.duration).toBeUndefined();
+    expect(legacy.reps).toBe('60');
+  });
+
+  it('validates each type by its own fields', () => {
+    expect(
+      setDraftProblem({ weight: '', reps: '', duration: '1:30' }, 'en-US', 'duration')
+    ).toBeNull();
+    expect(setDraftProblem({ weight: '0', reps: '0', duration: '' }, 'en-US', 'duration')).toBe(
+      'duration'
+    );
+    expect(
+      setDraftProblem(
+        { weight: '10', reps: '', distance: '30', duration: '1:30' },
+        'en-US',
+        'distance_weight'
+      )
+    ).toBeNull();
+    expect(
+      setDraftProblem({ weight: '10', reps: '', distance: '' }, 'en-US', 'distance_weight')
+    ).toBe('distance');
+    expect(
+      setDraftProblem({ weight: '200', reps: '8' }, 'en-US', 'bodyweight_assisted')
+    ).toBeNull();
+  });
+
+  it('builds values for the type and zeroes the fields it does not use', () => {
+    const timed = valuesFromDraft(
+      { weight: '50', reps: '12', duration: '1:30', distance: '99' },
+      'metric',
+      'en-US',
+      false,
+      'duration'
+    );
+    expect(timed).toMatchObject({ weight: 0, reps: 0, durationS: 90, distanceM: 0 });
+
+    const distance = valuesFromDraft(
+      { weight: '10', reps: '', distance: '5', duration: '25:00' },
+      'metric',
+      'en-US',
+      false,
+      'distance_duration'
+    );
+    expect(distance).toMatchObject({ weight: 0, reps: 0, durationS: 1500, distanceM: 5000 });
+
+    const assisted = valuesFromDraft(
+      { weight: '200', reps: '8' },
+      'metric',
+      'en-US',
+      false,
+      'bodyweight_assisted'
+    );
+    expect(assisted).toMatchObject({ weight: 200, reps: 8, durationS: 0, distanceM: 0 });
+  });
+
+  it('keeps a performed legacy set as v8 and does not invent typed fields', () => {
+    const legacy = set({
+      trackingType: 'duration',
+      durationS: undefined,
+      distanceM: undefined,
+      weight: 12,
+      reps: 60,
+      completionStatus: 'performed',
+    });
+    const type = setTrackingType(legacy);
+    expect(type).toBeNull();
+
+    const draft = draftFromSet(legacy, 'metric', 'en-US');
+    expect(draft).not.toHaveProperty('duration');
+    expect(setDraftProblem(draft, 'en-US', type)).toBeNull();
+
+    const values = valuesFromDraft({ ...draft, reps: '65' }, 'metric', 'en-US', true, type);
+    expect(values).toMatchObject({ weight: 12, reps: 65, manual: true });
+    expect(values).not.toHaveProperty('durationS');
+    expect(values).not.toHaveProperty('distanceM');
+  });
+
+  it('treats a planned typed set as its type, ignores leftover reps and requires time', () => {
+    const planned = set({
+      trackingType: 'duration',
+      durationS: undefined,
+      distanceM: undefined,
+      weight: 0,
+      reps: 14,
+      completionStatus: 'planned',
+    });
+    const type = setTrackingType(planned);
+    expect(type).toBe('duration');
+
+    const draft = draftFromSet(planned, 'metric', 'en-US');
+    expect(draft.duration).toBe('');
+    expect(setDraftProblem(draft, 'en-US', type)).toBe('duration');
+
+    const values = valuesFromDraft({ ...draft, duration: '1:30' }, 'metric', 'en-US', true, type);
+    expect(values).toMatchObject({ weight: 0, reps: 0, durationS: 90, distanceM: 0 });
+  });
+
+  it('fills Previous as v8 for a performed legacy set and keeps typed fields absent', () => {
+    const legacy = set({
+      trackingType: 'distance_duration',
+      durationS: undefined,
+      distanceM: undefined,
+      reps: 30,
+      completionStatus: 'performed',
+    });
+    const filled = draftFromPrevious(
+      draftFromSet(legacy, 'metric', 'en-US'),
+      { weightKg: 10, reps: 30 },
+      'metric',
+      'en-US',
+      setTrackingType(legacy)
+    );
+    expect(filled.weight).toBe('10');
+    expect(filled.reps).toBe('30');
+    expect(filled.duration).toBeUndefined();
+    expect(filled.distance).toBeUndefined();
+  });
+
+  it('fills Previous in the exercise type for a planned typed set', () => {
+    const planned = set({
+      trackingType: 'distance_duration',
+      durationS: undefined,
+      distanceM: undefined,
+      reps: 14,
+      completionStatus: 'planned',
+    });
+    const draft = draftFromSet(planned, 'metric', 'en-US');
+    const filled = draftFromPrevious(
+      draft,
+      { weightKg: 0, reps: 14, durationS: 600, distanceM: 5000 },
+      'metric',
+      'en-US',
+      setTrackingType(planned)
+    );
+    expect(filled.duration).toBe('10:00');
+    expect(filled.distance).toBe('5');
+  });
+});
+
+describe('distance uses account units independently from the weight override', () => {
+  it('keeps metric distance and pounds weight for distance_duration', () => {
+    const source = set({
+      trackingType: 'distance_duration',
+      weight: 100,
+      reps: 0,
+      durationS: 1500,
+      distanceM: 5000,
+    });
+    const draft = draftFromSet(source, 'imperial', 'en-US', 'metric');
+    expect(draft.distance).toBe('5');
+    expect(draft.duration).toBe('25:00');
+
+    const values = valuesFromDraft(
+      { ...draft, distance: '10' },
+      'imperial',
+      'en-US',
+      true,
+      'distance_duration',
+      'metric'
+    );
+    expect(values).toMatchObject({ weight: 0, reps: 0, durationS: 1500, distanceM: 10000 });
+  });
+
+  it('keeps imperial distance and kg weight for distance_duration', () => {
+    const source = set({
+      trackingType: 'distance_duration',
+      weight: 100,
+      reps: 0,
+      durationS: 600,
+      distanceM: 1609.344,
+    });
+    const draft = draftFromSet(source, 'metric', 'en-US', 'imperial');
+    expect(draft.distance).toBe('1');
+
+    const values = valuesFromDraft(
+      { ...draft, distance: '2' },
+      'metric',
+      'en-US',
+      true,
+      'distance_duration',
+      'imperial'
+    );
+    expect(values.distanceM).toBeCloseTo(3218.688, 3);
+  });
+
+  it('keeps metric short distance and pounds weight for distance_weight', () => {
+    const source = set({ trackingType: 'distance_weight', weight: 20, reps: 0, distanceM: 30 });
+    const draft = draftFromSet(source, 'imperial', 'en-US', 'metric');
+    expect(draft.weight).toBe('44.1');
+    expect(draft.distance).toBe('30');
+
+    const values = valuesFromDraft(
+      { ...draft, weight: '44', distance: '40' },
+      'imperial',
+      'en-US',
+      true,
+      'distance_weight',
+      'metric'
+    );
+    expect(values.weight).toBeCloseTo(19.96, 2);
+    expect(values.distanceM).toBe(40);
+  });
+
+  it('keeps imperial short distance and kg weight for distance_weight', () => {
+    const source = set({
+      trackingType: 'distance_weight',
+      weight: 20,
+      reps: 0,
+      distanceM: 18.288,
+    });
+    const draft = draftFromSet(source, 'metric', 'en-US', 'imperial');
+    expect(draft.weight).toBe('20');
+    expect(draft.distance).toBe('20');
+
+    const values = valuesFromDraft(
+      { ...draft, weight: '25', distance: '10' },
+      'metric',
+      'en-US',
+      true,
+      'distance_weight',
+      'imperial'
+    );
+    expect(values.weight).toBe(25);
+    expect(values.distanceM).toBeCloseTo(9.144, 3);
+  });
+
+  it('stamps and reconciles weight and distance units separately across a unit switch', () => {
+    expect(
+      stampWeightPatch({ weight: '100', distance: '5' }, 'imperial', 'en-US', 'metric')
+    ).toEqual({
+      weight: '100',
+      weightUnits: 'imperial',
+      weightLocale: 'en-US',
+      distance: '5',
+      distanceUnits: 'metric',
+      distanceLocale: 'en-US',
+    });
+
+    const draft = {
+      weight: '100',
+      weightUnits: 'imperial',
+      weightLocale: 'en-US',
+      distance: '5',
+      distanceUnits: 'metric',
+      distanceLocale: 'en-US',
+    } as const;
+    const distancePatch = reconcileDistanceDraft(draft, 'imperial', 'en-US', 'distance_duration')!;
+    expect(Number(distancePatch.distance!.replace(',', '.'))).toBeCloseTo(3.11, 2);
+    expect(reconcileWeightDraft(draft, 'imperial', 'en-US')).toBeNull();
+    expect(distancePatch.distanceUnits).toBe('imperial');
+  });
+
+  it('fills previous values using weight and distance units separately', () => {
+    const current = draftFromSet(
+      set({ trackingType: 'distance_weight', weight: 0, reps: 0, distanceM: 0 }),
+      'imperial',
+      'en-US',
+      'metric'
+    );
+    const filled = draftFromPrevious(
+      current,
+      { weightKg: 20, reps: 0, distanceM: 30 },
+      'imperial',
+      'en-US',
+      'distance_weight',
+      'metric'
+    );
+    expect(filled.weight).toBe('44.1');
+    expect(filled.distance).toBe('30');
   });
 });

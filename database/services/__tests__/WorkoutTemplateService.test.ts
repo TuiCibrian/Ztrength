@@ -360,6 +360,44 @@ describe('WorkoutTemplateService', () => {
       expect(result).toMatchObject({ sets: 2, reps: 5, weight: 100 });
     });
 
+    it('exposes stored duration and distance targets as editor row values', async () => {
+      const templateExercise = createMockWorkoutTemplateExercise({
+        id: 'te-1',
+        exerciseId: 'ex-1',
+      });
+      const timed = createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 0,
+        targetWeight: 0,
+        targetDurationS: 90,
+        setOrder: 1,
+      });
+      const distance = createMockWorkoutTemplateSet({
+        templateExerciseId: 'te-1',
+        targetReps: 0,
+        targetWeight: 10,
+        targetDurationS: 600,
+        targetDistanceM: 5000,
+        setOrder: 2,
+      });
+      mockDatabase.get.mockReturnValue({
+        query: jest.fn().mockReturnValue({
+          fetch: jest.fn().mockResolvedValue([createMockExercise({ id: 'ex-1' })]),
+        }),
+      } as any);
+
+      const [result] = await WorkoutTemplateService.convertTemplateExercisesToUI(
+        [templateExercise] as any,
+        [timed, distance] as any
+      );
+
+      expect(result.setRows).toEqual([
+        { reps: 0, weightKg: 0, setType: 'normal', durationS: 90 },
+        { reps: 0, weightKg: 10, setType: 'normal', durationS: 600, distanceM: 5000 },
+      ]);
+      expect(result.setRows?.[0]).not.toHaveProperty('targetDurationS');
+    });
+
     it('should get exercise details from database', async () => {
       const templateExercise = createMockWorkoutTemplateExercise({
         id: 'te-1',
@@ -888,6 +926,43 @@ describe('WorkoutTemplateService', () => {
       expect(prepared.templates[0].weekDaysJson).toBeUndefined();
       expect(prepareMemberships).not.toHaveBeenCalled();
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+    });
+
+    it('stores template set duration and distance targets from set rows', async () => {
+      const prepared = stubCollections();
+
+      await WorkoutTemplateService.saveTemplate({
+        name: 'Timed',
+        exercises: [
+          {
+            id: 'ex-1',
+            label: 'Plank',
+            description: '',
+            icon: jest.fn(),
+            iconBgColor: '',
+            iconColor: '',
+            sets: 1,
+            reps: 0,
+            weight: 0,
+            isBodyweight: true,
+            setRows: [
+              {
+                reps: 0,
+                weightKg: 10,
+                setType: 'normal',
+                durationS: 120,
+                distanceM: 30,
+              },
+            ],
+          },
+        ],
+        selectedDays: [],
+      });
+
+      expect(prepared.sets[0]).toMatchObject({
+        targetDurationS: 120,
+        targetDistanceM: 30,
+      });
     });
 
     it('treats an empty plan id array as explicit unfiling inside the existing writer', async () => {
@@ -1749,6 +1824,125 @@ describe('WorkoutTemplateService', () => {
       expect(result).toEqual({ plan: null, templates: [] });
       expect(createPlanWithTemplates).not.toHaveBeenCalled();
     });
+
+    it('writes typed set targets into the template sets instead of only reps', async () => {
+      const plank = createMockExercise({
+        id: 'fx-Plank',
+        name: 'Plank',
+        equipmentType: 'bodyweight',
+        loadMultiplier: 0,
+        source: 'app',
+        trackingType: 'duration',
+      });
+      const carry = createMockExercise({
+        id: 'fx-Carry',
+        name: 'Loaded Carry',
+        equipmentType: 'dumbbell',
+        loadMultiplier: 1,
+        source: 'app',
+        trackingType: 'distance_weight',
+      });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({ fetch: jest.fn().mockResolvedValue([plank, carry]) }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue(null);
+      jest.spyOn(WorkoutTemplateService as any, 'calculateSuggestedWeight').mockReturnValue(12);
+      const createPlanWithTemplates = jest
+        .spyOn(WorkoutTemplateService, 'createPlanWithTemplates')
+        .mockResolvedValue({ plan: { id: 'plan-1' } as any, templates: [] });
+
+      await WorkoutTemplateService.createWorkoutsFromJsonTemplate({
+        title: 'Typed routine',
+        exercises: [
+          {
+            exerciseSlug: 'Plank',
+            day: 1,
+            sets: 2,
+            reps: 0,
+            trackingType: 'duration',
+            setTargets: [{ durationS: 60 }, { durationS: 90 }],
+          },
+          {
+            exerciseSlug: 'Carry',
+            day: 1,
+            sets: 1,
+            reps: 0,
+            trackingType: 'distance_weight',
+            setTargets: [{ distanceM: 100 }],
+          },
+        ],
+      });
+
+      const exercises = createPlanWithTemplates.mock.calls[0][1][0].template.exercises;
+      expect(exercises[0]).toMatchObject({
+        id: 'fx-Plank',
+        reps: 0,
+        trackingType: 'duration',
+        setRows: [
+          { reps: 0, weightKg: 0, setType: 'normal', durationS: 60 },
+          { reps: 0, weightKg: 0, setType: 'normal', durationS: 90 },
+        ],
+      });
+      expect(exercises[1]).toMatchObject({
+        id: 'fx-Carry',
+        reps: 0,
+        trackingType: 'distance_weight',
+        setRows: [{ reps: 0, weightKg: 12, setType: 'normal', distanceM: 100 }],
+      });
+      expect(createPlanWithTemplates.mock.calls[0][2]).toBeUndefined();
+    });
+
+    it('applies the shared tracking type to a matching custom exercise without rewriting sets', async () => {
+      const prepareUpdate = jest.fn((callback: (record: Record<string, unknown>) => void) => {
+        const record: Record<string, unknown> = {};
+        callback(record);
+        return { id: 'own-1', ...record };
+      });
+      const carry = createMockExercise({
+        id: 'own-1',
+        name: 'Carry',
+        equipmentType: 'dumbbell',
+        loadMultiplier: 1,
+        source: 'user',
+        trackingType: null,
+        prepareUpdate,
+      });
+      mockDatabase.get.mockImplementation((table: string) =>
+        table === 'exercises'
+          ? (collection({ fetch: jest.fn().mockResolvedValue([carry]) }) as any)
+          : (collection() as any)
+      );
+      jest.spyOn(UserService, 'getCurrentUser').mockResolvedValue(null);
+      jest.spyOn(UserMetricService, 'getLatest').mockResolvedValue(null);
+      jest.spyOn(WorkoutTemplateService as any, 'calculateSuggestedWeight').mockReturnValue(12);
+      const createPlanWithTemplates = jest
+        .spyOn(WorkoutTemplateService, 'createPlanWithTemplates')
+        .mockResolvedValue({ plan: { id: 'plan-1' } as any, templates: [] });
+
+      await WorkoutTemplateService.createWorkoutsFromJsonTemplate({
+        title: 'Carry',
+        exercises: [
+          {
+            exerciseId: 'own-1',
+            day: 1,
+            sets: 1,
+            reps: 0,
+            trackingType: 'distance_weight',
+            setTargets: [{ distanceM: 100 }],
+          },
+        ],
+      });
+
+      const prepareExtra = createPlanWithTemplates.mock.calls[0][2];
+      expect(prepareExtra).toBeDefined();
+      expect(prepareExtra?.(777)).toEqual([
+        { id: 'own-1', trackingType: 'distance_weight', updatedAt: 777 },
+      ]);
+      expect(prepareUpdate).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('duplicateTemplate', () => {
@@ -1832,6 +2026,70 @@ describe('WorkoutTemplateService', () => {
         expect.objectContaining({ templateId: 'copy', dayOfWeek: 'Friday' }),
       ]);
       expect(mockDatabase.get).not.toHaveBeenCalledWith('workout_plan_templates');
+    });
+
+    it('copies template set duration and distance targets', async () => {
+      const original = createMockWorkoutTemplate({ id: 'original' });
+      const templateExercise = createMockWorkoutTemplateExercise({
+        id: 'te-1',
+        templateId: 'original',
+        exerciseId: 'ex-1',
+      });
+      jest.spyOn(WorkoutTemplateService, 'getTemplateWithDetails').mockResolvedValue({
+        template: original,
+        templateExercises: [templateExercise],
+        sets: [
+          {
+            id: 'ts-1',
+            templateExerciseId: 'te-1',
+            targetReps: 0,
+            targetWeight: 10,
+            targetDurationS: 90,
+            targetDistanceM: 25,
+            restTimeAfter: 60,
+            setOrder: 0,
+            setType: 'normal',
+          } as any,
+        ],
+        schedule: [],
+      });
+
+      const copied = createMockWorkoutTemplate({ id: 'copy' });
+      const preparedSets: any[] = [];
+      mockDatabase.get.mockImplementation((table: string) => {
+        if (table === 'workout_templates') {
+          return {
+            create: jest.fn(async (callback) => {
+              callback(copied);
+              return copied;
+            }),
+          } as any;
+        }
+        if (table === 'workout_template_exercises') {
+          return {
+            prepareCreate: jest.fn((callback) => {
+              const record: any = { id: 'new-te' };
+              callback(record);
+              return record;
+            }),
+          } as any;
+        }
+        if (table === 'workout_template_sets') {
+          return {
+            prepareCreate: jest.fn((callback) => {
+              const record: any = {};
+              callback(record);
+              preparedSets.push(record);
+              return record;
+            }),
+          } as any;
+        }
+        return { prepareCreate: jest.fn() } as any;
+      });
+
+      await WorkoutTemplateService.duplicateTemplate('original');
+
+      expect(preparedSets[0]).toMatchObject({ targetDurationS: 90, targetDistanceM: 25 });
     });
   });
 
@@ -2095,7 +2353,7 @@ describe('WorkoutTemplateService', () => {
       expect(byId.get('template-future')?.lastCompleted).toBe('Today');
     });
 
-    it('should calculate duration from completed workout', async () => {
+    it('should calculate duration from completed workout excluding paused time', async () => {
       const template = createMockWorkoutTemplate({
         id: 'template-1',
       });
@@ -2106,6 +2364,7 @@ describe('WorkoutTemplateService', () => {
         templateId: 'template-1',
         completedAt,
         startedAt,
+        pausedMs: 30 * 60 * 1000,
       });
 
       template.templateExercises.fetch = jest.fn().mockResolvedValue([]);
@@ -2128,7 +2387,7 @@ describe('WorkoutTemplateService', () => {
 
       const result = await WorkoutTemplateService.getAllTemplatesWithMetadata();
 
-      expect(result[0].duration).toBe('1h 30m');
+      expect(result[0].duration).toBe('1h');
     });
 
     it('should format duration (mins vs hours)', async () => {

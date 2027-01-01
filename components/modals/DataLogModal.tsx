@@ -53,6 +53,7 @@ import {
   getCreateFields,
   getCreateInitialValues,
   getEditFields,
+  getExerciseTypeChangeConfirmation,
   isGenericEditVariant,
 } from './GenericEditModal/entityEditConfig';
 import type { EditFormValues } from './GenericEditModal/types';
@@ -251,6 +252,11 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
     isGenericEditVariant(variant) ? editRecordId : null,
     editModalVisible
   );
+
+  const selectedExerciseSource =
+    variant === 'exercise' && selectedItem && 'source' in selectedItem
+      ? selectedItem.source
+      : undefined;
 
   const handleCloseEditModal = () => {
     setEditModalVisible(false);
@@ -725,9 +731,17 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
           visible={editModalVisible}
           onClose={handleCloseEditModal}
           title={translations.editTitle}
-          fields={getEditFields(variant, units)}
+          fields={getEditFields(variant, units, { exerciseSource: selectedExerciseSource })}
           initialValues={editInitialValues}
           onSave={handleSaveEdit}
+          confirmSave={
+            variant === 'exercise'
+              ? (values, initialValues) =>
+                  editRecordId
+                    ? getExerciseTypeChangeConfirmation(editRecordId, values, initialValues)
+                    : Promise.resolve(null)
+              : undefined
+          }
           isLoading={isLoadingEdit}
           loadError={editError ?? undefined}
           hint={variant === 'chatMessage' ? t('ai.disclaimer.editHint') : undefined}

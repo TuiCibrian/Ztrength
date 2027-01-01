@@ -140,4 +140,22 @@ describe('selectRetargets', () => {
       })
     ).toBeNull();
   });
+
+  it('never raises a drop set to the previous load, and leaves the next normal set alone', () => {
+    const siblings = [
+      set('a', 1, 'performed'),
+      set('b', 2, 'planned', { setType: 'drop_set' }),
+      set('c', 3, 'planned'),
+    ];
+
+    expect(
+      selectRetargets({
+        set: siblings[0],
+        status: 'performed',
+        siblings,
+        rule: null,
+        autonomy: 'suggest',
+      })
+    ).toBeNull();
+  });
 });

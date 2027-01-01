@@ -45,9 +45,11 @@ import {
   getXAxisLabels,
   type XAxisLabel,
 } from '@/utils/chartUtils';
+import { weightFieldKind } from '@/utils/exerciseTracking';
 import {
   getExerciseTypeTranslationKey,
   getMuscleGroupTranslationKey,
+  getTrackingTypeTranslationKey,
 } from '@/utils/exerciseTranslation';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { inBackground } from '@/utils/inBackground';
@@ -59,7 +61,10 @@ import { ConfirmationModal } from './ConfirmationModal';
 import { ExerciseFactChips } from './ExerciseFactChips';
 import { FullScreenModal } from './FullScreenModal';
 import { GenericEditModal } from './GenericEditModal';
-import { getEditFields } from './GenericEditModal/entityEditConfig';
+import {
+  getEditFields,
+  getExerciseTypeChangeConfirmation,
+} from './GenericEditModal/entityEditConfig';
 import type { EditFormValues } from './GenericEditModal/types';
 import { useEditRecord } from './GenericEditModal/useEditRecord';
 
@@ -129,7 +134,9 @@ export default function ViewExerciseModal({
     error: editError,
     save: saveEdit,
   } = useEditRecord('exercise', editRecordId, editModalVisible);
-  const editFields = getEditFields('exercise');
+  const editFields = getEditFields('exercise', undefined, {
+    exerciseSource: exercise?.source,
+  });
 
   const loadStatsAndWorkouts = useCallback(
     async (ex: ExerciseModel | null) => {
@@ -342,6 +349,11 @@ export default function ViewExerciseModal({
     onExerciseUpdated?.();
   };
 
+  const confirmEditSave = (values: EditFormValues, initialValues: EditFormValues) =>
+    exercise?.id && exercise.source !== 'app'
+      ? getExerciseTypeChangeConfirmation(exercise.id, values, initialValues)
+      : Promise.resolve(null);
+
   const handleShare = () => {
     setIsMenuVisible(false);
     const name = exercise?.name ?? '';
@@ -443,6 +455,16 @@ export default function ViewExerciseModal({
   ];
 
   const displayName = exercise?.name ?? t('exercises.manageExerciseData.unknownExercise');
+  const bestWeightKind = weightFieldKind(exercise?.trackingType);
+  const bestWeightNumber =
+    personalBest != null ? formatDisplayWeightKg(locale, units, personalBest.value) : '—';
+  let bestWeightText = bestWeightNumber;
+  if (personalBest != null && bestWeightKind === 'added' && personalBest.value > 0) {
+    bestWeightText = `+${bestWeightNumber}`;
+  } else if (personalBest != null && bestWeightKind === 'assisted' && personalBest.value > 0) {
+    bestWeightText = `-${bestWeightNumber}`;
+  }
+
   const primaryMuscle =
     exercise?.muscleGroup != null ? t(getMuscleGroupTranslationKey(exercise.muscleGroup)) : '—';
   const equipment =
@@ -562,6 +584,11 @@ export default function ViewExerciseModal({
                     value: mechanic,
                     tone: 'yellow',
                   },
+                  {
+                    caption: t('exercises.trackingTypes.title'),
+                    value: t(getTrackingTypeTranslationKey(exercise.trackingType)),
+                    tone: 'lilac',
+                  },
                 ]}
               />
             </LinearGradient>
@@ -581,9 +608,7 @@ export default function ViewExerciseModal({
                     className="pr-1 text-5xl font-bold"
                     style={[{ color: theme.colors.accent.primary }, displayFont]}
                   >
-                    {personalBest != null
-                      ? formatDisplayWeightKg(locale, units, personalBest.value)
-                      : '—'}
+                    {bestWeightText}
                   </Text>
                   <Text className="text-xl" style={{ color: theme.colors.text.secondary }}>
                     {personalBest
@@ -754,6 +779,7 @@ export default function ViewExerciseModal({
           fields={editFields}
           initialValues={editInitialValues}
           onSave={handleSaveEdit}
+          confirmSave={confirmEditSave}
           isLoading={isLoadingEdit}
           loadError={editError ?? undefined}
         />

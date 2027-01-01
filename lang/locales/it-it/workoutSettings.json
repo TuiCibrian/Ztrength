@@ -103,6 +103,20 @@
       "subtitle": "Decidi quanto dei valori di oggi sceglie l'app.",
       "suggest": "Suggerisci pesi e ripetizioni",
       "suggestHint": "Ogni esercizio parte da com'è andata la sua ultima sessione: più carico, più ripetizioni, uno scarico o una ripetizione. Vedrai il perché e potrai annullarlo."
+    },
+    "previousColumn": {
+      "title": "Colonna «Precedente»",
+      "subtitle": "Scegli quale allenamento riempie la colonna Precedente. I suggerimenti e la progressione usano ancora tutta la cronologia.",
+      "any": "Qualsiasi allenamento",
+      "routine": "Questa routine"
+    },
+    "records": {
+      "title": "Record",
+      "subtitle": "Avvisi durante l'allenamento. La coppa sulla serie resta anche con gli avvisi disattivati.",
+      "notices": "Avvisi di record",
+      "noticesHint": "Mostra un avviso sopra l'elenco quando una serie supera il tuo storico. Le coppe sulle serie restano comunque.",
+      "sound": "Suono del record",
+      "soundHint": "Riproduci un suono con l'avviso di record, separato dal suono del timer di recupero."
     }
   }
 }

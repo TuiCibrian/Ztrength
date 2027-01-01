@@ -13,6 +13,8 @@ export default class WorkoutTemplateSet extends Model {
   @field('template_exercise_id') declare templateExerciseId: string;
   @field('target_reps') declare targetReps: number;
   @field('target_weight') declare targetWeight: number;
+  @field('target_duration_s') targetDurationS?: number;
+  @field('target_distance_m') targetDistanceM?: number;
   @field('rest_time_after') restTimeAfter?: number;
   @field('set_order') declare setOrder: number;
   @field('set_type') declare setType: string;

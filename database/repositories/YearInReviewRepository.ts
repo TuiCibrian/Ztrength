@@ -171,6 +171,7 @@ export class YearInReviewRepository {
         name: log.workoutName,
         startedAt: log.startedAt,
         completedAt: log.completedAt ?? null,
+        pausedMs: log.pausedMs ?? null,
         timezone: log.timezone ?? null,
         isCardio: log.type === 'cardio',
         timeKnown,

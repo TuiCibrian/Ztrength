@@ -12,6 +12,7 @@ import {
   type SessionSetValues,
   WorkoutSessionService,
 } from '@/database/services/WorkoutSessionService';
+import { useKeyedState } from '@/hooks/useKeyedState';
 import { NotificationService } from '@/services/NotificationService';
 import {
   clearActiveWorkoutLogId,
@@ -22,31 +23,89 @@ import {
 import { confirmHaptic, lightImpactHaptic, selectionHaptic } from '@/utils/feedbackHaptics';
 import { handleError } from '@/utils/handleError';
 import { resolveRestSeconds } from '@/utils/restTimer';
-import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
+import { isPerformedWorkoutSet, nextPlannedSetIsDrop } from '@/utils/workoutSetCompletion';
 
 const DRAFT_PERSIST_DEBOUNCE_MS = 400;
+const REST_FROZEN_KEY_PREFIX = 'workout_rest_frozen_';
+
+type FrozenRestTimer = {
+  remainingSeconds: number;
+  totalSeconds: number;
+};
+
+function frozenRestStorageKey(logId: string): string {
+  return `${REST_FROZEN_KEY_PREFIX}${logId}`;
+}
+
+function parseFrozenRestTimer(raw: string | null | undefined): FrozenRestTimer | null {
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const value = JSON.parse(raw) as Partial<FrozenRestTimer>;
+    if (
+      typeof value.remainingSeconds !== 'number' ||
+      !Number.isFinite(value.remainingSeconds) ||
+      value.remainingSeconds <= 0 ||
+      typeof value.totalSeconds !== 'number' ||
+      !Number.isFinite(value.totalSeconds) ||
+      value.totalSeconds <= 0
+    ) {
+      return null;
+    }
+
+    const remainingSeconds = Math.round(value.remainingSeconds);
+    const totalSeconds = Math.max(remainingSeconds, Math.round(value.totalSeconds));
+    return remainingSeconds > 0 ? { remainingSeconds, totalSeconds } : null;
+  } catch {
+    return null;
+  }
+}
 
 export type SessionDraft = {
   weight: string;
   reps: string;
+  duration?: string;
+  distance?: string;
   rir?: string;
   rpe?: string;
   partials?: string;
   weightUnits?: Units;
   weightLocale?: string;
+  distanceUnits?: Units;
+  distanceLocale?: string;
 };
 
 export function useWorkoutSessionController(
   logId: string | undefined,
   sets: EnrichedWorkoutLogSet[],
-  options: { autoRest: boolean; defaultRest: number; refresh: () => Promise<void> | void }
+  options: {
+    autoRest: boolean;
+    defaultRest: number;
+    refresh: () => Promise<void> | void;
+    pausedAt?: number | null;
+    pausedMs?: number | null;
+  }
 ) {
   const [view, setView] = useState<'inline' | 'guided'>('inline');
   const [drafts, setDrafts] = useState<Record<string, Partial<SessionDraft>>>({});
   // The latest drafts, readable from a handler without going through a state updater: persisting
   // from inside an updater is a side effect React may run twice.
   const draftsRef = useRef(drafts);
+  const [pauseState, setPauseState] = useKeyedState<{
+    pausedAt: number | null;
+    pausedMs: number;
+  }>(
+    () => ({ pausedAt: options.pausedAt ?? null, pausedMs: options.pausedMs ?? 0 }),
+    [logId, options.pausedAt, options.pausedMs]
+  );
+  const pauseRef = useRef(pauseState);
+  useEffect(() => {
+    pauseRef.current = pauseState;
+  }, [pauseState]);
   const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [restFrozen, setRestFrozen] = useState<FrozenRestTimer | null>(null);
   const [restTotal, setRestTotal] = useState(0);
   const [restId, setRestId] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -56,22 +115,61 @@ export function useWorkoutSessionController(
   const lock = useRef(false);
   const writeQueue = useRef(Promise.resolve());
   const key = logId ? `workout_drafts_${logId}` : null;
+  const frozenRestKey = logId ? frozenRestStorageKey(logId) : null;
   useEffect(() => {
     let live = true;
     Promise.all([
       SettingsService.get(SETTINGS.workoutView),
       logId ? getRestTimerEndAt(logId) : Promise.resolve(null),
       key ? AsyncStorage.getItem(key) : Promise.resolve(null),
+      frozenRestKey ? AsyncStorage.getItem(frozenRestKey) : Promise.resolve(null),
     ])
-      .then(([value, timer, raw]) => {
+      .then(([value, timer, raw, frozenRaw]) => {
         if (!live) {
           return;
         }
 
         setView(value);
         setNow(Date.now());
-        setRestEnd(timer);
-        setRestTotal(timer ? Math.max(0, Math.ceil((timer - Date.now()) / 1000)) : 0);
+        const frozen = parseFrozenRestTimer(frozenRaw);
+        const pausedAt = pauseRef.current.pausedAt;
+        if (!frozen && timer && pausedAt != null) {
+          const remaining = Math.max(0, Math.ceil((timer - pausedAt) / 1000));
+          if (remaining > 0) {
+            const snapshot: FrozenRestTimer = {
+              remainingSeconds: remaining,
+              totalSeconds: remaining,
+            };
+            setRestFrozen(snapshot);
+            setRestEnd(null);
+            setRestTotal(remaining);
+            if (logId) {
+              void AsyncStorage.setItem(
+                frozenRestStorageKey(logId),
+                JSON.stringify(snapshot)
+              ).catch(() => {});
+            }
+
+            void clearRestTimerEndAt();
+            void NotificationService.cancelRestTimerNotification().catch(() => {});
+          } else {
+            setRestFrozen(null);
+            setRestEnd(null);
+            setRestTotal(0);
+          }
+        } else {
+          setRestFrozen(frozen);
+          setRestEnd(frozen ? null : timer);
+          let total = 0;
+          if (frozen) {
+            total = frozen.totalSeconds;
+          } else if (timer) {
+            total = Math.max(0, Math.ceil((timer - Date.now()) / 1000));
+          }
+
+          setRestTotal(total);
+        }
+
         let stored: Record<string, Partial<SessionDraft>> = {};
         if (raw) {
           try {
@@ -96,7 +194,7 @@ export function useWorkoutSessionController(
     return () => {
       live = false;
     };
-  }, [logId, key]);
+  }, [logId, key, frozenRestKey]);
   useEffect(() => {
     if (restEnd == null) {
       return;
@@ -189,24 +287,147 @@ export function useWorkoutSessionController(
     }
   };
 
+  const applyPauseState = (next: { pausedAt: number | null; pausedMs: number }) => {
+    pauseRef.current = next;
+    setPauseState(next);
+  };
+
+  const freezeRestForPause = async () => {
+    if (restFrozen || restEnd == null) {
+      return;
+    }
+
+    const remaining = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+    setRestEnd(null);
+    if (remaining <= 0) {
+      await clearRestTimerEndAt();
+      await NotificationService.cancelRestTimerNotification().catch((e) =>
+        handleError(e, 'workout-session.freezeRest', { showSnackbar: false })
+      );
+      return;
+    }
+
+    const snapshot: FrozenRestTimer = {
+      remainingSeconds: remaining,
+      totalSeconds: Math.max(restTotal, remaining),
+    };
+    setRestFrozen(snapshot);
+    setRestTotal(snapshot.totalSeconds);
+    if (logId) {
+      await AsyncStorage.setItem(frozenRestStorageKey(logId), JSON.stringify(snapshot)).catch((e) =>
+        handleError(e, 'workout-session.freezeRest', { showSnackbar: false })
+      );
+    }
+
+    await clearRestTimerEndAt();
+    await NotificationService.cancelRestTimerNotification().catch((e) =>
+      handleError(e, 'workout-session.freezeRest', { showSnackbar: false })
+    );
+  };
+
+  const restoreFrozenRest = async () => {
+    if (!restFrozen) {
+      return;
+    }
+
+    const snapshot = restFrozen;
+    setRestFrozen(null);
+    if (logId) {
+      await AsyncStorage.removeItem(frozenRestStorageKey(logId)).catch((e) =>
+        handleError(e, 'workout-session.restoreRest', { showSnackbar: false })
+      );
+    }
+
+    if (snapshot.remainingSeconds <= 0) {
+      setRestEnd(null);
+      return;
+    }
+
+    const current = Date.now();
+    const end = current + snapshot.remainingSeconds * 1000;
+    setNow(current);
+    setRestEnd(end);
+    setRestTotal(snapshot.totalSeconds);
+    if (!logId) {
+      return;
+    }
+
+    try {
+      await setRestTimerEndAt(logId, end);
+      await NotificationService.scheduleRestTimerNotification(snapshot.remainingSeconds, logId);
+    } catch (e) {
+      handleError(e, 'workout-session.restoreRest', { showSnackbar: false });
+    }
+  };
+
+  const resumePaused = async () => {
+    if (!logId) {
+      return;
+    }
+
+    const current = pauseRef.current;
+    if (current.pausedAt == null) {
+      return;
+    }
+
+    const at = Date.now();
+    const resumed = await WorkoutService.resumeWorkout(logId, at);
+    const pausedMs =
+      typeof resumed?.pausedMs === 'number'
+        ? resumed.pausedMs
+        : current.pausedMs + Math.max(0, at - current.pausedAt);
+    applyPauseState({ pausedAt: null, pausedMs });
+    await restoreFrozenRest();
+  };
+
   const startRest = (seconds: number) =>
     safely('startRest', async () => {
       if (!logId) {
         return;
       }
 
+      const wasPaused = pauseRef.current.pausedAt != null;
+      if (wasPaused) {
+        await resumePaused();
+      }
+
       const end = Date.now() + seconds * 1000;
       setNow(Date.now());
+      setRestFrozen(null);
       setRestEnd(end);
       setRestTotal(seconds);
       setRestId((id) => id + 1);
+      await AsyncStorage.removeItem(frozenRestStorageKey(logId)).catch((e) =>
+        handleError(e, 'workout-session.startRest', { showSnackbar: false })
+      );
       await setRestTimerEndAt(logId, end);
       await NotificationService.scheduleRestTimerNotification(seconds, logId);
+      if (wasPaused) {
+        await options.refresh();
+      }
     });
 
   const adjustRest = (deltaSeconds: number) =>
     safely('adjustRest', async () => {
-      if (!logId || !restEnd) {
+      if (!logId) {
+        return;
+      }
+
+      if (restFrozen) {
+        const remaining = Math.max(1, restFrozen.remainingSeconds + deltaSeconds);
+        const snapshot: FrozenRestTimer = {
+          remainingSeconds: remaining,
+          totalSeconds: Math.max(remaining, restTotal + deltaSeconds),
+        };
+        setRestFrozen(snapshot);
+        setRestTotal(snapshot.totalSeconds);
+        await AsyncStorage.setItem(frozenRestStorageKey(logId), JSON.stringify(snapshot)).catch(
+          (e) => handleError(e, 'workout-session.adjustRest', { showSnackbar: false })
+        );
+        return;
+      }
+
+      if (!restEnd) {
         return;
       }
 
@@ -223,6 +444,11 @@ export function useWorkoutSessionController(
   const stopRest = () =>
     safely('stopRest', async () => {
       setRestEnd(null);
+      setRestFrozen(null);
+      if (logId) {
+        await AsyncStorage.removeItem(frozenRestStorageKey(logId)).catch(() => {});
+      }
+
       await clearRestTimerEndAt();
       await NotificationService.cancelRestTimerNotification();
     });
@@ -270,6 +496,32 @@ export function useWorkoutSessionController(
     }
   };
 
+  const pause = () => {
+    if (pauseRef.current.pausedAt != null) {
+      return Promise.resolve(true);
+    }
+
+    return run(async () => {
+      const at = Date.now();
+      const paused = await WorkoutService.pauseWorkout(logId!, at);
+      applyPauseState({
+        pausedAt: typeof paused?.pausedAt === 'number' ? paused.pausedAt : at,
+        pausedMs: pauseRef.current.pausedMs,
+      });
+      await freezeRestForPause();
+    });
+  };
+
+  const resume = () => {
+    if (pauseRef.current.pausedAt == null) {
+      return Promise.resolve(true);
+    }
+
+    return run(async () => {
+      await resumePaused();
+    });
+  };
+
   const complete = (
     id: string,
     values: SessionSetValues,
@@ -281,6 +533,7 @@ export function useWorkoutSessionController(
         return;
       }
 
+      await resumePaused();
       if (isPerformedWorkoutSet(set)) {
         await WorkoutSessionService.saveSet(logId!, id, 'planned');
         selectionHaptic();
@@ -292,7 +545,7 @@ export function useWorkoutSessionController(
       const next = { ...draftsRef.current };
       delete next[id];
       commitDrafts(next);
-      if (autoRest) {
+      if (autoRest && !nextPlannedSetIsDrop(sets, set)) {
         await startRest(resolveRestSeconds(set.restTimeAfter, options.defaultRest));
       }
     });
@@ -324,6 +577,8 @@ export function useWorkoutSessionController(
       const effort = { ...next[id] };
       delete effort.weight;
       delete effort.reps;
+      delete effort.duration;
+      delete effort.distance;
       if (Object.keys(effort).length) {
         next[id] = effort;
       } else {
@@ -372,6 +627,11 @@ export function useWorkoutSessionController(
     clearValueDrafts,
     finish,
     discard,
+    pause,
+    resume,
+    paused: pauseState.pausedAt != null,
+    pausedAt: pauseState.pausedAt,
+    pausedMs: pauseState.pausedMs,
     startRest,
     stopRest,
     adjustRest,
@@ -380,6 +640,12 @@ export function useWorkoutSessionController(
     busy: busy || loadedKey !== key,
     error,
     defaultRest: options.defaultRest,
-    restSeconds: restEnd ? Math.max(0, Math.ceil((restEnd - now) / 1000)) : 0,
+    restSeconds: (() => {
+      if (restFrozen) {
+        return restFrozen.remainingSeconds;
+      }
+
+      return restEnd ? Math.max(0, Math.ceil((restEnd - now) / 1000)) : 0;
+    })(),
   };
 }

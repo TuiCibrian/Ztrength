@@ -28,4 +28,23 @@ describe('entryLineColumns', () => {
     expect(entryLineColumns(false).at(-1)).toBe('check');
     expect(SET_TABLE_COLUMNS.check).toBeGreaterThan(0);
   });
+
+  it('places the fields of each tracking type in order', () => {
+    expect(entryLineColumns(false, ['duration'])).toEqual(['set', 'previous', 'duration', 'check']);
+    expect(entryLineColumns(false, ['distance', 'duration'])).toEqual([
+      'set',
+      'previous',
+      'distance',
+      'duration',
+      'check',
+    ]);
+    expect(entryLineColumns(true, ['reps'])).toEqual(['set', 'spacer', 'reps', 'check']);
+    expect(entryLineColumns(true, ['duration', 'weight'])).toEqual([
+      'set',
+      'spacer',
+      'duration',
+      'weight',
+      'check',
+    ]);
+  });
 });

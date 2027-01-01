@@ -1,19 +1,37 @@
-import { Check, SkipForward } from 'lucide-react-native';
+import { Check, SkipForward, Timer, Trophy } from 'lucide-react-native';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { PlatedKey } from '@/components/skin/PlatedKey';
 import { NumericTextField } from '@/components/theme/NumericTextField';
-import type { Units } from '@/constants/settings';
+import type { PreviousColumn, Units } from '@/constants/settings';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { SessionDraft } from '@/hooks/useWorkoutSessionController';
+import {
+  distanceFieldScale,
+  type ExerciseTrackingType,
+  isLegacyTrackingSet,
+  setTrackingType,
+  type TrackingField,
+  trackingFields,
+  weightFieldKind,
+} from '@/utils/exerciseTracking';
 import { formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { adjustedFields } from '@/utils/setAdjustment';
+import { parseSetPrescription, previousForColumn } from '@/utils/setPrescription';
+import { setTypeMarkColor } from '@/utils/setTypeMark';
 import { isPlated, isRelief } from '@/utils/skin';
-import { isPerformedWorkoutSet } from '@/utils/workoutSetCompletion';
+import { formatTrackingSetSummary, sanitizeTrackingDurationText } from '@/utils/trackingFormat';
+import { getDistanceUnitLabel, getShortDistanceUnitLabel } from '@/utils/unitConversion';
+import {
+  FAILURE_SET_TYPE,
+  isPerformedWorkoutSet,
+  workoutSetBadgeKey,
+  workoutSetTypeNameKey,
+} from '@/utils/workoutSetCompletion';
 
 import type { SessionSetRowModel } from './sessionModel';
 import { draftFromPrevious, type SetDraftField } from './setDraft';
@@ -26,17 +44,41 @@ import {
 
 const CHECK_TILE = 28;
 const ROW_HEIGHT = 44;
+const DURATION_FIELD_WIDTH = 80;
 
 function useCompactSetTable() {
   const { width, fontScale } = useWindowDimensions();
   return isCompactSetTable(width, fontScale);
 }
 
-export function SetTableHeader({ weightUnit }: { weightUnit: string }) {
+function fieldWidth(field: TrackingField): number {
+  return field === 'duration' ? DURATION_FIELD_WIDTH : SET_TABLE_COLUMNS[field];
+}
+
+function distanceUnitLabel(
+  trackingType: ExerciseTrackingType | string | null | undefined,
+  distanceUnits: Units
+): string {
+  return distanceFieldScale(trackingType) === 'short'
+    ? getShortDistanceUnitLabel(distanceUnits)
+    : getDistanceUnitLabel(distanceUnits);
+}
+
+export function SetTableHeader({
+  weightUnit,
+  distanceUnits,
+  trackingType,
+}: {
+  weightUnit: string;
+  distanceUnits: Units;
+  trackingType?: ExerciseTrackingType | string | null;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { locale } = useFormatAppNumber();
   const compact = useCompactSetTable();
+  const fields = trackingFields(trackingType);
+  const weightKind = weightFieldKind(trackingType);
   const heading = (text: string, width?: number) => (
     <Text
       className={`text-center text-xs font-semibold text-text-tertiary ${width ? '' : 'min-w-0 flex-1'}`}
@@ -46,12 +88,21 @@ export function SetTableHeader({ weightUnit }: { weightUnit: string }) {
       {text.toLocaleUpperCase(locale)}
     </Text>
   );
+  let weightLabel = weightUnit;
+  if (weightKind === 'added') {
+    weightLabel = t('workoutSession.addedWeightUnit', { unit: weightUnit });
+  } else if (weightKind === 'assisted') {
+    weightLabel = t('workoutSession.assistedWeightUnit', { unit: weightUnit });
+  }
+
   const cells: Record<SetTableColumn, ReactNode> = {
     set: heading(t('trainingFlow.columns.set'), SET_TABLE_COLUMNS.set),
     previous: heading(t('trainingFlow.columns.previous')),
     spacer: <View className="flex-1" />,
-    weight: heading(weightUnit, SET_TABLE_COLUMNS.weight),
-    reps: heading(t('trainingFlow.columns.reps'), SET_TABLE_COLUMNS.reps),
+    weight: heading(weightLabel, fieldWidth('weight')),
+    reps: heading(t('trainingFlow.columns.reps'), fieldWidth('reps')),
+    duration: heading(t('workoutSession.time'), fieldWidth('duration')),
+    distance: heading(distanceUnitLabel(trackingType, distanceUnits), fieldWidth('distance')),
     check: (
       <View className="items-center" style={{ width: SET_TABLE_COLUMNS.check }}>
         <Check size={theme.iconSize.sm} color={theme.colors.text.tertiary} />
@@ -64,7 +115,7 @@ export function SetTableHeader({ weightUnit }: { weightUnit: string }) {
       style={{ minHeight: 28 }}
       accessibilityElementsHidden
     >
-      {entryLineColumns(compact).map((column) => (
+      {entryLineColumns(compact, fields).map((column) => (
         <Fragment key={column}>{cells[column]}</Fragment>
       ))}
     </View>
@@ -76,25 +127,33 @@ export function InlineSetRow({
   draft,
   values,
   units,
+  distanceUnits: distanceUnitsProp,
   weightUnit,
+  previousColumn,
   isCurrent,
   busy,
+  isRecord = false,
   invalidField,
   onEdit,
   onComplete,
-  onDetails,
+  onSetType,
+  onRunTimer,
 }: {
   row: SessionSetRowModel;
   draft?: Partial<SessionDraft>;
   values: SessionDraft;
   units: Units;
+  distanceUnits?: Units;
   weightUnit: string;
+  previousColumn: PreviousColumn;
   isCurrent: boolean;
   busy: boolean;
+  isRecord?: boolean;
   invalidField?: SetDraftField | null;
   onEdit: (patch: Partial<SessionDraft>) => void;
   onComplete: () => void;
-  onDetails: () => void;
+  onSetType: () => void;
+  onRunTimer?: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -103,15 +162,23 @@ export function InlineSetRow({
   const plated = isPlated(skin);
   const relief = isRelief(skin) ? skin.relief : null;
   const { locale, formatInteger } = useFormatAppNumber();
+  const distanceUnits = distanceUnitsProp ?? units;
   const compact = useCompactSetTable();
   const { set, workingNumber, prescription } = row;
+  const trackingType = setTrackingType(set);
+  const fields = trackingFields(trackingType);
+  const distanceUnit = distanceUnitLabel(trackingType, distanceUnits);
   const done = isPerformedWorkoutSet(set);
   const skipped = set.completionStatus === 'skipped';
   const appAdjusted = adjustedFields(set.adjustment);
   const editable = !done && !skipped;
-  const marked = (field: 'weight' | 'reps') =>
-    !done && draft?.[field] === undefined && appAdjusted[field];
-  const previous = prescription?.previous;
+  const marked = (field: TrackingField) =>
+    (field === 'weight' || field === 'reps') &&
+    !done &&
+    draft?.[field] === undefined &&
+    appAdjusted[field];
+  const previous = previousForColumn(prescription, previousColumn);
+  const legacyPerformed = done && isLegacyTrackingSet(set.trackingType, set);
   let checkLabel = t('trainingFlow.complete');
   if (done) {
     checkLabel = t('trainingFlow.reopen');
@@ -119,30 +186,124 @@ export function InlineSetRow({
     checkLabel = t('trainingFlow.unskip');
   }
 
-  const setLabel =
-    workingNumber == null
-      ? t('trainingFlow.warmupShort')
-      : formatInteger(workingNumber, { useGrouping: false });
-  const setName =
-    workingNumber == null
-      ? t('workoutSession.warmup.badge')
-      : t('trainingFlow.setLabel', { number: formatInteger(workingNumber) });
+  const badgeKey = workoutSetBadgeKey(set.setType);
+  const setLabel = badgeKey
+    ? t(badgeKey)
+    : formatInteger(workingNumber ?? 0, { useGrouping: false });
+  const setName = badgeKey
+    ? t(workoutSetTypeNameKey(set.setType))
+    : t('trainingFlow.setLabel', { number: formatInteger(workingNumber ?? 0) });
+  const markColor =
+    setTypeMarkColor(theme, set.setType, done && relief ? relief.done.row : undefined) ??
+    theme.colors.text.primary;
+  const autoFailureRir =
+    set.setType === FAILURE_SET_TYPE &&
+    parseSetPrescription(set.prescriptionJson)?.failureRir === true;
+  const rirText =
+    values.rir?.trim() && !(autoFailureRir && values.rir.trim() === '0' && draft?.rir === undefined)
+      ? values.rir
+      : undefined;
 
   const softInk = done && relief ? relief.done.soft : theme.colors.text.tertiary;
 
   const boxed = plated ? !done : false;
-  const input = (field: 'weight' | 'reps', label: string, width: number) => (
+  const fieldValue = (field: TrackingField): string => {
+    if (field === 'weight') {
+      return values.weight ?? '';
+    }
+
+    if (field === 'reps') {
+      return values.reps ?? '';
+    }
+
+    if (field === 'duration') {
+      return values.duration ?? '';
+    }
+
+    return values.distance ?? '';
+  };
+
+  const setFieldValue = (field: TrackingField, text: string) => {
+    if (field === 'duration') {
+      onEdit({ duration: sanitizeTrackingDurationText(text) });
+
+      return;
+    }
+
+    if (field === 'distance') {
+      onEdit({ distance: text });
+
+      return;
+    }
+
+    if (field === 'weight') {
+      onEdit({ weight: text });
+
+      return;
+    }
+
+    onEdit({ reps: text });
+  };
+
+  const fieldLabel = (field: TrackingField): string => {
+    if (field === 'weight') {
+      const kind = weightFieldKind(trackingType);
+
+      if (kind === 'added') {
+        return t('workoutSession.addedWeightUnit', { unit: weightUnit });
+      }
+
+      if (kind === 'assisted') {
+        return t('workoutSession.assistedWeightUnit', { unit: weightUnit });
+      }
+
+      return t('workoutSession.weight');
+    }
+
+    if (field === 'reps') {
+      return t('workoutSession.reps');
+    }
+
+    return field === 'duration'
+      ? t('workoutSession.time')
+      : `${t('workoutSession.distance')} (${distanceUnit})`;
+  };
+
+  const fieldPlaceholder = (field: TrackingField): string | undefined => {
+    if (skipped) {
+      return '–';
+    }
+
+    if (field === 'duration') {
+      return '0:00';
+    }
+
+    return field === 'distance' ? '0' : undefined;
+  };
+
+  const input = (field: TrackingField, label: string, width: number) => (
     <NumericTextField
       size="cell"
       width={width}
       accessibilityLabel={`${setName}, ${label}`}
       accessibilityHint={marked(field) ? t('trainingFlow.adjustedHint') : undefined}
       testID={`set-${set.id}-${field}`}
-      value={skipped ? '' : (values[field] ?? '')}
-      placeholder={skipped ? '–' : undefined}
+      value={skipped ? '' : fieldValue(field)}
+      placeholder={fieldPlaceholder(field)}
       editable={editable}
-      onChangeText={(text) => onEdit({ [field]: text })}
+      onChangeText={(text) => setFieldValue(field, text)}
       integer={field === 'reps'}
+      time={field === 'duration'}
+      action={
+        field === 'duration' && onRunTimer && editable
+          ? {
+              icon: Timer,
+              accessibilityLabel: t('workTimer.start'),
+              onPress: onRunTimer,
+              disabled: !editable,
+            }
+          : undefined
+      }
       marked={marked(field)}
       invalid={invalidField === field}
       surface={boxed}
@@ -150,7 +311,22 @@ export function InlineSetRow({
   );
 
   const previousText = previous
-    ? `${formatDisplayWeightKg(locale, units, previous.weightKg)} ${weightUnit} × ${formatInteger(previous.reps, { useGrouping: false })}`
+    ? formatTrackingSetSummary(
+        trackingType,
+        {
+          weight: previous.weightKg,
+          reps: previous.reps,
+          durationS: previous.durationS,
+          distanceM: previous.distanceM,
+        },
+        {
+          units,
+          distanceUnits,
+          locale,
+          weightUnit,
+          repsLabel: t('workoutSession.repsShort'),
+        }
+      )
     : '–';
   const previousLabel = (
     <Text className="text-center text-sm font-medium tabular-nums" style={{ color: softInk }}>
@@ -162,7 +338,9 @@ export function InlineSetRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${setName}, ${t('trainingFlow.usePrevious')}, ${previousText}`}
-        onPress={() => onEdit(draftFromPrevious(values, previous, units, locale))}
+        onPress={() =>
+          onEdit(draftFromPrevious(values, previous, units, locale, trackingType, distanceUnits))
+        }
         className="min-w-0 flex-1 justify-center active:opacity-70"
         style={{ minHeight: ROW_HEIGHT }}
         testID={`set-${set.id}-previous`}
@@ -223,12 +401,22 @@ export function InlineSetRow({
     </Pressable>
   );
 
-  const entryCells: Record<Exclude<SetTableColumn, 'set'>, ReactNode> = {
-    previous: previousCell,
-    spacer: <View className="flex-1" />,
-    weight: input('weight', t('workoutSession.weight'), SET_TABLE_COLUMNS.weight),
-    reps: input('reps', t('workoutSession.reps'), SET_TABLE_COLUMNS.reps),
-    check: checkButton,
+  const legacyText = `${formatDisplayWeightKg(locale, units, set.weight)} ${weightUnit} × ${formatInteger(set.reps, { useGrouping: false })}`;
+
+  const renderColumn = (column: Exclude<SetTableColumn, 'set'>): ReactNode => {
+    if (column === 'previous') {
+      return previousCell;
+    }
+
+    if (column === 'spacer') {
+      return <View className="flex-1" />;
+    }
+
+    if (column === 'check') {
+      return checkButton;
+    }
+
+    return input(column, fieldLabel(column), fieldWidth(column));
   };
 
   return (
@@ -240,34 +428,57 @@ export function InlineSetRow({
       <View className="flex-row items-center gap-1" style={{ minHeight: ROW_HEIGHT }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${setName}, ${t('trainingFlow.details')}`}
-          onPress={onDetails}
+          accessibilityLabel={`${setName}, ${t('workouts.addExercise.setType.label')}`}
+          onPress={onSetType}
           className="items-center justify-center active:opacity-70"
           style={{ width: SET_TABLE_COLUMNS.set, minHeight: ROW_HEIGHT }}
           hitSlop={{ left: 12 }}
           testID={`set-${set.id}-details`}
         >
-          <Text
-            className={`text-base font-semibold tabular-nums ${workingNumber == null ? 'text-status-warning' : 'text-text-primary'}`}
-            style={displayFont}
-          >
-            {setLabel}
-          </Text>
-          {values.rir?.trim() ? (
+          <View className="flex-row items-center gap-0.5">
+            <Text
+              className="text-base font-semibold tabular-nums"
+              style={[displayFont, { color: markColor }]}
+            >
+              {setLabel}
+            </Text>
+            {isRecord ? (
+              <View
+                accessible
+                accessibilityLabel={t('workoutSession.record.cup')}
+                testID={`set-${set.id}-record-cup`}
+              >
+                <Trophy size={13} color={theme.colors.accent.primary} />
+              </View>
+            ) : null}
+          </View>
+          {rirText ? (
             <Text className="text-xs font-semibold" style={{ color: softInk }}>
-              {t('trainingFlow.rir', { value: values.rir })}
+              {t('trainingFlow.rir', { value: rirText })}
             </Text>
           ) : null}
         </Pressable>
-        {entryLineColumns(compact)
-          .filter((column) => column !== 'set')
-          .map((column) => (
-            <Fragment key={column}>{entryCells[column]}</Fragment>
-          ))}
+        {legacyPerformed ? (
+          <>
+            <View className="min-w-0 flex-1 justify-center">
+              <Text
+                className="text-center text-sm font-medium tabular-nums"
+                style={{ color: softInk }}
+              >
+                {legacyText}
+              </Text>
+            </View>
+            {checkButton}
+          </>
+        ) : (
+          entryLineColumns(compact, fields)
+            .filter((column) => column !== 'set')
+            .map((column) => <Fragment key={column}>{renderColumn(column)}</Fragment>)
+        )}
       </View>
       {compact ? <View className="flex-row items-center">{previousCell}</View> : null}
       {set.setNote ? (
-        <Pressable accessibilityRole="button" onPress={onDetails} className="px-1 pb-2 pt-1">
+        <Pressable accessibilityRole="button" onPress={onSetType} className="px-1 pb-2 pt-1">
           <Text className="text-sm" style={{ color: softInk }}>
             {set.setNote}
           </Text>

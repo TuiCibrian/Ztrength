@@ -3,6 +3,7 @@ export interface YearWorkoutInput {
   name: string;
   startedAt: number;
   completedAt: number | null;
+  pausedMs?: number | null;
   timezone: string | null;
   isCardio: boolean;
   timeKnown: boolean;

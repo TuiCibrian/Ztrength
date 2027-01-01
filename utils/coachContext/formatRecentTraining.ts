@@ -1,10 +1,18 @@
 import { coachDayLabel } from '@/utils/coachContext/dayLabel';
 import type { ContextText } from '@/utils/coachContext/types';
+import { resolvedTrackingType } from '@/utils/exerciseTracking';
+import { formatTrackingDisplaySummary } from '@/utils/trackingFormat';
 
 export type RecentWorkoutExercise = {
   name: string;
   loaded: boolean;
-  topSet: { weight: number; reps: number } | null;
+  topSet: {
+    weight: number;
+    reps: number;
+    durationS?: number | null;
+    distanceM?: number | null;
+    trackingType?: string | null;
+  } | null;
 };
 
 export type RecentWorkout = {
@@ -30,7 +38,21 @@ function exerciseText(exercise: RecentWorkoutExercise, unit: string): string {
     return exercise.name;
   }
 
-  const { weight, reps } = exercise.topSet;
+  const { weight, reps, durationS, distanceM, trackingType } = exercise.topSet;
+  const resolved = trackingType
+    ? resolvedTrackingType(trackingType, { weight, reps, durationS, distanceM })
+    : null;
+  if (resolved) {
+    const summary = formatTrackingDisplaySummary(
+      trackingType,
+      { weight, reps, durationS, distanceM },
+      { unit, units: unit === 'lbs' ? 'imperial' : 'metric', locale: 'en-US', repsLabel: 'reps' }
+    );
+    if (summary) {
+      return `${exercise.name} top set ${summary}`;
+    }
+  }
+
   const top = exercise.loaded ? `${oneDecimal(weight)} ${unit} x ${reps}` : `${reps} reps`;
 
   return `${exercise.name} top set ${top}`;
