@@ -345,7 +345,9 @@ describe('WorkoutSessionHistoryModal volume from tracking types', () => {
     );
 
     expect(
-      await screen.findByText(`${90 * 8 + 60 * 10} workoutSession.kg workoutHistory.volume`)
+      await screen.findByText(
+        `${(90 * 8 + 60 * 10).toLocaleString('en-US')} workoutSession.kg workoutHistory.volume`
+      )
     ).toBeTruthy();
   });
 
