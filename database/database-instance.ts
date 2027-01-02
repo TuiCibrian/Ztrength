@@ -15,6 +15,7 @@ import ExerciseGoal from './models/ExerciseGoal';
 import ExerciseMuscle from './models/ExerciseMuscle';
 import ExerciseRestriction from './models/ExerciseRestriction';
 import ExerciseUserSettings from './models/ExerciseUserSettings';
+import Fast from './models/Fast';
 import FastedDay from './models/FastedDay';
 import Food from './models/Food';
 import FoodAlias from './models/FoodAlias';
@@ -26,6 +27,7 @@ import Meal from './models/Meal';
 import MealFood from './models/MealFood';
 import MealFoodPortion from './models/MealFoodPortion';
 import MealPrepRecord from './models/MealPrepRecord';
+import MealStep from './models/MealStep';
 import MealSubrecipe from './models/MealSubrecipe';
 import MenstrualCycle from './models/MenstrualCycle';
 import Muscle from './models/Muscle';
@@ -69,6 +71,7 @@ export const database = new Database({
     ExerciseMuscle,
     ExerciseRestriction,
     ExerciseUserSettings,
+    Fast,
     FastedDay,
     Gym,
     Note,
@@ -108,6 +111,7 @@ export const database = new Database({
     MealFood,
     MealFoodPortion,
     MealPrepRecord,
+    MealStep,
     Muscle,
     NutritionLog,
     SavedForLaterGroup,

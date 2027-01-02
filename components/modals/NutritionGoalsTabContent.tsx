@@ -7,6 +7,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { CurrentGoalsCard } from '@/components/cards/CurrentGoalsCard';
 import { GoalHistoryCard } from '@/components/cards/GoalHistoryCard';
 import { TrainingDayCarbsCard } from '@/components/nutrition/TrainingDayCarbsCard';
+import { WeekendCaloriesLinkCard } from '@/components/nutrition/WeekendCaloriesLinkCard';
 import { Button } from '@/components/theme/Button';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import NutritionGoal from '@/database/models/NutritionGoal';
@@ -51,6 +52,7 @@ interface NutritionGoalsTabContentProps {
   onCreateGoal: () => void;
   onDeleteGoal: (goal: NutritionGoal) => void;
   onRegenerateCheckins: (goal: NutritionGoal) => void;
+  onOpenWeekendCalories?: () => void;
   isRegenerating: boolean;
   refreshRef?: React.MutableRefObject<(() => Promise<void>) | undefined>;
 }
@@ -61,6 +63,7 @@ export function NutritionGoalsTabContent({
   onCreateGoal,
   onDeleteGoal,
   onRegenerateCheckins,
+  onOpenWeekendCalories,
   isRegenerating,
   refreshRef,
 }: NutritionGoalsTabContentProps) {
@@ -163,6 +166,12 @@ export function NutritionGoalsTabContent({
                 carbs={currentGoal.carbs}
               />
             </View>
+
+            {onOpenWeekendCalories ? (
+              <View className="mt-4">
+                <WeekendCaloriesLinkCard onPress={onOpenWeekendCalories} />
+              </View>
+            ) : null}
           </View>
         ) : null}
 

@@ -42,6 +42,13 @@
     "noRecentFoods": "No recent foods yet. Search for a food or create your own.",
     "createFood": "Create food",
     "createNamed": "Create \"{{name}}\"",
+    "addTo": {
+      "breakfast": "Add to breakfast",
+      "lunch": "Add to lunch",
+      "dinner": "Add to dinner",
+      "snack": "Add to snack",
+      "other": "Add to meal"
+    },
     "noFavoriteFoods": "No favorite foods",
     "loadFavoritesError": "Failed to load favorites",
     "yourFavoriteFoods": "Your favorite foods",
@@ -72,6 +79,38 @@
       "usda": "Food data: USDA FoodData Central.",
       "musclog": "Product data: Musclog food database, from supermarkets in the Netherlands. Musclog is not affiliated with them.",
       "cnf": "Food data: Canadian Nutrient File, Health Canada, 2026, shown per 100 g and per serving. Ztrength is not affiliated with or endorsed by Health Canada."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "You usually have this for breakfast",
+        "lunch": "You usually have this for lunch",
+        "dinner": "You usually have this for dinner",
+        "snack": "You usually have this for a snack",
+        "other": "You usually have this for a meal"
+      },
+      "titleWeekday": {
+        "breakfast": "You usually have this for breakfast on {{weekday}}",
+        "lunch": "You usually have this for lunch on {{weekday}}",
+        "dinner": "You usually have this for dinner on {{weekday}}",
+        "snack": "You usually have this for a snack on {{weekday}}",
+        "other": "You usually have this for a meal on {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "Sundays",
+        "monday": "Mondays",
+        "tuesday": "Tuesdays",
+        "wednesday": "Wednesdays",
+        "thursday": "Thursdays",
+        "friday": "Fridays",
+        "saturday": "Saturdays"
+      },
+      "together": "You have them together",
+      "recent": "Recent",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} and {{last}}",
+      "added": "Added {{name}}",
+      "addNamed": "Add {{name}}",
+      "addError": "Couldn't add that. Try again."
     }
   }
 }

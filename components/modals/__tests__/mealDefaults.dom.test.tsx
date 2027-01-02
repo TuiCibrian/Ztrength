@@ -29,6 +29,9 @@ jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTh
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: 'metric', foodSearchSource: 'openfood' }),
 }));
+jest.mock('@/hooks/useHasProteinGoal', () => ({
+  useHasProteinGoal: () => false,
+}));
 jest.mock('@/hooks/useEnergyUnit', () => {
   const value = { energyUnit: 'kcal', unitLabel: 'kcal', toDisplay: (v: number) => v };
   return { useEnergyUnit: () => value };

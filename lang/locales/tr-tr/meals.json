@@ -228,6 +228,16 @@
       "servingsMade": "Çıkan porsiyon sayısı",
       "servingsPerDay": "Günlük porsiyon",
       "shareShoppingList": "Alışveriş listesini paylaş",
+      "shoppingCategories": {
+        "bakery": "Fırın",
+        "dairy": "Süt ürünleri",
+        "drinks": "İçecekler",
+        "frozen": "Dondurulmuş",
+        "meat_fish": "Et ve balık",
+        "other": "Diğer",
+        "pantry": "Kiler",
+        "produce": "Meyve ve sebze"
+      },
       "shoppingChanged": "Bir hazırlık değişti. Bu miktarı tekrar kontrol edin.",
       "shoppingHelp": "Malzemeler her hazırlık için bir kez sayılır ve yalnızca uyumlu birimler kullanıldığında birleştirilir.",
       "shoppingList": "Alışveriş listesi",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "paket",
-        "pcs": "adet"
+        "pcs": "adet",
+        "tsp": "çay kaşığı",
+        "tbsp": "yemek kaşığı"
       },
       "skipMeal": "Öğünü atla",
       "skipNotice": "Ayrılan porsiyon serbest bırakılır. Günlüğünüz değişmez.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Günlüğünüze kaydetmeden haftanızı planlamak için bir öğün ekleyin.",
       "noCooksHelp": "Alışveriş listenizi oluşturmak için yaklaşan bir pişirme planlayın.",
       "shoppingFor": "Alışveriş kapsamı",
-      "emptyListTitle": "Alışveriş listesi boş"
+      "emptyListTitle": "Alışveriş listesi boş",
+      "addSomethingElse": "Başka bir şey ekle",
+      "itemCategory": "Kategori",
+      "clearTicked": "İşaretlileri temizle",
+      "clearAll": "Tümünü temizle",
+      "clearedList": "Alışveriş listesi temizlendi",
+      "shoppingListDesc": "Neyi alacağını gör"
     }
   }
 }

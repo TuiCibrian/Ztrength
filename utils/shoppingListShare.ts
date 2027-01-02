@@ -1,7 +1,10 @@
+import { type ShoppingAmount, shoppingAmountsText } from '@/utils/shoppingAmounts';
+
 export type ShareableShoppingItem = {
   name: string;
   quantity: number;
   unit: string;
+  amounts?: readonly ShoppingAmount[];
   checked: boolean;
 };
 
@@ -21,10 +24,7 @@ export function buildShoppingListMessage({
   const lines = items
     .filter((item) => !item.checked)
     .map((item) => {
-      const amount = [formatQuantity(item.quantity), unitLabel(item.unit)]
-        .filter(Boolean)
-        .join(' ');
-
+      const amount = shoppingAmountsText(item, formatQuantity, unitLabel);
       return `• ${item.name} (${amount})`;
     });
 

@@ -25,6 +25,10 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
 }));
 jest.mock('@/hooks/useTheme', () => ({ useTheme: () => require('@/theme').darkTheme }));
 let mockUnits = 'metric';
+let mockHasProteinGoal = true;
+jest.mock('@/hooks/useHasProteinGoal', () => ({
+  useHasProteinGoal: () => mockHasProteinGoal,
+}));
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: mockUnits, foodSearchSource: 'openfood' }),
 }));
@@ -102,12 +106,27 @@ jest.mock('@/components/cards/FoodNutritionSectionCard', () => ({
   FoodNutritionSectionCard: ({
     nutritionalData,
     ingredients,
+    foodRating,
   }: {
     nutritionalData: { calories: number };
     ingredients?: { name: string; grams: number; kcal: number }[];
+    foodRating?: {
+      status: string;
+      verdict?: string;
+      reason?: { kind: string };
+      missing?: string[];
+    };
   }) => (
     <div>
       <div>total {nutritionalData.calories}</div>
+      {foodRating ? (
+        <div>
+          rating {foodRating.status}
+          {foodRating.verdict ? ` ${foodRating.verdict}` : ''}
+          {foodRating.reason ? ` ${foodRating.reason.kind}` : ''}
+          {foodRating.missing ? ` ${foodRating.missing.join(',')}` : ''}
+        </div>
+      ) : null}
       {ingredients?.map((item) => (
         <div key={item.name}>{`${item.name} ${item.grams} ${item.kcal}`}</div>
       ))}
@@ -466,6 +485,131 @@ describe('FoodMealTrackingDetailsModal external search local resolution and favo
     await waitFor(() => {
       expect(screen.getByText('meals.favorited')).toBeTruthy();
     });
+  });
+});
+
+describe('FoodMealTrackingDetailsModal rating', () => {
+  beforeEach(() => {
+    mockHasProteinGoal = true;
+    (FoodService.getFoodByBarcode as jest.Mock).mockReset().mockResolvedValue(null);
+    (FoodService.getFoodByExternalId as jest.Mock).mockReset().mockResolvedValue(null);
+  });
+
+  const completeFood = {
+    id: 'food-rating',
+    name: 'Greek Yogurt',
+    calories: 61,
+    protein: 4,
+    carbs: 4.7,
+    fat: 3.3,
+    fiber: 0,
+    micros: { saturatedFat: 2.1, sugar: 4.7, sodium: 0.04 },
+    isFavorite: false,
+    resolvedNutritionBasis: 'per_100g',
+    getDefaultPortionAsync: jest.fn(async () => null),
+  };
+
+  it('passes a good protein-goal rating for a complete food', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          food={completeFood as unknown as Food}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('rating rated good proteinGoal')).toBeTruthy();
+  });
+
+  it('passes a missing rating naming the absent fields and never zeroes them', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          food={{ ...completeFood, micros: {} } as unknown as Food}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('rating missing saturatedFat,sugars,salt')).toBeTruthy();
+  });
+
+  it('passes no rating for a per-serving food without weight', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          food={{ ...completeFood, resolvedNutritionBasis: 'per_serving' } as unknown as Food}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('rating notRatable')).toBeTruthy();
+  });
+
+  it('reads an external product without saturated fat, sugars or salt as missing them', async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          productFromSearch={{
+            source: 'openfood',
+            code: '1234',
+            product_name: 'Bread',
+            nutriments: {
+              'energy-kcal_100g': 250,
+              proteins_100g: 8,
+              carbohydrates_100g: 45,
+              fat_100g: 3,
+              fiber_100g: 4,
+            },
+          }}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('rating missing saturatedFat,sugars,salt')).toBeTruthy();
+  });
+
+  it('reads Open Food Facts salt as sodium and keeps missing micros absent for editing and saving', async () => {
+    mockUseFoodMealTrackingActions.mockClear();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <FoodMealTrackingDetailsModal
+          visible
+          productFromSearch={{
+            source: 'openfood',
+            code: '5555',
+            product_name: 'Salty crackers',
+            nutriments: {
+              'energy-kcal_100g': 100,
+              proteins_100g: 5,
+              carbohydrates_100g: 10,
+              fat_100g: 3,
+              salt_100g: 1,
+            },
+          }}
+          onClose={jest.fn()}
+        />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText('rating missing saturatedFat,sugars')).toBeTruthy();
+    const lastCall = mockUseFoodMealTrackingActions.mock.calls.at(-1)?.[0] as {
+      nutrition: {
+        nutritionalData: { sodium: number };
+        effectiveMicrosPer100g: Record<string, number | undefined>;
+      };
+    };
+    expect(lastCall.nutrition.effectiveMicrosPer100g.sodium).toBeCloseTo(0.4, 10);
+    expect(lastCall.nutrition.effectiveMicrosPer100g).not.toHaveProperty('saturatedFat');
+    expect(lastCall.nutrition.effectiveMicrosPer100g).not.toHaveProperty('sugar');
+    expect(lastCall.nutrition.nutritionalData.sodium).toBeCloseTo(0.4, 10);
   });
 });
 

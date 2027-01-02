@@ -42,6 +42,13 @@
     "noRecentFoods": "Ancora nessun alimento recente. Cerca un alimento o creane uno tuo.",
     "createFood": "Crea alimento",
     "createNamed": "Crea \"{{name}}\"",
+    "addTo": {
+      "breakfast": "A colazione",
+      "lunch": "A pranzo",
+      "dinner": "A cena",
+      "snack": "Allo spuntino",
+      "other": "A un altro pasto"
+    },
     "noFavoriteFoods": "Nessun alimento preferito",
     "loadFavoritesError": "Impossibile caricare i preferiti",
     "yourFavoriteFoods": "I tuoi alimenti preferiti",
@@ -72,6 +79,38 @@
       "usda": "Dati alimentari: USDA FoodData Central.",
       "musclog": "Dati dei prodotti: database alimentare Musclog, dai supermercati nei Paesi Bassi. Musclog non è affiliato a questi supermercati.",
       "cnf": "Dati alimentari: Canadian Nutrient File, Health Canada, 2026, indicati per 100 g e per porzione. Ztrength non è affiliata a Health Canada né approvata da essa."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Di solito lo mangi a colazione",
+        "lunch": "Di solito lo mangi a pranzo",
+        "dinner": "Di solito lo mangi a cena",
+        "snack": "Di solito lo mangi come spuntino",
+        "other": "Di solito lo mangi in un pasto"
+      },
+      "titleWeekday": {
+        "breakfast": "Di solito lo mangi a colazione {{weekday}}",
+        "lunch": "Di solito lo mangi a pranzo {{weekday}}",
+        "dinner": "Di solito lo mangi a cena {{weekday}}",
+        "snack": "Di solito lo mangi come spuntino {{weekday}}",
+        "other": "Di solito lo mangi in un pasto {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "la domenica",
+        "monday": "il lunedì",
+        "tuesday": "il martedì",
+        "wednesday": "il mercoledì",
+        "thursday": "il giovedì",
+        "friday": "il venerdì",
+        "saturday": "il sabato"
+      },
+      "together": "Di solito li mangi insieme",
+      "recent": "Recenti",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} e {{last}}",
+      "added": "Hai aggiunto {{name}}",
+      "addNamed": "Aggiungi {{name}}",
+      "addError": "Non è stato possibile aggiungerlo. Riprova."
     }
   }
 }

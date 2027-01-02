@@ -119,11 +119,63 @@ describe('handleNotificationResponse: water reminder', () => {
   });
 });
 
+describe('handleNotificationResponse: fasting target', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens the fasting screen so the nutrition lock still applies there', async () => {
+    await handleNotificationResponse(response({ type: 'fasting-target', fastId: 'fast-1' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/app/nutrition/fasting');
+  });
+});
+
 describe('handleNotificationResponse: fresh start', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('opens Home', async () => {
     await handleNotificationResponse(response({ type: 'fresh-start' }));
     expect(mockNavigate).toHaveBeenCalledWith('/app');
+  });
+});
+
+describe('handleNotificationResponse: recipe timer', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens the cooking mode of that meal at its step with its servings', async () => {
+    await handleNotificationResponse(
+      response({
+        type: 'recipe-timer',
+        timerId: 't1',
+        mealId: 'meal-1',
+        step: 2,
+        servings: 4,
+      })
+    );
+    expect(mockNavigate).toHaveBeenCalledWith(
+      '/app/nutrition/recipe-cook?id=meal-1&servings=4&step=2'
+    );
+  });
+
+  it('accepts numbers carried as strings and ignores a broken step or servings', async () => {
+    await handleNotificationResponse(
+      response({
+        type: 'recipe-timer',
+        mealId: 'meal-2',
+        step: '3',
+        servings: '2',
+      })
+    );
+    expect(mockNavigate).toHaveBeenLastCalledWith(
+      '/app/nutrition/recipe-cook?id=meal-2&servings=2&step=3'
+    );
+
+    await handleNotificationResponse(
+      response({ type: 'recipe-timer', mealId: 'meal-3', step: 'nope', servings: -1 })
+    );
+    expect(mockNavigate).toHaveBeenLastCalledWith('/app/nutrition/recipe-cook?id=meal-3');
+  });
+
+  it('does nothing without a meal id', async () => {
+    await handleNotificationResponse(response({ type: 'recipe-timer', timerId: 't1' }));
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

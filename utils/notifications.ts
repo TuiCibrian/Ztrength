@@ -2,15 +2,18 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
+import { FASTING_ROUTE } from '@/constants/fastingRoutes';
 import {
   COMEBACK_WELCOME_NOTIFICATION_TYPE,
   CYCLE_NOTIFICATION_TYPE,
   CYCLE_SNOOZE_NOTIFICATION_TYPE,
+  FASTING_TARGET_NOTIFICATION_TYPE,
   FRESH_START_NOTIFICATION_TYPE,
   GOAL_AT_RISK_NOTIFICATION_TYPE,
   NOTIFICATION_ACTIONS,
   YEAR_REVIEW_NOTIFICATION_TYPE,
 } from '@/constants/notificationActions';
+import { recipeCookRoute } from '@/constants/recipeRoutes';
 import { WATER_ROUTE } from '@/constants/waterRoutes';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
@@ -27,6 +30,23 @@ export function addNotificationResponseReceivedListener(
 
 export async function getLastNotificationResponseAsync() {
   return Notifications.getLastNotificationResponseAsync();
+}
+
+function positiveNumber(value: unknown): number | undefined {
+  let parsed = Number.NaN;
+  if (typeof value === 'number') {
+    parsed = value;
+  } else if (typeof value === 'string') {
+    parsed = Number(value);
+  }
+
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+function positiveInteger(value: unknown): number | undefined {
+  const parsed = positiveNumber(value);
+
+  return parsed !== undefined && Number.isInteger(parsed) ? parsed : undefined;
 }
 
 export async function handleNotificationResponse(response: Notifications.NotificationResponse) {
@@ -96,6 +116,21 @@ export async function handleNotificationResponse(response: Notifications.Notific
     case 'water-reminder':
       router.navigate(WATER_ROUTE);
       break;
+
+    case FASTING_TARGET_NOTIFICATION_TYPE:
+      router.navigate(FASTING_ROUTE);
+      break;
+
+    case 'recipe-timer': {
+      const mealId = data['mealId'];
+      if (typeof mealId === 'string' && mealId.trim().length > 0) {
+        router.navigate(
+          recipeCookRoute(mealId, positiveNumber(data['servings']), positiveInteger(data['step']))
+        );
+      }
+
+      break;
+    }
 
     case 'nutrition-checkin':
       router.navigate(

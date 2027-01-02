@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Czas na wodę",
         "body": "Jesteś dzisiaj za swoim celem wody."
+      },
+      "recipeTimer": {
+        "title": "Minutnik zakończony",
+        "body": "{{meal}}: krok {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Osiągnięto cel postu",
+        "body": "Twój post osiągnął cel. Możesz go teraz zakończyć."
       }
     },
     "actions": {

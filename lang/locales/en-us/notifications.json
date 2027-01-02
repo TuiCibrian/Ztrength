@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Time for water",
         "body": "You are behind your water goal for today."
+      },
+      "recipeTimer": {
+        "title": "Timer finished",
+        "body": "{{meal}}: step {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Fasting target reached",
+        "body": "Your fast has reached its target. You can finish it now."
       }
     },
     "actions": {

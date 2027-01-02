@@ -2,9 +2,13 @@ import { Model, Query } from '@nozbe/watermelondb';
 import { children, field, writer } from '@nozbe/watermelondb/decorators';
 
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
+import type { MealDifficulty } from '@/utils/recipeMeta';
 
 import { MealFood } from './index';
+import MealStep from './MealStep';
 import MealSubrecipe from './MealSubrecipe';
+
+export type { MealDifficulty } from '@/utils/recipeMeta';
 
 export default class Meal extends Model {
   static table = 'meals';
@@ -13,6 +17,7 @@ export default class Meal extends Model {
     meal_foods: { type: 'has_many' as const, foreignKey: 'meal_id' },
     meal_food_portions: { type: 'has_many' as const, foreignKey: 'meal_id' },
     meal_subrecipes: { type: 'has_many' as const, foreignKey: 'meal_id' },
+    meal_steps: { type: 'has_many' as const, foreignKey: 'meal_id' },
   };
 
   @field('is_ai_generated') declare isAiGenerated: boolean;
@@ -26,6 +31,8 @@ export default class Meal extends Model {
   @field('recipe_servings_count') recipeServingsCount?: number;
   @field('default_portion_name') defaultPortionName?: string;
   @field('serving_grams') servingGrams?: number;
+  @field('total_minutes') totalMinutes?: number;
+  @field('difficulty') difficulty?: MealDifficulty;
 
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
@@ -33,6 +40,7 @@ export default class Meal extends Model {
 
   @children('meal_foods') declare mealFoods: Query<MealFood>;
   @children('meal_subrecipes') declare subrecipes: Query<MealSubrecipe>;
+  @children('meal_steps') declare mealSteps: Query<MealStep>;
 
   get resolvedNutritionBasis(): MealNutritionBasis {
     if (this.nutritionBasis === 'per_serving') {

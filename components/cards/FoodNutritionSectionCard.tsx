@@ -10,9 +10,11 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import { addOpacityToHex } from '@/theme';
+import { type FoodRatingResult, sodiumGToSaltG } from '@/utils/foodRating';
 
 import { AdditionalNutritionCard } from './AdditionalNutritionCard';
 import { FoodInfoCard } from './FoodInfoCard';
+import { FoodRatingCard } from './FoodRatingCard';
 import { InfoCard } from './InfoCard';
 import { IngredientListModal, MealIngredient } from './IngredientListModal';
 import {
@@ -76,6 +78,7 @@ type FoodNutritionSectionProps = {
   useQualityAccordion?: boolean;
   ingredients?: MealIngredient[];
   nutritionQuality?: NutritionQualityInput;
+  foodRating?: FoodRatingResult;
 };
 
 export function FoodNutritionSectionCard({
@@ -97,6 +100,7 @@ export function FoodNutritionSectionCard({
   showName = true,
   ingredients,
   nutritionQuality,
+  foodRating,
   useQualityAccordion = true,
 }: FoodNutritionSectionProps) {
   const theme = useTheme();
@@ -128,7 +132,11 @@ export function FoodNutritionSectionCard({
       label: t('food.foodDetails.saturatedFat'),
       value: nutritionalData.saturatedFat,
     },
-    { key: 'sodium', label: t('food.foodDetails.salt'), value: nutritionalData.sodium },
+    {
+      key: 'sodium',
+      label: t('food.foodDetails.salt'),
+      value: sodiumGToSaltG(nutritionalData.sodium),
+    },
     { key: 'alcohol', label: t('food.macros.alcohol'), value: nutritionalData.alcohol },
     {
       key: 'potassium',
@@ -325,6 +333,8 @@ export function FoodNutritionSectionCard({
           </Pressable>
         </View>
       ) : null}
+
+      {foodRating ? <FoodRatingCard rating={foodRating} blurred={intuitiveMode} /> : null}
 
       <View style={{ overflow: 'hidden' }}>
         <View

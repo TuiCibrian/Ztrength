@@ -111,5 +111,23 @@
     "exerciseGoals": "Übungsziele",
     "exerciseGoalsTitle": "Kraft & Regelmäßigkeit",
     "exerciseGoalsSubtitle": "1RM-Ziele und Trainingshäufigkeit im Blick behalten"
+  },
+  "weekendCalories": {
+    "title": "Kalorien pro Tag",
+    "entryDescription": "Mehr Kalorien am Samstag und Sonntag, weniger von Montag bis Freitag, bei gleicher Wochensumme.",
+    "toggle": "Mehr am Wochenende",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Deine Woche",
+    "weekAverage": "Durchschnitt {{value}}",
+    "weekdays": "Montag bis Freitag",
+    "weekend": "Samstag und Sonntag",
+    "minimumNote": "Kein Tag fällt unter dein empfohlenes Minimum.",
+    "minimumDisabledNote": "Dein empfohlenes Minimum ist ausgeschaltet.",
+    "floorLimitNote": "Ein Wochentag ist schon bei deinem empfohlenen Minimum und kann nicht weiter sinken.",
+    "maxLimitNote": "Du hast das Maximum für diese Anpassung erreicht.",
+    "unavailableTitle": "Nicht verfügbar",
+    "unavailableDescription": "Diese Einstellung ist mit intuitivem Essen oder ohne Ziel nicht verfügbar.",
+    "errorTitle": "Deine Woche konnte nicht geladen werden",
+    "errorDescription": "Versuche es erneut."
   }
 }

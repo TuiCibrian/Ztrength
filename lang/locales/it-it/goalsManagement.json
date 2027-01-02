@@ -111,5 +111,23 @@
     "exerciseGoals": "Obiettivi di esercizio",
     "exerciseGoalsTitle": "Forza e costanza",
     "exerciseGoalsSubtitle": "Monitora i target di 1RM e la frequenza degli allenamenti"
+  },
+  "weekendCalories": {
+    "title": "Calorie per giorno",
+    "entryDescription": "Più calorie sabato e domenica, meno da lunedì a venerdì, con lo stesso totale settimanale.",
+    "toggle": "Più nel fine settimana",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "La tua settimana",
+    "weekAverage": "media {{value}}",
+    "weekdays": "Da lunedì a venerdì",
+    "weekend": "Sabato e domenica",
+    "minimumNote": "Nessun giorno scende sotto il tuo minimo consigliato.",
+    "minimumDisabledNote": "Il tuo minimo consigliato è disattivato.",
+    "floorLimitNote": "Un giorno feriale è già al tuo minimo consigliato; non si può salire oltre.",
+    "maxLimitNote": "Hai raggiunto il massimo per questa regolazione.",
+    "unavailableTitle": "Non disponibile",
+    "unavailableDescription": "Questa impostazione non è disponibile con l'alimentazione intuitiva o senza un obiettivo.",
+    "errorTitle": "Impossibile caricare la settimana",
+    "errorDescription": "Riprova."
   }
 }

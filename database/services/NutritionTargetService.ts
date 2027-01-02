@@ -1,5 +1,6 @@
 import { Q } from '@nozbe/watermelondb';
 
+import { CALORIES_FOR_CARBS } from '@/constants/nutrition';
 import { SETTINGS } from '@/constants/settingDefinitions';
 import { database } from '@/database/database-instance';
 import type NutritionGoal from '@/database/models/NutritionGoal';
@@ -34,6 +35,7 @@ import {
   trainingDayKind,
 } from '@/utils/trainingDayCarbs';
 import { storedWeightToKg } from '@/utils/unitConversion';
+import { planWeekCalories, weekdayIndexForDate, weekendPlanAppliesOn } from '@/utils/weekCalories';
 
 export type NutritionTargets = Pick<
   ResolvedMacros,
@@ -46,6 +48,7 @@ export type ResolvedNutritionTargets = NutritionTargets & {
   isDynamic: boolean;
   usedEmpiricalData: boolean;
   tdee: number;
+  minimumCalories?: number;
   dayKind?: TrainingDayKind;
   activity?: ActivityTargetResult;
 };
@@ -78,19 +81,35 @@ export class NutritionTargetService {
     goal: NutritionGoal,
     date: Date = new Date()
   ): Promise<ResolvedDayDetails> {
-    const [base, trainingDays, activityEnabled, intuitiveEating] = await Promise.all([
-      this.resolve(goal, date),
-      SettingsService.get(SETTINGS.trainingCarbDays),
-      SettingsService.get(SETTINGS.activityTarget),
-      SettingsService.get(SETTINGS.intuitiveEatingMode),
-    ]);
+    const [base, trainingDays, activityEnabled, intuitiveEating, weekendExtra, weekendEnabledFrom] =
+      await Promise.all([
+        this.resolve(goal, date),
+        SettingsService.get(SETTINGS.trainingCarbDays),
+        SettingsService.get(SETTINGS.activityTarget),
+        SettingsService.get(SETTINGS.intuitiveEatingMode),
+        SettingsService.get(SETTINGS.weekendCalorieExtra),
+        SettingsService.get(SETTINGS.weekendCalorieEnabledFrom),
+      ]);
+
+    const weekendActive =
+      !intuitiveEating && weekendExtra > 0 && weekendPlanAppliesOn(weekendEnabledFrom, date);
 
     if (activityEnabled && !intuitiveEating) {
-      const activity = await this.activityAdjustedTarget(base, date);
+      const weekendShift = weekendActive
+        ? await this.weekendCalorieShift(base, date, weekendExtra)
+        : null;
+      const dayBase = weekendShift
+        ? {
+            ...base,
+            totalCalories: base.totalCalories + weekendShift.calories,
+            carbs: Math.max(0, base.carbs + weekendShift.carbs),
+          }
+        : base;
+      const activity = await this.activityAdjustedTarget(dayBase, date);
       return {
         base,
         resolved: {
-          ...base,
+          ...dayBase,
           totalCalories: activity.totalCalories,
           protein: activity.protein,
           carbs: activity.carbs,
@@ -101,13 +120,80 @@ export class NutritionTargetService {
       };
     }
 
-    const plan = await this.trainingDayPlan(base, trainingDays);
-    if (!plan) {
+    const trainingPlan = await this.trainingDayPlan(base, trainingDays);
+    const dayKind = trainingPlan ? trainingDayKind(date, trainingDays) : undefined;
+    if (weekendActive) {
+      const minimumCalories = await this.resolveMinimumCalories(base);
+      const plan = planWeekCalories({
+        baseCalories: base.totalCalories,
+        extraKcal: weekendExtra,
+        minimumCalories,
+        trainingDays,
+        trainingPlan,
+      });
+      const dayCalories = plan.days[weekdayIndexForDate(date)] ?? base.totalCalories;
+      return {
+        base,
+        resolved: {
+          ...base,
+          totalCalories: dayCalories,
+          carbs: Math.max(0, base.carbs + (dayCalories - base.totalCalories) / CALORIES_FOR_CARBS),
+          ...(dayKind ? { dayKind } : {}),
+        },
+      };
+    }
+
+    if (!trainingPlan) {
       return { base, resolved: base };
     }
 
-    const dayKind = trainingDayKind(date, trainingDays);
-    return { base, resolved: { ...base, ...plan[dayKind], dayKind } };
+    const trainingTarget = trainingPlan[trainingDayKind(date, trainingDays)];
+    return {
+      base,
+      resolved: {
+        ...base,
+        totalCalories: base.totalCalories + (trainingTarget.totalCalories - base.totalCalories),
+        carbs: Math.max(0, base.carbs + (trainingTarget.carbs - base.carbs)),
+        ...(dayKind ? { dayKind } : {}),
+      },
+    };
+  }
+
+  static async resolveMinimumCalories(
+    base?: Pick<ResolvedNutritionTargets, 'minimumCalories'> | null
+  ): Promise<number> {
+    const minimumDisabled = await SettingsService.getDisableMinimumCalories();
+    if (minimumDisabled) {
+      return 0;
+    }
+
+    const fromBase = base?.minimumCalories;
+    if (typeof fromBase === 'number' && Number.isFinite(fromBase)) {
+      return fromBase;
+    }
+
+    const user = await UserService.getCurrentUser();
+    return getMinCalories(calculationProfile(user).gender);
+  }
+
+  private static async weekendCalorieShift(
+    base: ResolvedNutritionTargets,
+    date: Date,
+    extraKcal: number
+  ): Promise<{ calories: number; carbs: number } | null> {
+    const minimumCalories = await this.resolveMinimumCalories(base);
+    const plan = planWeekCalories({
+      baseCalories: base.totalCalories,
+      extraKcal,
+      minimumCalories,
+    });
+    const dayCalories = plan.days[weekdayIndexForDate(date)] ?? base.totalCalories;
+    const deltaCalories = dayCalories - base.totalCalories;
+    if (Math.abs(deltaCalories) < 1e-9) {
+      return null;
+    }
+
+    return { calories: deltaCalories, carbs: deltaCalories / CALORIES_FOR_CARBS };
   }
 
   private static async weightAt(timestamp: number): Promise<number | null> {

@@ -26,6 +26,7 @@ sources:
   - components/modals/ImportWorkoutsModal.tsx
   - database/exportDb.ts
   - database/exportDbCore.ts
+  - database/fastingRecipeSchema.ts
   - database/importDb.ts
   - components/modals/DisableEncryptionPhrase.tsx
   - database/preMigrationBackup.ts
@@ -88,8 +89,9 @@ tests:
   - utils/__tests__/personalPhotos.test.ts
   - database/services/__tests__/personalPhotos.integration.test.ts
   - database/__tests__/importDbAsyncStorageOrder.test.ts
+  - database/__tests__/dataModelV54.test.ts
 settings: [require_export_encryption, advanced_data_management]
-tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, progress_photos, users, water_containers, water_logs, custom_activities, health_activity_decisions]
+tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, progress_photos, users, water_containers, water_logs, custom_activities, health_activity_decisions, fasts, meal_steps]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
 runtime: []
 ---
@@ -153,7 +155,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 ## Verification
 - On a short screen, use the down arrow above the fixed buttons in the record editor to reach the end. Check that the arrow disappears there.
 
-- Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set). The four v53 tables `water_containers`, `water_logs`, `custom_activities` and `health_activity_decisions` round-trip in backups; a backup without them still restores, with built-in water containers shown virtually.
+- Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set). The four v53 tables `water_containers`, `water_logs`, `custom_activities` and `health_activity_decisions` round-trip in backups; a backup without them still restores, with built-in water containers shown virtually. The v54 data (fasts, meal_steps, meals.total_minutes, meals.difficulty) round-trips; an older backup restores and old recipes and shopping rows stay readable.
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.
 - Wrong passphrase on an encrypted file: the import fails with "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again." Nothing is replaced.
 - Import workouts: `workout_logs` gains sessions with an import key; undo sets `deleted_at` on them.

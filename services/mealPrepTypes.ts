@@ -1,6 +1,8 @@
 import type { MicrosData } from '@/database/models/Food';
 import type { MealType } from '@/database/models/NutritionLog';
 import type { MealNutrients } from '@/utils/recipeGraph';
+import type { ShoppingAmount } from '@/utils/shoppingAmounts';
+import type { ShoppingCategoryId } from '@/utils/shoppingCategories';
 
 export type MealPrepIngredient = {
   foodId: string;
@@ -103,27 +105,54 @@ export type MealPrepShoppingItem = {
   name: string;
   quantity: number;
   unit: string;
+  amounts?: ShoppingAmount[];
   checked: boolean;
   sources: string[];
   manual: boolean;
+  category?: ShoppingCategoryId;
   changed?: boolean;
   /** Present when this row represents only some of the cooks using this ingredient. */
   cookScope?: string[];
 };
 export type MealPrepShoppingInput = Omit<
   MealPrepShoppingItem,
-  'id' | 'sources' | 'manual' | 'checked'
+  'id' | 'sources' | 'manual' | 'checked' | 'category' | 'amounts'
 > & {
   id?: string;
   sources?: string[];
   manual?: boolean;
   checked?: boolean;
+  category?: ShoppingCategoryId | null;
 };
+export type MealPrepShoppingRecipeIngredient = {
+  foodId: string;
+  name: string;
+  grams: number;
+  quantity?: number;
+  unit?: string;
+  gramsPerMl?: number;
+};
+export type MealPrepShoppingRecipeData = {
+  recipeId: string;
+  name: string;
+  multiplier: number;
+  ingredients: MealPrepShoppingRecipeIngredient[];
+  hidden?: boolean;
+  separate?: boolean;
+};
+export type MealPrepShoppingRecipe = MealPrepShoppingRecipeData & { id: string };
 export type MealPrepShoppingOverride = MealPrepShoppingItem & {
   hidden?: boolean;
   baseQuantity?: number;
+  baseUnit?: string;
+  baseAmounts?: ShoppingAmount[];
   baseSourceIds?: string[];
 };
+export type MealPrepShoppingClearToken = {
+  previousOverrides: { rowId: string; data: MealPrepShoppingOverride | null }[];
+  recipes: MealPrepShoppingRecipeData[];
+};
+export type MealPrepShoppingRecipeMode = 'add' | 'replace';
 export type MealPrepBudgetInput = { date: string; shares: Partial<Record<MealType, number>> };
 export type MealPrepBudget = MealPrepBudgetInput & {
   targets: MealNutrients | null;
@@ -143,6 +172,7 @@ export type MealPrepRecords = {
   cook: Omit<MealPrepCookPlan, 'id'>;
   reservation: Omit<MealPrepReservation, 'id'>;
   shopping: MealPrepShoppingOverride;
+  shoppingRecipe: MealPrepShoppingRecipeData;
   budget: MealPrepBudgetInput;
   preference: { planningEnabled: boolean };
 };

@@ -6,6 +6,8 @@ import {
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   TRAINING_CARB_DAYS_SETTING_TYPE,
+  WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
+  WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
 } from '@/constants/settings';
 import { database } from '@/database';
 import { activityTargetRules } from '@/utils/activityTarget';
@@ -97,6 +99,8 @@ export function subscribeToTrainingDayInputs(onChange: () => void): Unsubscribe 
           ACTIVITY_TARGET_SETTING_TYPE,
           ACTIVITY_TARGET_STEPS_SETTING_TYPE,
           INTUITIVE_EATING_MODE_SETTING_TYPE,
+          WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
+          WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
         ])
       ),
       Q.where('deleted_at', Q.eq(null))

@@ -9,6 +9,8 @@ export const SHOPPING_UNIT_IDS = [
   'l',
   'fl_oz',
   'cup',
+  'tsp',
+  'tbsp',
   'pcs',
   'pack',
   'can',
@@ -19,8 +21,21 @@ export const SHOPPING_UNIT_IDS = [
 export type ShoppingUnit = (typeof SHOPPING_UNIT_IDS)[number];
 
 export const SHOPPING_UNITS: Record<Units, readonly ShoppingUnit[]> = {
-  metric: ['g', 'kg', 'ml', 'l', 'pcs', 'pack', 'can', 'bottle', 'bunch'],
-  imperial: ['oz', 'lb', 'fl_oz', 'cup', 'g', 'pcs', 'pack', 'can', 'bottle', 'bunch'],
+  metric: ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pcs', 'pack', 'can', 'bottle', 'bunch'],
+  imperial: [
+    'oz',
+    'lb',
+    'fl_oz',
+    'cup',
+    'tsp',
+    'tbsp',
+    'g',
+    'pcs',
+    'pack',
+    'can',
+    'bottle',
+    'bunch',
+  ],
 };
 
 export const SHOPPING_UNIT_LABEL_KEYS = {
@@ -32,6 +47,8 @@ export const SHOPPING_UNIT_LABEL_KEYS = {
   l: 'meals.prep.shoppingUnits.l',
   fl_oz: 'meals.prep.shoppingUnits.fl_oz',
   cup: 'meals.prep.shoppingUnits.cup',
+  tsp: 'meals.prep.shoppingUnits.tsp',
+  tbsp: 'meals.prep.shoppingUnits.tbsp',
   pcs: 'meals.prep.shoppingUnits.pcs',
   pack: 'meals.prep.shoppingUnits.pack',
   can: 'meals.prep.shoppingUnits.can',
@@ -62,6 +79,10 @@ const SHOPPING_UNIT_ALIASES: Record<string, ShoppingUnit> = {
   'fl. oz.': 'fl_oz',
   floz: 'fl_oz',
   cups: 'cup',
+  teaspoon: 'tsp',
+  teaspoons: 'tsp',
+  tablespoon: 'tbsp',
+  tablespoons: 'tbsp',
   pc: 'pcs',
   piece: 'pcs',
   pieces: 'pcs',

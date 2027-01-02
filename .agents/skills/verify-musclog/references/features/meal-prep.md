@@ -6,7 +6,7 @@ area: food
 platforms: [android, ios, web]
 status: shipped
 keywords: [meal prep, batch, cook plan, grocery list, meal budget, meal plan, chatgpt, claude]
-routes: [/app/nutrition/food, /open]
+routes: [/app/nutrition/food, /open, /app/nutrition/shopping-list]
 sources:
   - components/modals/MealPrepModal.tsx
   - components/modals/CreateMealModal.tsx
@@ -34,6 +34,13 @@ sources:
   - utils/mealPrepBudgetAllocation.ts
   - utils/mealPrepGroupId.ts
   - utils/shoppingListShare.ts
+  - utils/shoppingCategories.ts
+  - utils/shoppingAmounts.ts
+  - utils/shoppingUnits.ts
+  - constants/shoppingRoutes.ts
+  - components/nutrition/mealPrep/ShoppingListBody.tsx
+  - components/nutrition/mealPrep/ShoppingListScreen.tsx
+  - app/app/nutrition/shopping-list.tsx
   - utils/mealPlanContract.ts
   - utils/mealPlanExchange.ts
   - utils/mealPlanSummary.ts
@@ -55,7 +62,13 @@ tests:
   - components/modals/__tests__/ExternalMealPlanModal.dom.test.tsx
   - components/modals/__tests__/PlannedMealsModal.dom.test.tsx
   - components/modals/__tests__/AddFoodModalPlanner.dom.test.tsx
-testIds: [meal-planning-entry, planned-meals-card, meal-prep-options, meal-prep-choose-recipe]
+  - services/__tests__/mealPrepShoppingList.integration.test.ts
+  - services/__tests__/mealPrepShoppingPayload.integration.test.ts
+  - components/nutrition/mealPrep/__tests__/ShoppingListScreen.dom.test.tsx
+  - utils/__tests__/shoppingAmounts.test.ts
+  - utils/__tests__/shoppingCategories.test.ts
+  - utils/__tests__/shoppingListShare.test.ts
+testIds: [meal-planning-entry, planned-meals-card, meal-prep-options, meal-prep-choose-recipe, shopping-list-menu, shopping-list-entry, shopping-add-item, shopping-list-share]
 tables: [meal_prep_records, foods, meals, meal_foods, nutrition_logs]
 related: [meals, food-diary, food-logging, food-database, nutrition-goals, sharing-and-transfer]
 runtime: []
@@ -82,6 +95,8 @@ Keep saved meals, cook plans, prepared batches, scheduled meals and actual diary
 - `external-meal-plan`: open the assistant instructions, then review the plan from a link, file, or pasted JSON.
 - `suggest-meal`: rank available prepared portions and saved meals on device for one open slot. Optional ingredient preferences and the selected meal budget guide ranking without changing the saved targets.
 - `draft-meal`: start an optional unsaved meal draft for one slot with a compatible AI provider. Review ingredient origins and amounts before deciding whether to save it.
+- `shopping-list`: one list shared by Meal planning and the standalone screen, grouped by category (meat and fish, pantry, fruit and vegetables, dairy, bakery, frozen, drinks, other) with ticked rows last; add, edit, tick, share unchecked items as text, clear ticked, or clear all with undo. Empty state: "Shopping list is empty" / "Plan a cook or add an ingredient to start your list."; load failure: "Could not load the shopping list" with "Try again".
+- `recipe-to-shopping`: A recipe's **Add to shopping list** adds its visible servings without a cook plan and asks **Add up** or **Replace** when the recipe is already listed or planned to cook. **Add up** counts both intentions separately; **Replace** replaces that recipe's planned-cook contribution in the list. Creating a new cook plan replaces a non-add-up hand addition of the same recipe.
 
 ## User navigation
 
@@ -91,7 +106,7 @@ Keep saved meals, cook plans, prepared batches, scheduled meals and actual diary
   - **Plan**: **Add to plan** opens a menu with **Plan a meal**, **Suggest a meal**, and **Build with ChatGPT or Claude** (disabled while planning is paused).
   - **Batches**: **Track a batch**; active stock appears under **Active batches**, followed by **History** when finished batches exist.
   - **Cooks**: **Plan to cook**; a **Shopping list** link below upcoming cooks switches to the **Shopping** tab.
-  - **Shopping**: **Add shopping item**. The **To get** heading has its own overflow button (`testID="shopping-list-menu"`, shown only while something is still to get) whose **Shopping list** sheet offers **Share shopping list**: it opens the system share sheet with the unchecked items as plain text (the title, then one `• Name (amount unit)` line each; items already ticked off are left out), so the list can go to a partner or friend by SMS, Telegram and the like. On web it needs the browser's share support.
+  - **Shopping**: **Add something else**. The list is grouped by category (meat and fish, pantry, fruit and vegetables, dairy, bakery, frozen, drinks, other) and ticked rows sit last; each row shows its recipes/cooks and amount. Options (`testID="shopping-list-menu"`) share the unchecked items as text, clear ticked, or clear all with undo. A recipe's **Add to shopping list** adds its visible servings without a cook plan and asks Add up or Replace when already listed. The same list opens from the Daily Summary menu's **Shopping list** entry (`testID="shopping-list-entry"`) at `/app/nutrition/shopping-list` with the nutrition lock.
 - **Cards & forms**: Card actions (**Move or replace meal**, **Skip meal**, **Edit batch**, **Discard portion**, **Close batch**, **Edit cook plan**, **Cancel this cook**) live in each card's overflow menu; the primary action (**Log portion** or **Mark as cooked**) is a button on the card. Forms use a searchable meal picker modal (`testID="meal-prep-choose-recipe"`), steppers for meal multiplier, servings, portions, and budgets, and an optional **Cooked weight** stepper (prefilled from ingredient weight × multiplier, unit-aware, saved only once edited).
 - **Ingredients preview** appears after you choose a meal in **Plan to cook** and when you select **Mark as cooked** on a cook plan. Changing **Meal multiplier** updates the gram amounts. With **Plated style** on, long ingredient names wrap beside the right-aligned weights.
 - **Diary & deep links**: **Log from a batch** in the Food add menu opens **Batches** for available unassigned prepared portions. For a linked diary meal, its details offer **Adjust logged portion** and **Unlink from meal prep**. A valid official Open in Musclog `/open` link carrying a `meal-plan` fragment opens the Food import review.
@@ -121,6 +136,7 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 ## Implementation references
 
 - Planner & UI: `components/modals/MealPrepModal.tsx`, `components/modals/PlannedMealsModal.tsx`, `components/nutrition/mealPrep/` (`MealPlanningEntry.tsx`, `PlannedMealsCard.tsx`, `PrepNavigation.tsx`, `PlanTab.tsx`, `BatchesTab.tsx`, `CooksTab.tsx`, `ShoppingTab.tsx`, `MealPrepFields.tsx`, `MealPrepForms.tsx`, `MealPrepSuggestions.tsx`), `app/app/(tabs)/nutrition/food.tsx`, `components/modals/MyMealsModal.tsx`, and `services/mealPrep.ts`; the shared shopping text is built by `utils/shoppingListShare.ts`.
+- Shopping list: `components/nutrition/mealPrep/ShoppingListScreen.tsx`, `ShoppingListBody.tsx`, `components/nutrition/mealPrep/ShoppingTab.tsx`, `app/app/nutrition/shopping-list.tsx`, `constants/shoppingRoutes.ts`, `utils/shoppingCategories.ts`, `utils/shoppingAmounts.ts`, `utils/shoppingUnits.ts`, `utils/shoppingListShare.ts`, `services/mealPrep.ts`.
 - Diary link: `database/services/mealPrepDiaryGroups.ts`, `components/modals/MealGroupDetailsModal.tsx`, and `components/modals/AdjustBatchPortionSheet.tsx`.
 - Draft ingredients use the existing portion selector and food editor; applied micronutrients are carried into saved meal foods, without logging intake.
 - External import: `components/modals/ExternalMealPlanModal.tsx`, `utils/mealPlanExchange.ts`, and `services/saveExternalMealPlan.ts`.
@@ -135,9 +151,12 @@ On a short screen, open **Edit batch**. When the form overflows, tap the down ar
 - Intended: a nutrition provider ID does not guarantee a current match. A failed lookup never makes the supplied values verified.
 - Intended: changing or pinning a suggestion during preview does not edit an existing plan. Nothing is saved until confirmation.
 - Intended: whole-batch nutrition is a snapshot. Later changes to meals or macro goals do not resize a batch you already cooked.
+- Intended: there is one shopping list shared by cook plans, recipe additions and manual items; a recipe or cook contribution keeps a snapshot when the recipe is edited later. Clear all can be undone; clear ticked only hides checked overrides.
+- Intended: the shopping list screen sits behind the nutrition lock; its item form closes and its mutations stop while locked.
+- Intended: ingredient names and quantities merge only when their units are compatible; `utils/shoppingCategories.ts` has its own ten-language category table, and a stored category wins over inference.
 
 ## Verification status
 
 - Source: Planner modal, entry points (`MealPlanningEntry`, `PlannedMealsCard`, `PlannedMealsModal`, `AddFoodModal`, `MyMealsModal`), tab/form components, diary-group guards, ledger, schema, and external import paths traced.
-- Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, planner and importer UI, and budget preview updates. Physical-device links are not covered by automated tests.
+- Tests: Batch and reservation state, diary changes, parse and source resolution, offline ranking, atomic draft saves, planner and importer UI, budget preview updates, shopping category inference, amounts, payload merge, list screen states and recipe shopping choices. Physical-device links are not covered by automated tests.
 - Runtime: not exercised.

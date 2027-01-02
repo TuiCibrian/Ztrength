@@ -111,5 +111,23 @@
     "exerciseGoals": "Egzersiz hedefleri",
     "exerciseGoalsTitle": "Güç ve düzenlilik",
     "exerciseGoalsSubtitle": "1RM hedeflerini ve antrenman sıklığını takip et"
+  },
+  "weekendCalories": {
+    "title": "Güne göre kaloriler",
+    "entryDescription": "Cumartesi ve pazar daha fazla, pazartesiden cumaya daha az kalori; haftalık toplam aynı kalır.",
+    "toggle": "Hafta sonu daha fazla",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Haftan",
+    "weekAverage": "ortalama {{value}}",
+    "weekdays": "Pazartesiden cumaya",
+    "weekend": "Cumartesi ve pazar",
+    "minimumNote": "Hiçbir gün önerilen minimumun altına düşmez.",
+    "minimumDisabledNote": "Önerilen minimumun kapalı.",
+    "floorLimitNote": "Bir hafta içi günü zaten önerilen minimumunda, daha fazla artırılamaz.",
+    "maxLimitNote": "Bu ayar için en yüksek değere ulaştın.",
+    "unavailableTitle": "Kullanılamıyor",
+    "unavailableDescription": "Bu ayar sezgisel yemeyle veya hedef olmadan kullanılamaz.",
+    "errorTitle": "Haftan yüklenemedi",
+    "errorDescription": "Tekrar dene."
   }
 }

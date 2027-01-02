@@ -28,7 +28,8 @@ export type FoodSearchRow<TFood extends FoodLike, TMeal extends MealLike> =
   | { kind: 'showMore'; key: string; source: ResultSource; label: string; loading: boolean }
   | { kind: 'cnfNotice'; key: string; status: CnfNoticeStatus }
   | { kind: 'loadingMore'; key: string }
-  | { kind: 'yesterday'; key: string };
+  | { kind: 'yesterday'; key: string }
+  | { kind: 'usualFoods'; key: string };
 
 type Paging = { source: PagedSource; hasMore: boolean; isLoadingMore: boolean };
 
@@ -61,6 +62,7 @@ export type FoodSearchRowsInput<TFood extends FoodLike, TMeal extends MealLike> 
   recent: TFood[];
   showYesterday: boolean;
   canCreate: boolean;
+  showUsualFoods?: boolean;
   suggested: { title: string; foods: TFood[] | null; isLoading: boolean };
 };
 
@@ -436,6 +438,17 @@ function browseSections<TFood extends FoodLike, TMeal extends MealLike>(
       {
         rows: [header, ...mealRows<TFood, TMeal>(meals.all)],
         paging: { source: 'meals', ...meals.paging },
+      },
+    ];
+  }
+
+  if (input.showUsualFoods && activeFilter === 'all') {
+    return [
+      {
+        rows: [
+          { kind: 'usualFoods', key: 'usual-foods' },
+          ...(input.showYesterday ? [{ kind: 'yesterday' as const, key: 'yesterday' }] : []),
+        ],
       },
     ];
   }

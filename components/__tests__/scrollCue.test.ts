@@ -10,13 +10,13 @@ function sourceFiles(dir: string): string[] {
       return [];
     }
 
-    const relative = join(dir, name);
+    const relative = join(dir, name).replace(/\\/g, '/');
 
     if (statSync(join(root, relative)).isDirectory()) {
       return sourceFiles(relative);
     }
 
-    return name.endsWith('.tsx') ? [relative] : [];
+    return name.endsWith('.tsx') ? [relative.replace(/\\/g, '/')] : [];
   });
 }
 
@@ -149,9 +149,9 @@ describe('the "more below" scroll cue', () => {
     const cueFiles = [
       'hooks/useScrollFade.tsx',
       'components/BottomButtonWrapper.tsx',
-      ...[...sourceFiles('components'), ...sourceFiles('app')].filter((file) =>
-        /\{FadeIndicator\}|topAccessory=/.test(read(file))
-      ),
+      ...[...sourceFiles('components'), ...sourceFiles('app')]
+        .filter((file) => /\{FadeIndicator\}|topAccessory=/.test(read(file)))
+        .map((file) => file.replace(/\\/g, '/')),
     ];
 
     const offenders = cueFiles.filter((file) => /\b(entering|exiting|layout)=\{/.test(read(file)));

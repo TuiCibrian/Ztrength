@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Le notifiche sono disattivate",
+      "turnOn": "Attiva"
+    },
     "unknownFood": "Alimento sconosciuto",
     "customFood": "Alimento personalizzato",
     "generic": "Generico",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Le calorie non corrispondono ai macronutrienti",
       "caloriesTooLowBody": "Le calorie indicate non corrispondono a quanto suggeriscono i macronutrienti. Valore dedotto: {{inferred}} / 100 g.",
       "caloriesTooLowAction": "Aggiorna a {{inferred}} >",
-      "showMoreNutrition": "Mostra altri dettagli nutrizionali"
+      "showMoreNutrition": "Mostra altri dettagli nutrizionali",
+      "rating": {
+        "title": "Valutazione",
+        "verdict": {
+          "good": "Buona scelta",
+          "moderation": "Va bene con moderazione",
+          "watch": "Da tenere d'occhio"
+        },
+        "inFavour": "A favore",
+        "toWatch": "Da tenere d'occhio",
+        "per100g": "Per 100 g",
+        "missing": "Mancano: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Alte",
+            "medium": "Medie",
+            "low": "Basse"
+          },
+          "fiber": {
+            "high": "Alte",
+            "medium": "Medie",
+            "low": "Basse"
+          },
+          "fat": {
+            "high": "Alti",
+            "medium": "Medi",
+            "low": "Bassi"
+          },
+          "saturatedFat": {
+            "high": "Alti",
+            "medium": "Medi",
+            "low": "Bassi"
+          },
+          "sugars": {
+            "high": "Alti",
+            "medium": "Medi",
+            "low": "Bassi"
+          },
+          "salt": {
+            "high": "Alto",
+            "medium": "Medio",
+            "low": "Basso"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}}% delle sue calorie",
+          "gramsPer100g": "{{value}} g per 100 g"
+        },
+        "nutrients": {
+          "energy": "Energia",
+          "protein": "Proteine",
+          "carbs": "Carboidrati",
+          "fat": "Grassi",
+          "saturatedFat": "Grassi saturi",
+          "sugars": "Zuccheri",
+          "salt": "Sale",
+          "fiber": "Fibre"
+        },
+        "reasons": {
+          "proteinGoal": "Per il tuo obiettivo di proteine",
+          "highInProtein": "Ricco di proteine",
+          "highInFiber": "Ricco di fibre",
+          "highInFat": "Ricco di grassi",
+          "highInSaturatedFat": "Ricco di grassi saturi",
+          "highInSugars": "Ricco di zuccheri",
+          "highInSalt": "Ricco di sale",
+          "lowInWatch": "Povero di grassi saturi, zuccheri e sale",
+          "noHigh": "Nessun valore alto"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Aggiungi alimento",
@@ -995,6 +1068,82 @@
         "cycle": "Un pasto non può contenere se stesso, nemmeno attraverso un altro pasto.",
         "depth": "Questi pasti sono annidati troppo in profondità. Semplificane uno e riprova.",
         "missing": "Un pasto contenuto in questo non esiste più. Rimuovilo e riprova."
+      },
+      "detail": {
+        "title": "Dettagli del pasto",
+        "notFoundTitle": "Pasto non trovato",
+        "notFoundDescription": "Questo pasto non esiste più o è stato eliminato.",
+        "loadFailedTitle": "Impossibile caricare questo pasto",
+        "loadFailedDescription": "Riprova tra un momento.",
+        "openRecipe": "Apri pasto",
+        "openRecipeDesc": "Vedi ingredienti, porzioni e passaggi",
+        "time": "tempo",
+        "difficulty": "difficoltà",
+        "perServing": "per porzione",
+        "minutes": "{{amount}} min",
+        "cook": "Cucina",
+        "addToShoppingList": "Aggiungi alla lista della spesa",
+        "addedToShoppingList": "Aggiunto alla lista della spesa",
+        "addToShoppingListFailed": "Impossibile aggiungerlo alla lista della spesa",
+        "noIngredients": "Questo pasto non ha ancora ingredienti",
+        "ingredients": "Ingredienti",
+        "editRecipe": "Modifica pasto",
+        "menu": "Opzioni del pasto",
+        "servingsDecrease": "Meno porzioni",
+        "servingsIncrease": "Più porzioni",
+        "alreadyInShoppingList": "Già nella lista della spesa",
+        "addOrReplaceQuestion": "Aggiungere queste porzioni o sostituire ciò che questa ricetta già aggiunge?",
+        "addUp": "Somma",
+        "replace": "Sostituisci"
+      },
+      "difficulty": {
+        "easy": "Facile",
+        "medium": "Media",
+        "hard": "Difficile"
+      },
+      "editor": {
+        "title": "Dettagli del pasto",
+        "totalMinutes": "Tempo totale (min)",
+        "difficulty": "Difficoltà",
+        "steps": "Passaggi",
+        "stepNumber": "Passaggio {{number}}",
+        "stepText": "Testo del passaggio {{number}}",
+        "stepPlaceholder": "Descrivi questo passaggio",
+        "timerMinutes": "Timer (min)",
+        "addStep": "Aggiungi passaggio",
+        "moveUp": "Sposta in alto il passaggio {{number}}",
+        "moveDown": "Sposta in basso il passaggio {{number}}",
+        "removeStep": "Rimuovi il passaggio {{number}}",
+        "invalidTime": "Inserisci un tempo tra {{min}} e {{max}} minuti.",
+        "missingStepText": "Scrivi il testo di ogni passaggio.",
+        "stepTooLong": "Un passaggio può avere fino a {{max}} caratteri.",
+        "invalidTimer": "Inserisci un timer valido in minuti o lascialo vuoto.",
+        "tooManySteps": "Puoi aggiungere fino a {{max}} passaggi."
+      },
+      "cook": {
+        "title": "Cucina",
+        "stepOf": "Passaggio {{current}} di {{total}}",
+        "previous": "Precedente",
+        "next": "Successivo",
+        "finish": "Registra una porzione",
+        "ingredients": "Ingredienti",
+        "ingredientsButton": "Tutti gli ingredienti",
+        "timer": "Timer",
+        "startTimer": "Avvia",
+        "stopTimer": "Ferma",
+        "timers": "Timer",
+        "timerReady": "Pronto",
+        "dismissTimer": "Chiudi",
+        "timerForStep": "Passaggio {{number}}",
+        "leaveTitle": "Ci sono timer in corso",
+        "leaveMessage": "Se esci, continuano e ti avvisano quando finiscono.",
+        "leaveMessageNoAlerts": "Se esci, continuano, ma non ti avvisano alla fine.",
+        "leaveConfirm": "Esci",
+        "leaveCancel": "Continua a cucinare",
+        "noSteps": "Questo pasto non ha ancora passaggi",
+        "noStepsDescription": "Aggiungi passaggi nell'editor del pasto per usare la modalità cucina.",
+        "loadFailedTitle": "Impossibile caricare questo pasto",
+        "loadFailedDescription": "Riprova tra un momento."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "I valori nutrizionali sono per 100 g",
       "servingPerServing": "I valori nutrizionali sono per porzione",
       "servingLocked": "La base della porzione e le dimensioni delle porzioni non si possono cambiare dopo la creazione di un alimento."
+    },
+    "fasting": {
+      "title": "Digiuno",
+      "menu": {
+        "title": "Digiuno",
+        "description": "Inizia un digiuno o segui il tuo piano"
+      },
+      "plans": {
+        "title": "Piani di digiuno",
+        "daily": "Ogni giorno",
+        "weekly": "A settimana",
+        "starter": "Per iniziare",
+        "current": "Il tuo ora",
+        "strict": "Impegnativi, con avviso",
+        "twoLowDays": "Due giorni con pochissime calorie",
+        "oneDay": "Un giorno di digiuno",
+        "notice": "Questo non è un parere medico. Non farlo se sei incinta, hai il diabete o un disturbo alimentare.",
+        "historyTitle": "La tua cronologia",
+        "streak": "Serie",
+        "average": "Media",
+        "streakDays_one": "{{count}} giorno",
+        "streakDays_few": "{{count}} giorni",
+        "streakDays_many": "{{count}} giorni",
+        "streakDays_other": "{{count}} giorni",
+        "historyEmpty": "Ancora nessun digiuno terminato"
+      },
+      "warning": {
+        "title": "Avviso per la salute",
+        "body": "I digiuni lunghi e i giorni con pochissime calorie sono impegnativi e possono essere rischiosi. Parlane prima con un medico se sei incinta, allatti, prendi farmaci, hai il diabete o hai avuto un disturbo alimentare.",
+        "understand": "Ho capito"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} ore di digiuno, {{eating}} per mangiare",
+        "summaryWeekly": "{{fasting}} ore di digiuno",
+        "started": "Iniziato",
+        "ends": "Finisce",
+        "targetReached": "Obiettivo raggiunto",
+        "endFast": "Termina digiuno",
+        "changeStart": "Cambia ora di inizio",
+        "notifyMe": "Avvisami alla fine",
+        "ofTarget": "di {{hours}} ore"
+      },
+      "start": {
+        "planLabel": "Piano {{plan}}",
+        "changePlan": "Cambia piano",
+        "startFast": "Inizia digiuno",
+        "weeklyDaysTitle": "Giorni di digiuno",
+        "weeklyDaysHint_one": "Scegli {{count}} giorno",
+        "weeklyDaysHint_few": "Scegli {{count}} giorni",
+        "weeklyDaysHint_many": "Scegli {{count}} giorni",
+        "weeklyDaysHint_other": "Scegli {{count}} giorni"
+      },
+      "today": "oggi",
+      "yesterday": "ieri",
+      "tomorrow": "domani",
+      "notifyPermissionDenied": "Le notifiche sono disattivate. Consentile sul dispositivo per ricevere l’avviso.",
+      "duration": {
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "hoursOnly": "{{hours}} h",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "Quell'ora non può essere nel futuro.",
+        "overlap": "Questo digiuno si sovrappone a un altro.",
+        "endBeforeStart": "Il digiuno non può finire prima di iniziare.",
+        "openFast": "C'è già un digiuno aperto.",
+        "noOpenFast": "Non c'è nessun digiuno aperto.",
+        "alreadyFinished": "Questo digiuno è già finito.",
+        "notFinished": "Questo digiuno non è ancora finito.",
+        "notFound": "Questo digiuno non esiste più.",
+        "generic": "Qualcosa è andato storto. Riprova."
+      },
+      "edit": {
+        "changeStartTitle": "Cambia ora di inizio",
+        "editTitle": "Modifica digiuno",
+        "startDate": "Data di inizio",
+        "startTime": "Ora di inizio",
+        "endDate": "Data di fine",
+        "endTime": "Ora di fine",
+        "save": "Salva"
+      },
+      "history": {
+        "edit": "Modifica digiuno",
+        "delete": "Elimina digiuno",
+        "deleted": "Digiuno eliminato",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Terminare il digiuno?",
+        "message": "Hai registrato del cibo alle {{time}}. Terminare il digiuno a quell'ora?",
+        "keepGoing": "Continua",
+        "end": "Termina digiuno"
+      },
+      "openFastCard": {
+        "title": "Digiuno in corso"
+      },
+      "weeklyMarker": {
+        "title": "Giorno di digiuno settimanale",
+        "description": "Piano {{plan}}: oggi è uno dei tuoi giorni di digiuno. Il tuo obiettivo di calorie non cambia."
+      }
     }
   }
 }

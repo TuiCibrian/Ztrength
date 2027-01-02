@@ -228,6 +228,16 @@
       "servingsMade": "Ergibt so viele Portionen",
       "servingsPerDay": "Portionen pro Tag",
       "shareShoppingList": "Einkaufsliste teilen",
+      "shoppingCategories": {
+        "bakery": "Backwaren",
+        "dairy": "Milchprodukte",
+        "drinks": "Getränke",
+        "frozen": "Tiefkühlkost",
+        "meat_fish": "Fleisch und Fisch",
+        "other": "Sonstiges",
+        "pantry": "Vorrat",
+        "produce": "Obst und Gemüse"
+      },
       "shoppingChanged": "Ein Kochplan hat sich geändert. Prüfe diese Menge erneut.",
       "shoppingHelp": "Zutaten werden einmal pro Kochtermin gezählt und nur bei kompatiblen Einheiten zusammengefasst.",
       "shoppingList": "Einkaufsliste",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "Packung",
-        "pcs": "Stk."
+        "pcs": "Stk.",
+        "tsp": "TL",
+        "tbsp": "EL"
       },
       "skipMeal": "Mahlzeit überspringen",
       "skipNotice": "Die Reservierung wird aufgehoben. Dein Tagebuch bleibt unverändert.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Füge eine Mahlzeit hinzu, um deine Woche zu planen, ohne sie im Tagebuch zu erfassen.",
       "noCooksHelp": "Plane ein bevorstehendes Kochen, um deine Einkaufsliste zu erstellen.",
       "shoppingFor": "Einkauf für",
-      "emptyListTitle": "Die Einkaufsliste ist leer"
+      "emptyListTitle": "Die Einkaufsliste ist leer",
+      "addSomethingElse": "Etwas anderes hinzufügen",
+      "itemCategory": "Kategorie",
+      "clearTicked": "Abgehakte entfernen",
+      "clearAll": "Alles entfernen",
+      "clearedList": "Einkaufsliste geleert",
+      "shoppingListDesc": "Sehen, was zu kaufen ist"
     }
   }
 }

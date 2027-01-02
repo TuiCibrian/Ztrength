@@ -217,9 +217,24 @@ export type OpenFoodFactsNutritionProduct =
 export function getNutrimentsWithFallback(
   product: OpenFoodFactsNutritionProduct
 ): NutrimentsWithEstimated | null {
-  if (!product?.nutriments && !product?.nutriments_estimated) {
+  const hasMeasured =
+    product?.nutriments &&
+    typeof product.nutriments === 'object' &&
+    Object.keys(product.nutriments).length > 0;
+  const hasEstimated =
+    product?.nutriments_estimated &&
+    typeof product.nutriments_estimated === 'object' &&
+    Object.keys(product.nutriments_estimated).length > 0;
+
+  if (!hasMeasured && !hasEstimated) {
     const v3 = getNutrimentsFromV3Nutrition(product);
-    return v3 ? (v3 as NutrimentsWithEstimated) : null;
+    if (v3) {
+      return v3 as NutrimentsWithEstimated;
+    }
+
+    if (!product?.nutriments && !product?.nutriments_estimated) {
+      return null;
+    }
   }
 
   const estimated =
@@ -237,16 +252,26 @@ export function getNutrimentsWithFallback(
   } as NutrimentsWithEstimated;
 }
 
-function v3NutrientValue(n: unknown): number {
+function v3NutrientValue(n: unknown): number | undefined {
   if (n == null) {
-    return 0;
+    return undefined;
   }
 
-  const v =
-    (n as { value?: number; value_per_100g?: number }).value ??
-    (n as { value_per_100g?: number }).value_per_100g;
+  if (typeof n === 'number') {
+    return Number.isFinite(n) ? n : undefined;
+  }
 
-  return typeof v === 'number' && !Number.isNaN(v) ? v : 0;
+  if (typeof n === 'string') {
+    const parsed = Number.parseFloat(n.replace(',', '.'));
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }
+
+  if (typeof n === 'object') {
+    const record = n as { value?: unknown; value_per_100g?: unknown };
+    return v3NutrientValue(record.value ?? record.value_per_100g);
+  }
+
+  return undefined;
 }
 
 export function getNutrimentsFromV3Nutrition(
@@ -259,16 +284,12 @@ export function getNutrimentsFromV3Nutrition(
     return null;
   }
 
-  const result: Record<string, number> = {
-    'energy-kcal': v3NutrientValue(set['energy-kcal']),
-    proteins: v3NutrientValue(set.proteins),
-    carbohydrates: v3NutrientValue(set.carbohydrates),
-    fat: v3NutrientValue(set.fat),
-    'carbohydrates-total': v3NutrientValue(set['carbohydrates-total']),
-    sugars: v3NutrientValue(set.sugars),
-    'saturated-fat': v3NutrientValue(set['saturated-fat']),
-    sodium: v3NutrientValue(set.sodium),
-    salt: v3NutrientValue(set.salt),
+  const result: Record<string, number> = {};
+  const add = (key: string, value: unknown) => {
+    const numeric = v3NutrientValue(value);
+    if (numeric !== undefined) {
+      result[key] = numeric;
+    }
   };
 
   const baseNutriments = [
@@ -282,10 +303,11 @@ export function getNutrimentsFromV3Nutrition(
     'sodium',
     'salt',
   ];
+  baseNutriments.forEach((prop) => add(prop, set[prop]));
 
   NUTRIMENT_PROPERTIES.forEach((prop) => {
     if (!baseNutriments.includes(prop) && !prop.includes('_unit') && !prop.includes('_label')) {
-      result[prop] = v3NutrientValue(set[prop]);
+      add(prop, set[prop]);
     }
   });
 

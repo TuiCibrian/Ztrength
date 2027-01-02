@@ -43,6 +43,10 @@ import {
   ENABLE_FASTED_DAY_SETTING_TYPE,
   ENERGY_UNIT_SETTING_TYPE,
   type EnergyUnit,
+  FASTING_FOOD_PROMPT_FAST_ID_SETTING_TYPE,
+  FASTING_LAST_PLAN_SETTING_TYPE,
+  FASTING_NOTIFY_AT_TARGET_SETTING_TYPE,
+  FASTING_WEEKLY_DAYS_SETTING_TYPE,
   FOOD_DIARY_COMPACT_SETTING_TYPE,
   FOOD_DIARY_GROUPING_SETTING_TYPE,
   FOOD_QUICK_ACTIONS_SETTING_TYPE,
@@ -142,6 +146,8 @@ import {
   WATER_REMINDER_START_HOUR_SETTING_TYPE,
   WATER_REMINDERS_ENABLED_SETTING_TYPE,
   WATER_WORKOUT_BONUS_SETTING_TYPE,
+  WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
+  WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
   WORKOUT_AUTONOMY_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
@@ -163,6 +169,14 @@ import {
   serializeComebackState,
 } from '@/utils/comeback/comebackState';
 import {
+  DEFAULT_FASTING_PLAN_ID,
+  type FastingPlanId,
+  isFastingPlanId,
+  parseFastingPlanId,
+  parseFastingWeeklyDays,
+  serializeFastingWeeklyDays,
+} from '@/utils/fasting/plans';
+import {
   emptyFreshStartState,
   parseFreshStartState,
   serializeFreshStartState,
@@ -178,6 +192,15 @@ import {
 import { parseTrainingCarbDays, serializeTrainingCarbDays } from '@/utils/trainingDayCarbs';
 import { clampManualWaterGoalMl } from '@/utils/water/goal';
 import { waterRules } from '@/utils/water/rules';
+import {
+  parseWeekendCalorieEnabledFrom,
+  serializeWeekendCalorieEnabledFrom,
+} from '@/utils/weekCalories';
+import {
+  parseWeekendCalorieExtra,
+  serializeWeekendCalorieExtra,
+  weekendCaloriesRules,
+} from '@/utils/weekendCalories';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -337,12 +360,44 @@ export const SETTINGS = {
   useBfForCalculations: booleanSetting(USE_BF_FOR_CALCULATIONS_SETTING_TYPE, false),
   intuitiveEatingMode: booleanSetting(INTUITIVE_EATING_MODE_SETTING_TYPE, false),
   enableFastedDay: booleanSetting(ENABLE_FASTED_DAY_SETTING_TYPE, false),
+  fastingLastPlan: {
+    type: FASTING_LAST_PLAN_SETTING_TYPE,
+    defaultValue: DEFAULT_FASTING_PLAN_ID,
+    parse: parseFastingPlanId,
+    serialize: (value) => {
+      if (!isFastingPlanId(value)) {
+        throw new Error('Invalid fasting plan');
+      }
+
+      return value;
+    },
+  } satisfies SettingDefinition<FastingPlanId>,
+  fastingWeeklyDays: {
+    type: FASTING_WEEKLY_DAYS_SETTING_TYPE,
+    defaultValue: [],
+    parse: parseFastingWeeklyDays,
+    serialize: serializeFastingWeeklyDays,
+  } satisfies SettingDefinition<number[]>,
+  fastingNotifyAtTarget: booleanSetting(FASTING_NOTIFY_AT_TARGET_SETTING_TYPE, false),
+  fastingFoodPromptFastId: textSetting(FASTING_FOOD_PROMPT_FAST_ID_SETTING_TYPE),
   trainingCarbDays: {
     type: TRAINING_CARB_DAYS_SETTING_TYPE,
     defaultValue: [],
     parse: parseTrainingCarbDays,
     serialize: serializeTrainingCarbDays,
   } satisfies SettingDefinition<number[]>,
+  weekendCalorieExtra: {
+    type: WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
+    defaultValue: weekendCaloriesRules.minExtraKcal,
+    parse: parseWeekendCalorieExtra,
+    serialize: serializeWeekendCalorieExtra,
+  } satisfies SettingDefinition<number>,
+  weekendCalorieEnabledFrom: {
+    type: WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
+    defaultValue: '',
+    parse: parseWeekendCalorieEnabledFrom,
+    serialize: serializeWeekendCalorieEnabledFrom,
+  } satisfies SettingDefinition<string>,
   activityTarget: booleanSetting(ACTIVITY_TARGET_SETTING_TYPE, false),
   activityTargetSteps: booleanSetting(ACTIVITY_TARGET_STEPS_SETTING_TYPE, true),
   activityTargetInviteDismissed: booleanSetting(

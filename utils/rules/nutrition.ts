@@ -112,6 +112,135 @@ const activityTargetRulesSchema = z
     message: 'minRecordDays cannot exceed lookbackDays',
   });
 
+const weekendCaloriesRulesSchema = z
+  .strictObject({
+    defaultExtraKcal: z.number().int().min(0).max(1500),
+    stepKcal: z.number().int().min(10).max(500),
+    minExtraKcal: z.number().int().min(0).max(1000),
+    maxExtraKcal: z.number().int().min(500).max(3000),
+  })
+  .refine(
+    (rules) =>
+      rules.minExtraKcal <= rules.defaultExtraKcal &&
+      rules.defaultExtraKcal <= rules.maxExtraKcal &&
+      (rules.defaultExtraKcal - rules.minExtraKcal) % rules.stepKcal === 0,
+    { message: 'weekend extra bounds must contain the default in whole steps' }
+  );
+
+const fastingPlanIds = ['12_12', '14_10', '16_8', '20_4', '23_1', '5_2', '6_1'] as const;
+
+const fastingPlanSchema = z.strictObject({
+  id: z.enum(fastingPlanIds),
+  kind: z.enum(['daily', 'weekly']),
+  fastingMinutes: z.number().int().min(60).max(1440),
+  eatingMinutes: z.number().int().min(0).max(1380),
+  warning: z.boolean(),
+  lowCalorieDays: z.number().int().min(0).max(6),
+});
+
+const fastingRulesSchema = z
+  .strictObject({
+    minTargetMinutes: z.number().int().min(30).max(1440),
+    maxTargetMinutes: z.number().int().min(1440).max(10080),
+    warningAge: z.number().int().min(16).max(21),
+    plans: z
+      .array(fastingPlanSchema)
+      .length(fastingPlanIds.length)
+      .refine(
+        (plans) =>
+          new Set(plans.map((plan) => plan.id)).size === plans.length &&
+          plans.every((plan) =>
+            plan.kind === 'daily'
+              ? plan.fastingMinutes + plan.eatingMinutes === 1440 && plan.lowCalorieDays === 0
+              : plan.eatingMinutes === 0 && plan.lowCalorieDays > 0 && plan.fastingMinutes === 1440
+          ),
+        { message: 'fasting plans must be unique and make a complete day' }
+      ),
+  })
+  .refine((rules) => rules.minTargetMinutes <= rules.maxTargetMinutes, {
+    message: 'fasting target bounds must be ordered',
+  });
+
+const recipeRulesSchema = z
+  .strictObject({
+    minTotalMinutes: z.number().int().min(1).max(60),
+    maxTotalMinutes: z.number().int().min(60).max(1440),
+    maxSteps: z.number().int().min(1).max(200),
+    maxStepTextLength: z.number().int().min(1).max(2000),
+    maxTimerSeconds: z.number().int().min(1).max(86400),
+    maxViewServings: z.number().int().min(2).max(1000),
+  })
+  .refine((rules) => rules.minTotalMinutes < rules.maxTotalMinutes, {
+    message: 'recipe time bounds must be ordered',
+  });
+
+const usualFoodsRulesSchema = z
+  .strictObject({
+    minHistoryDays: z.number().int().min(1).max(90),
+    mealWeight: z.number().min(0).max(50),
+    weekdayWeight: z.number().min(0).max(50),
+    hourWeight: z.number().min(0).max(50),
+    recentWeight: z.number().min(0).max(50),
+    hourWindowMinutes: z.number().int().min(1).max(720),
+    maxUsualShown: z.number().int().min(1).max(10),
+    recentLimit: z.number().int().min(1).max(20),
+    togetherMinDays: z.number().int().min(2).max(90),
+    togetherMinFoods: z.number().int().min(2).max(4),
+    togetherMaxFoods: z.number().int().min(2).max(4),
+    maxTogetherShown: z.number().int().min(1).max(10),
+  })
+  .refine((rules) => rules.mealWeight > rules.weekdayWeight, {
+    message: 'a matching meal must weigh more than a matching weekday',
+  })
+  .refine((rules) => rules.weekdayWeight > rules.hourWeight, {
+    message: 'a matching weekday must weigh more than a similar hour',
+  })
+  .refine((rules) => rules.hourWeight > rules.recentWeight, {
+    message: 'a similar hour must weigh more than recency',
+  })
+  .refine((rules) => rules.togetherMinFoods <= rules.togetherMaxFoods, {
+    message: 'together set bounds must be ordered',
+  })
+  .refine((rules) => rules.togetherMinDays >= rules.minHistoryDays, {
+    message: 'together days cannot be fewer than the history needed to show the section',
+  });
+
+const ratingCutPoints = z
+  .strictObject({
+    lowMax: z.number().min(0).max(100),
+    highAbove: z.number().min(0).max(200),
+  })
+  .refine((points) => points.lowMax < points.highAbove, {
+    message: 'a food rating cut point must go low then high',
+  });
+
+const foodRatingRulesSchema = z.strictObject({
+  drinkFactor: z.number().gt(0).lte(1),
+  fat: ratingCutPoints,
+  saturatedFat: ratingCutPoints,
+  sugars: ratingCutPoints,
+  salt: ratingCutPoints,
+  protein: z
+    .strictObject({
+      sourceMinPercent: z.number().min(1).max(50),
+      highMinPercent: z.number().min(1).max(80),
+      kcalPerG: z.number().min(1).max(10),
+    })
+    .refine((rules) => rules.sourceMinPercent < rules.highMinPercent, {
+      message: 'protein source and high percentages must be ordered',
+    }),
+  fiber: z
+    .strictObject({
+      sourceMin: z.number().min(0).max(50),
+      highMin: z.number().min(0).max(100),
+    })
+    .refine((rules) => rules.sourceMin < rules.highMin, {
+      message: 'fiber source and high amounts must be ordered',
+    }),
+  sodiumToSaltFactor: z.number().min(2).max(3),
+  milligramsPerGram: z.literal(1000),
+});
+
 const nutritionRulesSchema = z.strictObject({
   minCalories: z.strictObject({
     female: z.number().int().min(1000).max(3000),
@@ -186,6 +315,8 @@ const nutritionRulesSchema = z.strictObject({
   frequentFoods: z.strictObject({
     lookbackDays: z.number().int().min(7).max(365),
   }),
+  usualFoods: usualFoodsRulesSchema,
+  foodRating: foodRatingRulesSchema,
   healthPrefill: z
     .strictObject({
       weightLookbackDays: z.number().int().min(30).max(3650),
@@ -197,6 +328,9 @@ const nutritionRulesSchema = z.strictObject({
       message: 'a weight too old to skip the screen cannot be older than the lookback',
     }),
   water: waterRulesSchema,
+  weekendCalories: weekendCaloriesRulesSchema,
+  fasting: fastingRulesSchema,
+  recipe: recipeRulesSchema,
   bodyLimits: z.strictObject({
     heightCm: range(50, 150, 200, 300),
     weightKg: range(10, 60, 150, 500),

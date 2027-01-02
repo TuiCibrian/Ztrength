@@ -111,5 +111,23 @@
     "exerciseGoals": "Oefeningsdoelen",
     "exerciseGoalsTitle": "Kracht & Consistentie",
     "exerciseGoalsSubtitle": "Houd 1RM-doelen en workoutfrequentie bij"
+  },
+  "weekendCalories": {
+    "title": "Calorieën per dag",
+    "entryDescription": "Meer calorieën op zaterdag en zondag, minder van maandag tot vrijdag, met hetzelfde wekelijkse totaal.",
+    "toggle": "Meer in het weekend",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Jouw week",
+    "weekAverage": "gemiddelde {{value}}",
+    "weekdays": "Maandag tot vrijdag",
+    "weekend": "Zaterdag en zondag",
+    "minimumNote": "Geen enkele dag zakt onder je aanbevolen minimum.",
+    "minimumDisabledNote": "Je aanbevolen minimum is uitgeschakeld.",
+    "floorLimitNote": "Een weekdag zit al op je aanbevolen minimum en kan niet verder omlaag.",
+    "maxLimitNote": "Je hebt het maximum voor deze aanpassing bereikt.",
+    "unavailableTitle": "Niet beschikbaar",
+    "unavailableDescription": "Deze instelling is niet beschikbaar bij intuïtief eten of zonder doel.",
+    "errorTitle": "Je week kon niet worden geladen",
+    "errorDescription": "Probeer het opnieuw."
   }
 }

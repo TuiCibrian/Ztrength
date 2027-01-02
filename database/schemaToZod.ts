@@ -65,6 +65,10 @@ function columnToZodType(
     return z.enum(CARDIO_CALORIES_SOURCES).optional().nullable();
   }
 
+  if (tableName === 'meals' && column.name === 'difficulty') {
+    return z.enum(['easy', 'medium', 'hard']).optional().nullable();
+  }
+
   const encryptedFields = ENCRYPTED_NUMBER_FIELDS[tableName] || [];
   if (encryptedFields.includes(column.name)) {
     let zodType: z.ZodTypeAny = z.union([z.string(), z.number()]);

@@ -33,6 +33,19 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   }),
 }));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
+jest.mock('@/hooks/useUsualFoodChoices', () => ({
+  useUsualFoodChoices: () => ({
+    choices: {
+      hasEnoughHistory: false,
+      weekday: 0,
+      weekdayDecides: false,
+      usual: [],
+      together: [],
+      recent: [],
+    },
+    isLoading: false,
+  }),
+}));
 const mockYesterday = {
   yesterdayMealData: { logs: [{ id: 'y1' }], totalCalories: 100 },
   isLoadingYesterday: false,
@@ -166,7 +179,7 @@ describe('FoodSearchModal pick mode', () => {
     render(<FoodSearchModal {...baseProps} onCreatePress={jest.fn()} />);
 
     expect(screen.getByText('foodSearch.createFood')).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'food.meals.addFoodTo' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'foodSearch.addTo.breakfast' })).toBeTruthy();
     expect(screen.getByText(/foodSearch\.filters\.meals/)).toBeTruthy();
   });
 

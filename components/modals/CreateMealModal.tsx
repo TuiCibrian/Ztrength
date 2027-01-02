@@ -1,10 +1,11 @@
-import { Apple, BookOpen, Camera, Trash2 } from 'lucide-react-native';
+import { Apple, BookOpen, Camera, ChevronDown, ChevronUp, Trash2 } from 'lucide-react-native';
 import { type SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 
 import { BottomPopUpMenu } from '@/components/BottomPopUpMenu';
 import { FoodNutritionSectionCard } from '@/components/cards/FoodNutritionSectionCard';
+import { GenericCard } from '@/components/cards/GenericCard';
 import { DraftOffer, DraftRestoredNotice } from '@/components/DraftRestoredNotice';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealFavoriteToggle } from '@/components/nutrition/MealFavoriteToggle';
@@ -17,7 +18,9 @@ import { Sticker } from '@/components/skin/Sticker';
 import { FieldError } from '@/components/theme/FieldError';
 import { FormFooter } from '@/components/theme/FormFooter';
 import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
+import { IconButton } from '@/components/theme/IconButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { SectionLabel } from '@/components/theme/SectionLabel';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { Switch } from '@/components/theme/Switch';
 import { TextInput } from '@/components/theme/TextInput';
@@ -30,7 +33,11 @@ import {
   buildIngredientFromFood,
   buildIngredientFromRecipe,
 } from '@/database/services/mealIngredientBuilders';
-import { MealService, RecipeNestingError } from '@/database/services/MealService';
+import {
+  MealService,
+  RecipeNestingError,
+  type SaveMealStep,
+} from '@/database/services/MealService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { syncMealPortionFromForm } from '@/database/services/syncMealPortionFromForm';
 import { useDiscardGuard } from '@/hooks/useDiscardGuard';
@@ -52,7 +59,7 @@ import { blurFilter } from '@/utils/blurFilter';
 import { localCalendarDayDate, withCurrentTimeOnDay } from '@/utils/calendarDate';
 import { defaultMealType } from '@/utils/defaultMealType';
 import { fromStoredImage, toStoredImage } from '@/utils/drafts/draftImages';
-import { type MealDraft, mealDraftSchema } from '@/utils/drafts/schemas';
+import { type MealDraft, mealDraftSchema, type MealRecipeStepDraft } from '@/utils/drafts/schemas';
 import { confirmHaptic } from '@/utils/feedbackHaptics';
 import { deleteMealImage, saveMealImage } from '@/utils/file';
 import { VOLUME_UNIT_LABEL_KEYS } from '@/utils/foodAmountEntry';
@@ -60,6 +67,12 @@ import { pickAndCropImageFromGallery } from '@/utils/galleryImagePicker';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
 import {
+  getDecimalSeparator,
+  sanitizeLocalizedDecimalInput,
+  sanitizeLocalizedIntegerInput,
+} from '@/utils/localizedDecimalInput';
+import {
+  createIngredientLocalId,
   type FoodIngredient,
   type Ingredient,
   ingredientsContentKey,
@@ -69,7 +82,14 @@ import {
   toSaveIngredients,
 } from '@/utils/mealIngredients';
 import { computeMealScaleFactor } from '@/utils/mealPortion';
+import { moveRecipeStep, parseRecipeMinutesText, parseStepTimerText } from '@/utils/recipeEditor';
 import type { MealNutritionBasis } from '@/utils/recipeGraph';
+import {
+  isMealDifficulty,
+  MEAL_DIFFICULTIES,
+  type MealDifficulty,
+  recipeRules,
+} from '@/utils/recipeMeta';
 import { displayToGrams, getMassUnitLabel, gramsToDisplay } from '@/utils/unitConversion';
 
 import { type AddedFood, type AddedRecipe, AddFoodItemToMealModal } from './AddFoodItemToMealModal';
@@ -101,8 +121,14 @@ export function CreateMealModal(props: CreateMealModalProps) {
   return <CreateMealForm key={session} {...props} />;
 }
 
-type MealFields = Omit<MealDraft, 'image' | 'ingredients' | 'amount'> & {
+type MealFields = Omit<
+  MealDraft,
+  'image' | 'ingredients' | 'amount' | 'recipeMinutes' | 'difficulty' | 'steps'
+> & {
   imageUrl: string | undefined;
+  recipeMinutes: string;
+  difficulty: MealDifficulty | null;
+  steps: MealRecipeStepDraft[];
 };
 
 function mealFields(meal?: Meal, initialName?: string): MealFields {
@@ -117,6 +143,9 @@ function mealFields(meal?: Meal, initialName?: string): MealFields {
     servingGrams: meal?.servingGrams ?? 100,
     saveToMyMeals: false,
     isFavorite: meal?.isFavorite ?? false,
+    recipeMinutes: meal?.totalMinutes != null ? String(meal.totalMinutes) : '',
+    difficulty: isMealDifficulty(meal?.difficulty) ? meal.difficulty : null,
+    steps: [],
   };
 }
 
@@ -141,7 +170,8 @@ function CreateMealForm({
   const nested = useCloseAfterNestedModals(onClose);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { formatRoundedDecimal } = useFormatAppNumber();
+  const { formatInteger, formatRoundedDecimal, locale } = useFormatAppNumber();
+  const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { formatMass } = useFoodMass();
   const { units, intuitiveEatingMode } = useSettings();
   const { toDisplay, unitLabel } = useEnergyUnit();
@@ -164,8 +194,13 @@ function CreateMealForm({
     servingGrams,
     saveToMyMeals,
     isFavorite,
+    recipeMinutes,
+    difficulty,
+    steps,
   } = form;
-  const { errors, validate, clearError } = useFieldErrors<'name' | 'ingredients'>(visible);
+  const { errors, validate, clearError } = useFieldErrors<
+    'name' | 'ingredients' | 'time' | 'steps'
+  >(visible);
   const setMealName = (value: string) => {
     setField('mealName', value);
     clearError('name');
@@ -211,6 +246,47 @@ function CreateMealForm({
   const ingredientsKey = useMemo(() => ingredientsContentKey(ingredients), [ingredients]);
   const [prefillSettled, setPrefillSettled] = useKeyedState<boolean>(() => false, [visible, meal]);
   const ingredientsSeeded = ingredientsLoaded && (meal !== undefined || prefillSettled);
+  const [stepsLoaded, setStepsLoaded] = useKeyedState<boolean>(() => !meal, [meal]);
+
+  useEffect(() => {
+    if (!meal) {
+      return;
+    }
+
+    let cancelled = false;
+    Promise.resolve()
+      .then(() => MealService.getMealSteps(meal.id))
+      .then((rows) => {
+        if (cancelled) {
+          return;
+        }
+
+        setField(
+          'steps',
+          rows.map((row) => ({
+            localId: row.id,
+            id: row.id,
+            text: row.text,
+            timerMinutes: row.timerSeconds ? formatRoundedDecimal(row.timerSeconds / 60, 2) : '',
+          }))
+        );
+        setStepsLoaded(true);
+      })
+      .catch((error) => {
+        if (cancelled) {
+          return;
+        }
+
+        handleError(error, 'CreateMealModal.loadSteps', { showSnackbar: false });
+        setStepsLoaded(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [meal, setField, setStepsLoaded, formatRoundedDecimal]);
+
+  const formReady = ingredientsSeeded && stepsLoaded;
 
   useEffect(() => {
     if (!visible || meal) {
@@ -257,8 +333,11 @@ function CreateMealForm({
   const referenceMealGrams = preparedWeightGrams ?? totalMealGrams;
 
   const amountKey = isQuickTrack ? mealAmountKey(nutritionBasis, referenceMealGrams) : undefined;
-  const defaultAmount =
-    amountKey === undefined ? 0 : nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+  let defaultAmount = 0;
+  if (amountKey !== undefined) {
+    defaultAmount = nutritionBasis === 'per_recipe' ? referenceMealGrams : 1;
+  }
+
   const [typedAmount, setTypedAmount] = useKeyedState<{ key?: string; value: number } | null>(
     (previous) => (previous?.value?.key === amountKey ? (previous?.value ?? null) : null),
     [amountKey]
@@ -287,7 +366,7 @@ function CreateMealForm({
       ingredientsKey,
     },
     {
-      ready: ingredientsSeeded,
+      ready: formReady,
       resetKeys: [visible, meal, initialName, initialMealType, quickLogDate],
     }
   );
@@ -317,7 +396,14 @@ function CreateMealForm({
     const referenceGrams =
       fields.preparedWeightGrams ?? kept.reduce((sum, item) => sum + item.referenceGrams, 0);
 
-    setForm({ ...fields, imageUrl: fromStoredImage(image) });
+    setForm({
+      ...mealFields(),
+      ...fields,
+      recipeMinutes: fields.recipeMinutes ?? '',
+      difficulty: fields.difficulty ?? null,
+      steps: fields.steps ?? [],
+      imageUrl: fromStoredImage(image),
+    });
     setIngredients(kept);
     setTypedAmount({ key: mealAmountKey(fields.nutritionBasis, referenceGrams), value: amount });
   };
@@ -328,7 +414,7 @@ function CreateMealForm({
     schema: mealDraftSchema,
     visible,
     enabled: draftEnabled,
-    ready: ingredientsSeeded,
+    ready: formReady,
     data: isDirty
       ? {
           ...typedFields,
@@ -561,9 +647,46 @@ function CreateMealForm({
   };
 
   const handleSave = async () => {
+    const parsedMinutes = parseRecipeMinutesText(recipeMinutes, decimalSeparator);
+    const parsedSteps: SaveMealStep[] = [];
+    let stepsError: string | false = false;
+    if (steps.length > recipeRules.maxSteps) {
+      stepsError = t('food.recipe.editor.tooManySteps', { max: recipeRules.maxSteps });
+    } else {
+      for (const step of steps) {
+        const text = step.text.trim();
+        if (!text) {
+          stepsError = t('food.recipe.editor.missingStepText');
+          break;
+        }
+
+        if (text.length > recipeRules.maxStepTextLength) {
+          stepsError = t('food.recipe.editor.stepTooLong', {
+            max: recipeRules.maxStepTextLength,
+          });
+          break;
+        }
+
+        const timer = parseStepTimerText(step.timerMinutes, decimalSeparator);
+        if (!timer.valid) {
+          stepsError = t('food.recipe.editor.invalidTimer');
+          break;
+        }
+
+        parsedSteps.push({ id: step.id, text, timerSeconds: timer.value });
+      }
+    }
+
     const isValid = validate({
       name: !mealName.trim() && t('food.createMeal.mealNameRequired'),
       ingredients: ingredients.length === 0 && t('food.createMeal.ingredientsRequired'),
+      time:
+        !parsedMinutes.valid &&
+        t('food.recipe.editor.invalidTime', {
+          min: recipeRules.minTotalMinutes,
+          max: recipeRules.maxTotalMinutes,
+        }),
+      steps: stepsError,
     });
     if (!isValid) {
       return;
@@ -585,6 +708,9 @@ function CreateMealForm({
           recipeServingsCount,
           defaultPortionName: nutritionBasis === 'per_recipe' ? null : defaultPortionName.trim(),
           servingGrams: nutritionBasis === 'per_gram' ? Math.max(1, servingGrams) : null,
+          totalMinutes: parsedMinutes.value,
+          difficulty,
+          steps: parsedSteps,
         },
         items,
         densities
@@ -617,6 +743,38 @@ function CreateMealForm({
 
   const removeIngredient = (ingredientId: string) => {
     setIngredients((prev) => prev.filter((item) => item.localId !== ingredientId));
+  };
+
+  const addStep = () => {
+    if (steps.length >= recipeRules.maxSteps) {
+      return;
+    }
+
+    setField('steps', (previous) => [
+      ...previous,
+      {
+        localId: createIngredientLocalId('step'),
+        text: '',
+        timerMinutes: '',
+      },
+    ]);
+    clearError('steps');
+  };
+
+  const updateStep = (localId: string, patch: Partial<MealRecipeStepDraft>) => {
+    setField('steps', (previous) =>
+      previous.map((step) => (step.localId === localId ? { ...step, ...patch } : step))
+    );
+    clearError('steps');
+  };
+
+  const moveStep = (index: number, delta: number) => {
+    setField('steps', (previous) => moveRecipeStep(previous, index, delta));
+  };
+
+  const removeStep = (localId: string) => {
+    setField('steps', (previous) => previous.filter((step) => step.localId !== localId));
+    clearError('steps');
   };
 
   const getSaveLabel = () => {
@@ -702,6 +860,7 @@ function CreateMealForm({
             onPress={isQuickTrack ? handleTrack : handleSave}
             disabled={
               isSaving ||
+              !formReady ||
               (isQuickTrack &&
                 (ingredients.length === 0 ||
                   mealAmountGrams < (nutritionBasis === 'per_recipe' ? 1 : 0.5)))
@@ -857,6 +1016,7 @@ function CreateMealForm({
             activeTab={nutritionBasis}
             onTabChange={(id) => setField('nutritionBasis', id as MealNutritionBasis)}
             showContainer={false}
+            scrollViewContentContainerStyle={{ paddingHorizontal: theme.spacing.padding.zero }}
           />
           {nutritionBasis === 'per_serving' || nutritionBasis === 'per_gram' ? (
             <>
@@ -1071,38 +1231,149 @@ function CreateMealForm({
         </View>
 
         {!isQuickTrack ? (
-          <View className="mb-6">
-            <StepperInput
-              label={t('food.createMeal.preparedWeight', { unit: massUnit })}
-              value={gramsToDisplay(preparedWeightGrams ?? totalMealGrams, units)}
-              onIncrement={() => {
-                const current = preparedWeightGrams ?? totalMealGrams;
-                const next = Math.round(current + stepAmount);
-                setField('preparedWeightGrams', next > 0 ? next : undefined);
-              }}
-              onDecrement={() => {
-                const current = preparedWeightGrams ?? totalMealGrams;
-                const next = Math.round(current - stepAmount);
-                setField('preparedWeightGrams', next > 0 ? next : undefined);
-              }}
-              onChangeValue={(displayVal) => {
-                const grams = Math.round(displayToGrams(displayVal, units));
-                setField('preparedWeightGrams', grams > 0 ? grams : undefined);
-              }}
-              unit={massUnit}
-              step={stepDisplay}
-              maxFractionDigits={units === 'imperial' ? 1 : 0}
-            />
-            <Text
-              style={{
-                fontSize: theme.typography.fontSize.xs,
-                color: theme.colors.text.secondary,
-                marginTop: theme.spacing.padding.sm,
-              }}
-            >
-              {t('food.createMeal.preparedWeightHelper')}
-            </Text>
-          </View>
+          <>
+            <View className="mb-6">
+              <StepperInput
+                label={t('food.createMeal.preparedWeight', { unit: massUnit })}
+                value={gramsToDisplay(preparedWeightGrams ?? totalMealGrams, units)}
+                onIncrement={() => {
+                  const current = preparedWeightGrams ?? totalMealGrams;
+                  const next = Math.round(current + stepAmount);
+                  setField('preparedWeightGrams', next > 0 ? next : undefined);
+                }}
+                onDecrement={() => {
+                  const current = preparedWeightGrams ?? totalMealGrams;
+                  const next = Math.round(current - stepAmount);
+                  setField('preparedWeightGrams', next > 0 ? next : undefined);
+                }}
+                onChangeValue={(displayVal) => {
+                  const grams = Math.round(displayToGrams(displayVal, units));
+                  setField('preparedWeightGrams', grams > 0 ? grams : undefined);
+                }}
+                unit={massUnit}
+                step={stepDisplay}
+                maxFractionDigits={units === 'imperial' ? 1 : 0}
+              />
+              <Text
+                style={{
+                  fontSize: theme.typography.fontSize.xs,
+                  color: theme.colors.text.secondary,
+                  marginTop: theme.spacing.padding.sm,
+                }}
+              >
+                {t('food.createMeal.preparedWeightHelper')}
+              </Text>
+            </View>
+
+            <View className="mb-6 gap-4">
+              <SectionLabel>{t('food.recipe.editor.title')}</SectionLabel>
+              <View>
+                <TextInput
+                  label={t('food.recipe.editor.totalMinutes')}
+                  value={recipeMinutes}
+                  onChangeText={(value) => {
+                    setField('recipeMinutes', sanitizeLocalizedIntegerInput(value));
+                    clearError('time');
+                  }}
+                  keyboardType="numeric"
+                  inputMode="numeric"
+                  error={errors.time}
+                />
+              </View>
+              <View className="gap-2">
+                <Text className="text-sm font-medium text-text-secondary">
+                  {t('food.recipe.editor.difficulty')}
+                </Text>
+                <FilterTabs
+                  tabs={MEAL_DIFFICULTIES.map((value) => ({
+                    id: value,
+                    label: t(`food.recipe.difficulty.${value}`),
+                  }))}
+                  activeTab={difficulty ?? ''}
+                  onTabChange={(id) =>
+                    setField('difficulty', difficulty === id ? null : (id as MealDifficulty))
+                  }
+                  showContainer={false}
+                  scrollViewContentContainerStyle={{
+                    paddingHorizontal: theme.spacing.padding.zero,
+                  }}
+                />
+              </View>
+              <View className="gap-3">
+                <SectionLabel>{t('food.recipe.editor.steps')}</SectionLabel>
+                {steps.map((step, index) => {
+                  const number = formatInteger(index + 1);
+                  return (
+                    <GenericCard key={step.localId} variant="flat">
+                      <View className="gap-3 p-3">
+                        <View className="flex-row items-center justify-between gap-2">
+                          <Text className="text-sm font-semibold text-text-primary">
+                            {t('food.recipe.editor.stepNumber', { number })}
+                          </Text>
+                          <View className="flex-row items-center gap-1">
+                            <IconButton
+                              icon={ChevronUp}
+                              variant="header"
+                              size="sm"
+                              accessibilityLabel={t('food.recipe.editor.moveUp', { number })}
+                              disabled={index === 0}
+                              onPress={() => moveStep(index, -1)}
+                            />
+                            <IconButton
+                              icon={ChevronDown}
+                              variant="header"
+                              size="sm"
+                              accessibilityLabel={t('food.recipe.editor.moveDown', { number })}
+                              disabled={index === steps.length - 1}
+                              onPress={() => moveStep(index, 1)}
+                            />
+                            <IconButton
+                              icon={Trash2}
+                              variant="header"
+                              size="sm"
+                              accessibilityLabel={t('food.recipe.editor.removeStep', { number })}
+                              onPress={() => removeStep(step.localId)}
+                            />
+                          </View>
+                        </View>
+                        <TextInput
+                          label={t('food.recipe.editor.stepText', { number })}
+                          value={step.text}
+                          onChangeText={(value) => updateStep(step.localId, { text: value })}
+                          placeholder={t('food.recipe.editor.stepPlaceholder')}
+                          multiline
+                          numberOfLines={3}
+                          maxLength={recipeRules.maxStepTextLength}
+                          selectTextOnFocus={false}
+                        />
+                        <TextInput
+                          label={t('food.recipe.editor.timerMinutes')}
+                          value={step.timerMinutes}
+                          onChangeText={(value) =>
+                            updateStep(step.localId, {
+                              timerMinutes: sanitizeLocalizedDecimalInput(
+                                value,
+                                decimalSeparator,
+                                2
+                              ),
+                            })
+                          }
+                          keyboardType="numeric"
+                          inputMode="decimal"
+                        />
+                      </View>
+                    </GenericCard>
+                  );
+                })}
+                <ListAddButton
+                  label={t('food.recipe.editor.addStep')}
+                  onPress={addStep}
+                  disabled={steps.length >= recipeRules.maxSteps}
+                />
+                <FieldError message={errors.steps} />
+              </View>
+            </View>
+          </>
         ) : null}
 
         {isQuickTrack ? (

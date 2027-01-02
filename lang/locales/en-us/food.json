@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Notifications are off",
+      "turnOn": "Turn on"
+    },
     "unknownFood": "Unknown food",
     "customFood": "Custom food",
     "generic": "Generic",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Calories don't match the macros",
       "caloriesTooLowBody": "The reported calories don't match what the macros suggest. Inferred value: {{inferred}} / 100g.",
       "caloriesTooLowAction": "Update to {{inferred}} >",
-      "showMoreNutrition": "Show more nutrition details"
+      "showMoreNutrition": "Show more nutrition details",
+      "rating": {
+        "title": "Rating",
+        "verdict": {
+          "good": "Good option",
+          "moderation": "Fine in moderation",
+          "watch": "To watch"
+        },
+        "inFavour": "In favour",
+        "toWatch": "To watch",
+        "per100g": "Per 100 g",
+        "missing": "Missing: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          },
+          "fiber": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          },
+          "fat": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          },
+          "saturatedFat": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          },
+          "sugars": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          },
+          "salt": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}}% of its calories",
+          "gramsPer100g": "{{value}} g per 100 g"
+        },
+        "nutrients": {
+          "energy": "Energy",
+          "protein": "Protein",
+          "carbs": "Carbohydrates",
+          "fat": "Fat",
+          "saturatedFat": "Saturated fat",
+          "sugars": "Sugars",
+          "salt": "Salt",
+          "fiber": "Fiber"
+        },
+        "reasons": {
+          "proteinGoal": "For your protein goal",
+          "highInProtein": "High in protein",
+          "highInFiber": "High in fiber",
+          "highInFat": "High in fat",
+          "highInSaturatedFat": "High in saturated fat",
+          "highInSugars": "High in sugars",
+          "highInSalt": "High in salt",
+          "lowInWatch": "Low in saturated fat, sugars and salt",
+          "noHigh": "No high values"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Add food",
@@ -995,6 +1068,82 @@
         "cycle": "A meal can't contain itself, even through another meal.",
         "depth": "These meals are nested too deeply. Simplify one of them and try again.",
         "missing": "A meal inside this one no longer exists. Remove it and try again."
+      },
+      "detail": {
+        "title": "Meal details",
+        "notFoundTitle": "Meal not found",
+        "notFoundDescription": "This meal no longer exists or was deleted.",
+        "loadFailedTitle": "Could not load this meal",
+        "loadFailedDescription": "Try again in a moment.",
+        "openRecipe": "Open meal",
+        "openRecipeDesc": "See ingredients, servings and steps",
+        "time": "time",
+        "difficulty": "difficulty",
+        "perServing": "per serving",
+        "minutes": "{{amount}} min",
+        "cook": "Cook",
+        "addToShoppingList": "Add to shopping list",
+        "addedToShoppingList": "Added to your shopping list",
+        "addToShoppingListFailed": "Could not add it to the shopping list",
+        "noIngredients": "This meal has no ingredients yet",
+        "ingredients": "Ingredients",
+        "editRecipe": "Edit meal",
+        "menu": "Meal options",
+        "servingsDecrease": "Decrease servings",
+        "servingsIncrease": "Increase servings",
+        "alreadyInShoppingList": "Already in your shopping list",
+        "addOrReplaceQuestion": "Add these servings on top, or replace what this recipe already adds?",
+        "addUp": "Add up",
+        "replace": "Replace"
+      },
+      "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "editor": {
+        "title": "Meal details",
+        "totalMinutes": "Total time (min)",
+        "difficulty": "Difficulty",
+        "steps": "Steps",
+        "stepNumber": "Step {{number}}",
+        "stepText": "Step {{number}} text",
+        "stepPlaceholder": "Describe this step",
+        "timerMinutes": "Timer (min)",
+        "addStep": "Add step",
+        "moveUp": "Move step {{number}} up",
+        "moveDown": "Move step {{number}} down",
+        "removeStep": "Remove step {{number}}",
+        "invalidTime": "Enter a time between {{min}} and {{max}} minutes.",
+        "missingStepText": "Write the text of every step.",
+        "stepTooLong": "A step can be up to {{max}} characters.",
+        "invalidTimer": "Enter a valid timer in minutes, or leave it empty.",
+        "tooManySteps": "You can add up to {{max}} steps."
+      },
+      "cook": {
+        "title": "Cooking",
+        "stepOf": "Step {{current}} of {{total}}",
+        "previous": "Previous",
+        "next": "Next",
+        "finish": "Log a serving",
+        "ingredients": "Ingredients",
+        "ingredientsButton": "All ingredients",
+        "timer": "Timer",
+        "startTimer": "Start",
+        "stopTimer": "Stop",
+        "timers": "Timers",
+        "timerReady": "Ready",
+        "dismissTimer": "Dismiss",
+        "timerForStep": "Step {{number}}",
+        "leaveTitle": "Timers are running",
+        "leaveMessage": "If you leave, they keep running and will notify you when they finish.",
+        "leaveMessageNoAlerts": "If you leave, they keep running, but you won't be notified when they finish.",
+        "leaveConfirm": "Leave",
+        "leaveCancel": "Keep cooking",
+        "noSteps": "This meal has no steps yet",
+        "noStepsDescription": "Add steps in the meal editor to use cooking mode.",
+        "loadFailedTitle": "Could not load this meal",
+        "loadFailedDescription": "Try again in a moment."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Nutrition is per 100 g",
       "servingPerServing": "Nutrition is per serving",
       "servingLocked": "The serving basis and portion sizes can't be changed after a food is created."
+    },
+    "fasting": {
+      "title": "Fasting",
+      "menu": {
+        "title": "Fasting",
+        "description": "Start a fast or follow your plan"
+      },
+      "plans": {
+        "title": "Fasting plans",
+        "daily": "Every day",
+        "weekly": "Per week",
+        "starter": "To start",
+        "current": "Your plan now",
+        "strict": "Demanding, with a warning",
+        "twoLowDays": "Two days with very few calories",
+        "oneDay": "One fasting day",
+        "notice": "This is not medical advice. Don't do it if you are pregnant, have diabetes or an eating disorder.",
+        "historyTitle": "Your history",
+        "streak": "Streak",
+        "average": "Average",
+        "streakDays_one": "{{count}} day",
+        "streakDays_few": "{{count}} days",
+        "streakDays_many": "{{count}} days",
+        "streakDays_other": "{{count}} days",
+        "historyEmpty": "No finished fasts yet"
+      },
+      "warning": {
+        "title": "Health warning",
+        "body": "Long fasts and very low-calorie days are demanding and can be risky. Talk to a doctor first if you are pregnant, breastfeeding, take medication, have diabetes or have had an eating disorder.",
+        "understand": "I understand"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} hours of fasting, {{eating}} to eat",
+        "summaryWeekly": "{{fasting}} hours of fasting",
+        "started": "Started",
+        "ends": "Ends",
+        "targetReached": "Target reached",
+        "endFast": "End fast",
+        "changeStart": "Change start time",
+        "notifyMe": "Notify me when it ends",
+        "ofTarget": "of {{hours}} hours"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Change plan",
+        "startFast": "Start fast",
+        "weeklyDaysTitle": "Fasting days",
+        "weeklyDaysHint_one": "Choose {{count}} day",
+        "weeklyDaysHint_few": "Choose {{count}} days",
+        "weeklyDaysHint_many": "Choose {{count}} days",
+        "weeklyDaysHint_other": "Choose {{count}} days"
+      },
+      "today": "today",
+      "yesterday": "yesterday",
+      "tomorrow": "tomorrow",
+      "notifyPermissionDenied": "Notifications are off. Allow them on your device to get the alert.",
+      "duration": {
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "hoursOnly": "{{hours}} h",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "That time can't be in the future.",
+        "overlap": "This fast overlaps another fast.",
+        "endBeforeStart": "The fast can't end before it starts.",
+        "openFast": "There is already an open fast.",
+        "noOpenFast": "There is no open fast.",
+        "alreadyFinished": "This fast has already finished.",
+        "notFinished": "This fast hasn't finished yet.",
+        "notFound": "This fast no longer exists.",
+        "generic": "Something went wrong. Please try again."
+      },
+      "edit": {
+        "changeStartTitle": "Change start time",
+        "editTitle": "Edit fast",
+        "startDate": "Start date",
+        "startTime": "Start time",
+        "endDate": "End date",
+        "endTime": "End time",
+        "save": "Save"
+      },
+      "history": {
+        "edit": "Edit fast",
+        "delete": "Delete fast",
+        "deleted": "Fast deleted",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "End the fast?",
+        "message": "You logged food at {{time}}. End the fast at that time?",
+        "keepGoing": "Keep going",
+        "end": "End fast"
+      },
+      "openFastCard": {
+        "title": "Fasting in progress"
+      },
+      "weeklyMarker": {
+        "title": "Weekly fasting day",
+        "description": "Plan {{plan}}: today is one of your fasting days. Your calorie target doesn't change."
+      }
     }
   }
 }

@@ -14,6 +14,7 @@ import {
   removeLogsFromHealthPlatform,
 } from '@/services/nutritionHealthExport';
 import { consumedDateTimeOnDay } from '@/utils/calendarDate';
+import { notifyFoodLogged } from '@/utils/fasting/foodPrompt';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
 import { getCurrentTimezone } from '@/utils/timezone';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -263,6 +264,7 @@ export class SavedForLaterService {
 
     triggerWidgetUpdate();
     await invalidateMacroStreakCache();
+    notifyFoodLogged([{ date: consumed.timestamp }]);
     void exportLogsToHealthPlatform(trackedLogs, 'SavedForLaterService.trackGroup');
   }
 

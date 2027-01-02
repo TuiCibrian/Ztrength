@@ -11,6 +11,8 @@ routes:
   - /app/settings
   - /app/workout/workout-session
   - /app/nutrition/food
+  - /app/nutrition/fasting
+  - /app/nutrition/recipe-cook
 sources:
   - components/modals/NotificationsModal.tsx
   - components/modals/NotificationsSettingsModal.tsx
@@ -20,6 +22,8 @@ sources:
   - services/NotificationService.ts
   - services/NutritionNotificationService.ts
   - services/WaterNotificationService.ts
+  - services/FastingNotificationService.ts
+  - services/RecipeTimerNotificationService.ts
   - services/CycleNotificationService.ts
   - services/ComebackNotificationService.ts
   - services/YearReviewNotificationService.ts
@@ -34,6 +38,9 @@ tests:
   - services/__tests__/NotificationService.test.ts
   - services/__tests__/NutritionNotificationService.test.ts
   - services/__tests__/WaterNotificationService.test.ts
+  - services/__tests__/FastingNotificationService.test.ts
+  - services/__tests__/RecipeTimerNotificationService.test.ts
+  - utils/fasting/__tests__/fastingNotificationPolicy.test.ts
   - services/__tests__/notificationRefresh.test.ts
   - utils/__tests__/notificationPolicy.test.ts
   - utils/__tests__/notificationResponse.test.ts
@@ -50,6 +57,7 @@ settings:
   - notifications_rest_timer
   - notifications_workout_duration
   - notifications_weekly_review
+  - fasting_notify_at_target
   - water_reminders_enabled
   - water_reminder_start_hour
   - water_reminder_end_hour
@@ -68,7 +76,7 @@ runtime: []
 
 ## Overview
 
-Musclog schedules its own reminders on the phone: a workout due on a planned day, the end of a rest between sets, a nightly nutrition overview, check-ins, the Weekly Review being ready, a weekly goal slipping, water reminders while behind the day's goal, cycle reminders and a welcome-back nudge after a break. Everything is local. No server sends them, and nothing is sent until the person turns the matching switch on. Quiet hours and a pause silence the planned reminders; rest alerts and an active workout are never silenced.
+Musclog schedules its own reminders on the phone: a workout due on a planned day, the end of a rest between sets, a nightly nutrition overview, check-ins, the Weekly Review being ready, a weekly goal slipping, water reminders while behind the day's goal, cycle reminders, a timed fast reaching its target, recipe step timers and a welcome-back nudge after a break. Everything is local. No server sends them, and nothing is sent until the person turns the matching switch on. Quiet hours and a pause silence the planned reminders; rest alerts and an active workout are never silenced.
 
 ## Availability
 
@@ -87,6 +95,8 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - `your-training-plan`: "Workout reminders" (`notifications_workout_reminders`) on planned days, with an accountability style (Structured, Gentle, Flexible; Structured reminds on planned days, Gentle only when the weekly goal is slipping, Flexible never nudges) and "Remind me before the workout" lead time. "Weekly goal at risk" warns when the weekly workout goal is slipping. Only finished strength workouts count toward the weekly goal and this reminder.
 - `reports-and-food`: "Daily nutrition overview" (`notifications_nutrition_overview`), Weekly Review ready (`notifications_weekly_review`), and "Menstrual cycle alerts" (`notifications_menstrual_cycle`).
 - `water-reminders`: water settings' Reminders toggle (`water_reminders_enabled`, off by default), hours (`water_reminder_start_hour` / `water_reminder_end_hour`, default 09:00–21:00) and maximum frequency (`water_reminder_every_hours`, 1–6 hours, default 2). `planWaterReminders` schedules only future slots while behind the goal proportional to elapsed hours, respects quiet hours and pause, and schedules nothing once the goal is reached. `WaterNotificationService.scheduleWaterReminders` serializes recalculations, runs on boot/foreground refresh, after water changes/settings changes and after a queued water-widget drain, and a tapped water reminder opens the water screen. Water reminder recalculation is serialized, and queued water widget taps are drained and stored before recalculation, so reaching the goal cancels pending reminders even during a concurrent foreground refresh.
+- `fasting-target`: one notification at the fast target (`fasting_notify_at_target`, off by default) when the app notifications switch is on; `planFastingTargetNotification` respects quiet hours and pause, `FastingNotificationService.scheduleTarget` cancels the previous target by type before scheduling and replans on start change, and ending or disabling cancels it. A tap opens `/app/nutrition/fasting` (behind the nutrition lock).
+- `recipe-timers`: each recipe step timer schedules one notification (`recipe-timer-<id>`, channel `default`) while `SettingsService.getNotifications()` is on and permission is granted; the on-screen countdown keeps running without notifications. The tap opens `/app/nutrition/recipe-cook?id=<meal>&servings=<n>&step=<n>`; stopping or replacing a timer cancels its notification. A finished timer stays "Ready" in the app until dismissed.
 - `fresh-start`: optional reminders from the Fresh start sheet (type `fresh-start`, identifiers `fresh-start-<yyyy-MM-dd>`), up to the next 7 days of one-shot notifications on the chosen weekdays and time; quiet hours and a pause apply, the accountability style and the Comeback back-off do not; a tap opens Home. See [fresh-start](fresh-start.md).
 - `lock-screen`: "Full details" or "Minimal" text on the lock screen.
 - `quiet-hours`: a daily window (default 22:00 to 07:00) that silences planned reminders.
@@ -97,7 +107,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 ## User navigation
 
 - Settings → "Notifications" (in the app group; its subtitle reads "Workout, nutrition, and cycle alerts"). Route: `/app/settings`. The row opens `NotificationsSettingsModal`, a modal. Close it with the close control.
-- A tapped notification opens its screen (see Gotchas for the routing table): a workout reminder opens the workout explainer, a rest alert or unfinished workout opens the live session (`/app/workout/workout-session`), the nutrition overview opens the food diary (`/app/nutrition/food`).
+- A tapped notification opens its screen (see Gotchas for the routing table): a workout reminder opens the workout explainer, a rest alert or unfinished workout opens the live session (`/app/workout/workout-session`), the nutrition overview opens the food diary (`/app/nutrition/food`), a fast target opens Fasting (`/app/nutrition/fasting`), and a recipe timer opens cooking mode at that step and servings (`/app/nutrition/recipe-cook`).
 - Permission prompts appear in context: the rest-alert prompt after the first completed set, the cycle prompt when a cycle reminder is switched on.
 
 - `NotificationsModal` lists today's notifications, such as AI insights and workout reminders, and is opened from Home (`app/app/(tabs)/index.tsx`).
@@ -124,7 +134,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - Visible: after turning an item on, the delivery line shows a higher count of scheduled reminders (needs a device, since scheduling runs only on Android and iOS).
 - Persistence: the switches keep their state after a restart; the stored JSON lives in the `settings` table row for `notification_preferences`.
 - Delivered notifications, the lock-screen text, the chime and haptics, the rest alert while the app is in the background, and the action buttons all need a device. Web and Jest cannot show them.
-- Quiet hours and pause are decided by `utils/notificationPolicy.ts`; Jest covers the planning, not the OS.
+- Quiet hours and pause are decided by `utils/notificationPolicy.ts`; Jest covers the planning, not the OS. A fasting target inside quiet hours or a pause schedules nothing; a recipe timer schedules nothing when the app notifications switch is off or permission is denied.
 - Web: nothing is scheduled; the settings screen still renders the controls.
 - Error handling: a refused permission leaves the switches on but nothing is delivered; the status line says "blocked".
 
@@ -132,7 +142,7 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 
 - Settings UI: `components/modals/NotificationsSettingsModal.tsx`, opened from `app/app/(tabs)/settings.tsx`.
 - Rules: `utils/notificationPolicy.ts` (quiet hours, pause, lead time, accountability, the 14-day workout window), `utils/weeklyReviewEmptyState.ts` (`weeklyReviewHalves` shared by the weekly review reminder so never-trained users' reminders still advance).
-- Planners: `services/NotificationService.ts` (workout, goal at risk, live session), `services/NutritionNotificationService.ts` (overview, check-ins, weekly review reminder via `weeklyReviewHalves`), `services/WaterNotificationService.ts` (water reminders), `services/CycleNotificationService.ts`, `services/ComebackNotificationService.ts`, `services/YearReviewNotificationService.ts`; shared helpers in `services/notificationScheduling.ts`.
+- Planners: `services/NotificationService.ts` (workout, goal at risk, live session), `services/NutritionNotificationService.ts` (overview, check-ins, weekly review reminder via `weeklyReviewHalves`), `services/WaterNotificationService.ts` (water reminders), `services/FastingNotificationService.ts` (fast target), `services/RecipeTimerNotificationService.ts` (recipe timers), `services/CycleNotificationService.ts`, `services/ComebackNotificationService.ts`, `services/YearReviewNotificationService.ts`; shared helpers in `services/notificationScheduling.ts`.
 - Re-plan on boot, foreground, after a workout, and after focus switches: `services/notificationRefresh.ts` (`refreshAllNotifications`).
 - The comeback back-off context is read with the tracking focus by `loadComebackContext(focus)` in `services/notificationRefresh.ts`: workout and food activity count only for the tracked activities, weigh-ins always. An explicitly paused comeback also backs off planned nudges that respect this context, and the weekly review reminder is not scheduled; pausing or resuming refreshes the reminder schedule.
 - Tap routing and action buttons: `utils/notifications.ts`, channels and categories in `constants/notificationActions.ts`.
@@ -146,12 +156,12 @@ Musclog schedules its own reminders on the phone: a workout due on a planned day
 - Intended: stopping or changing a rest or work timer invalidates any earlier notification scheduling still waiting on preferences, so stale requests cannot recreate its alert.
 - Intended: the cycle pill reminder's buttons are neutral ("Done", "Later", "Skip") so a discreet reminder does not reveal its purpose.
 - Intended: `refreshAllNotifications()` runs on boot, every foreground and after a workout; it is the one place plans are rebuilt.
-- The routing table in `utils/notifications.ts` sends: `weekly-review` to the Weekly Review (with `reviewId` when present), `goal-at-risk` to `/app/workout/workouts`, `nutrition-checkin` to a check-in route, `water-reminder` to `/app/nutrition/water`, `cycle` types to `/app/cycle`, `comeback-welcome` and `fresh-start` to `/app`.
+- The routing table in `utils/notifications.ts` sends: `weekly-review` to the Weekly Review (with `reviewId` when present), `goal-at-risk` to `/app/workout/workouts`, `nutrition-checkin` to a check-in route, `water-reminder` to `/app/nutrition/water`, `fasting-target` to `/app/nutrition/fasting`, `recipe-timer` to `/app/nutrition/recipe-cook` with its meal, step and servings (invalid data is ignored), `cycle` types to `/app/cycle`, `comeback-welcome` and `fresh-start` to `/app`.
 - Observed: the Settings row is shown in the app group; whether it is hidden on web was not confirmed from source.
 - Only the rest alert is `timeSensitive`; Android uses a separate `rest-timer` channel and `rest-timer-quiet` for the silent option.
 
 ## Verification status
 
 - Source: inspected the settings modal, the planners, the policy, the refresh flow, the web stub and the tap routing.
-- Tests: planning and policy unit tests exist (see Frontmatter `tests`); no test drives the OS delivery, the permission prompt or the lock screen.
+- Tests: planning and policy unit tests exist (see Frontmatter `tests`), including the fasting target plan and recipe timer scheduling/tap; no test drives the OS delivery, the permission prompt or the lock screen.
 - Runtime: not exercised.

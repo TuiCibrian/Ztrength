@@ -274,6 +274,31 @@ export function planNutritionOverview(now: Date, prefs: NotificationPreferences)
   return dates;
 }
 
+export interface FastingTargetPlanInput {
+  startedAt: number;
+  targetMinutes: number;
+  prefs: NotificationPreferences;
+  now: Date;
+}
+
+export function planFastingTargetNotification({
+  startedAt,
+  targetMinutes,
+  prefs,
+  now,
+}: FastingTargetPlanInput): Date | null {
+  if (!Number.isFinite(startedAt) || !Number.isFinite(targetMinutes) || targetMinutes <= 0) {
+    return null;
+  }
+
+  const date = new Date(startedAt + targetMinutes * 60_000);
+  if (Number.isNaN(date.getTime()) || date.getTime() <= now.getTime()) {
+    return null;
+  }
+
+  return isSuppressed(date, prefs) ? null : date;
+}
+
 export interface WaterReminderPlanInput {
   now: Date;
   goalMl: number;

@@ -742,7 +742,7 @@ it('switches across the four tabs with batch sections and per-tab footer CTAs', 
     fireEvent.click(screen.getByRole('tab', { name: 'meals.prep.tabShopping' }))
   );
   expect(screen.queryAllByRole('radio')).toHaveLength(0);
-  expect(screen.getByRole('button', { name: 'meals.prep.addItem' })).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'meals.prep.addSomethingElse' })).not.toBeNull();
 
   expect(close).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Back from meals.prep.planningTitle' }));
@@ -885,7 +885,8 @@ it('keeps shopping changes separate from the food diary', async () => {
     render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
   });
   await screen.findByText('meals.prep.shoppingChanged');
-  expect(screen.getByText('600 meals.prep.shoppingUnits.g · Rice bowl')).not.toBeNull();
+  expect(screen.getByText('600 meals.prep.shoppingUnits.g')).not.toBeNull();
+  expect(screen.getByText('Rice bowl')).not.toBeNull();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Rice · 600 meals.prep.shoppingUnits.g' }));
   await waitFor(() =>
     expect(mockSaveShoppingItem).toHaveBeenCalledWith(
@@ -970,7 +971,7 @@ it('picks shopping item unit from chips without a free-text unit input', async (
     render(<MealPrepModal onClose={jest.fn()} initialTab="shopping" />);
   });
 
-  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addItem' }));
+  fireEvent.click(screen.getByRole('button', { name: 'meals.prep.addSomethingElse' }));
   expect(screen.queryByRole('textbox', { name: 'meals.prep.itemUnit' })).toBeNull();
   expect(screen.getByRole('radiogroup', { name: 'meals.prep.itemUnit' })).toBeTruthy();
 
@@ -986,6 +987,7 @@ it('picks shopping item unit from chips without a free-text unit input', async (
     name: 'Avocado',
     unit: 'pcs',
     quantity: 1,
+    category: 'produce',
   });
 });
 

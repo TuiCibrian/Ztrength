@@ -228,6 +228,16 @@
       "servingsMade": "Portions obtenues",
       "servingsPerDay": "Portions par jour",
       "shareShoppingList": "Partager la liste de courses",
+      "shoppingCategories": {
+        "bakery": "Boulangerie",
+        "dairy": "Produits laitiers",
+        "drinks": "Boissons",
+        "frozen": "Surgelés",
+        "meat_fish": "Viande et poisson",
+        "other": "Autres",
+        "pantry": "Épicerie",
+        "produce": "Fruits et légumes"
+      },
       "shoppingChanged": "Une préparation a changé. Vérifiez cette quantité.",
       "shoppingHelp": "Les ingrédients sont comptés une fois par préparation et regroupés seulement si leurs unités sont compatibles.",
       "shoppingList": "Liste de courses",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "paquet",
-        "pcs": "pcs"
+        "pcs": "pcs",
+        "tsp": "c. à c.",
+        "tbsp": "c. à s."
       },
       "skipMeal": "Sauter le repas",
       "skipNotice": "Toute portion réservée est libérée sans modifier le journal.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Ajoutez un repas pour planifier votre semaine sans l’enregistrer dans votre journal.",
       "noCooksHelp": "Planifiez une prochaine préparation pour constituer votre liste de courses.",
       "shoppingFor": "Courses pour",
-      "emptyListTitle": "La liste de courses est vide"
+      "emptyListTitle": "La liste de courses est vide",
+      "addSomethingElse": "Ajouter autre chose",
+      "itemCategory": "Catégorie",
+      "clearTicked": "Effacer les cochés",
+      "clearAll": "Tout effacer",
+      "clearedList": "Liste de courses vidée",
+      "shoppingListDesc": "Voir quoi acheter"
     }
   }
 }

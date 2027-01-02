@@ -19,6 +19,7 @@ export type CheckBoxIndicatorProps = {
   type?: 'checkbox' | 'radio';
   size?: 'sm' | 'md';
   accentFlat?: boolean;
+  checkedTone?: 'accent' | 'success';
 };
 
 export function CheckBoxIndicator({
@@ -26,26 +27,48 @@ export function CheckBoxIndicator({
   type = 'checkbox',
   size = 'md',
   accentFlat = false,
+  checkedTone = 'accent',
 }: CheckBoxIndicatorProps) {
   const theme = useTheme();
   const { skin } = theme;
   const plated = isPlated(skin);
-  const indicatorColor = plated ? skin.tones.primary.ink : theme.colors.accent.primary;
-  const sizeClass = size === 'sm' ? 'h-5 w-5' : 'h-6 w-6';
-  const radiusClass =
-    type === 'radio' ? 'rounded-full' : size === 'sm' ? 'rounded-inner' : 'rounded-tag';
-  const radiusToken =
-    type === 'radio'
-      ? theme.borderRadius.full
-      : size === 'sm'
-        ? theme.borderRadius.inner
-        : theme.borderRadius.tag;
+  const successFill = checkedTone === 'success' && checked;
+  let indicatorColor = plated ? skin.tones.primary.ink : theme.colors.accent.primary;
+  if (successFill) {
+    indicatorColor = theme.colors.text.onAccent;
+  }
 
-  const indicator = !checked ? null : type === 'checkbox' ? (
-    <Check size={theme.iconSize.sm} color={indicatorColor} />
-  ) : (
-    <View className="h-3 w-3 rounded-full" style={{ backgroundColor: indicatorColor }} />
-  );
+  const sizeClass = size === 'sm' ? 'h-5 w-5' : 'h-6 w-6';
+  let radiusClass = 'rounded-tag';
+  let radiusToken = theme.borderRadius.tag;
+  if (type === 'radio') {
+    radiusClass = 'rounded-full';
+    radiusToken = theme.borderRadius.full;
+  } else if (size === 'sm') {
+    radiusClass = 'rounded-inner';
+    radiusToken = theme.borderRadius.inner;
+  }
+
+  let indicator = null;
+  if (checked && type === 'checkbox') {
+    indicator = <Check size={theme.iconSize.sm} color={indicatorColor} />;
+  } else if (checked) {
+    indicator = (
+      <View className="h-3 w-3 rounded-full" style={{ backgroundColor: indicatorColor }} />
+    );
+  }
+
+  if (successFill) {
+    return (
+      <View
+        className={`${sizeClass} items-center justify-center ${radiusClass}`}
+        style={{ backgroundColor: theme.colors.status.green }}
+        testID="checkbox-indicator-success"
+      >
+        {indicator}
+      </View>
+    );
+  }
 
   if (plated) {
     return (

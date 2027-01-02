@@ -42,6 +42,13 @@
     "noRecentFoods": "Brak ostatnich produktów. Wyszukaj produkt albo utwórz własny.",
     "createFood": "Utwórz produkt",
     "createNamed": "Utwórz „{{name}}”",
+    "addTo": {
+      "breakfast": "Na śniadanie",
+      "lunch": "Na obiad",
+      "dinner": "Na kolację",
+      "snack": "Na przekąskę",
+      "other": "Do innego posiłku"
+    },
     "noFavoriteFoods": "Brak ulubionych produktów",
     "loadFavoritesError": "Nie udało się wczytać ulubionych",
     "yourFavoriteFoods": "Twoje ulubione produkty",
@@ -72,6 +79,38 @@
       "usda": "Dane o żywności: USDA FoodData Central.",
       "musclog": "Dane o produktach: baza produktów Musclog, z supermarketów w Holandii. Musclog nie jest z nimi powiązany.",
       "cnf": "Dane o żywności: Canadian Nutrient File, Health Canada, 2026, podane na 100 g i na porcję. Ztrength nie jest powiązany z Health Canada ani przez nią zatwierdzony."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Zwykle jesz to na śniadanie",
+        "lunch": "Zwykle jesz to na obiad",
+        "dinner": "Zwykle jesz to na kolację",
+        "snack": "Zwykle jesz to jako przekąskę",
+        "other": "Zwykle jesz to jako posiłek"
+      },
+      "titleWeekday": {
+        "breakfast": "Zwykle jesz to na śniadanie {{weekday}}",
+        "lunch": "Zwykle jesz to na obiad {{weekday}}",
+        "dinner": "Zwykle jesz to na kolację {{weekday}}",
+        "snack": "Zwykle jesz to jako przekąskę {{weekday}}",
+        "other": "Zwykle jesz to jako posiłek {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "w niedziele",
+        "monday": "w poniedziałki",
+        "tuesday": "we wtorki",
+        "wednesday": "w środy",
+        "thursday": "w czwartki",
+        "friday": "w piątki",
+        "saturday": "w soboty"
+      },
+      "together": "Zwykle jesz je razem",
+      "recent": "Ostatnie",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} i {{last}}",
+      "added": "Dodano: {{name}}",
+      "addNamed": "Dodaj {{name}}",
+      "addError": "Nie udało się dodać. Spróbuj ponownie."
     }
   }
 }

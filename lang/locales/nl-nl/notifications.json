@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Tijd om te drinken",
         "body": "Je loopt vandaag achter op je waterdoel."
+      },
+      "recipeTimer": {
+        "title": "Timer klaar",
+        "body": "{{meal}}: stap {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Vastendoel bereikt",
+        "body": "Je vasten heeft het doel bereikt. Je kunt het nu beëindigen."
       }
     },
     "actions": {

@@ -42,6 +42,13 @@
     "noRecentFoods": "Недавних продуктов пока нет. Найдите продукт или создайте свой.",
     "createFood": "Создать продукт",
     "createNamed": "Создать «{{name}}»",
+    "addTo": {
+      "breakfast": "К завтраку",
+      "lunch": "К обеду",
+      "dinner": "К ужину",
+      "snack": "К перекусу",
+      "other": "В другой приём"
+    },
     "noFavoriteFoods": "Нет избранных продуктов",
     "loadFavoritesError": "Не удалось загрузить избранное",
     "yourFavoriteFoods": "Ваши избранные продукты",
@@ -72,6 +79,38 @@
       "usda": "Данные о продуктах питания: USDA FoodData Central.",
       "musclog": "Данные о продуктах: база продуктов Musclog, данные из супермаркетов в Нидерландах. Musclog не связан с ними.",
       "cnf": "Данные о продуктах: Canadian Nutrient File, Health Canada, 2026, указаны на 100 г и на порцию. Ztrength не связан с Health Canada и не одобрен ею."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Обычно ты ешь это на завтрак",
+        "lunch": "Обычно ты ешь это на обед",
+        "dinner": "Обычно ты ешь это на ужин",
+        "snack": "Обычно ты ешь это как перекус",
+        "other": "Обычно ты ешь это как блюдо"
+      },
+      "titleWeekday": {
+        "breakfast": "Обычно ты ешь это на завтрак {{weekday}}",
+        "lunch": "Обычно ты ешь это на обед {{weekday}}",
+        "dinner": "Обычно ты ешь это на ужин {{weekday}}",
+        "snack": "Обычно ты ешь это как перекус {{weekday}}",
+        "other": "Обычно ты ешь это как блюдо {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "по воскресеньям",
+        "monday": "по понедельникам",
+        "tuesday": "по вторникам",
+        "wednesday": "по средам",
+        "thursday": "по четвергам",
+        "friday": "по пятницам",
+        "saturday": "по субботам"
+      },
+      "together": "Обычно ты ешь их вместе",
+      "recent": "Недавние",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} и {{last}}",
+      "added": "Добавлено: {{name}}",
+      "addNamed": "Добавить: {{name}}",
+      "addError": "Не удалось добавить. Попробуйте ещё раз."
     }
   }
 }

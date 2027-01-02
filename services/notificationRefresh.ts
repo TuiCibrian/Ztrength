@@ -11,6 +11,7 @@ import { ActivityRepository } from '@/database/repositories/ActivityRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { ComebackNotificationService } from '@/services/ComebackNotificationService';
 import { CycleNotificationService } from '@/services/CycleNotificationService';
+import { FastingNotificationService } from '@/services/FastingNotificationService';
 import { FreshStartNotificationService } from '@/services/FreshStartNotificationService';
 import { NotificationService } from '@/services/NotificationService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
@@ -76,5 +77,6 @@ export async function refreshAllNotifications(): Promise<void> {
     YearReviewNotificationService.scheduleYearReview({ backOff }).catch(() => undefined),
     FreshStartNotificationService.scheduleFreshStartReminders().catch(() => undefined),
     WaterNotificationService.scheduleWaterReminders({ backOff }).catch(() => undefined),
+    FastingNotificationService.scheduleTarget({ backOff }).catch(() => undefined),
   ]);
 }

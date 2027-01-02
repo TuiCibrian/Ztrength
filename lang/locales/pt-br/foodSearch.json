@@ -42,6 +42,13 @@
     "noRecentFoods": "Ainda não há alimentos recentes. Pesquise um alimento ou crie o seu.",
     "createFood": "Criar Alimento",
     "createNamed": "Criar \"{{name}}\"",
+    "addTo": {
+      "breakfast": "Ao café da manhã",
+      "lunch": "Ao almoço",
+      "dinner": "Ao jantar",
+      "snack": "Ao lanche",
+      "other": "A outra refeição"
+    },
     "noFavoriteFoods": "Nenhum Alimento Favorito",
     "loadFavoritesError": "Falha ao carregar favoritos",
     "yourFavoriteFoods": "Seus Alimentos Favoritos",
@@ -72,6 +79,38 @@
       "usda": "Dados de alimentos: USDA FoodData Central.",
       "musclog": "Dados de produtos: banco de alimentos do Musclog, com informações de supermercados nos Países Baixos. O Musclog não é afiliado a eles.",
       "cnf": "Dados de alimentos: Canadian Nutrient File, Health Canada, 2026, mostrados por 100 g e por porção. O Ztrength não é afiliado nem endossado pela Health Canada."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Você costuma comer isso no café da manhã",
+        "lunch": "Você costuma comer isso no almoço",
+        "dinner": "Você costuma comer isso no jantar",
+        "snack": "Você costuma comer isso como lanche",
+        "other": "Você costuma comer isso em uma refeição"
+      },
+      "titleWeekday": {
+        "breakfast": "Você costuma comer isso no café da manhã {{weekday}}",
+        "lunch": "Você costuma comer isso no almoço {{weekday}}",
+        "dinner": "Você costuma comer isso no jantar {{weekday}}",
+        "snack": "Você costuma comer isso como lanche {{weekday}}",
+        "other": "Você costuma comer isso em uma refeição {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "aos domingos",
+        "monday": "às segundas-feiras",
+        "tuesday": "às terças-feiras",
+        "wednesday": "às quartas-feiras",
+        "thursday": "às quintas-feiras",
+        "friday": "às sextas-feiras",
+        "saturday": "aos sábados"
+      },
+      "together": "Você costuma comê-los juntos",
+      "recent": "Recentes",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} e {{last}}",
+      "added": "Você adicionou {{name}}",
+      "addNamed": "Adicionar {{name}}",
+      "addError": "Não foi possível adicionar. Tente novamente."
     }
   }
 }

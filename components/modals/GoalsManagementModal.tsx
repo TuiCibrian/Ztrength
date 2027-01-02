@@ -1,9 +1,11 @@
 import { differenceInCalendarDays } from 'date-fns';
+import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { FilterTabs } from '@/components/FilterTabs';
+import { WEEKEND_CALORIES_ROUTE } from '@/components/nutrition/WeekendCaloriesLinkCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import NutritionGoal from '@/database/models/NutritionGoal';
@@ -56,6 +58,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
   const { disableMinimumCalories, useBfForCalculations } = useSettings();
   const theme = useTheme();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useKeyedState<'nutrition' | 'fitness'>(
     (previous) => {
       if (previous === undefined) {
@@ -149,6 +152,11 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
     setSelectedGoal(goal);
     setIsEditing(true);
     setNutritionGoalsModalVisible(true);
+  };
+
+  const handleOpenWeekendCalories = () => {
+    onClose();
+    router.push(WEEKEND_CALORIES_ROUTE);
   };
 
   const handleDeleteGoal = (goal: NutritionGoal) => {
@@ -396,6 +404,7 @@ export default function GoalsManagementModal({ visible, onClose, tab }: GoalsMan
           onCreateGoal={handleNewGoal}
           onDeleteGoal={handleDeleteGoal}
           onRegenerateCheckins={handleRegenerateCheckins}
+          onOpenWeekendCalories={handleOpenWeekendCalories}
           isRegenerating={isRegenerating}
           refreshRef={refreshNutritionRef}
         />

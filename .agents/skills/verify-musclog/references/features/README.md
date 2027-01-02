@@ -29,6 +29,7 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [meals](meals.md): Saved meals you build from named sets of foods, logged to the diary in one tap, plus meal groups, save-for-later and AI-estimated meals. Also: meal, saved meal, my meals, combine, save for later, meal group, ai meal.
 - [nutrition-goals](nutrition-goals.md): Set daily calorie and macro targets (manual, daily or dynamic from your weight trend), with safety warnings, check-ins and optional intuitive tracking. Also: calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal.
 - [smart-camera](smart-camera.md): One camera sheet for barcodes, nutrition labels and AI meal photos, with up to five photos per meal and a gallery pick. Also: camera, barcode, scan, meal photo, ai photo, label scan, gallery.
+- [timed-fasting](timed-fasting.md): Timed fasts with daily or weekly plans, a ring timer, history with streak and average, a target alert and a prompt when food is logged during a fast. Also: fasting, fast, 16/8, 12/12, 14/10, 20/4, 23/1, 5/2, 6/1, streak.
 - [water](water.md): Track daily water in the food diary and on the water screen, with containers, goals, reminders and a home screen widget. Also: water, hydration, glasses, bottles, containers, water goal, water reminders, widget.
 
 ### Workouts and training

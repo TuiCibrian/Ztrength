@@ -7,7 +7,7 @@ platforms: [android, ios, web]
 status: shipped
 keywords: [meal, saved meal, my meals, combine, save for later, meal group, ai meal]
 gates: [isAiConfigured]
-routes: [/app/nutrition/food]
+routes: [/app/nutrition/food, /app/nutrition/recipe, /app/nutrition/recipe-cook]
 sources:
   - components/cards/IngredientListModal.tsx
   - components/cards/MealItemCard.tsx
@@ -47,6 +47,21 @@ sources:
   - components/modals/MealReviewFoodList.tsx
   - database/services/MealService.ts
   - database/services/mealResolution.ts
+  - database/models/MealStep.ts
+  - constants/recipeRoutes.ts
+  - utils/recipeDetail.ts
+  - utils/recipeEditor.ts
+  - utils/recipeMeta.ts
+  - utils/recipeTimers.ts
+  - services/recipeDetailLoad.ts
+  - services/RecipeTimerNotificationService.ts
+  - hooks/useRecipeDetail.ts
+  - hooks/useRecipeTimers.ts
+  - components/nutrition/recipe/RecipeScreen.tsx
+  - components/nutrition/recipe/RecipeCookScreen.tsx
+  - components/nutrition/recipe/RecipeIngredientRow.tsx
+  - app/app/nutrition/recipe.tsx
+  - app/app/nutrition/recipe-cook.tsx
   - database/services/SavedForLaterService.ts
   - database/services/FoodMealTrackingActionService.ts
   - services/trackedMealLogging.ts
@@ -79,7 +94,21 @@ tests:
   - components/__tests__/addFoodSheetWiring.test.ts
   - database/models/__tests__/SavedForLaterItem.test.ts
   - utils/__tests__/mealImageFiles.test.ts
-tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, saved_for_later_groups, saved_for_later_items, nutrition_logs]
+  - utils/__tests__/recipeDetail.test.ts
+  - utils/__tests__/recipeEditor.test.ts
+  - utils/__tests__/recipeTimers.test.ts
+  - utils/__tests__/recipeDraftFields.test.ts
+  - services/__tests__/recipeDetailLoad.test.ts
+  - services/__tests__/RecipeTimerNotificationService.test.ts
+  - database/services/__tests__/recipeDetail.integration.test.ts
+  - database/services/__tests__/mealSteps.integration.test.ts
+  - hooks/__tests__/useRecipeTimers.test.ts
+  - components/nutrition/__tests__/RecipeCookScreen.dom.test.tsx
+  - components/nutrition/__tests__/recipeCookRoute.dom.test.tsx
+  - components/nutrition/recipe/__tests__/RecipeScreen.dom.test.tsx
+  - components/nutrition/recipe/__tests__/RecipeScreen.shopping.dom.test.tsx
+  - components/nutrition/recipe/__tests__/recipeCookHint.test.ts
+tables: [meals, meal_foods, meal_food_portions, meal_subrecipes, meal_steps, saved_for_later_groups, saved_for_later_items, nutrition_logs]
 settings: [ai_meal_camera_flow]
 related: [food-logging, food-database, food-diary, ai-coach, notes, nutrition-goals, meal-prep]
 runtime: [web]
@@ -115,6 +144,7 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - `ai-meal-photos`: the "Generate meals with AI" sheet takes up to five photos of one meal (fewer where the AI provider allows fewer) while the AI can read photos (`isAiMealPhotoEnabled`). The "+" tile opens the camera (shutter or gallery; the system gallery picker alone on a device with no camera) and each picture is cropped. With photos, the text and tags describe that meal and the estimate is the AI meal camera's photo estimate; one meal is saved with the first photo as its picture. The draft stays until a meal is saved from it. Without photos the sheet works from the text alone. "Generate meals" stays disabled, with a line saying what is missing, until there is a photo or the description has at least 10 characters (`data/rules/nutrition.json` → `mealGeneration`); quick tags alone do not count. Before the estimate, byte-identical photos are sent only once; the draft strip and its photo limit still count each attachment.
 - `ai-meal-review`: "Building your meal" shows each real step, then "Review your meal" shows the editable name, totals and foods ("Change"), with "Save meal", "Cancel" and "Regenerate". Nothing is saved before "Save meal". A failed or cancelled first estimate reopens the filled input sheet; a failed or cancelled regenerate keeps the previous result.
 - `dynamic-meal-creator`: build a meal step by step by searching or scanning foods.
+- `recipe-details`: A saved meal card opens the meal details: time, difficulty, calories per serving, a view-only servings stepper for the ingredients, nested meals with their ingredients and a link to open them, Cook when steps exist, and Add to shopping list. The meal editor edits total time, difficulty and ordered steps with optional timers. Cooking mode shows one step per screen with matched scaled ingredients, previous/next, per-step and multiple end-time timers with notifications, screen on, the full ingredient list one tap away, a warning before leaving with running timers, and Log a serving at the end through the meal logging flow.
 
 ## User navigation
 
@@ -122,7 +152,9 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - My meals (`MyMealsModal`, title "My meals") opens from the food screen (the My meals shortcut, or More options if My meals is displaced) and from Home. Its "Generate meals with AI" entry is shown while AI is configured. Its **Meal planning** card above Search opens the [Meal Prep hub](meal-prep.md); **New meal** stays in the header.
 - Saved for later (`SavedForLaterModal`, title "Saved for later", subtitle "Meals you saved for later") opens from the food screen.
 - A logged meal's details open from its diary card: "Unpack meal" and "Save for later" are in the group's options menu.
-- Leave any sheet with its Close or Cancel button, or the header back action.
+- A saved meal card in My meals (or "Open meal" in its menu) opens `/app/nutrition/recipe?id=<id>`: title the meal name (or "Meal details"), time, difficulty and calories per serving, the ingredients with a view-only servings stepper (1–99), nested meal rows that open their own details, a header menu with "Edit meal", and footer "Cook" (only when it has steps) and "Add to shopping list". "Add to shopping list" asks "Already in your shopping list" with "Add up" or "Replace" when the recipe is already listed or planned to cook; otherwise it adds the visible servings directly.
+- "Cook" opens `/app/nutrition/recipe-cook?id=<id>&servings=<n>`: "Cooking" header with "Step N of M", progress bars, the step text and matched scaled ingredients, the step's timer card ("Start"/"Stop", "Ready" when finished, dismiss X), a "Timers" list of the other steps' timers, "All ingredients" sheet, Previous/Next, and "Log a serving" on the last step. A timer notification opens `/app/nutrition/recipe-cook?id=<id>&servings=<n>&step=<n>` at that step.
+- Leave any sheet with its Close or Cancel button, or the header back action. Leaving cooking mode with running timers asks "Timers are running" ("Leave" keeps them running and they notify when done; "Keep cooking" stays).
 
 - Inside a meal: `IngredientListModal` lists a meal's ingredients from its card, `IngredientAmountSheet` sets an ingredient's amount while building a meal, `SaveForLaterPortionModal` sets the portion of a diary item saved for later, and `TrackSavedForLaterFoodMealModal` logs, copies or moves a saved-for-later item. Meal photos open in `ZoomableImageModal`, full screen with pinch zoom.
 
@@ -142,11 +174,13 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 12. Error. A failed save shows "Failed to update meal portions" or a generic "Something went wrong" snackbar; the sheet stays open. A failed archive or unarchive shows "Failed to archive meal" or "Failed to unarchive meal".
 13. Tap the bookmark on the card of an active meal in "My meals". Check the list stays where it is (no loading state, pages already scrolled in remain), `meals.is_favorite` changes without a new diary entry, then open "Track food" on Home and find it in Favorites. Removing the bookmark or archiving the meal hides the shortcut. See [food logging](food-logging.md) for logging and Undo.
 14. AI generated meal. My meals → "New meal" → "Generate meal with AI" → describe or add photos → "Generate meals" → check the review (tap a food to edit, replace or remove it in "Ingredient details") → "Save meal". Closing a renamed or changed review asks "Discard your changes?".
+15. Recipe details and cooking. My meals → tap a saved meal card. Adjust the servings stepper: ingredients scale and kcal per serving stays unchanged; tap a nested meal to open it; "Edit meal" edits total time, difficulty and ordered steps (optional timer minutes). "Cook" opens the one-step-per-screen cooking mode; start a timer, leave the step and watch it appear under "Timers"; leaving asks first; at the last step "Log a serving" opens the meal logging flow.
+16. Recipe to shopping list. On the meal details tap "Add to shopping list": it adds the visible servings without a cook plan. If already listed or planned to cook, "Add up" adds them on top and "Replace" replaces what the recipe contributed to the list.
 
 ## Programmatic interaction
 
-- Route: `/app/nutrition/food`. On web, a fresh profile redirects to onboarding, so seed data first (see the test data notes in the verification skill).
-- The only `testID`s are `ingredient-row-<localId>` on a `CreateMealModal` ingredient row, `ingredient-amount-input` in `IngredientAmountSheet`, and `names-you-use-row`, `names-you-use-input` and `names-you-use-add` in the Names you use section. Locate other controls by visible text: "My meals", "Create new meal", "Save meal", "Log meal", "Save for later", "Saved for later", "Unpack meal", "Combine into meal".
+- Route: `/app/nutrition/food`; meal details `/app/nutrition/recipe?id=<id>`; cooking mode `/app/nutrition/recipe-cook?id=<id>` with optional `servings` and `step` (1-based). On web, a fresh profile redirects to onboarding, so seed data first (see the test data notes in the verification skill).
+- `testID`s: `ingredient-row-<localId>` on a `CreateMealModal` ingredient row, `ingredient-amount-input` in `IngredientAmountSheet`, `names-you-use-row`, `names-you-use-input` and `names-you-use-add` in Names you use, `recipe-servings`, `recipe-ingredient-<key>`, `recipe-cook-ingredients`, `recipe-step-timer` and `recipe-step-timer-ready` in the recipe screens. Locate other controls by visible text: "My meals", "Create new meal", "Save meal", "Log meal", "Save for later", "Saved for later", "Unpack meal", "Combine into meal", "Cook", "Add to shopping list", "Start", "Log a serving".
 - Search box placeholder: "Search meals...".
 - Existing automation: the layout audit reaches the modals through the modals fixture (`/app/test/modals`); no end-to-end test drives meal creation.
 
@@ -159,12 +193,15 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Save for later creates a `saved_for_later_groups` row and `saved_for_later_items` rows; the diary totals drop by the saved share.
 - Archiving sets `is_archived` on `meals` (hiding the meal from active lists, searches, favourites, suggestions and nested-meal pickers until unarchived); deleting a meal is a soft delete (`deleted_at` set) and removes it from My meals.
 - After reload, the meal list and the diary groups are unchanged.
+- Meal details and steps: `meals` keeps `total_minutes` and `difficulty`; `meal_steps` has one live row per step with `step_order`, `text` and optional `timer_seconds` (soft-deleted steps set `deleted_at`). Saving a meal with omitted `steps` keeps existing steps; `[]` clears them; old recipes read no steps and null time/difficulty. Cooking mode writes no diary row until "Log a serving"; timers live in AsyncStorage (`RECIPE_TIMERS_STORAGE_KEY`, excluded from backups) and their notification ids are `recipe-timer-<id>`.
 - With AI not configured, the generate and AI camera entries are absent.
-- Tests: `MealService.test.ts` (save, log, delete), `MealRecipes.integration.test.ts` (nested meals), `SavedForLaterService.test.ts`, `FoodMealTrackingActionService.test.ts`, the `CreateMealModal` and `LogMealModal` DOM tests (the names row is covered there and in `NamesYouUseSheet.dom.test.tsx`). No automated test drives the saved-for-later or unpack UI.
+- Tests: `MealService.test.ts` (save, log, delete), `MealRecipes.integration.test.ts` (nested meals), `mealSteps.integration.test.ts` and `recipeDetail.integration.test.ts` (steps, detail loading, scaling), `SavedForLaterService.test.ts`, `FoodMealTrackingActionService.test.ts`, the `CreateMealModal` and `LogMealModal` DOM tests (the names row is covered there and in `NamesYouUseSheet.dom.test.tsx`), `RecipeScreen*.dom.test.tsx`, `RecipeCookScreen.dom.test.tsx`, `recipeCookRoute.dom.test.tsx` and `RecipeTimerNotificationService.test.ts`. No automated test drives the saved-for-later or unpack UI.
 
 ## Implementation references
 
-- Screens and modals: `components/modals/MyMealsModal.tsx`, `CreateMealModal.tsx`, `MealGroupDetailsModal.tsx`, `CombineIntoMealModal.tsx`, `SavedForLaterModal.tsx`, `DynamicMealCreatorModal.tsx`, `LogMealModal.tsx`, and `components/nutrition/MealFavoriteToggle.tsx`.
+- Screens and modals: `components/modals/MyMealsModal.tsx`, `CreateMealModal.tsx`, `MealGroupDetailsModal.tsx`, `CombineIntoMealModal.tsx`, `SavedForLaterModal.tsx`, `DynamicMealCreatorModal.tsx`, `LogMealModal.tsx`, `components/nutrition/recipe/RecipeScreen.tsx`, `RecipeCookScreen.tsx`, `RecipeIngredientRow.tsx`, and `components/nutrition/MealFavoriteToggle.tsx`.
+- Recipe routes and data: `app/app/nutrition/recipe.tsx`, `app/app/nutrition/recipe-cook.tsx`, `constants/recipeRoutes.ts`, `services/recipeDetailLoad.ts`, `utils/recipeDetail.ts`, `utils/recipeEditor.ts`, `utils/recipeMeta.ts`, `hooks/useRecipeDetail.ts`, `database/services/MealService.ts` (steps, time, difficulty), `database/models/MealStep.ts`.
+- Recipe timers: `utils/recipeTimers.ts`, `hooks/useRecipeTimers.ts`, `services/RecipeTimerNotificationService.ts`.
 - Data: `database/services/MealService.ts`, `mealResolution.ts` (meal graph resolution), `SavedForLaterService.ts`, `FoodMealTrackingActionService.ts`.
 - Logging of AI meals: `services/trackedMealLogging.ts`, totals in `utils/trackedMealTotals.ts`.
 - Group writers: `NutritionService.groupNutritionLogs` and `ungroupNutritionLogs`.
@@ -180,9 +217,12 @@ A meal is a named set of foods, with an amount, that you log to the diary as one
 - Intended: the Saved for later list and the Quick track meal form open from the Add food sheet through `AddFoodSheetModals` (`hooks/useAddFoodSheet.ts`) on Home and the Food diary; the "Track from saved for later" row is hidden while nothing is saved.
 - Intended: "Track this meal" restores a saved meal by its saved name; the name is the person's own text and is not translated.
 - Intended: the "My meals" shortcut can be replaced in Food shortcuts. More options then offers "My meals".
+- Intended: Recipe timer notifications follow the app's notifications switch while the on-screen countdown keeps running. In cooking mode, Timers lists only other steps' timers; the current step shows its own with a light Start button and a dismiss control when finished. The ingredient list has no divider under its last row.
+- Intended: a timer that reaches zero stays as finished ("0:00", "Ready") in the step card and timer list until dismissed or started again; finished timers are pruned after one hour; the timer start is disabled until stored timers load. Recipe details, cooking mode and the edit/shopping sheets hide their controls behind the nutrition lock (`AreaLockGate`).
+- Intended: meal steps are saved in the same MealService writer as the meal; the editor waits for ingredients and steps to load before enabling save. Sharing uses `kindVersion` 3 only when live steps exist, and keeps nested-only sharing compatible with v2.
 
 ## Verification status
 
-- Source: inspected modals, services and the food screen menu.
-- Tests: service and DOM tests exist for create, log, meals, save-for-later and the AI review; no test covers unpack or the meal-group serving-size edit end to end.
+- Source: inspected modals, services, recipe screens and the food screen menu.
+- Tests: service and DOM tests exist for create, log, meals, save-for-later, recipe details/editor, cooking mode/timers, their notifications and the AI review; no test covers unpack or the meal-group serving-size edit end to end.
 - Runtime: exercised 2026-12-14 on web (app-only export with demo data). In Chromium, bookmarked three active meals in My meals and confirmed only those three rows in `meals` had `is_favorite` set.

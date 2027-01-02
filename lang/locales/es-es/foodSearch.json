@@ -42,6 +42,13 @@
     "noRecentFoods": "Aún no hay alimentos recientes. Busca un alimento o crea el tuyo.",
     "createFood": "Crear Alimento",
     "createNamed": "Crear \"{{name}}\"",
+    "addTo": {
+      "breakfast": "Añadir al desayuno",
+      "lunch": "Añadir al almuerzo",
+      "dinner": "Añadir a la cena",
+      "snack": "Añadir a la merienda",
+      "other": "Añadir a otra comida"
+    },
     "noFavoriteFoods": "Sin Alimentos Favoritos",
     "loadFavoritesError": "Error al cargar favoritos",
     "yourFavoriteFoods": "Tus Alimentos Favoritos",
@@ -72,6 +79,38 @@
       "usda": "Datos de alimentos: USDA FoodData Central.",
       "musclog": "Datos de productos: base de datos de alimentos de Musclog, con información de supermercados de los Países Bajos. Musclog no está afiliada a ellos.",
       "cnf": "Datos de alimentos: Canadian Nutrient File, Health Canada, 2026, mostrados por 100 g y por ración. Ztrength no está afiliada a Health Canada ni avalada por esta."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Sueles desayunar esto",
+        "lunch": "Sueles comer esto",
+        "dinner": "Sueles cenar esto",
+        "snack": "Sueles picar esto",
+        "other": "Sueles comer esto"
+      },
+      "titleWeekday": {
+        "breakfast": "Sueles desayunar esto los {{weekday}}",
+        "lunch": "Sueles comer esto los {{weekday}}",
+        "dinner": "Sueles cenar los {{weekday}}",
+        "snack": "Sueles picar esto los {{weekday}}",
+        "other": "Sueles comer esto los {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "domingos",
+        "monday": "lunes",
+        "tuesday": "martes",
+        "wednesday": "miércoles",
+        "thursday": "jueves",
+        "friday": "viernes",
+        "saturday": "sábados"
+      },
+      "together": "Los tomas juntos",
+      "recent": "Recientes",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} y {{last}}",
+      "added": "Has añadido {{name}}",
+      "addNamed": "Añadir {{name}}",
+      "addError": "No se pudo añadir. Inténtalo de nuevo."
     }
   }
 }

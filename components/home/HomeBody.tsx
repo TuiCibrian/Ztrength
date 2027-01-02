@@ -7,6 +7,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
 import { ComebackCard } from '@/components/comeback/ComebackCard';
+import { OpenFastCard } from '@/components/fasting/OpenFastCard';
 import { FreshStartCard } from '@/components/freshStart/FreshStartCard';
 import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
 import { DailyHomeFooter } from '@/components/home/DailyHomeFooter';
@@ -259,6 +260,7 @@ export function HomeBody({
     <>
       <View className="mx-4 mb-4 gap-4">
         <AppUpdateBanner />
+        <OpenFastCard />
         {restartSlot === 'comeback' ? <ComebackCard /> : null}
         <YearInReviewCard />
         <MonthReportHomeCard />

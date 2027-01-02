@@ -4,6 +4,7 @@ import { ENCRYPTION_KEY } from '@/constants/database';
 import {
   AI_ONBOARDING_DRAFT,
   PERSONALIZED_BODY_DRAFT,
+  RECIPE_TIMERS_STORAGE_KEY,
   SETTINGS_MIRROR_STORAGE_KEY,
   TEMP_NUTRITION_PLAN,
 } from '@/constants/misc';
@@ -71,6 +72,28 @@ describe('captureAsyncStorageDump', () => {
     await AsyncStorage.setItem('formDraft.food', 'encrypted');
 
     expect(await captureAsyncStorageDump()).toEqual({ onboardingCompleted: 'true' });
+  });
+
+  it('excludes running recipe timers so they do not travel in a backup', async () => {
+    await AsyncStorage.multiSet([
+      ['onboardingCompleted', 'true'],
+      [
+        RECIPE_TIMERS_STORAGE_KEY,
+        JSON.stringify([
+          {
+            id: 'timer-1',
+            mealId: 'meal-1',
+            stepIndex: 0,
+            durationSeconds: 600,
+            endAt: Date.now() + 600_000,
+          },
+        ]),
+      ],
+    ]);
+
+    const dump = await captureAsyncStorageDump();
+    expect(dump).toEqual({ onboardingCompleted: 'true' });
+    expect(Object.keys(dump)).not.toContain(RECIPE_TIMERS_STORAGE_KEY);
   });
 
   it('excludes the web recovery-point bookkeeping, not just its payloads', async () => {

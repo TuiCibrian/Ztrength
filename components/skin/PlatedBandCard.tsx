@@ -18,6 +18,7 @@ type PlatedBandCardProps = {
   children: ReactNode;
   trailingStaysBeside?: boolean;
   onPress?: () => void;
+  onHeadingPress?: () => void;
   testID?: string;
 };
 
@@ -32,42 +33,64 @@ export function PlatedBandCard({
   children,
   trailingStaysBeside = false,
   onPress,
+  onHeadingPress,
   testID,
 }: PlatedBandCardProps) {
   const displayFont = useDisplayFont();
   const { fill, ink, inkSoft } = usePlatedSkin().tones[tone];
   const press = usePressTravel();
+  const heading = (
+    <>
+      <Text
+        accessibilityRole="header"
+        className="pr-1 text-base font-semibold"
+        style={[
+          { color: ink, textDecorationLine: titleStruck ? 'line-through' : 'none' },
+          displayFont,
+        ]}
+      >
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text className="text-xs font-semibold" style={{ color: inkSoft }}>
+          {subtitle}
+        </Text>
+      ) : null}
+    </>
+  );
 
   const card = (
     <PlatedList
       plateTone={plateTone}
-      press={onPress ? press.progress : undefined}
+      press={onPress || onHeadingPress ? press.progress : undefined}
       testID={testID}
       header={
         <View
           className={`flex-row items-center gap-2 px-3 py-3 ${trailingStaysBeside ? '' : 'flex-wrap'}`}
           style={{ backgroundColor: fill }}
         >
-          {leading}
-          <View
-            className={`min-w-0 grow ${trailingStaysBeside ? 'shrink basis-0' : 'basis-[150px]'}`}
-          >
-            <Text
-              accessibilityRole="header"
-              className="pr-1 text-base font-semibold"
-              style={[
-                { color: ink, textDecorationLine: titleStruck ? 'line-through' : 'none' },
-                displayFont,
-              ]}
+          {onHeadingPress ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={title}
+              onPress={onHeadingPress}
+              onPressIn={press.onPressIn}
+              onPressOut={press.onPressOut}
+              className="min-w-0 flex-1 flex-row items-center gap-2"
             >
-              {title}
-            </Text>
-            {subtitle ? (
-              <Text className="text-xs font-semibold" style={{ color: inkSoft }}>
-                {subtitle}
-              </Text>
-            ) : null}
-          </View>
+              {leading}
+              <View className="min-w-0 flex-1">{heading}</View>
+            </Pressable>
+          ) : (
+            <>
+              {leading}
+              <View
+                className={`min-w-0 grow ${trailingStaysBeside ? 'shrink basis-0' : 'basis-[150px]'}`}
+              >
+                {heading}
+              </View>
+            </>
+          )}
           {trailing ? <View className="ml-auto shrink-0 flex-row gap-1">{trailing}</View> : null}
         </View>
       }

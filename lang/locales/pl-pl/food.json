@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Powiadomienia są wyłączone",
+      "turnOn": "Włącz"
+    },
     "unknownFood": "Nieznany produkt",
     "customFood": "Własny produkt",
     "generic": "Ogólny",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Kalorie nie zgadzają się z makroskładnikami",
       "caloriesTooLowBody": "Podane kalorie nie zgadzają się z tym, co sugerują makroskładniki. Wyliczona wartość: {{inferred}} / 100 g.",
       "caloriesTooLowAction": "Zmień na {{inferred}} >",
-      "showMoreNutrition": "Pokaż więcej wartości odżywczych"
+      "showMoreNutrition": "Pokaż więcej wartości odżywczych",
+      "rating": {
+        "title": "Ocena",
+        "verdict": {
+          "good": "Dobry wybór",
+          "moderation": "W porządku z umiarem",
+          "watch": "Na uwagę"
+        },
+        "inFavour": "Na plus",
+        "toWatch": "Na uwagę",
+        "per100g": "Na 100 g",
+        "missing": "Brakuje: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Wysokie",
+            "medium": "Średnie",
+            "low": "Niskie"
+          },
+          "fiber": {
+            "high": "Wysoki",
+            "medium": "Średni",
+            "low": "Niski"
+          },
+          "fat": {
+            "high": "Wysoki",
+            "medium": "Średni",
+            "low": "Niski"
+          },
+          "saturatedFat": {
+            "high": "Wysokie",
+            "medium": "Średnie",
+            "low": "Niskie"
+          },
+          "sugars": {
+            "high": "Wysokie",
+            "medium": "Średnie",
+            "low": "Niskie"
+          },
+          "salt": {
+            "high": "Wysoka",
+            "medium": "Średnia",
+            "low": "Niska"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}}% jego kalorii",
+          "gramsPer100g": "{{value}} g na 100 g"
+        },
+        "nutrients": {
+          "energy": "Energia",
+          "protein": "Białko",
+          "carbs": "Węglowodany",
+          "fat": "Tłuszcz",
+          "saturatedFat": "Tłuszcze nasycone",
+          "sugars": "Cukry",
+          "salt": "Sól",
+          "fiber": "Błonnik"
+        },
+        "reasons": {
+          "proteinGoal": "Dla twojego celu białka",
+          "highInProtein": "Wysoka zawartość białka",
+          "highInFiber": "Wysoka zawartość błonnika",
+          "highInFat": "Wysoka zawartość tłuszczu",
+          "highInSaturatedFat": "Wysoka zawartość tłuszczów nasyconych",
+          "highInSugars": "Wysoka zawartość cukrów",
+          "highInSalt": "Wysoka zawartość soli",
+          "lowInWatch": "Niska zawartość tłuszczów nasyconych, cukrów i soli",
+          "noHigh": "Brak wysokich wartości"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Dodaj produkt",
@@ -995,6 +1068,82 @@
         "cycle": "Posiłek nie może zawierać samego siebie, nawet przez inny posiłek.",
         "depth": "Te posiłki są zagnieżdżone zbyt głęboko. Uprość jeden z nich i spróbuj ponownie.",
         "missing": "Posiłek znajdujący się w tym posiłku już nie istnieje. Usuń go i spróbuj ponownie."
+      },
+      "detail": {
+        "title": "Szczegóły posiłku",
+        "notFoundTitle": "Nie znaleziono posiłku",
+        "notFoundDescription": "Ten posiłek już nie istnieje lub został usunięty.",
+        "loadFailedTitle": "Nie udało się wczytać tego posiłku",
+        "loadFailedDescription": "Spróbuj ponownie za chwilę.",
+        "openRecipe": "Otwórz posiłek",
+        "openRecipeDesc": "Zobacz składniki, porcje i kroki",
+        "time": "czas",
+        "difficulty": "trudność",
+        "perServing": "na porcję",
+        "minutes": "{{amount}} min",
+        "cook": "Gotuj",
+        "addToShoppingList": "Dodaj do listy zakupów",
+        "addedToShoppingList": "Dodano do listy zakupów",
+        "addToShoppingListFailed": "Nie udało się dodać do listy zakupów",
+        "noIngredients": "Ten posiłek nie ma jeszcze składników",
+        "ingredients": "Składniki",
+        "editRecipe": "Edytuj posiłek",
+        "menu": "Opcje posiłku",
+        "servingsDecrease": "Mniej porcji",
+        "servingsIncrease": "Więcej porcji",
+        "alreadyInShoppingList": "Już jest na liście zakupów",
+        "addOrReplaceQuestion": "Dodać te porcje czy zastąpić to, co ten przepis już dodaje?",
+        "addUp": "Dodaj do sumy",
+        "replace": "Zastąp"
+      },
+      "difficulty": {
+        "easy": "Łatwy",
+        "medium": "Średni",
+        "hard": "Trudny"
+      },
+      "editor": {
+        "title": "Szczegóły posiłku",
+        "totalMinutes": "Całkowity czas (min)",
+        "difficulty": "Trudność",
+        "steps": "Kroki",
+        "stepNumber": "Krok {{number}}",
+        "stepText": "Tekst kroku {{number}}",
+        "stepPlaceholder": "Opisz ten krok",
+        "timerMinutes": "Minutnik (min)",
+        "addStep": "Dodaj krok",
+        "moveUp": "Przenieś krok {{number}} w górę",
+        "moveDown": "Przenieś krok {{number}} w dół",
+        "removeStep": "Usuń krok {{number}}",
+        "invalidTime": "Wpisz czas między {{min}} a {{max}} minut.",
+        "missingStepText": "Wpisz tekst każdego kroku.",
+        "stepTooLong": "Krok może mieć maksymalnie {{max}} znaków.",
+        "invalidTimer": "Wpisz poprawny minutnik w minutach lub pozostaw puste pole.",
+        "tooManySteps": "Możesz dodać maksymalnie {{max}} kroków."
+      },
+      "cook": {
+        "title": "Gotowanie",
+        "stepOf": "Krok {{current}} z {{total}}",
+        "previous": "Poprzedni",
+        "next": "Następny",
+        "finish": "Zapisz porcję",
+        "ingredients": "Składniki",
+        "ingredientsButton": "Wszystkie składniki",
+        "timer": "Minutnik",
+        "startTimer": "Start",
+        "stopTimer": "Stop",
+        "timers": "Minutniki",
+        "timerReady": "Gotowe",
+        "dismissTimer": "Usuń",
+        "timerForStep": "Krok {{number}}",
+        "leaveTitle": "Minutniki wciąż działają",
+        "leaveMessage": "Jeśli wyjdziesz, będą działać dalej i powiadomią Cię, gdy się skończą.",
+        "leaveMessageNoAlerts": "Jeśli wyjdziesz, będą działać dalej, ale nie dostaniesz powiadomienia, gdy się skończą.",
+        "leaveConfirm": "Wyjście",
+        "leaveCancel": "Gotuj dalej",
+        "noSteps": "Ten posiłek nie ma jeszcze kroków",
+        "noStepsDescription": "Dodaj kroki w edytorze posiłku, aby korzystać z trybu gotowania.",
+        "loadFailedTitle": "Nie udało się wczytać tego posiłku",
+        "loadFailedDescription": "Spróbuj ponownie za chwilę."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Wartości odżywcze są na 100 g",
       "servingPerServing": "Wartości odżywcze są na porcję",
       "servingLocked": "Podstawy porcji i wielkości porcji nie można zmienić po utworzeniu produktu."
+    },
+    "fasting": {
+      "title": "Post",
+      "menu": {
+        "title": "Post",
+        "description": "Rozpocznij post lub trzymaj się planu"
+      },
+      "plans": {
+        "title": "Plany postu",
+        "daily": "Codziennie",
+        "weekly": "W tygodniu",
+        "starter": "Na początek",
+        "current": "Twój teraz",
+        "strict": "Wymagające, z ostrzeżeniem",
+        "twoLowDays": "Dwa dni z bardzo małą liczbą kalorii",
+        "oneDay": "Jeden dzień postu",
+        "notice": "To nie jest porada medyczna. Nie rób tego, jeśli jesteś w ciąży, masz cukrzycę lub zaburzenia odżywiania.",
+        "historyTitle": "Twoja historia",
+        "streak": "Seria",
+        "average": "Średnia",
+        "streakDays_one": "{{count}} dzień",
+        "streakDays_few": "{{count}} dni",
+        "streakDays_many": "{{count}} dni",
+        "streakDays_other": "{{count}} dnia",
+        "historyEmpty": "Brak zakończonych postów"
+      },
+      "warning": {
+        "title": "Ostrzeżenie zdrowotne",
+        "body": "Długie posty i dni z bardzo małą liczbą kalorii są wymagające i mogą być ryzykowne. Najpierw porozmawiaj z lekarzem, jeśli jesteś w ciąży, karmisz piersią, przyjmujesz leki, masz cukrzycę lub miałaś albo miałeś zaburzenia odżywiania.",
+        "understand": "Rozumiem"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} godzin postu, {{eating}} na jedzenie",
+        "summaryWeekly": "{{fasting}} godzin postu",
+        "started": "Rozpoczęty",
+        "ends": "Kończy się",
+        "targetReached": "Cel osiągnięty",
+        "endFast": "Zakończ post",
+        "changeStart": "Zmień czas rozpoczęcia",
+        "notifyMe": "Powiadom mnie na końcu",
+        "ofTarget": "z {{hours}} godzin"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Zmień plan",
+        "startFast": "Rozpocznij post",
+        "weeklyDaysTitle": "Dni postu",
+        "weeklyDaysHint_one": "Wybierz {{count}} dzień",
+        "weeklyDaysHint_few": "Wybierz {{count}} dni",
+        "weeklyDaysHint_many": "Wybierz {{count}} dni",
+        "weeklyDaysHint_other": "Wybierz {{count}} dnia"
+      },
+      "today": "dzisiaj",
+      "yesterday": "wczoraj",
+      "tomorrow": "jutro",
+      "notifyPermissionDenied": "Powiadomienia są wyłączone. Zezwól na nie w urządzeniu, aby otrzymać alert.",
+      "duration": {
+        "hoursMinutes": "{{hours}} godz. {{minutes}} min",
+        "hoursOnly": "{{hours}} godz.",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "Ten czas nie może być w przyszłości.",
+        "overlap": "Ten post nakłada się na inny post.",
+        "endBeforeStart": "Post nie może zakończyć się przed rozpoczęciem.",
+        "openFast": "Jest już otwarty post.",
+        "noOpenFast": "Nie ma otwartego postu.",
+        "alreadyFinished": "Ten post już się zakończył.",
+        "notFinished": "Ten post jeszcze się nie zakończył.",
+        "notFound": "Ten post już nie istnieje.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      },
+      "edit": {
+        "changeStartTitle": "Zmień czas rozpoczęcia",
+        "editTitle": "Edytuj post",
+        "startDate": "Data rozpoczęcia",
+        "startTime": "Godzina rozpoczęcia",
+        "endDate": "Data zakończenia",
+        "endTime": "Godzina zakończenia",
+        "save": "Zapisz"
+      },
+      "history": {
+        "edit": "Edytuj post",
+        "delete": "Usuń post",
+        "deleted": "Post usunięty",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Zakończyć post?",
+        "message": "Zapisano jedzenie o {{time}}. Zakończyć post o tej godzinie?",
+        "keepGoing": "Kontynuuj",
+        "end": "Zakończ post"
+      },
+      "openFastCard": {
+        "title": "Post trwa"
+      },
+      "weeklyMarker": {
+        "title": "Cotygodniowy dzień postu",
+        "description": "Plan {{plan}}: dzisiaj jest jeden z twoich dni postu. Twój cel kalorii się nie zmienia."
+      }
     }
   }
 }

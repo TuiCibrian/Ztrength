@@ -1,6 +1,6 @@
 import { Bookmark } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { Image, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
 import { PlatedBandCard } from '@/components/skin/PlatedBandCard';
@@ -36,6 +36,7 @@ type MealItemCardProps = {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onMenuPress: () => void;
+  onPress?: () => void;
   index?: number;
 };
 
@@ -49,6 +50,7 @@ export function MealItemCard({
   isFavorite,
   onToggleFavorite,
   onMenuPress,
+  onPress,
   index = 0,
 }: MealItemCardProps) {
   const theme = useTheme();
@@ -131,6 +133,7 @@ export function MealItemCard({
           tone={listCardTone(index)}
           title={title}
           subtitle={joinedTags}
+          onHeadingPress={onPress}
           leading={
             <SkinSurface
               tone="paper"
@@ -160,22 +163,30 @@ export function MealItemCard({
     <View onLayout={onLayout}>
       <GenericCard variant="flat">
         <View className="flex-row items-center gap-3 p-3">
-          <View
-            className="overflow-hidden rounded-control"
-            style={{
-              backgroundColor: theme.colors.background.separatorLight,
-              height: PHOTO_SIZE,
-              width: PHOTO_SIZE,
-            }}
+          <Pressable
+            accessibilityRole={onPress ? 'button' : undefined}
+            accessibilityLabel={onPress ? title : undefined}
+            disabled={!onPress}
+            onPress={onPress}
+            className="min-w-0 flex-1 flex-row items-center gap-3"
           >
-            {photo}
-          </View>
-          <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-text-primary">{title}</Text>
-            {joinedTags ? (
-              <Text className="text-xs font-medium text-text-tertiary">{joinedTags}</Text>
-            ) : null}
-          </View>
+            <View
+              className="overflow-hidden rounded-control"
+              style={{
+                backgroundColor: theme.colors.background.separatorLight,
+                height: PHOTO_SIZE,
+                width: PHOTO_SIZE,
+              }}
+            >
+              {photo}
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="text-base font-semibold text-text-primary">{title}</Text>
+              {joinedTags ? (
+                <Text className="text-xs font-medium text-text-tertiary">{joinedTags}</Text>
+              ) : null}
+            </View>
+          </Pressable>
           <View className="shrink-0 flex-row">{actions}</View>
         </View>
         {figures}

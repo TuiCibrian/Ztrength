@@ -54,6 +54,7 @@ import { FoodSearchItemCard } from '@/components/cards/FoodSearchItemCard';
 import { SameAsYesterdayCard } from '@/components/cards/SameAsYesterdayCard';
 import { FilterTabs } from '@/components/FilterTabs';
 import { MealMacroIcon } from '@/components/nutrition/MealMacroIcon';
+import { UsualFoodsSection } from '@/components/nutrition/UsualFoodsSection';
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { PlatedOptionTile } from '@/components/skin/PlatedOptionRow';
 import { PlatedResultRow } from '@/components/skin/PlatedResultRow';
@@ -84,6 +85,7 @@ import { useSubModalState, useSubModalVisibility } from '@/hooks/useSubModalVisi
 import { useSuggestedFoods } from '@/hooks/useSuggestedFoods';
 import { useTheme } from '@/hooks/useTheme';
 import { type UnifiedFoodResult, useUnifiedFoodSearch } from '@/hooks/useUnifiedFoodSearch';
+import { useUsualFoodChoices } from '@/hooks/useUsualFoodChoices';
 import { useYesterdayMealData } from '@/hooks/useYesterdayMealData';
 import { cnfCatalogueStore } from '@/services/cnf/cnfCatalogueStore';
 import { blurFilter } from '@/utils/blurFilter';
@@ -508,7 +510,7 @@ export function FoodSearchModal({
   const { recentFoods: recentFoodsRaw } = useNutritionLogs({
     mode: 'recent',
     mealType,
-    visible,
+    visible: visible && searchMode.isPick && !searchQuery,
     initialLimit: 5,
     enableReactivity: true,
   });
@@ -621,6 +623,12 @@ export function FoodSearchModal({
 
   const cnfFirst = useMemo(() => prefersCnfFirst(Localization.getLocales()[0]?.regionCode), []);
   const formatStorageSize = useStorageSizeFormatter();
+  const showUsualFoods = !searchMode.isPick && !searchQuery && activeTab === 'all';
+  const { choices: usualChoices, isLoading: isLoadingUsualChoices } = useUsualFoodChoices({
+    mealType,
+    logDate,
+    enabled: visible && showUsualFoods,
+  });
 
   useKeepScreenAwake('food-search-api', visible && isLoadingAPI);
 
@@ -729,7 +737,7 @@ export function FoodSearchModal({
     titleKey: suggestedTitleKey,
     foods: suggestedRecords,
     isLoading: isLoadingSuggested,
-  } = useSuggestedFoods(mealType, visible && !searchQuery);
+  } = useSuggestedFoods(mealType, visible && !searchQuery && searchMode.isPick);
   const suggestedFoods = useMemo(
     () => (suggestedRecords ? suggestedRecords.map(toLocalFoodItem) : null),
     [suggestedRecords, toLocalFoodItem]
@@ -967,6 +975,7 @@ export function FoodSearchModal({
       !hasItemsTrackedForSelectedDate &&
       !!yesterdayMealData &&
       yesterdayMealData.logs.length > 0,
+    showUsualFoods,
     suggested: { title: suggestedTitle, foods: suggestedFoods, isLoading: isLoadingSuggested },
   });
 
@@ -1209,6 +1218,17 @@ export function FoodSearchModal({
             onAddAllPress={() => setConfirmSameAsYesterdayVisible(true)}
           />
         ) : null;
+      case 'usualFoods':
+        return !visible || isLoadingUsualChoices ? null : (
+          <UsualFoodsSection
+            choices={usualChoices}
+            mealType={mealType}
+            logDate={logDate}
+            intuitiveEatingMode={intuitiveEatingMode}
+            onLogged={() => onFoodTracked?.()}
+            onFirstNutritionLog={onFirstNutritionLog}
+          />
+        );
     }
   };
 
@@ -1227,7 +1247,7 @@ export function FoodSearchModal({
         title={
           searchMode.isPick
             ? t('food.estimateReview.chooseFood')
-            : t('food.meals.addFoodTo', { meal: mealLabel })
+            : t(`foodSearch.addTo.${mealType}`)
         }
         headerRight={headerRight}
         scrollable={false}

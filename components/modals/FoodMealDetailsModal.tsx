@@ -12,6 +12,7 @@ import { Button } from '@/components/theme/Button';
 import type { MealType } from '@/database/models';
 import Food, { type MicrosData } from '@/database/models/Food';
 import NutritionLog from '@/database/models/NutritionLog';
+import { useHasProteinGoal } from '@/hooks/useHasProteinGoal';
 import { NestedModalScope, useCloseAfterNestedModals } from '@/hooks/useNestedModalGuard';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
@@ -24,6 +25,8 @@ import {
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
 } from '@/utils/calendarDate';
+import { type FoodRatingResult, rateFood } from '@/utils/foodRating';
+import { ratingInputFromStoredNutrition } from '@/utils/foodRatingSources';
 import { formatDisplayGrams } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { isPlated } from '@/utils/skin';
@@ -104,6 +107,7 @@ export function FoodMealDetailsModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { units, intuitiveEatingMode, isAiConfigured } = useSettings();
+  const hasProteinGoal = useHasProteinGoal(visible);
   const [isEditing, setIsEditing] = useSubModalVisibility(visible);
   const [resolvedMicros, setResolvedMicros] = useState<{
     logId: string;
@@ -136,7 +140,54 @@ export function FoodMealDetailsModal({
   }
 
   const { log, food, nutrients, gramWeight, displayName, mealType } = entry;
-  const micros = resolvedMicros?.logId === log.id ? resolvedMicros.micros : {};
+  const loadedMicros = resolvedMicros?.logId === log.id ? resolvedMicros.micros : null;
+  const microsLoaded = loadedMicros !== null;
+  const micros = loadedMicros ?? {};
+  const isGroupedMeal = Boolean(log.groupId || log.loggedMealName);
+
+  const foodRating = ((): FoodRatingResult | undefined => {
+    if (isGroupedMeal || !microsLoaded) {
+      return undefined;
+    }
+
+    if (gramWeight > 0) {
+      const factor = 100 / gramWeight;
+      const microsPer100g: MicrosData = {};
+      for (const [key, value] of Object.entries(micros)) {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+          microsPer100g[key] = value * factor;
+        }
+      }
+
+      return rateFood(
+        ratingInputFromStoredNutrition({
+          calories: nutrients.calories * factor,
+          protein: nutrients.protein * factor,
+          carbs: nutrients.carbs * factor,
+          fat: nutrients.fat * factor,
+          fiber: nutrients.fiber * factor,
+          micros: microsPer100g,
+          hasProteinGoal,
+        })
+      );
+    }
+
+    if (!food || food.resolvedNutritionBasis !== 'per_100g') {
+      return undefined;
+    }
+
+    return rateFood(
+      ratingInputFromStoredNutrition({
+        calories: food.calories,
+        protein: food.protein,
+        carbs: food.carbs,
+        fat: food.fat,
+        fiber: food.fiber,
+        micros: food.micros,
+        hasProteinGoal,
+      })
+    );
+  })();
 
   const foodData = {
     name: displayName,
@@ -256,6 +307,7 @@ export function FoodMealDetailsModal({
             labels: food?.labels,
           }}
           protein={nutrients.protein}
+          foodRating={foodRating}
         />
       </View>
 

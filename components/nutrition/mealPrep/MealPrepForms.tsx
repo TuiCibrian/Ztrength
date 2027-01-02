@@ -24,6 +24,12 @@ import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import { distributeMealPrepBudget } from '@/utils/mealPrepBudgetAllocation';
 import {
+  inferShoppingCategory,
+  SHOPPING_CATEGORY_IDS,
+  SHOPPING_CATEGORY_LABEL_KEYS,
+  type ShoppingCategoryId,
+} from '@/utils/shoppingCategories';
+import {
   defaultShoppingUnit,
   isBulkyShoppingUnit,
   normalizeShoppingUnit,
@@ -172,11 +178,15 @@ export function BatchForm({
   const baseMultiplier = batch?.multiplier ?? cook?.multiplier ?? 1;
   const ingredientLines = batch || cook ? fixedLines : lines;
   const rawGrams = ingredientLines.reduce((sum, line) => sum + line.grams, 0) / baseMultiplier;
-  const perRecipe = batch
-    ? batch.servings / batch.multiplier
-    : cook
-      ? cook.expectedServings / cook.multiplier
-      : (picked?.recipeServingsCount ?? 1);
+  let perRecipe = picked?.recipeServingsCount ?? 1;
+  if (cook) {
+    perRecipe = cook.expectedServings / cook.multiplier;
+  }
+
+  if (batch) {
+    perRecipe = batch.servings / batch.multiplier;
+  }
+
   const servings = servingsOverride ?? round2(perRecipe * multiplier);
   const estimatedGrams = Math.round(rawGrams * multiplier);
   const grams = gramsOverride ?? estimatedGrams;
@@ -214,16 +224,18 @@ export function BatchForm({
         });
       }
     : undefined;
+  let title = t('meals.prep.trackBatch');
+  if (cook) {
+    title = t('meals.prep.markCooked');
+  }
+
+  if (batch) {
+    title = t('meals.prep.editBatch');
+  }
 
   return (
     <Form
-      title={
-        batch
-          ? t('meals.prep.editBatch')
-          : cook
-            ? t('meals.prep.markCooked')
-            : t('meals.prep.trackBatch')
-      }
+      title={title}
       label={cook ? t('meals.prep.createCookedBatch') : t('meals.prep.saveBatch')}
       sheet={!!batch || !!cook}
       action={action}
@@ -335,12 +347,13 @@ export function PortionForm({
   const [unit, setUnit] = useState<'servings' | 'grams'>('servings');
   const possible = batch?.remaining ?? reservation?.servings ?? 1;
   const unassigned = batch?.unassigned ?? possible;
-  const available =
-    mode === 'close'
-      ? possible
-      : batch
-        ? Math.min(possible, unassigned + (reservation?.servings ?? 0))
-        : undefined;
+  let available: number | undefined;
+  if (mode === 'close') {
+    available = possible;
+  } else if (batch) {
+    available = Math.min(possible, unassigned + (reservation?.servings ?? 0));
+  }
+
   const [servings, setServings] = useState(
     Math.min(reservation?.servings ?? 1, available ?? reservation?.servings ?? 1)
   );
@@ -356,53 +369,85 @@ export function PortionForm({
 
   const gramsPerServing = batch?.cookedGrams ? batch.cookedGrams / batch.servings : undefined;
   const fits = available === undefined || servings <= available + EPSILON;
-  const action =
-    mode === 'close' && batch
-      ? () => mealPrep.closeBatch(batch.id, operationId)
-      : servings > 0 && fits && (mode !== 'log' || date <= TODAY())
-        ? () => {
-            if (mode === 'discard' && batch) {
-              return mealPrep.discardPortion({
-                batchId: batch.id,
-                quantity: servings,
-                unit: 'servings',
-                operationId,
-              });
-            }
+  let action: (() => Promise<unknown>) | undefined;
+  if (mode === 'close' && batch) {
+    action = () => mealPrep.closeBatch(batch.id, operationId);
+  } else if (servings > 0 && fits && (mode !== 'log' || date <= TODAY())) {
+    action = () => {
+      if (mode === 'discard' && batch) {
+        return mealPrep.discardPortion({
+          batchId: batch.id,
+          quantity: servings,
+          unit: 'servings',
+          operationId,
+        });
+      }
 
-            if (mode === 'log' && reservation) {
-              return mealPrep.logReservation({
-                reservationId: reservation.id,
-                servings,
-                date: parseLocalCalendarDate(date),
-                mealType,
-                consumedTime: time,
-                operationId,
-              });
-            }
+      if (mode === 'log' && reservation) {
+        return mealPrep.logReservation({
+          reservationId: reservation.id,
+          servings,
+          date: parseLocalCalendarDate(date),
+          mealType,
+          consumedTime: time,
+          operationId,
+        });
+      }
 
-            if (mode === 'log' && batch) {
-              return mealPrep.logPortion({
-                batchId: batch.id,
-                quantity: servings,
-                unit: 'servings',
-                date: parseLocalCalendarDate(date),
-                mealType,
-                consumedTime: time,
-                operationId,
-              });
-            }
+      if (mode === 'log' && batch) {
+        return mealPrep.logPortion({
+          batchId: batch.id,
+          quantity: servings,
+          unit: 'servings',
+          date: parseLocalCalendarDate(date),
+          mealType,
+          consumedTime: time,
+          operationId,
+        });
+      }
 
-            return Promise.reject(new Error('Invalid portion action'));
-          }
-        : undefined;
-  const title =
-    mode === 'close'
-      ? t('meals.prep.closeBatch')
-      : mode === 'discard'
-        ? t('meals.prep.discardPortion')
-        : t('meals.prep.logPortion');
+      return Promise.reject(new Error('Invalid portion action'));
+    };
+  }
+
+  const title = t(
+    {
+      close: 'meals.prep.closeBatch',
+      discard: 'meals.prep.discardPortion',
+      log: 'meals.prep.logPortion',
+    }[mode]
+  );
   const max = available ?? 100;
+  let modeFields: ReactNode = null;
+  if (mode === 'log') {
+    modeFields = (
+      <>
+        <PrepDate
+          label={t('meals.prep.eatenOn')}
+          date={date}
+          onChange={setDate}
+          maxDate={new Date()}
+        />
+        <TimePickerInput selectedTime={time} onPress={() => setTimeOpen(true)} />
+        {timeOpen ? (
+          <TimePickerModal
+            visible
+            selectedTime={time}
+            title={t('meals.prep.consumedTime')}
+            onClose={() => setTimeOpen(false)}
+            onTimeSelect={(value) => {
+              setTime(value);
+              setTimeOpen(false);
+            }}
+          />
+        ) : null}
+        <PrepMealTypes value={mealType} onChange={setMealType} />
+        <PrepNote>{t('meals.prep.onlyLoggedIntake')}</PrepNote>
+      </>
+    );
+  } else if (mode === 'discard') {
+    modeFields = <PrepNote>{t('meals.prep.noDiaryChange')}</PrepNote>;
+  }
 
   return (
     <Form
@@ -480,33 +525,7 @@ export function PortionForm({
           {!fits ? <PrepNote tone="error">{t('meals.prep.tooLarge')}</PrepNote> : null}
         </>
       )}
-      {mode === 'log' ? (
-        <>
-          <PrepDate
-            label={t('meals.prep.eatenOn')}
-            date={date}
-            onChange={setDate}
-            maxDate={new Date()}
-          />
-          <TimePickerInput selectedTime={time} onPress={() => setTimeOpen(true)} />
-          {timeOpen ? (
-            <TimePickerModal
-              visible
-              selectedTime={time}
-              title={t('meals.prep.consumedTime')}
-              onClose={() => setTimeOpen(false)}
-              onTimeSelect={(value) => {
-                setTime(value);
-                setTimeOpen(false);
-              }}
-            />
-          ) : null}
-          <PrepMealTypes value={mealType} onChange={setMealType} />
-          <PrepNote>{t('meals.prep.onlyLoggedIntake')}</PrepNote>
-        </>
-      ) : mode === 'discard' ? (
-        <PrepNote>{t('meals.prep.noDiaryChange')}</PrepNote>
-      ) : null}
+      {modeFields}
     </Form>
   );
 }
@@ -595,6 +614,21 @@ export function CookForm({
   );
 }
 
+function initialReservationSource(
+  reservation: PrepReservation | undefined,
+  batches: readonly PrepBatch[]
+): 'batch' | 'recipe' {
+  if (reservation?.recipeId && !reservation.batchId) {
+    return 'recipe';
+  }
+
+  if (batches.length > 0) {
+    return 'batch';
+  }
+
+  return 'recipe';
+}
+
 export function ReservationForm({
   batches,
   meals,
@@ -611,8 +645,8 @@ export function ReservationForm({
 }) {
   const { t, dateLabel, dayLabel, servings: servingsText } = usePrepFormat();
   const theme = useTheme();
-  const [source, setSource] = useState<'batch' | 'recipe'>(
-    reservation?.recipeId && !reservation.batchId ? 'recipe' : batches.length ? 'batch' : 'recipe'
+  const [source, setSource] = useState<'batch' | 'recipe'>(() =>
+    initialReservationSource(reservation, batches)
   );
   const [batchId, setBatchId] = useState(
     reservation?.batchId ?? (batches.length === 1 ? (batches[0]?.id ?? '') : '')
@@ -655,6 +689,23 @@ export function ReservationForm({
     iconBgColor: theme.colors.accent.primary10,
     iconColor: theme.colors.accent.primary,
   }));
+  let sourceBody: ReactNode;
+  if (source === 'batch') {
+    if (batches.length > 0) {
+      sourceBody = (
+        <OptionsSelector
+          title=""
+          options={batchOptions}
+          selectedId={batchId || undefined}
+          onSelect={setBatchId}
+        />
+      );
+    } else {
+      sourceBody = <PrepNote>{t('meals.prep.nothingCooked')}</PrepNote>;
+    }
+  } else {
+    sourceBody = <RecipeField meals={meals} recipeId={recipeId} onChange={setRecipeId} />;
+  }
 
   return (
     <Form
@@ -705,20 +756,7 @@ export function ReservationForm({
             { value: 'recipe', label: t('meals.prep.savedRecipe') },
           ]}
         />
-        {source === 'batch' ? (
-          batches.length > 0 ? (
-            <OptionsSelector
-              title=""
-              options={batchOptions}
-              selectedId={batchId || undefined}
-              onSelect={setBatchId}
-            />
-          ) : (
-            <PrepNote>{t('meals.prep.nothingCooked')}</PrepNote>
-          )
-        ) : (
-          <RecipeField meals={meals} recipeId={recipeId} onChange={setRecipeId} />
-        )}
+        {sourceBody}
       </View>
       <QuantityStepper
         label={t('meals.prep.servingsPerDay')}
@@ -755,6 +793,10 @@ export function ShoppingItemForm({
   const [unit, setUnit] = useState<ShoppingUnit>(
     () => normalizeShoppingUnit(item?.unit) ?? defaultShoppingUnit(units)
   );
+  const [category, setCategory] = useState<ShoppingCategoryId>(
+    () => item?.category ?? inferShoppingCategory(item?.name ?? '')
+  );
+  const [categoryChosen, setCategoryChosen] = useState(Boolean(item?.category));
   const bulky = isBulkyShoppingUnit(unit);
   const unitChoices = shoppingUnitsFor(units, unit);
   const action =
@@ -765,6 +807,7 @@ export function ShoppingItemForm({
             name: name.trim(),
             unit,
             quantity,
+            category,
           })
       : undefined;
   return (
@@ -779,7 +822,12 @@ export function ShoppingItemForm({
       <TextInput
         label={t('meals.prep.itemName')}
         value={name}
-        onChangeText={setName}
+        onChangeText={(value) => {
+          setName(value);
+          if (!categoryChosen) {
+            setCategory(inferShoppingCategory(value));
+          }
+        }}
         maxLength={160}
       />
       <QuantityStepper
@@ -803,6 +851,27 @@ export function ShoppingItemForm({
               selected={choice === unit}
               onPress={() => setUnit(choice)}
               testID={`shopping-unit-${choice}`}
+            />
+          ))}
+        </View>
+      </View>
+      <View className="gap-2">
+        <SectionLabel>{t('meals.prep.itemCategory')}</SectionLabel>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('meals.prep.itemCategory')}
+          className="flex-row flex-wrap gap-2"
+        >
+          {SHOPPING_CATEGORY_IDS.map((choice) => (
+            <Chip
+              key={choice}
+              label={t(SHOPPING_CATEGORY_LABEL_KEYS[choice])}
+              selected={choice === category}
+              onPress={() => {
+                setCategoryChosen(true);
+                setCategory(choice);
+              }}
+              testID={`shopping-category-${choice}`}
             />
           ))}
         </View>

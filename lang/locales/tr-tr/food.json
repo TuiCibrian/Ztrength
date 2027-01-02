@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Bildirimler kapalı",
+      "turnOn": "Aç"
+    },
     "unknownFood": "Bilinmeyen besin",
     "customFood": "Özel besin",
     "generic": "Genel",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Kalori makrolarla uyuşmuyor",
       "caloriesTooLowBody": "Bildirilen kalori, makroların gösterdiğiyle uyuşmuyor. Hesaplanan değer: 100g başına {{inferred}}.",
       "caloriesTooLowAction": "{{inferred}} olarak güncelle >",
-      "showMoreNutrition": "Daha fazla besin ayrıntısını göster"
+      "showMoreNutrition": "Daha fazla besin ayrıntısını göster",
+      "rating": {
+        "title": "Değerlendirme",
+        "verdict": {
+          "good": "İyi seçenek",
+          "moderation": "Kararında uygun",
+          "watch": "İzlenmeli"
+        },
+        "inFavour": "Olumlu",
+        "toWatch": "İzlenmeli",
+        "per100g": "100 g başına",
+        "missing": "Eksik: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          },
+          "fiber": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          },
+          "fat": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          },
+          "saturatedFat": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          },
+          "sugars": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          },
+          "salt": {
+            "high": "Yüksek",
+            "medium": "Orta",
+            "low": "Düşük"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "Kalorisinin %{{value}}’i",
+          "gramsPer100g": "100 g başına {{value}} g"
+        },
+        "nutrients": {
+          "energy": "Enerji",
+          "protein": "Protein",
+          "carbs": "Karbonhidrat",
+          "fat": "Yağ",
+          "saturatedFat": "Doymuş yağ",
+          "sugars": "Şekerler",
+          "salt": "Tuz",
+          "fiber": "Lif"
+        },
+        "reasons": {
+          "proteinGoal": "Protein hedefin için",
+          "highInProtein": "Yüksek protein",
+          "highInFiber": "Yüksek lif",
+          "highInFat": "Yüksek yağ",
+          "highInSaturatedFat": "Yüksek doymuş yağ",
+          "highInSugars": "Yüksek şeker",
+          "highInSalt": "Yüksek tuz",
+          "lowInWatch": "Düşük doymuş yağ, şeker ve tuz",
+          "noHigh": "Yüksek değer yok"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Besin ekle",
@@ -995,6 +1068,82 @@
         "cycle": "Bir öğün, başka bir öğün üzerinden de olsa kendisini içeremez.",
         "depth": "Bu öğünler çok derine iç içe. Birini sadeleştirip tekrar deneyin.",
         "missing": "Bu öğünün içindeki bir öğün artık yok. Kaldırıp tekrar deneyin."
+      },
+      "detail": {
+        "title": "Yemek ayrıntıları",
+        "notFoundTitle": "Yemek bulunamadı",
+        "notFoundDescription": "Bu yemek artık yok veya silindi.",
+        "loadFailedTitle": "Bu yemek yüklenemedi",
+        "loadFailedDescription": "Birazdan tekrar dene.",
+        "openRecipe": "Yemeği aç",
+        "openRecipeDesc": "Malzemeleri, porsiyonları ve adımları gör",
+        "time": "süre",
+        "difficulty": "zorluk",
+        "perServing": "porsiyon başına",
+        "minutes": "{{amount}} dk",
+        "cook": "Pişir",
+        "addToShoppingList": "Alışveriş listesine ekle",
+        "addedToShoppingList": "Alışveriş listesine eklendi",
+        "addToShoppingListFailed": "Alışveriş listesine eklenemedi",
+        "noIngredients": "Bu yemeğin henüz malzemesi yok",
+        "ingredients": "Malzemeler",
+        "editRecipe": "Yemeği düzenle",
+        "menu": "Yemek seçenekleri",
+        "servingsDecrease": "Porsiyonu azalt",
+        "servingsIncrease": "Porsiyonu artır",
+        "alreadyInShoppingList": "Zaten alışveriş listesinde",
+        "addOrReplaceQuestion": "Bu porsiyonları ekle ya da bu tarifin eklediklerini değiştir?",
+        "addUp": "Topla",
+        "replace": "Değiştir"
+      },
+      "difficulty": {
+        "easy": "Kolay",
+        "medium": "Orta",
+        "hard": "Zor"
+      },
+      "editor": {
+        "title": "Yemek ayrıntıları",
+        "totalMinutes": "Toplam süre (dk)",
+        "difficulty": "Zorluk",
+        "steps": "Adımlar",
+        "stepNumber": "Adım {{number}}",
+        "stepText": "{{number}}. adım metni",
+        "stepPlaceholder": "Bu adımı anlat",
+        "timerMinutes": "Zamanlayıcı (dk)",
+        "addStep": "Adım ekle",
+        "moveUp": "{{number}}. adımı yukarı taşı",
+        "moveDown": "{{number}}. adımı aşağı taşı",
+        "removeStep": "{{number}}. adımı kaldır",
+        "invalidTime": "{{min}} ile {{max}} dakika arasında bir süre gir.",
+        "missingStepText": "Her adımın metnini yaz.",
+        "stepTooLong": "Bir adım en fazla {{max}} karakter olabilir.",
+        "invalidTimer": "Dakika cinsinden geçerli bir zamanlayıcı gir veya boş bırak.",
+        "tooManySteps": "En fazla {{max}} adım ekleyebilirsin."
+      },
+      "cook": {
+        "title": "Pişirme",
+        "stepOf": "Adım {{current}} / {{total}}",
+        "previous": "Önceki",
+        "next": "Sonraki",
+        "finish": "Porsiyon kaydet",
+        "ingredients": "Malzemeler",
+        "ingredientsButton": "Tüm malzemeler",
+        "timer": "Zamanlayıcı",
+        "startTimer": "Başlat",
+        "stopTimer": "Durdur",
+        "timers": "Zamanlayıcılar",
+        "timerReady": "Hazır",
+        "dismissTimer": "Kapat",
+        "timerForStep": "Adım {{number}}",
+        "leaveTitle": "Zamanlayıcılar çalışıyor",
+        "leaveMessage": "Çıkarsan çalışmaya devam ederler ve bittiğinde sana haber verirler.",
+        "leaveMessageNoAlerts": "Çıkarsan çalışmaya devam ederler ama bittiğinde sana haber vermezler.",
+        "leaveConfirm": "Çık",
+        "leaveCancel": "Pişirmeye devam et",
+        "noSteps": "Bu yemeğin henüz adımı yok",
+        "noStepsDescription": "Pişirme modunu kullanmak için yemek düzenleyicide adım ekle.",
+        "loadFailedTitle": "Bu yemek yüklenemedi",
+        "loadFailedDescription": "Birazdan tekrar dene."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Besin değerleri 100 g başınadır",
       "servingPerServing": "Besin değerleri porsiyon başınadır",
       "servingLocked": "Besin oluşturulduktan sonra porsiyon temeli ve porsiyon boyutları değiştirilemez."
+    },
+    "fasting": {
+      "title": "Oruç",
+      "menu": {
+        "title": "Oruç",
+        "description": "Bir oruç başlat veya planını takip et"
+      },
+      "plans": {
+        "title": "Oruç planları",
+        "daily": "Her gün",
+        "weekly": "Haftalık",
+        "starter": "Başlamak için",
+        "current": "Şu an senin planın",
+        "strict": "Zorlu, uyarılı",
+        "twoLowDays": "Çok az kalorili iki gün",
+        "oneDay": "Bir oruç günü",
+        "notice": "Bu tıbbi tavsiye değildir. Hamileysen, diyabetin veya yeme bozukluğun varsa bunu yapma.",
+        "historyTitle": "Geçmişin",
+        "streak": "Seri",
+        "average": "Ortalama",
+        "streakDays_one": "{{count}} gün",
+        "streakDays_few": "{{count}} gün",
+        "streakDays_many": "{{count}} gün",
+        "streakDays_other": "{{count}} gün",
+        "historyEmpty": "Henüz biten oruç yok"
+      },
+      "warning": {
+        "title": "Sağlık uyarısı",
+        "body": "Uzun oruçlar ve çok az kalorili günler zorlayıcı olabilir ve risk taşıyabilir. Hamileysen, emziriyorsan, ilaç kullanıyorsan, diyabetin veya geçmişte yeme bozukluğun varsa önce bir doktora danış.",
+        "understand": "Anladım"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} saat oruç, {{eating}} yemek için",
+        "summaryWeekly": "{{fasting}} saat oruç",
+        "started": "Başladı",
+        "ends": "Biter",
+        "targetReached": "Hedefe ulaşıldı",
+        "endFast": "Orucu bitir",
+        "changeStart": "Başlangıç saatini değiştir",
+        "notifyMe": "Bitince bana bildir",
+        "ofTarget": "{{hours}} saatten"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Planı değiştir",
+        "startFast": "Oruca başla",
+        "weeklyDaysTitle": "Oruç günleri",
+        "weeklyDaysHint_one": "{{count}} gün seç",
+        "weeklyDaysHint_few": "{{count}} gün seç",
+        "weeklyDaysHint_many": "{{count}} gün seç",
+        "weeklyDaysHint_other": "{{count}} gün seç"
+      },
+      "today": "bugün",
+      "yesterday": "dün",
+      "tomorrow": "yarın",
+      "notifyPermissionDenied": "Bildirimler kapalı. Uyarıyı almak için cihazında bildirimlere izin ver.",
+      "duration": {
+        "hoursMinutes": "{{hours}} sa {{minutes}} dk",
+        "hoursOnly": "{{hours}} sa",
+        "minutesOnly": "{{minutes}} dk"
+      },
+      "errors": {
+        "futureTime": "O saat gelecekte olamaz.",
+        "overlap": "Bu oruç başka bir oruçla çakışıyor.",
+        "endBeforeStart": "Oruç başlamadan bitemez.",
+        "openFast": "Zaten açık bir oruç var.",
+        "noOpenFast": "Açık bir oruç yok.",
+        "alreadyFinished": "Bu oruç zaten bitti.",
+        "notFinished": "Bu oruç henüz bitmedi.",
+        "notFound": "Bu oruç artık yok.",
+        "generic": "Bir şeyler ters gitti. Tekrar dene."
+      },
+      "edit": {
+        "changeStartTitle": "Başlangıç saatini değiştir",
+        "editTitle": "Orucu düzenle",
+        "startDate": "Başlangıç tarihi",
+        "startTime": "Başlangıç saati",
+        "endDate": "Bitiş tarihi",
+        "endTime": "Bitiş saati",
+        "save": "Kaydet"
+      },
+      "history": {
+        "edit": "Orucu düzenle",
+        "delete": "Orucu sil",
+        "deleted": "Oruç silindi",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Orucu bitir?",
+        "message": "{{time}} saatinde yemek kaydettin. Orucu o saatte bitir?",
+        "keepGoing": "Devam et",
+        "end": "Orucu bitir"
+      },
+      "openFastCard": {
+        "title": "Oruç devam ediyor"
+      },
+      "weeklyMarker": {
+        "title": "Haftalık oruç günü",
+        "description": "Plan {{plan}}: bugün oruç günlerinden biri. Kalori hedefin değişmez."
+      }
     }
   }
 }

@@ -111,5 +111,23 @@
     "exerciseGoals": "Exercise goals",
     "exerciseGoalsTitle": "Strength & consistency",
     "exerciseGoalsSubtitle": "Track 1RM targets and workout frequency"
+  },
+  "weekendCalories": {
+    "title": "Calories by day",
+    "entryDescription": "More calories on Saturday and Sunday, fewer Monday to Friday, with the same weekly total.",
+    "toggle": "More on the weekend",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Your week",
+    "weekAverage": "average {{value}}",
+    "weekdays": "Weekdays",
+    "weekend": "Weekend",
+    "minimumNote": "No day goes below your recommended minimum.",
+    "minimumDisabledNote": "Your recommended minimum is turned off.",
+    "floorLimitNote": "A weekday is already at your recommended minimum, so it can't go higher.",
+    "maxLimitNote": "You've reached the maximum for this adjustment.",
+    "unavailableTitle": "Not available",
+    "unavailableDescription": "This setting isn't available with intuitive eating or without a goal.",
+    "errorTitle": "Could not load your week",
+    "errorDescription": "Try again."
   }
 }

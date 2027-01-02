@@ -111,5 +111,23 @@
     "exerciseGoals": "Metas de exercício",
     "exerciseGoalsTitle": "Força e Constância",
     "exerciseGoalsSubtitle": "Acompanhe metas de 1RM e frequência de treinos"
+  },
+  "weekendCalories": {
+    "title": "Calorias por dia",
+    "entryDescription": "Mais calorias no sábado e no domingo, menos de segunda a sexta, com o mesmo total semanal.",
+    "toggle": "Mais no fim de semana",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Sua semana",
+    "weekAverage": "média {{value}}",
+    "weekdays": "Segunda a sexta",
+    "weekend": "Sábado e domingo",
+    "minimumNote": "Nenhum dia fica abaixo do seu mínimo recomendado.",
+    "minimumDisabledNote": "Seu mínimo recomendado está desativado.",
+    "floorLimitNote": "Um dia útil já está no seu mínimo recomendado; não dá para subir mais.",
+    "maxLimitNote": "Você atingiu o máximo deste ajuste.",
+    "unavailableTitle": "Indisponível",
+    "unavailableDescription": "Este ajuste não está disponível com alimentação intuitiva ou sem uma meta.",
+    "errorTitle": "Não foi possível carregar sua semana",
+    "errorDescription": "Tente novamente."
   }
 }

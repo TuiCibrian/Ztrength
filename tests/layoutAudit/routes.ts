@@ -21,6 +21,12 @@ const YEAR = new Date().getFullYear();
 export const MAIN_ROUTES: AuditRoute[] = [
   { name: 'home', path: '', file: 'index', area: 'main' },
   { name: 'food', path: '/nutrition/food', file: 'nutrition/food', area: 'main' },
+  {
+    name: 'shopping-list',
+    path: '/nutrition/shopping-list',
+    file: 'nutrition/shopping-list',
+    area: 'main',
+  },
   { name: 'water', path: '/nutrition/water', file: 'nutrition/water', area: 'main' },
   {
     name: 'water-settings',
@@ -38,6 +44,19 @@ export const MAIN_ROUTES: AuditRoute[] = [
     name: 'activity-target',
     path: '/nutrition/activity-target',
     file: 'nutrition/activity-target',
+    area: 'main',
+  },
+  { name: 'fasting', path: '/nutrition/fasting', file: 'nutrition/fasting', area: 'main' },
+  {
+    name: 'fasting-plans',
+    path: '/nutrition/fasting-plans',
+    file: 'nutrition/fasting-plans',
+    area: 'main',
+  },
+  {
+    name: 'weekend-calories',
+    path: '/nutrition/weekend-calories',
+    file: 'nutrition/weekend-calories',
     area: 'main',
   },
   { name: 'progress', path: '/progress', file: 'progress', area: 'main' },
@@ -275,6 +294,14 @@ export const UNAUDITED_ROUTES: UnauditedRoute[] = [
     file: 'nutrition/checkin-list',
     reason: 'deprecated redirect to the Weekly Review, kept for saved links',
   },
+  {
+    file: 'nutrition/recipe',
+    reason: 'pushed from My meals with a saved recipe id; needs seeded recipe data',
+  },
+  {
+    file: 'nutrition/recipe-cook',
+    reason: 'pushed from a recipe with a saved recipe id and servings; needs seeded recipe steps',
+  },
 ];
 
 export const AUDIT_ONLY_MODAL_BUTTONS = [
@@ -446,6 +473,10 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   },
   'components/modals/EditFoodModal.tsx': {
     unaudited: 'not scripted yet: Settings → Data → Food → edit a food',
+  },
+  'components/fasting/FastingTimeEditModal.tsx': {
+    unaudited:
+      'not scripted yet: Fasting → change the start time or edit a finished fast from history',
   },
   'components/modals/CreateExerciseModal.tsx': { fixture: 'Open Create Exercise Modal' },
   'components/modals/CreateFoodPortionModal.tsx': { fixture: 'Open Create Food Portion Modal' },

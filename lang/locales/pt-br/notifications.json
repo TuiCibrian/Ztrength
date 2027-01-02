@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Hora de beber água",
         "body": "Você está atrás da sua meta de água de hoje."
+      },
+      "recipeTimer": {
+        "title": "Timer finalizado",
+        "body": "{{meal}}: passo {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Meta de jejum atingida",
+        "body": "Seu jejum atingiu a meta. Você já pode terminá-lo."
       }
     },
     "actions": {

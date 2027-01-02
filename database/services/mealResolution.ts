@@ -189,12 +189,16 @@ export async function resolveRecipeData(
         preparedWeightGrams: data.mealsById.get(mealId)?.preparedWeightGrams,
         foodLines: rows.map((row) => {
           const view = foodViews.get(row.id)!;
+          const enteredUnit = parseVolumeUnit(row.enteredUnit);
 
           return {
             foodId: row.foodId,
             amount: row.amount,
             portionId: row.portionId ?? undefined,
             referenceGrams: view.referenceGrams,
+            ...(enteredUnit && row.enteredAmount !== undefined
+              ? { enteredUnit, enteredAmount: row.enteredAmount }
+              : {}),
             nutrients: view.nutrients,
           };
         }),

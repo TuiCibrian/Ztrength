@@ -55,6 +55,9 @@ export interface MealShareSummary {
   recipeServingsCount?: number;
   servingGrams?: number;
   preparedWeightGrams?: number;
+  totalMinutes?: number;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  stepCount?: number;
   totals: ShareNutrients;
   hasImage: boolean;
   ingredients: MealShareIngredient[];
@@ -215,6 +218,27 @@ function validateMealSummary(value: unknown): asserts value is MealShareSummary 
     if (readOptional(value, key) !== undefined && !isFiniteNumber(value[key])) {
       malformed(`Meal share summary has an invalid ${key}`);
     }
+  }
+
+  if (
+    readOptional(value, 'totalMinutes') !== undefined &&
+    (!isFiniteNumber(value.totalMinutes) || value.totalMinutes <= 0)
+  ) {
+    malformed('Meal share summary has an invalid totalMinutes');
+  }
+
+  if (
+    readOptional(value, 'difficulty') !== undefined &&
+    !['easy', 'medium', 'hard'].includes(String(value.difficulty))
+  ) {
+    malformed('Meal share summary has an invalid difficulty');
+  }
+
+  if (
+    readOptional(value, 'stepCount') !== undefined &&
+    (!isFiniteNumber(value.stepCount) || !Number.isInteger(value.stepCount) || value.stepCount < 0)
+  ) {
+    malformed('Meal share summary has an invalid stepCount');
   }
 
   validateNutrients(value.totals, 'Meal');

@@ -17,6 +17,13 @@ sources:
   - components/modals/AddFoodModal.tsx
   - components/modals/FoodSearchModal.tsx
   - components/modals/foodSearchRows.ts
+  - components/nutrition/UsualFoodsSection.tsx
+  - hooks/useUsualFoodChoices.ts
+  - utils/usualFoods.ts
+  - components/cards/FoodRatingCard.tsx
+  - hooks/useHasProteinGoal.ts
+  - utils/foodRating.ts
+  - utils/foodRatingSources.ts
   - hooks/useFavoriteFoods.ts
   - components/modals/BarcodeTextSearchSheet.tsx
   - components/BarcodeInput.tsx
@@ -78,6 +85,17 @@ tests:
   - database/services/__tests__/NutritionService.test.ts
   - components/modals/__tests__/FoodSearchModalPickMode.dom.test.tsx
   - components/modals/__tests__/FoodSearchModalCreate.dom.test.tsx
+  - components/nutrition/__tests__/UsualFoodsSection.dom.test.tsx
+  - utils/__tests__/usualFoods.test.ts
+  - database/services/__tests__/NutritionServiceUsualFoods.integration.test.ts
+  - components/cards/__tests__/FoodRatingCard.dom.test.tsx
+  - components/cards/__tests__/FoodNutritionSectionCard.rating.dom.test.tsx
+  - components/cards/__tests__/FoodNutritionSectionCard.salt.dom.test.tsx
+  - components/modals/__tests__/FoodMealDetailsModal.rating.dom.test.tsx
+  - hooks/__tests__/useHasProteinGoal.test.ts
+  - utils/__tests__/foodRating.test.ts
+  - utils/__tests__/foodRatingSources.test.ts
+  - utils/rules/__tests__/foodRatingRules.test.ts
   - components/modals/__tests__/CreateCustomFoodModal.dom.test.tsx
   - hooks/__tests__/useAddFoodSheet.test.ts
   - components/__tests__/addFoodSheetWiring.test.ts
@@ -123,17 +141,18 @@ The set of entry points that write a food into the diary. The person taps "Add f
 ## Sub-features
 
 - `batch-portion`: log what you ate from a prepared batch; the grouped entry tracks stock through [Meal Prep](meal-prep.md).
-- `search-food`: typed search over the local database and online sources, with "Common foods" and "Recent history" when the query is empty. The common foods are the five most logged for the chosen meal type (all meals when that type has none), counted over the 90 days ending at the newest matching log (`frequentFoods.lookbackDays` in `data/rules/nutrition.json`), so a long break does not empty the list.
+- `search-food`: typed search over local and online sources. In the normal add flow an empty query shows "You usually have this for <meal>" (with "on <weekday>" only when weekday changes the top food), "You have them together" and "Recent". Usual foods rank the last 90 days (`frequentFoods.lookbackDays`) by same meal, weekday, similar hour and recency; together sets are 2-4 foods in the same meal on at least 3 days, no set inside another, and a saved meal logged as a group on at least 3 days replaces its set. Tapping a row logs the most repeated amount (else last) with Undo; Recent omits shown foods and hides when empty. Pick mode keeps "Common foods" and "Recent history".
+- `food-rating`: food details show a per-100 g rating block (`foodRating` in `data/rules/nutrition.json`): verdict (Good option, Fine in moderation, To watch) with reason, In favour and To watch rows (figure, High/Medium/Low) and a Per 100 g card. Required: energy, protein, saturated fat, sugars and salt; missing values stay missing (never zero) and are named, available values show and no verdict appears. Any high watch value is To watch; Good option needs no high, at most one medium among saturated fat/sugars/salt and high protein or fiber or all three low; else Fine in moderation. Protein-goal reason needs a current protein goal. Per-serving without weight and grouped meals get no rating; badges stay. Drinks halve watch cut points when marked; salt is sodium × 2.5; intuitive eating blurs figures.
 - `scan-barcode`: camera barcode scan; a text barcode search sheet is the fallback for a code typed by hand.
 - `ai-photo`: meal photo or label scan through the AI camera (see [smart-camera](smart-camera.md)).
 - `create-custom-food`: a food the person defines (name, portion, macros); saved as a food for later use.
 - `favorite-meals` shows active bookmarked meals, sorted by name, between the meal chips and the tracking methods. The row is hidden when empty. It scrolls sideways with part of the next card showing; "See all" stacks the cards and "Show less" restores the row. At large text the cards are always stacked. The Favorites tab in food search still lists individual foods.
 - `quick-track-meal`: builds one meal from ingredients and logs it now; optionally saves it to My Meals.
 - `track-from-saved`: logs a meal saved earlier under "Saved for later".
-- `external-ai-log`: a ChatGPT or Claude hand-off; the reply, pasted back, is reviewed before anything is saved. Ingredients use the shared meal-plan review rows, in a plated band card or a flat card; each is a full-width chevron row opening the shared Ingredient details modal. Edit portion or nutrition, tap **Replace food** to search for a replacement, or remove (after a confirmation); Apply updates the draft, while Back discards unapplied changes. Provider picks are only saved on Log; a per-serving or unusable food is refused.
+- `external-ai-log`: a ChatGPT or Claude hand-off; the pasted reply is reviewed before anything is saved. Ingredients use the shared meal-plan review rows (plated band or flat card): each full-width chevron row opens the shared Ingredient details modal to edit portion or nutrition, tap **Replace food**, or remove (with confirmation); Apply updates the draft, Back discards unapplied changes. Provider picks save only on Log; per-serving or unusable food is refused.
 - `ai-meal-estimate`: a coach-chat or camera estimate, reviewed in `LogMealModal` before logging.
-- `quick-actions`: the three configurable shortcuts in `FoodQuickActions`, defaulting to Scan barcode, Search food and My meals. Settings → Appearance and home → Food diary → Food shortcuts lets each numbered button take any tracking method or My meals; choosing an already assigned action swaps the two positions. The shortcut picker shows a short description for every option, including My meals. A shortcut appears when its method is available. The final What’s New page for 2.22.2 shows a noninteractive preview of the three defaults. More options always opens the tracking methods, and includes My meals when it is displaced from the shortcuts.
-- `details-edit`: editing an entry after it is logged, in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The logged entry shows its date and time with a clock directly under the name. Plated mode adds a short side rule; unplated mode uses a muted subtitle with no enclosing panel. The Edit button opens the editor. Copying or moving food from the diary also lets the person pick the time it lands at (one time for every entry copied or moved).
+- `quick-actions`: the three configurable shortcuts in `FoodQuickActions`, defaulting to Scan barcode, Search food and My meals. Settings → Appearance and home → Food diary → Food shortcuts lets each numbered button take any method or My meals; picking an assigned action swaps the two. The picker describes every option, including My meals; a shortcut appears when its method is available. The 2.22.2 What's New page previews the three defaults. More options always opens the methods and includes My meals when displaced.
+- `details-edit`: editing a logged entry in `FoodMealTrackingDetailsModal` and `FoodMealDetailsModal`. The entry shows date and time with a clock directly under the name; plated mode adds a short side rule, unplated a muted subtitle with no panel. The Edit button opens the editor. Copying or moving food also lets the person pick the time (one time for every entry copied or moved).
 
 ## User navigation
 
@@ -141,11 +160,11 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Opened from the Food screen's "More options" (or from Home, or inside the camera), the same sheet is titled "What did you eat?" with the subtitle "Choose a method to track your meal" and, under "Meal", a row of chips (Breakfast, Lunch, Dinner, Snacks, Other; they wrap on a phone) preselected from the meal the add started from, otherwise from the default meal (below), never from a chip picked without saving anything (the one exception is the sheet coming back after a method was closed unfinished, below); every method below uses the chosen meal.
 - Options in that sheet, in order: "Search for food" (Search food databases and your own foods), "Scan barcode" (Quickly add packaged foods), "AI camera" (Instant recognition & macro estimation), "Track with ChatGPT or Claude" (Describe or photograph your food in your own AI app), "Create custom food", "Track meal", "Quick track meal", "Log from a batch", "Meal planning", "Track from saved for later", and "My meals" when it is absent from the Food shortcuts.
 - Back from a method: closing "Search for food", "Track meal", "Create custom food", "Quick track meal", "Track from saved for later", "Track with ChatGPT or Claude" or a favorite meal's amount editor without saving makes the sheet return after a short pause, on the same meal chip (and still without chips when the add started from a meal). Logging a food, saving a custom food or logging a meal ends the flow and leaves the sheet closed. "Scan barcode" and "AI camera" do not return to the sheet yet, and neither does a barcode scan started from inside the search screen.
-- Search screen: `FoodSearchModal` with the tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites" (ids in `foodSearch.filters`). The "Favorites" tab lists favorited individual foods (and filters to matching favorites when a search query is typed). Picking a row opens the amount step; "Add to <meal> · <day>" saves (reusing an existing local food when an Open Food Facts, USDA, Musclog, or CNF product already matches by barcode or external ID, and allowing foods to be favorited or un-favorited from the header button). A search with no result offers `Create "{name}"`, which opens "Create custom food" with the name filled in; the header's "Create food" does the same with whatever is typed.
+- Search screen: `FoodSearchModal` (titled "Add to <meal>" in the normal add flow, `foodSearch.addTo.*`) with tabs "All results", "Open Food Facts", "USDA", "Meals", "Favorites". "Favorites" lists favorited foods (filtered by query). In the normal add flow a usual, together or recent row adds in one tap; other rows open the amount step. "Add to <meal> · <day>" saves (reusing a matching local food by barcode or external ID; foods can be favorited from the header button). No result offers `Create "{name}"` ("Create custom food" prefilled); "Create food" does the same with the typed name.
 - The meal sheet's "Other" button is the entry for meals outside the four main types.
 - Home's "Track food" action opens the same sheet.
 - Food shortcuts open their respective method directly. Logging methods use the selected diary date and default meal. Closing a method opened directly returns to Food.
-- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track, voice) takes the default meal: the meal of the newest diary entry saved in the last 20 minutes (`mealTypeInference.recentLogWindowMinutes` in `data/rules/nutrition.json`; the save time, not the eaten time, on any day of the diary), otherwise the time of day (breakfast 05–11, lunch 11–15, dinner 15–22, snack otherwise). Health Connect and HealthKit imports do not count, and one save that covers several meals (a copied day) gives no hint. A meal the person names, or one an assistant or the coach model returns, wins over the default. A food's detail screen shows the "Meal type" chips above the date and time, in the scrolling body, and its pinned button reads "Add to <meal> · <day>" ("Update food" when editing).
+- Meal: an add started on a meal goes to that meal. One started without a meal (search, Home, camera, quick track, voice) takes the default meal: the meal of the newest diary entry saved in the last 20 minutes (`mealTypeInference.recentLogWindowMinutes` in `data/rules/nutrition.json`; save time, not eaten time, any day), else time of day (breakfast 05–11, lunch 11–15, dinner 15–22, snack otherwise). Health Connect/HealthKit imports and a multi-meal save (a copied day) give no hint. A meal the person names, or an assistant or coach returns, wins. A food's detail screen shows "Meal type" chips above date and time in the scrolling body, and its pinned button reads "Add to <meal> · <day>" ("Update food" when editing).
 - Coach: asking the coach to log a meal (see [ai-coach](ai-coach.md)) writes through the same entry logic.
 - Leave: close the sheet or back; nothing is saved until the final button.
 
@@ -188,12 +207,14 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Review totals equal the diary totals for the same items (carbs use the stored total convention; see `storedMealCarbs` in `utils/carbsConvention.ts`). The external-log integration test pins this. Tap an ingredient row to review its details, adjust the portion, edit name and per-100 g nutrients (with the calorie/macro mismatch warning), replace with a local or provider pick while preserving the amount, or remove. Apply changes and check updated totals; Back discards unapplied edits. Verify no food or diary row is added during review. Log explicitly and verify the picked food ID and nutrient snapshot in the new diary row.
 - A picked food or saved meal is remembered: `food_aliases` gets one live row per normalized name (with `display_name`, the wording as typed or said); deleting the food or the meal soft-deletes its picks. The picks can be reviewed, added and removed from "Names you use" in Edit food and Edit meal (see [food-database](food-database.md)).
 - Saved meals and foods are reused before an estimate (voice, coach, meal camera): the dishes are listed, matched and only the rest estimated. Rules and requests: `docs/THINKING_LEVELS.md` → Saved meals and foods first. With nothing saved, or on the phone's own AI (camera excepted), there is no list request.
-- Covered by tests: external log service and review (`externalFoodLog.integration.test.ts`, `aiFoodLog.test.ts`), food picks (`FoodAliasService.integration.test.ts`), entry editing (`trackedDetailsEdit.dom.test.tsx`), the AI meal review (`LogMealModal.dom.test.tsx`), search picking (`FoodSearchModalPickMode.dom.test.tsx`). Shortcut selection, ordering, availability and persistence writes are covered by `FoodQuickActionsPicker.dom.test.tsx`, `FoodQuickActions.dom.test.tsx` and `foodQuickActionsSettings.test.ts`. No test drives the add-food sheet end to end.
+- Covered by tests: external log service and review (`externalFoodLog.integration.test.ts`, `aiFoodLog.test.ts`), food picks (`FoodAliasService.integration.test.ts`), entry editing (`trackedDetailsEdit.dom.test.tsx`), AI meal review (`LogMealModal.dom.test.tsx`), search picking (`FoodSearchModalPickMode.dom.test.tsx`), usual foods (`usualFoods.test.ts`, `NutritionServiceUsualFoods.integration.test.ts`, `UsualFoodsSection.dom.test.tsx`), food rating (`foodRating*.test.ts`, `FoodRatingCard.dom.test.tsx`, `FoodNutritionSectionCard.rating.dom.test.tsx`, `FoodMealDetailsModal.rating.dom.test.tsx`, `useHasProteinGoal.test.ts`) and shortcuts (`FoodQuickActionsPicker.dom.test.tsx`, `FoodQuickActions.dom.test.tsx`, `foodQuickActionsSettings.test.ts`). No test drives the add-food sheet end to end.
 
 ## Implementation references
 
 - Entry sheet: `components/modals/AddFoodModal.tsx` (option gating on its props); the diary passes handlers from `app/app/(tabs)/nutrition/food.tsx`.
 - Search: `components/modals/FoodSearchModal.tsx`, `components/modals/BarcodeTextSearchSheet.tsx`, `components/BarcodeInput.tsx`.
+- Usual foods: `components/nutrition/UsualFoodsSection.tsx`, `hooks/useUsualFoodChoices.ts`, `utils/usualFoods.ts`, `NutritionService.getUsualFoodChoices`/`logUsualChoice` (`usualFoods` rules).
+- Rating: `utils/foodRating.ts`, `utils/foodRatingSources.ts`, `hooks/useHasProteinGoal.ts`, `components/cards/FoodRatingCard.tsx` in `FoodNutritionSectionCard.tsx` (`foodRating` rules).
 - Quick actions: `components/nutrition/FoodQuickActions.tsx`, shared method metadata `components/nutrition/foodQuickActionOptions.ts`, `components/settings/FoodQuickActionsPicker.tsx` and `SETTINGS.foodQuickActions` (ordered comma-separated ids in `food_quick_actions`).
 - Custom food: `components/modals/CreateCustomFoodModal.tsx` (autosaved as a draft through `hooks/useFormDraft.ts`; off for a carried name, so an older draft stays as it was).
 - Add food sheet rows and their modals (Quick track meal form, external food log, Saved for later list): `hooks/useAddFoodSheet.ts`, `components/nutrition/AddFoodSheetModals.tsx`, used by Home and the Food diary.
@@ -207,6 +228,8 @@ The set of entry points that write a food into the diary. The person taps "Add f
 ## Gotchas
 
 - Intended: search rows label a food without a brand by origin ("Built-in food", "Imported food" or "Custom food"), and imperial rows state the amount per 3.5 oz; see [food-database](food-database.md).
+- Intended: usual and together need at least 3 days of that meal's history; Recent still shows on a fresh profile. Rows log one batch with Undo; a saved meal's one-tap amount is its default serving.
+- Intended: ratings appear on food details (scan, add/edit and a single logged food); skipped for grouped meals, per-serving without weight and missing required values. Salt is sodium × 2.5; stored sodium is never rewritten.
 - Intended: the external AI reply is never saved on paste; the review is the only write path.
 - Intended: the file's carbs are net of fiber, and the service stores the total; the review shows the stored total so the review and the diary agree.
 - Intended: a food whose foundation id does not resolve and that brought no numbers is never logged at 0 kcal; the service reports it instead.
@@ -215,7 +238,7 @@ The set of entry points that write a food into the diary. The person taps "Add f
 - Observed: `RetrospectiveNutritionModal.tsx` is reached in source only from the `/app/test/modals` fixture (`app/app/test/modals.tsx`); I found no user-facing entry point for it.
 - Observed: quick tracking a multi-ingredient meal from `CreateMealModal` leaves the rows ungrouped, while the AI and saved-meal paths group them (`components/modals/CreateMealModal.tsx`). I did not confirm whether that is intended.
 - Observed: the locale keys `food.addFoodModal.aiCamera.badge` ("NEW") and `food.meals.trackOther` are not read by any source file.
-- Observed: when a barcode lookup finds nothing, `FoodNotFoundModal` offers "Search again" and "Create custom food" as well as the AI camera, and the search screen's "Recent history" button opens `RecentNutritionHistoryModal`.
+- Observed: when a barcode lookup finds nothing, `FoodNotFoundModal` offers "Search again" and "Create custom food" as well as the AI camera, and the pick-mode search list's "View all" opens `RecentNutritionHistoryModal`.
 - Observed: the barcode button and the AI camera option depend on the owning screen passing a handler; a new caller that forgets to pass one silently hides the option.
 
 ## Verification status

@@ -42,6 +42,13 @@
     "noRecentFoods": "Henüz son besin yok. Bir besin ara ya da kendin oluştur.",
     "createFood": "Besin oluştur",
     "createNamed": "\"{{name}}\" oluştur",
+    "addTo": {
+      "breakfast": "Kahvaltıya ekle",
+      "lunch": "Öğle yemeğine ekle",
+      "dinner": "Akşam yemeğine ekle",
+      "snack": "Atıştırmalığa ekle",
+      "other": "Başka öğüne ekle"
+    },
     "noFavoriteFoods": "Favori besin yok",
     "loadFavoritesError": "Favoriler yüklenemedi",
     "yourFavoriteFoods": "Favori besinlerin",
@@ -72,6 +79,38 @@
       "usda": "Besin verileri: USDA FoodData Central.",
       "musclog": "Ürün verileri: Musclog besin veritabanı, Hollanda'daki süpermarketlerden. Musclog bunlarla bağlantılı değildir.",
       "cnf": "Besin verileri: Canadian Nutrient File, Health Canada, 2026, 100 g ve porsiyon başına gösterilir. Ztrength, Health Canada ile bağlantılı değildir ve onun onayı yoktur."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Bunu genellikle kahvaltıda yersin",
+        "lunch": "Bunu genellikle öğle yemeğinde yersin",
+        "dinner": "Bunu genellikle akşam yemeğinde yersin",
+        "snack": "Bunu genellikle atıştırmalık olarak yersin",
+        "other": "Bunu genellikle öğün olarak yersin"
+      },
+      "titleWeekday": {
+        "breakfast": "Bunu genellikle {{weekday}} kahvaltıda yersin",
+        "lunch": "Bunu genellikle {{weekday}} öğle yemeğinde yersin",
+        "dinner": "Bunu genellikle {{weekday}} akşam yemeğinde yersin",
+        "snack": "Bunu genellikle {{weekday}} atıştırmalık olarak yersin",
+        "other": "Bunu genellikle {{weekday}} öğün olarak yersin"
+      },
+      "weekdays": {
+        "sunday": "pazar günleri",
+        "monday": "pazartesi günleri",
+        "tuesday": "salı günleri",
+        "wednesday": "çarşamba günleri",
+        "thursday": "perşembe günleri",
+        "friday": "cuma günleri",
+        "saturday": "cumartesi günleri"
+      },
+      "together": "Bunları genellikle birlikte yersin",
+      "recent": "Son yediklerin",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} ve {{last}}",
+      "added": "{{name}} eklendi",
+      "addNamed": "{{name}} ekle",
+      "addError": "Eklenemedi. Tekrar dene."
     }
   }
 }

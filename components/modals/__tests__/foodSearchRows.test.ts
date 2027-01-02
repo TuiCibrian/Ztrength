@@ -292,6 +292,16 @@ describe('buildFoodSearchRows: browsing without a query', () => {
     expect(endReached).toBe('meals');
   });
 
+  it('puts the usual foods section above the yesterday card instead of the old list', () => {
+    const { rows } = browse({
+      recent: foods('r', 2),
+      showYesterday: true,
+      showUsualFoods: true,
+      suggested: { title: 'Suggested', foods: foods('r', 1), isLoading: false },
+    });
+    expect(kinds(rows)).toEqual(['usualFoods', 'yesterday']);
+  });
+
   it('lists recent foods, the same-as-yesterday card and suggestions on All', () => {
     const { rows, endReached } = browse({
       recent: foods('r', 2),

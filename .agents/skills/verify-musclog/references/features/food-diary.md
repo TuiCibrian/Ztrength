@@ -81,7 +81,7 @@ tests:
 testIds: [food-selection-bar, food-selection-actions, diary-set-goals, diary-finish-setup]
 settings: [food_diary_compact, food_diary_grouping, enable_fasted_day]
 tables: [nutrition_logs, fasted_days]
-related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera, meal-prep]
+related: [food-logging, food-database, meals, nutrition-goals, navigation, smart-camera, meal-prep, timed-fasting]
 runtime: [web]
 ---
 
@@ -89,13 +89,14 @@ runtime: [web]
 
 ## Overview
 
-The Food tab's main view: one page per day listing every food the person logged, with the day's totals and goal. Entries sit under their meal (Breakfast, Lunch, Dinner, Snacks, Other) or under the hour they were eaten. Under the summary it also shows the water card for that day; on an empty day with a goal the order is summary (with its activity-target line), water card, food empty state, matching a tracked day. A person uses it to check what they ate, correct an entry, copy or move a meal to another day, and to mark a day they deliberately fasted so it counts as a real zero-calorie day.
+The Food tab's main view: one page per day listing every food the person logged, with the day's totals and goal. Entries sit under their meal (Breakfast, Lunch, Dinner, Snacks, Other) or under the hour they were eaten. Under the summary it also shows the water card for that day; on an empty day with a goal the order is summary (with its activity-target line), water card, food empty state, matching a tracked day. A person uses it to check what they ate, correct an entry, copy or move a meal to another day, and to mark a day they deliberately fasted so it counts as a real zero-calorie day. Timed fasts are separate (see [timed fasting](timed-fasting.md)): an open fast shows a card above the diary, and weekly plan days show a marker card without changing targets.
 
 ## Availability
 
 - Platforms: Android, iOS and web. The screen is the same on all three; the diary has no `.web.tsx` sibling.
 - No permission and no AI provider are needed. Adding food from the diary is always available.
 - Fasting days exist only when Advanced → Nutrition turns on `enable_fasted_day` (default off). With it off, no `fasted_days` row is read and the fasting card never appears.
+- Timed fasting (`fasts`) is independent of `enable_fasted_day`: it never writes `fasted_days`, never changes the day's target, and only adds the "Fasting in progress" card and weekly-day marker above the diary (see [timed fasting](timed-fasting.md)).
 - Compact mode and grouping are display-only settings (`food_diary_compact`, `food_diary_grouping`), default off and `categories`.
 - Copy-a-previous-day needs at least one earlier day with logged food; otherwise the list says so.
 
@@ -115,11 +116,12 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
 - `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed kcal and macros, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
 - `water-card`: the `WaterDiaryCard` under the summary shows drunk of goal and one drawing per glass (max 12): tap an empty glass to add one, tap the last full glass to remove it; past days add at local noon and remove the last glass of that day. All full glasses draw the full `status.water` blue (only the last full one is tappable); loading, error-with-retry and goal-prompt states exist. The water card and water screen subscribe to water, container, workout, weight and settings changes (`hooks/waterObservers.ts`), so widget taps stored on start/return refresh their total, list and week without navigating. `foodDayBody.ts` decides the day slots: an empty day with a goal shows summary then water then the food empty state, a no-goal day keeps `DailyIntakeCard`, and a fasted first day keeps its own state.
+- `timed-fast-cards`: when a timed fast is open, `OpenFastCard` ("Fasting in progress" with elapsed clock, `open-fast-card`) sits above the diary and opens `/app/nutrition/fasting`; `WeeklyFastingDayMarker` (`weekly-fasting-day-marker`) appears only for a complete weekly plan on one of its chosen days and says the calorie target does not change. Both hide while the nutrition lock is on.
 
 ## User navigation
 
 - Tab "Food" in the bottom bar (route `/app/nutrition/food`). The date navigator at the top moves between days; the picker opens from the date. Tapping the water card header opens the water screen for that day (`/app/nutrition/water?date=…`).
-- Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
+- Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions. On Food the same menu opens from the header's More options button (`testID="food-screen-menu"`), also with no food or no goal; it includes Fasting ("Start a fast or follow your plan", opens `/app/nutrition/fasting`) and Shopping list (`testID="shopping-list-entry"`, opens `/app/nutrition/shopping-list`).
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
 - A food's ⋮ menu → "Increase portion" (right under Edit; shown when the entry has an amount to add to). Inside a grouped meal's details, each ingredient row has a + button (accessibility label "Increase portion of <name>") that opens the same sheet.
@@ -155,6 +157,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Entry moved or copied: `nutrition_logs` has the new rows with `date` on the target day and `deleted_at` empty; moved originals have `deleted_at` set.
 - Fasting day marked: a live `fasted_days` row for that day (`deleted_at` empty); unmarking soft-deletes it.
+- Timed fast started, edited or ended: `fasts` changes, `fasted_days` stays untouched; a weekly plan day shows the marker without changing resolved targets.
 - Grouping and compact settings change only the layout; the day total is the same in every combination.
 - After reload, the same entries and fasted days are shown.
 - Copy a previous day with zero recent days shows "No food was logged on that day." or "No recent days with logged food." instead of an empty sheet.
@@ -178,7 +181,7 @@ The Food tab's main view: one page per day listing every food the person logged,
 
 - Carbs wording: the daily summary card (`components/cards/DailySummaryCard/DailySummaryCard.tsx`) and the intake card (`DailyIntakeCard.tsx`) label the daily carbs figure "Net carbs" (`dailySummaryCard.carbsNet`; a narrow window uses the short "Net C", `carbsNetShort`), because the daily goal counts digestible carbs (carbs minus fiber). The weekly-average tiles show raw carbs and say "Total carbs" (`dailySummaryCard.carbsTotal`; short form `carbsShort`). The meal section header (`components/MealSection.tsx`) and the food entries show total carbs including fiber, and the header's accessible name lists "Total carbs" (`food.macros.carbsTotal`). The `/app/test/cards` fixture cards (`CaloriesRemainingCard`, `MacroCard`) are not used by any app route and were left unchanged.
 - Intended: opening the diary shows the skeleton, then the skeleton fades out over the content (about 220 ms), which is already at full opacity underneath; there is no blank frame between them and the content is never left dimmed (`foodScreenLoadingGate.test.ts`, `SkeletonCrossfade.dom.test.tsx`). Changing the day shows the skeleton on the first render of the new day (`useNutritionLogs.test.ts`); it never paints the previous day's logs as loaded under the new date. Not measured in a browser (`docs/FIXES.md`).
-- Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
+- Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all. A timed fast never writes `fasted_days` and its weekly marker never changes the day target.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.
 - Intended: an empty day with a goal keeps the tracked day's order summary → water card → food empty state, with the review card slot unchanged; a fasted first day keeps only its fasted/empty state and a no-goal day keeps `DailyIntakeCard`.

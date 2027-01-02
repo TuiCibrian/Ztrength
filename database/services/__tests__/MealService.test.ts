@@ -160,6 +160,7 @@ function stubMeal(overrides: Record<string, unknown> = {}, foods: unknown[] = []
   };
   record.mealFoods = { fetch: jest.fn().mockResolvedValue(foods) };
   record.subrecipes = { fetch: jest.fn().mockResolvedValue([]) };
+  record.mealSteps = { fetch: jest.fn().mockResolvedValue([]) };
   record.update = jest.fn(async (mutator: (r: any) => void) => mutator(record));
   record.markAsDeleted = jest.fn().mockResolvedValue(undefined);
   record.toggleFavorite = jest.fn().mockResolvedValue(undefined);

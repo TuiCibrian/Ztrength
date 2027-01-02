@@ -66,8 +66,6 @@ collects.
 ### Optional adjacent tools
 
 - Water logging with goals, quick amounts, history, widgets, and optional local reminders.
-- Explicit timed fasting sessions. These must remain separate from the current intentional
-  fasting-day flag and must never be inferred from missing nutrition logs.
 
 ## Workouts and recovery
 
@@ -135,12 +133,6 @@ Three notification items that are designed but not built. Each lists what exists
 - _Shape:_ an optional per-kind override stored in the encrypted cycle config — `reminders.styles?: Partial<Record<CycleReminderKind, CycleNotificationStyle>>` — falling back to the global setting. It is optional JSON, so no schema migration (add it to `cycleConfigSchema` in `utils/cycle/preferences.ts` and `CycleReminderPreferences`; check the schema is not rejecting unknown keys on restore). Resolve it in **one** pure function (`styleFor(kind, global, prefs)`) that both `CycleNotificationService` (scheduling) and `cycleReminderPreviews` (the settings preview) call, so the preview cannot promise wording the lock screen does not use.
 - _UI:_ per-row style chips in `components/cycle/CycleReminderSettings.tsx`, with the live preview already there.
 - _Careful:_ the pill buttons are deliberately neutral (Done / Later / Skip) and must stay so whatever the level; a snoozed copy carries the content it was scheduled with, so changing a level does not rewrite pending snoozes (acceptable, but say so in the docs if it matters). Cover the resolver, the preview/scheduling parity and a backup round-trip in tests.
-
-**Android exact-alarm status in the delivery check.** `SCHEDULE_EXACT_ALARM` is declared in the manifest, but on Android 14+ it is denied by default for most apps, so reminders can arrive minutes late — mostly in Doze — with nothing in the app saying why.
-
-- _Shape:_ add `exactAlarms: 'granted' | 'denied' | 'unsupported'` to both delivery statuses (`NotificationService.getDeliveryStatus` and `CycleNotificationService.getCycleDeliveryStatus`), a line in the notification settings' Delivery section and the cycle delivery sentence, and a button that opens `Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM`. Reading it needs `AlarmManager.canScheduleExactAlarms()`: a few lines in a local module (or an existing one), not a new dependency. iOS and web report `unsupported`. In `utils/cycle/cycleReminderStatus.ts` this is one more state of `cycleDeliveryState` (the status sentence and its tests are pure there).
-- _Verify first:_ whether the installed `expo-notifications` already schedules with `setExactAndAllowWhileIdle` when the permission is held and falls back otherwise — that decides whether this is a status line or also a behaviour change.
-- _Scope:_ the rest alert and the work timer are the only reminders where minutes of lateness matter; workout and cycle reminders are fine inexact. Never ask for the permission at launch — only from this status line.
 
 ### Sensor follow-ups
 

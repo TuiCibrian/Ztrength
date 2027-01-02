@@ -5,6 +5,7 @@ import type FoodFoodPortion from '@/database/models/FoodFoodPortion';
 import type FoodPortion from '@/database/models/FoodPortion';
 import type MealFood from '@/database/models/MealFood';
 import type MealFoodPortion from '@/database/models/MealFoodPortion';
+import type MealStep from '@/database/models/MealStep';
 import { fetchByIds } from '@/database/queryByIds';
 import { loadRecipeData, resolveRecipeData } from '@/database/services/mealResolution';
 import {
@@ -17,6 +18,7 @@ import {
   MEAL_SHARE_BASE_VERSION,
   MEAL_SHARE_NESTED_VERSION,
   MEAL_SHARE_SPEC,
+  MEAL_SHARE_STEPS_VERSION,
 } from '@/utils/share/shareKinds';
 import { type ShareBuild, shareSenderPayload } from '@/utils/share/shareSenderPayload';
 
@@ -165,6 +167,16 @@ export async function buildMealShareEnvelope(
   );
   const ingredients = [...foodIngredients, ...recipeIngredients];
 
+  const mealIds = [meal.id, ...nestedIds];
+  const stepRows = await fetchByIds<MealStep>(
+    'meal_steps',
+    'meal_id',
+    mealIds,
+    Q.where('deleted_at', Q.eq(null))
+  );
+  stepRows.sort((a, b) => a.stepOrder - b.stepOrder || a.createdAt - b.createdAt);
+  const rootSteps = stepRows.filter((row) => row.mealId === meal.id);
+
   const mealRow = shareRow(meal);
   const mealImage = await prepareShareImage(meal.imageUrl, 'mealImage', options.includeImage);
   applyShareImage(mealRow, 'image_url', mealImage);
@@ -185,6 +197,18 @@ export async function buildMealShareEnvelope(
     return row;
   });
   const hasNestedRecipes = nestedMeals.length > 0;
+  const hasSteps = stepRows.length > 0;
+  let kindVersion = MEAL_SHARE_BASE_VERSION;
+  if (hasNestedRecipes) {
+    kindVersion = MEAL_SHARE_NESTED_VERSION;
+  }
+
+  if (hasSteps) {
+    kindVersion = MEAL_SHARE_STEPS_VERSION;
+  }
+
+  const totalMinutes = optionalNumber(meal.totalMinutes);
+  const difficulty = meal.difficulty ?? undefined;
 
   const mealFoodRows = mealFoods.map(({ model, portion }) => {
     const row = shareRow(model);
@@ -201,13 +225,14 @@ export async function buildMealShareEnvelope(
       ...(assets ? { assets } : undefined),
       createdAtMs: Date.now(),
       kind: 'meal',
-      kindVersion: hasNestedRecipes ? MEAL_SHARE_NESTED_VERSION : MEAL_SHARE_BASE_VERSION,
+      kindVersion,
       records: {
         food_food_portions: defaultFoodLinks.map(shareRow),
         food_portions: [...portions.values()].map(shareRow),
         foods: foodRows,
         meal_food_portions: carriedMealPortionLinks.map(shareRow),
         meal_foods: mealFoodRows,
+        ...(hasSteps ? { meal_steps: stepRows.map(shareRow) } : undefined),
         ...(hasNestedRecipes ? { meal_subrecipes: subrecipeRows.map(shareRow) } : undefined),
         meals: [mealRow, ...nestedMealRows],
       },
@@ -215,6 +240,7 @@ export async function buildMealShareEnvelope(
       rootTable: MEAL_SHARE_SPEC.rootTable,
       summary: {
         description: meal.description || undefined,
+        ...(difficulty ? { difficulty } : undefined),
         hasImage: Boolean(mealImage.value),
         ingredients,
         name: meal.name,
@@ -222,6 +248,8 @@ export async function buildMealShareEnvelope(
         preparedWeightGrams: optionalNumber(meal.preparedWeightGrams),
         recipeServingsCount: optionalNumber(meal.recipeServingsCount),
         servingGrams: optionalNumber(meal.servingGrams),
+        ...(rootSteps.length > 0 ? { stepCount: rootSteps.length } : undefined),
+        ...(totalMinutes !== undefined ? { totalMinutes } : undefined),
         totals: resolved.totalNutrients,
       },
     },

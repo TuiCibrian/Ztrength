@@ -1,8 +1,10 @@
+import { useRouter } from 'expo-router';
 import {
   Archive,
   ArchiveRestore,
   Bookmark,
   BookmarkMinus,
+  BookOpen,
   Box,
   CookingPot,
   Pencil,
@@ -27,6 +29,7 @@ import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { ListAddButton } from '@/components/theme/ListAddButton';
 import { TextInput } from '@/components/theme/TextInput';
+import { recipeRoute } from '@/constants/recipeRoutes';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSnackbar } from '@/context/SnackbarContext';
 import type { MealType } from '@/database/models';
@@ -90,6 +93,7 @@ export default function MyMealsModal({
 }: MyMealsModalProps) {
   const nested = useCloseAfterNestedModals(onClose);
   const { closeAfterNested } = nested;
+  const router = useRouter();
   const { t } = useTranslation();
   const { showSnackbar } = useSnackbar();
   const { triggerConfetti, showConfetti } = useConfettiTrigger();
@@ -219,6 +223,15 @@ export default function MyMealsModal({
     setMenuMealId(null);
     setEditMealId(mealId);
   };
+
+  const handleOpenRecipe = useCallback(
+    (mealId: string) => {
+      setMenuMealId(null);
+      onClose();
+      router.push(recipeRoute(mealId));
+    },
+    [onClose, router, setMenuMealId]
+  );
 
   const handleDeleteMeal = (mealId: string) => {
     setMenuMealId(null);
@@ -413,9 +426,10 @@ export default function MyMealsModal({
           activeFilter === 'archived' ? undefined : () => void toggleFavorite(meal.id)
         }
         onMenuPress={() => handleOpenMenu(meal.id)}
+        onPress={() => handleOpenRecipe(meal.id)}
       />
     ),
-    [activeFilter, handleOpenMenu, toggleFavorite]
+    [activeFilter, handleOpenMenu, handleOpenRecipe, toggleFavorite]
   );
 
   const handleToggleFavoriteFromMenu = (mealId: string) => {
@@ -679,6 +693,13 @@ export default function MyMealsModal({
                   title: t('food.actions.track'),
                   description: t('meals.logMeal'),
                   onPress: () => handleTrackMeal(menuMealId),
+                },
+                {
+                  icon: BookOpen,
+                  iconColor: theme.colors.accent.primary,
+                  title: t('food.recipe.detail.openRecipe'),
+                  description: t('food.recipe.detail.openRecipeDesc'),
+                  onPress: () => handleOpenRecipe(menuMealId),
                 },
                 {
                   icon: Pencil,

@@ -5,7 +5,8 @@ import { NutritionService } from '@/database/services/NutritionService';
 import type { UnifiedFoodResult } from '@/hooks/useUnifiedFoodSearch';
 import type { SearchResultProduct } from '@/types/openFoodFacts';
 import type { TrackMealIngredient } from '@/utils/coachAI';
-import { microsFromNutrition, parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import { parseProductNutritionPer100g } from '@/utils/externalFoodProduct';
+import { microsFromExternalProductSource } from '@/utils/foodRatingSources';
 import { resolveRoundedPer100gCaloriesForDisplay } from '@/utils/inferCaloriesFromMacros';
 import type { USDAFood } from '@/utils/usdaMapper';
 
@@ -43,15 +44,21 @@ async function storedFoodFor(picked: UnifiedFoodResult): Promise<Food | null | '
     nutrition.calories = resolveRoundedPer100gCaloriesForDisplay(nutrition);
   }
 
+  const rawProduct = { ...(picked._raw as object), source: picked.source };
+  const source = picked.source as 'openfood' | 'usda' | 'musclog' | 'cnf' | 'ai';
   return FoodMealTrackingActionService.createFoodFromExternalProduct({
     productDetails: null,
     refetchedProductDetails: null,
-    productFromSearch: { ...(picked._raw as object), source: picked.source },
+    productFromSearch: rawProduct,
     barcode: picked.source === 'openfood' ? picked.id : null,
     matchedPortion: null,
     nutrition: {
       nutritionalData: nutrition,
-      effectiveMicrosPer100g: microsFromNutrition(nutrition),
+      effectiveMicrosPer100g: microsFromExternalProductSource({
+        source,
+        product: rawProduct,
+        nutrition,
+      }),
       editedOverrides: null,
     },
     isFavorite: false,

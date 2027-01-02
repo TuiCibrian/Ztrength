@@ -151,6 +151,12 @@ export const USE_BF_FOR_CALCULATIONS_SETTING_TYPE = 'use_bf_for_calculations';
 export const INTUITIVE_EATING_MODE_SETTING_TYPE = 'intuitive_eating_mode';
 
 export const ENABLE_FASTED_DAY_SETTING_TYPE = 'enable_fasted_day';
+export const FASTING_LAST_PLAN_SETTING_TYPE = 'fasting_last_plan';
+export const FASTING_WEEKLY_DAYS_SETTING_TYPE = 'fasting_weekly_days';
+export const FASTING_NOTIFY_AT_TARGET_SETTING_TYPE = 'fasting_notify_at_target';
+export const FASTING_FOOD_PROMPT_FAST_ID_SETTING_TYPE = 'fasting_food_prompt_fast_id';
+export const WEEKEND_CALORIE_EXTRA_SETTING_TYPE = 'weekend_calorie_extra';
+export const WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE = 'weekend_calorie_enabled_from';
 export const TRAINING_CARB_DAYS_SETTING_TYPE = 'training_carb_days';
 export const ACTIVITY_TARGET_SETTING_TYPE = 'activity_target';
 export const ACTIVITY_TARGET_STEPS_SETTING_TYPE = 'activity_target_steps';

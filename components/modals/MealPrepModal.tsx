@@ -1,6 +1,7 @@
 import {
   Box,
   CalendarDays,
+  Check,
   Clock3,
   CookingPot,
   Lightbulb,
@@ -54,6 +55,7 @@ import type Meal from '@/database/models/Meal';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useMeals, type UseMealsResultBasic } from '@/hooks/useMeals';
 import { useNativeShareText } from '@/hooks/useNativeShareText';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { mealPrep } from '@/services/mealPrep';
 import { formatLocalCalendarDayIso } from '@/utils/calendarDate';
@@ -113,7 +115,7 @@ export function MealPrepModal({
   }) as UseMealsResultBasic;
   const [tab, setTab] = useState<PrepTab>(initialTab);
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
-  const [entry, setEntry] = useState<PrepEntry | undefined>(initialEntry);
+  const [entry, setEntry] = useSubModalState<PrepEntry | undefined>(true, initialEntry);
   const [panel, setPanel] = useState<Panel>();
   const [selectedDate, setSelectedDate] = useState(() =>
     initialDate ? formatLocalCalendarDayIso(initialDate) : TODAY()
@@ -169,13 +171,13 @@ export function MealPrepModal({
       onDiaryChanged?.();
     }
 
+    const messageKey = {
+      log: 'meals.prep.logged',
+      discard: 'meals.prep.discarded',
+      close: 'meals.prep.batchClosed',
+    }[mode];
     showUndoSnackbar({
-      message:
-        mode === 'log'
-          ? t('meals.prep.logged')
-          : mode === 'discard'
-            ? t('meals.prep.discarded')
-            : t('meals.prep.batchClosed'),
+      message: t(messageKey),
       context: 'mealPrep.undoPortion',
       undo: async () => {
         await mealPrep.undoPortion(operation);
@@ -227,6 +229,34 @@ export function MealPrepModal({
       await shareText(message);
     } catch (error) {
       handleError(error, 'mealPrep.shareShoppingList');
+    }
+  };
+
+  const clearTickedShoppingItems = async () => {
+    try {
+      await mealPrep.clearCheckedShoppingItems();
+      await refreshShopping();
+    } catch {
+      errorToast();
+    }
+  };
+
+  const clearShoppingList = async () => {
+    try {
+      const token = await mealPrep.clearShoppingList();
+      await refreshShopping();
+      if (token.previousOverrides.length || token.recipes.length) {
+        showUndoSnackbar({
+          message: t('meals.prep.clearedList'),
+          context: 'mealPrep.clearShoppingList',
+          undo: async () => {
+            await mealPrep.restoreClearedShoppingList(token);
+            await refreshShopping();
+          },
+        });
+      }
+    } catch {
+      errorToast();
     }
   };
 
@@ -305,6 +335,7 @@ export function MealPrepModal({
     }
 
     if (panel?.kind === 'shopping') {
+      const hasChecked = shopping.value.some((item) => item.checked);
       return [
         {
           icon: Share2,
@@ -312,6 +343,27 @@ export function MealPrepModal({
           title: t('meals.prep.shareShoppingList'),
           onPress: act(() => void shareShoppingList()),
         },
+        ...(hasChecked
+          ? [
+              {
+                icon: Check,
+                iconColor: ink,
+                title: t('meals.prep.clearTicked'),
+                onPress: act(() => void clearTickedShoppingItems()),
+              },
+            ]
+          : []),
+        ...(shopping.value.length > 0
+          ? [
+              {
+                icon: Trash2,
+                iconColor: theme.colors.status.error,
+                titleColor: theme.colors.status.error,
+                title: t('meals.prep.clearAll'),
+                onPress: act(() => void clearShoppingList()),
+              },
+            ]
+          : []),
       ];
     }
 
@@ -405,7 +457,7 @@ export function MealPrepModal({
       onPress: () => setEntry({ kind: 'cook' }),
     },
     shopping: {
-      label: t('meals.prep.addItem'),
+      label: t('meals.prep.addSomethingElse'),
       icon: Plus,
       onPress: () => setEntry({ kind: 'shopping' }),
     },

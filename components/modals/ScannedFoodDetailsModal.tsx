@@ -37,6 +37,7 @@ import { useAlternateBarcodeSource } from '@/hooks/useAlternateBarcodeSource';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
+import { useHasProteinGoal } from '@/hooks/useHasProteinGoal';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalState } from '@/hooks/useSubModalVisibility';
@@ -45,6 +46,7 @@ import { isSuccessFoodDetailProductState } from '@/types/guards/openFoodFacts';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
+  type ExternalFoodProductSource,
   getExternalProductDisplayQuality,
   getProductBarcodeFromSearchProduct,
   inferBarcodeNutritionSource,
@@ -53,6 +55,11 @@ import {
   parseServingSizeFromProduct,
 } from '@/utils/externalFoodProduct';
 import { applyDisplayQualityToFoodRecord } from '@/utils/foodDisplayQuality';
+import { rateFood } from '@/utils/foodRating';
+import {
+  microsFromExternalProductSource,
+  ratingInputFromExternalProduct,
+} from '@/utils/foodRatingSources';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { handleError } from '@/utils/handleError';
 import {
@@ -88,6 +95,7 @@ export function ScannedFoodDetailsModal({
   const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { intuitiveEatingMode, alwaysAllowFoodEditing } = useSettings();
+  const hasProteinGoal = useHasProteinGoal(visible);
   const [amount, setAmount] = useSubModalState(visible, 100);
   const [localCanEdit, setLocalCanEdit] = useKeyedState(
     () => alwaysAllowFoodEditing,
@@ -138,10 +146,27 @@ export function ScannedFoodDetailsModal({
     [rawNutritionalData]
   );
 
-  const baseMicrosPer100g = useMemo(
-    (): MicrosData => microsFromNutrition(rawNutritionalData),
-    [rawNutritionalData]
-  );
+  const baseMicrosPer100g = useMemo((): MicrosData => {
+    const rawMicros = microsFromNutrition(rawNutritionalData);
+    const product = (effectiveProductDetails as any)?.product;
+    if (!product) {
+      return rawMicros;
+    }
+
+    const source =
+      currentSource ??
+      ((effectiveProductDetails as any)?.source as string | undefined) ??
+      'openfood';
+    return microsFromExternalProductSource(
+      {
+        source: source as ExternalFoodProductSource,
+        product,
+        nutrition: rawNutritionalData,
+        micros: rawMicros,
+      },
+      rawMicros
+    );
+  }, [effectiveProductDetails, currentSource, rawNutritionalData]);
 
   const inferredCaloriesPer100g = useMemo(
     () =>
@@ -236,6 +261,36 @@ export function ScannedFoodDetailsModal({
       zinc: pickMicro2('zinc'),
     };
   }, [baseNutritionalData, editedOverrides, effectiveMicrosPer100g]);
+
+  const foodRating = useMemo(() => {
+    if (!isScannedProductSuccess) {
+      return undefined;
+    }
+
+    const product = (effectiveProductDetails as any)?.product;
+    if (!product) {
+      return undefined;
+    }
+
+    return rateFood(
+      ratingInputFromExternalProduct({
+        source: currentSource,
+        product,
+        nutrition: nutritionalData,
+        micros: effectiveMicrosPer100g,
+        overrides: editedOverrides,
+        hasProteinGoal,
+      })
+    );
+  }, [
+    isScannedProductSuccess,
+    effectiveProductDetails,
+    currentSource,
+    nutritionalData,
+    effectiveMicrosPer100g,
+    editedOverrides,
+    hasProteinGoal,
+  ]);
 
   const hasAllZeroMacros = useMemo(() => {
     if (refetchedProductDetails || isLoading || !effectiveProductDetails) {
@@ -585,6 +640,7 @@ export function ScannedFoodDetailsModal({
           isRefetchingSource={isRefetchingSource}
           alternateSourceNotFound={alternateSourceLookupFailed ? hasAllZeroMacros : false}
           nutritionQuality={nutritionQuality}
+          foodRating={foodRating}
           caloriesTooLowWarning={
             showCaloriesTooLowWarning
               ? {

@@ -228,6 +228,16 @@
       "servingsMade": "Liczba uzyskanych porcji",
       "servingsPerDay": "Porcje na dzień",
       "shareShoppingList": "Udostępnij listę zakupów",
+      "shoppingCategories": {
+        "bakery": "Piekarnia",
+        "dairy": "Nabiał",
+        "drinks": "Napoje",
+        "frozen": "Mrożonki",
+        "meat_fish": "Mięso i ryby",
+        "other": "Inne",
+        "pantry": "Spiżarnia",
+        "produce": "Owoce i warzywa"
+      },
       "shoppingChanged": "Plan gotowania uległ zmianie. Sprawdź ilość ponownie.",
       "shoppingHelp": "Składniki liczą się raz na każde gotowanie i są łączone tylko wtedy, gdy mają zgodne jednostki.",
       "shoppingList": "Lista zakupów",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "opak.",
-        "pcs": "szt."
+        "pcs": "szt.",
+        "tsp": "łyżeczka",
+        "tbsp": "łyżka"
       },
       "skipMeal": "Pomiń posiłek",
       "skipNotice": "Zarezerwowana porcja wróci do puli bez zmiany dziennika.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Dodaj posiłek, aby zaplanować tydzień bez zapisywania go w dzienniku.",
       "noCooksHelp": "Zaplanuj nadchodzące gotowanie, aby utworzyć listę zakupów.",
       "shoppingFor": "Zakupy dla",
-      "emptyListTitle": "Lista zakupów jest pusta"
+      "emptyListTitle": "Lista zakupów jest pusta",
+      "addSomethingElse": "Dodaj coś jeszcze",
+      "itemCategory": "Kategoria",
+      "clearTicked": "Usuń zaznaczone",
+      "clearAll": "Usuń wszystko",
+      "clearedList": "Lista zakupów wyczyszczona",
+      "shoppingListDesc": "Zobacz, co kupić"
     }
   }
 }

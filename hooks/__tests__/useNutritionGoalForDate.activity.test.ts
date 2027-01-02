@@ -10,6 +10,8 @@ import {
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
   INTUITIVE_EATING_MODE_SETTING_TYPE,
   TRAINING_CARB_DAYS_SETTING_TYPE,
+  WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
+  WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
 } from '@/constants/settings';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
@@ -135,6 +137,8 @@ describe('useNutritionGoalForDate activity reactivity', () => {
         ACTIVITY_TARGET_SETTING_TYPE,
         ACTIVITY_TARGET_STEPS_SETTING_TYPE,
         INTUITIVE_EATING_MODE_SETTING_TYPE,
+        WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
+        WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
       ])
     );
   });

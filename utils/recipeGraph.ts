@@ -1,3 +1,5 @@
+import type { VolumeUnit } from '@/utils/foodVolume';
+
 export const MAX_RECIPE_DEPTH = 5;
 
 export type MealNutritionBasis = 'per_recipe' | 'per_serving' | 'per_gram';
@@ -35,6 +37,8 @@ export type RecipeFoodLine = {
   amount: number;
   portionId?: string;
   referenceGrams: number;
+  enteredUnit?: VolumeUnit;
+  enteredAmount?: number;
   nutrients?: MealNutrients;
 };
 
@@ -207,6 +211,9 @@ function collectLines(tree: RecipeTree, lines: FlatRecipeLine[]): FlatRecipeLine
       portionId: line.portionId,
       referenceGrams: line.referenceGrams * tree.scale,
       viaMealId: tree.mealId,
+      ...(line.enteredUnit && line.enteredAmount !== undefined
+        ? { enteredUnit: line.enteredUnit, enteredAmount: line.enteredAmount * tree.scale }
+        : {}),
       ...(line.nutrients ? { nutrients: scaleMealNutrients(line.nutrients, tree.scale) } : {}),
     });
   }

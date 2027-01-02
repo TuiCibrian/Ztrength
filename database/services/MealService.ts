@@ -1,4 +1,4 @@
-import { type Model, Q } from '@nozbe/watermelondb';
+import { type Collection, type Model, Q } from '@nozbe/watermelondb';
 
 import { REPAIR_DESCRIPTORS } from '@/constants/database';
 import { database } from '@/database/database-instance';
@@ -8,6 +8,7 @@ import FoodPortion from '@/database/models/FoodPortion';
 import Meal from '@/database/models/Meal';
 import MealFood from '@/database/models/MealFood';
 import MealFoodPortion from '@/database/models/MealFoodPortion';
+import MealStep from '@/database/models/MealStep';
 import MealSubrecipe from '@/database/models/MealSubrecipe';
 import NutritionLog from '@/database/models/NutritionLog';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
@@ -25,6 +26,14 @@ import {
   type MealNutritionBasis,
   wouldCreateCycle,
 } from '@/utils/recipeGraph';
+import {
+  type MealDifficulty,
+  normalizeDifficulty,
+  normalizeStepText,
+  normalizeStepTimerSeconds,
+  normalizeTotalMinutes,
+  recipeRules,
+} from '@/utils/recipeMeta';
 
 import { withRepair } from './DatabaseRepairService';
 
@@ -34,6 +43,12 @@ const NOT_ARCHIVED_CLAUSE = Q.or(
   Q.where('is_archived', Q.eq(null))
 );
 const ARCHIVED_CLAUSE = Q.where('is_archived', Q.eq(true));
+
+export type SaveMealStep = {
+  id?: string;
+  text: string;
+  timerSeconds?: number | null;
+};
 
 export type SaveMealFields = {
   name: string;
@@ -46,6 +61,9 @@ export type SaveMealFields = {
   recipeServingsCount: number;
   defaultPortionName?: string | null;
   servingGrams?: number | null;
+  totalMinutes?: number | null;
+  difficulty?: MealDifficulty | null;
+  steps?: readonly SaveMealStep[];
 };
 
 export type SaveMealFoodIngredient = {
@@ -106,7 +124,96 @@ function applyMealFields(
   record.recipeServingsCount = fields.recipeServingsCount;
   record.defaultPortionName = fields.defaultPortionName ?? undefined;
   record.servingGrams = fields.servingGrams ?? undefined;
+  if (fields.totalMinutes !== undefined) {
+    record.totalMinutes = normalizeTotalMinutes(fields.totalMinutes) ?? undefined;
+  }
+
+  if (fields.difficulty !== undefined) {
+    record.difficulty = normalizeDifficulty(fields.difficulty) ?? undefined;
+  }
+
   record.updatedAt = now;
+}
+
+function validateMealSteps(steps: readonly SaveMealStep[]): void {
+  if (steps.length > recipeRules.maxSteps) {
+    throw new Error('Too many recipe steps');
+  }
+
+  for (const step of steps) {
+    normalizeStepText(step.text);
+    normalizeStepTimerSeconds(step.timerSeconds);
+  }
+}
+
+function planMealStepWrites(
+  existingSteps: readonly MealStep[],
+  inputs: readonly SaveMealStep[] | undefined,
+  mealId: string,
+  collection: Collection<MealStep>,
+  now: number
+): Model[] {
+  if (inputs === undefined) {
+    return [];
+  }
+
+  const live = existingSteps.filter((row) => !row.deletedAt);
+  const claimedIds = new Set(inputs.flatMap((input) => (input.id ? [input.id] : [])));
+  const kept = new Set<string>();
+  const operations: Model[] = [];
+  inputs.forEach((input, index) => {
+    const positional = live[index];
+    let existing = input.id
+      ? live.find((row) => row.id === input.id && !kept.has(row.id))
+      : undefined;
+    if (!input.id && positional && !kept.has(positional.id) && !claimedIds.has(positional.id)) {
+      existing = positional;
+    }
+
+    const text = normalizeStepText(input.text);
+    const timerSeconds = normalizeStepTimerSeconds(input.timerSeconds);
+    if (existing) {
+      kept.add(existing.id);
+      const currentTimer = existing.timerSeconds ?? null;
+      if (
+        existing.mealId !== mealId ||
+        existing.stepOrder !== index ||
+        existing.text !== text ||
+        currentTimer !== (timerSeconds ?? null)
+      ) {
+        operations.push(
+          existing.prepareUpdate((record) => {
+            record.mealId = mealId;
+            record.stepOrder = index;
+            record.text = text;
+            record.timerSeconds = timerSeconds ?? undefined;
+            record.updatedAt = now;
+          })
+        );
+      }
+
+      return;
+    }
+
+    operations.push(
+      collection.prepareCreate((record) => {
+        record.mealId = mealId;
+        record.stepOrder = index;
+        record.text = text;
+        record.timerSeconds = timerSeconds ?? undefined;
+        record.createdAt = now;
+        record.updatedAt = now;
+      })
+    );
+  });
+
+  for (const row of live) {
+    if (!kept.has(row.id)) {
+      operations.push(prepareSoftDelete(row, now));
+    }
+  }
+
+  return operations;
 }
 
 async function assertValidNesting(
@@ -304,8 +411,22 @@ export class MealService {
 
   static async updateMealDetails(
     mealId: string,
-    details: { name?: string; description?: string; isArchived?: boolean }
+    details: {
+      name?: string;
+      description?: string;
+      isArchived?: boolean;
+      totalMinutes?: number | null;
+      difficulty?: MealDifficulty | null;
+    }
   ): Promise<void> {
+    if (details.totalMinutes !== undefined) {
+      normalizeTotalMinutes(details.totalMinutes);
+    }
+
+    if (details.difficulty !== undefined) {
+      normalizeDifficulty(details.difficulty);
+    }
+
     await database.write(async () => {
       const meal = await database.get<Meal>('meals').find(mealId);
 
@@ -320,9 +441,25 @@ export class MealService {
           record.isArchived = details.isArchived;
         }
 
+        if (details.totalMinutes !== undefined) {
+          record.totalMinutes = normalizeTotalMinutes(details.totalMinutes) ?? undefined;
+        }
+
+        if (details.difficulty !== undefined) {
+          record.difficulty = normalizeDifficulty(details.difficulty) ?? undefined;
+        }
+
         record.updatedAt = Date.now();
       });
     });
+  }
+
+  static async getMealSteps(mealId: string): Promise<MealStep[]> {
+    const rows = await database
+      .get<MealStep>('meal_steps')
+      .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+      .fetch();
+    return rows.sort((a, b) => a.stepOrder - b.stepOrder);
   }
 
   static async archiveMeal(mealId: string): Promise<void> {
@@ -340,12 +477,22 @@ export class MealService {
       const meal = await database.get<Meal>('meals').find(mealId);
       await writer.callWriter(() => meal.markAsDeleted());
 
-      const aliases = await database
-        .get<FoodAlias>('food_aliases')
-        .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
-        .fetch();
+      const [aliases, steps] = await Promise.all([
+        database
+          .get<FoodAlias>('food_aliases')
+          .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+          .fetch(),
+        database
+          .get<MealStep>('meal_steps')
+          .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+          .fetch(),
+      ]);
       for (const alias of aliases) {
         await writer.callWriter(() => alias.markAsDeleted());
+      }
+
+      for (const step of steps) {
+        await writer.callWriter(() => step.markAsDeleted());
       }
     });
   }
@@ -365,25 +512,32 @@ export class MealService {
 
     const mealCollection = database.get<Meal>('meals');
     const mealFoodCollection = database.get<MealFood>('meal_foods');
+    const mealStepCollection = database.get<MealStep>('meal_steps');
     const subrecipeCollection = database.get<MealSubrecipe>('meal_subrecipes');
     const mealPortionCollection = database.get<MealFoodPortion>('meal_food_portions');
     const foodPortionCollection = database.get<FoodPortion>('food_portions');
 
-    const [originalFoods, originalSubrecipes, originalMealPortionLinks, originalOwnedPortions] =
-      await Promise.all([
-        originalMeal.mealFoods.fetch(),
-        originalMeal.subrecipes.fetch(),
-        mealPortionCollection
-          .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
-          .fetch(),
-        foodPortionCollection
-          .query(
-            Q.where('owner_type', 'meal'),
-            Q.where('owner_id', mealId),
-            Q.where('deleted_at', Q.eq(null))
-          )
-          .fetch(),
-      ]);
+    const [
+      originalFoods,
+      originalSubrecipes,
+      originalSteps,
+      originalMealPortionLinks,
+      originalOwnedPortions,
+    ] = await Promise.all([
+      originalMeal.mealFoods.fetch(),
+      originalMeal.subrecipes.fetch(),
+      originalMeal.mealSteps.fetch(),
+      mealPortionCollection
+        .query(Q.where('meal_id', mealId), Q.where('deleted_at', Q.eq(null)))
+        .fetch(),
+      foodPortionCollection
+        .query(
+          Q.where('owner_type', 'meal'),
+          Q.where('owner_id', mealId),
+          Q.where('deleted_at', Q.eq(null))
+        )
+        .fetch(),
+    ]);
     const now = Date.now();
     const copiedImageUrl = await copyMealImage(originalMeal.imageUrl);
 
@@ -401,6 +555,8 @@ export class MealService {
           recipeServingsCount: originalMeal.recipeServingsCount ?? 1,
           defaultPortionName: originalMeal.defaultPortionName,
           servingGrams: originalMeal.servingGrams,
+          totalMinutes: originalMeal.totalMinutes ?? null,
+          difficulty: originalMeal.difficulty ?? null,
         },
         now,
         true
@@ -468,6 +624,20 @@ export class MealService {
         })
       );
 
+    const newSteps = originalSteps
+      .filter((row) => !row.deletedAt)
+      .sort((a, b) => a.stepOrder - b.stepOrder)
+      .map((row, index) =>
+        mealStepCollection.prepareCreate((newRow) => {
+          newRow.mealId = newMeal.id;
+          newRow.stepOrder = index;
+          newRow.text = row.text;
+          newRow.timerSeconds = row.timerSeconds;
+          newRow.createdAt = now;
+          newRow.updatedAt = now;
+        })
+      );
+
     try {
       await database.write(async () => {
         await database.batch(
@@ -475,7 +645,8 @@ export class MealService {
           ...newOwnedPortions,
           ...newMealPortionLinks,
           ...newMealFoods,
-          ...newSubrecipes
+          ...newSubrecipes,
+          ...newSteps
         );
       });
     } catch (error) {
@@ -506,6 +677,8 @@ export class MealService {
       servingGrams?: number;
       imageUrl?: string;
       isFavorite?: boolean;
+      totalMinutes?: number | null;
+      difficulty?: MealDifficulty | null;
     }
   ): Promise<Meal> {
     if (foodItems.length === 0) {
@@ -525,6 +698,8 @@ export class MealService {
         recipeServingsCount: options?.recipeServingsCount ?? 1,
         defaultPortionName: options?.defaultPortionName,
         servingGrams: options?.servingGrams,
+        totalMinutes: options?.totalMinutes,
+        difficulty: options?.difficulty,
       },
       foodItems.map((item) => ({
         kind: 'food',
@@ -583,6 +758,18 @@ export class MealService {
     densities: readonly FoodDensityUpdate[] = []
   ): Promise<Meal> {
     this.validateSaveIngredients(ingredients);
+    if (fields.totalMinutes !== undefined) {
+      normalizeTotalMinutes(fields.totalMinutes);
+    }
+
+    if (fields.difficulty !== undefined) {
+      normalizeDifficulty(fields.difficulty);
+    }
+
+    if (fields.steps !== undefined) {
+      validateMealSteps(fields.steps);
+    }
+
     for (const density of densities) {
       if (!isPlausibleGramsPerMl(density.gramsPerMl)) {
         throw new Error(`Cannot save an implausible density for food ${density.foodId}`);
@@ -593,24 +780,28 @@ export class MealService {
       const now = Date.now();
       const mealCollection = database.get<Meal>('meals');
       const mealFoodCollection = database.get<MealFood>('meal_foods');
+      const mealStepCollection = database.get<MealStep>('meal_steps');
       const subrecipeCollection = database.get<MealSubrecipe>('meal_subrecipes');
       const operations: Model[] = [];
 
       let existingMeal: Meal | null = null;
       let liveFoodRows: MealFood[] = [];
       let liveSubrecipeRows: MealSubrecipe[] = [];
+      let liveStepRows: MealStep[] = [];
       if (mealId) {
         existingMeal = await mealCollection.find(mealId);
         if (existingMeal.deletedAt) {
           throw new Error('Cannot update deleted meal');
         }
 
-        const [foodRows, subrecipeRows] = await Promise.all([
+        const [foodRows, subrecipeRows, stepRows] = await Promise.all([
           existingMeal.mealFoods.fetch(),
           existingMeal.subrecipes.fetch(),
+          existingMeal.mealSteps.fetch(),
         ]);
         liveFoodRows = foodRows.filter((row) => !row.deletedAt);
         liveSubrecipeRows = subrecipeRows.filter((row) => !row.deletedAt);
+        liveStepRows = stepRows.filter((row) => !row.deletedAt);
       }
 
       const foodIngredients = ingredients.filter(
@@ -688,6 +879,7 @@ export class MealService {
             }),
           now,
         }),
+        ...planMealStepWrites(liveStepRows, fields.steps, meal.id, mealStepCollection, now),
         ...(await planFoodDensityUpdates(densities, now))
       );
 

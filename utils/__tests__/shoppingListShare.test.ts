@@ -32,6 +32,28 @@ describe('buildShoppingListMessage', () => {
     expect(message).toBe('Shopping list\n\n• Chicken (320 g)');
   });
 
+  it('writes every compatible amount of an item in the same line', () => {
+    const message = buildShoppingListMessage({
+      title: 'Shopping list',
+      items: [
+        {
+          name: 'Coconut milk',
+          quantity: 200,
+          unit: 'ml',
+          amounts: [
+            { quantity: 200, unit: 'ml' },
+            { quantity: 2, unit: 'pcs' },
+          ],
+          checked: false,
+        },
+      ],
+      formatQuantity,
+      unitLabel,
+    });
+
+    expect(message).toBe('Shopping list\n\n• Coconut milk (200 ml + 2 Stk.)');
+  });
+
   it('keeps the name and quantity when a unit has no label', () => {
     const message = buildShoppingListMessage({
       title: 'Shopping list',

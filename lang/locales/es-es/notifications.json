@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Hora de beber agua",
         "body": "Vas por detrás de tu objetivo de agua de hoy."
+      },
+      "recipeTimer": {
+        "title": "Temporizador terminado",
+        "body": "{{meal}}: paso {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Objetivo de ayuno alcanzado",
+        "body": "Tu ayuno ha alcanzado su objetivo. Ya puedes terminarlo."
       }
     },
     "actions": {

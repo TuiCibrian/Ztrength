@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import MyMealsModal from '@/components/modals/MyMealsModal';
@@ -341,6 +342,17 @@ describe('MyMealsModal archive and unarchive', () => {
 
     expect(await screen.findByText('meals.noArchivedMeals')).toBeTruthy();
     expect(screen.getByText('meals.noArchivedMealsDescription')).toBeTruthy();
+  });
+
+  it('opens the saved recipe from the meal options menu and closes My meals behind it', async () => {
+    const onClose = jest.fn();
+    render(<MyMealsModal visible onClose={onClose} />);
+
+    fireEvent.click(await screen.findByText('menu:Chicken Bowl'));
+    fireEvent.click(screen.getByText('food.recipe.detail.openRecipe'));
+
+    expect(onClose).toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith('/app/nutrition/recipe?id=meal-active-1');
   });
 
   it('offers Archive meal in the default tab and archives with undo support', async () => {

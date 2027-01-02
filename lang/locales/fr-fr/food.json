@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Les notifications sont désactivées",
+      "turnOn": "Activer"
+    },
     "unknownFood": "Aliment inconnu",
     "customFood": "Aliment personnalisé",
     "generic": "Générique",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Les calories ne correspondent pas aux macros",
       "caloriesTooLowBody": "Les calories indiquées ne correspondent pas à ce que suggèrent les macros. Valeur déduite : {{inferred}} / 100 g.",
       "caloriesTooLowAction": "Mettre à jour à {{inferred}} >",
-      "showMoreNutrition": "Afficher plus de détails nutritionnels"
+      "showMoreNutrition": "Afficher plus de détails nutritionnels",
+      "rating": {
+        "title": "Évaluation",
+        "verdict": {
+          "good": "Bon choix",
+          "moderation": "Correct avec modération",
+          "watch": "À surveiller"
+        },
+        "inFavour": "Points positifs",
+        "toWatch": "À surveiller",
+        "per100g": "Pour 100 g",
+        "missing": "Données manquantes : {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Élevées",
+            "medium": "Moyennes",
+            "low": "Faibles"
+          },
+          "fiber": {
+            "high": "Élevées",
+            "medium": "Moyennes",
+            "low": "Faibles"
+          },
+          "fat": {
+            "high": "Élevés",
+            "medium": "Moyens",
+            "low": "Faibles"
+          },
+          "saturatedFat": {
+            "high": "Élevées",
+            "medium": "Moyennes",
+            "low": "Faibles"
+          },
+          "sugars": {
+            "high": "Élevés",
+            "medium": "Moyens",
+            "low": "Faibles"
+          },
+          "salt": {
+            "high": "Élevé",
+            "medium": "Moyen",
+            "low": "Faible"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}} % de ses calories",
+          "gramsPer100g": "{{value}} g pour 100 g"
+        },
+        "nutrients": {
+          "energy": "Énergie",
+          "protein": "Protéines",
+          "carbs": "Glucides",
+          "fat": "Lipides",
+          "saturatedFat": "Graisses saturées",
+          "sugars": "Sucres",
+          "salt": "Sel",
+          "fiber": "Fibres"
+        },
+        "reasons": {
+          "proteinGoal": "Pour votre objectif protéines",
+          "highInProtein": "Riche en protéines",
+          "highInFiber": "Riche en fibres",
+          "highInFat": "Riche en lipides",
+          "highInSaturatedFat": "Riche en graisses saturées",
+          "highInSugars": "Riche en sucres",
+          "highInSalt": "Riche en sel",
+          "lowInWatch": "Faible en graisses saturées, sucres et sel",
+          "noHigh": "Aucune valeur élevée"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Ajouter un aliment",
@@ -995,6 +1068,82 @@
         "cycle": "Un repas ne peut pas se contenir lui-même, même par l'intermédiaire d'un autre repas.",
         "depth": "Ces repas sont imbriqués trop profondément. Simplifie l'un d'eux et réessaie.",
         "missing": "Un repas contenu dans ce repas n'existe plus. Retire-le et réessaie."
+      },
+      "detail": {
+        "title": "Détails du repas",
+        "notFoundTitle": "Repas introuvable",
+        "notFoundDescription": "Ce repas n'existe plus ou a été supprimé.",
+        "loadFailedTitle": "Impossible de charger ce repas",
+        "loadFailedDescription": "Réessaie dans un instant.",
+        "openRecipe": "Ouvrir le repas",
+        "openRecipeDesc": "Voir les ingrédients, les portions et les étapes",
+        "time": "temps",
+        "difficulty": "difficulté",
+        "perServing": "par portion",
+        "minutes": "{{amount}} min",
+        "cook": "Cuisiner",
+        "addToShoppingList": "Ajouter à la liste de courses",
+        "addedToShoppingList": "Ajouté à la liste de courses",
+        "addToShoppingListFailed": "Impossible de l'ajouter à la liste de courses",
+        "noIngredients": "Ce repas n'a pas encore d'ingrédients",
+        "ingredients": "Ingrédients",
+        "editRecipe": "Modifier le repas",
+        "menu": "Options du repas",
+        "servingsDecrease": "Moins de portions",
+        "servingsIncrease": "Plus de portions",
+        "alreadyInShoppingList": "Déjà dans votre liste de courses",
+        "addOrReplaceQuestion": "Ajouter ces portions ou remplacer ce que cette recette ajoute déjà ?",
+        "addUp": "Additionner",
+        "replace": "Remplacer"
+      },
+      "difficulty": {
+        "easy": "Facile",
+        "medium": "Moyenne",
+        "hard": "Difficile"
+      },
+      "editor": {
+        "title": "Détails du repas",
+        "totalMinutes": "Temps total (min)",
+        "difficulty": "Difficulté",
+        "steps": "Étapes",
+        "stepNumber": "Étape {{number}}",
+        "stepText": "Texte de l'étape {{number}}",
+        "stepPlaceholder": "Décris cette étape",
+        "timerMinutes": "Minuteur (min)",
+        "addStep": "Ajouter une étape",
+        "moveUp": "Monter l'étape {{number}}",
+        "moveDown": "Descendre l'étape {{number}}",
+        "removeStep": "Supprimer l'étape {{number}}",
+        "invalidTime": "Saisis un temps entre {{min}} et {{max}} minutes.",
+        "missingStepText": "Écris le texte de chaque étape.",
+        "stepTooLong": "Une étape peut contenir jusqu'à {{max}} caractères.",
+        "invalidTimer": "Saisis un minuteur valide en minutes ou laisse le champ vide.",
+        "tooManySteps": "Tu peux ajouter jusqu'à {{max}} étapes."
+      },
+      "cook": {
+        "title": "Cuisine",
+        "stepOf": "Étape {{current}} sur {{total}}",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "finish": "Enregistrer une portion",
+        "ingredients": "Ingrédients",
+        "ingredientsButton": "Tous les ingrédients",
+        "timer": "Minuteur",
+        "startTimer": "Démarrer",
+        "stopTimer": "Arrêter",
+        "timers": "Minuteurs",
+        "timerReady": "Prêt",
+        "dismissTimer": "Retirer",
+        "timerForStep": "Étape {{number}}",
+        "leaveTitle": "Des minuteurs sont en cours",
+        "leaveMessage": "Si tu quittes, ils continuent et te préviennent à la fin.",
+        "leaveMessageNoAlerts": "Si tu quittes, ils continuent, mais tu ne seras pas prévenu à la fin.",
+        "leaveConfirm": "Quitter",
+        "leaveCancel": "Continuer à cuisiner",
+        "noSteps": "Ce repas n'a pas encore d'étapes",
+        "noStepsDescription": "Ajoute des étapes dans l'éditeur de repas pour utiliser le mode cuisine.",
+        "loadFailedTitle": "Impossible de charger ce repas",
+        "loadFailedDescription": "Réessaie dans un instant."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "La valeur nutritionnelle est pour 100 g",
       "servingPerServing": "La valeur nutritionnelle est par portion",
       "servingLocked": "La base de portion et les tailles de portion ne peuvent pas être modifiées après la création d'un aliment."
+    },
+    "fasting": {
+      "title": "Jeûne",
+      "menu": {
+        "title": "Jeûne",
+        "description": "Commencer un jeûne ou suivre ton plan"
+      },
+      "plans": {
+        "title": "Plans de jeûne",
+        "daily": "Chaque jour",
+        "weekly": "Par semaine",
+        "starter": "Pour commencer",
+        "current": "Le tien maintenant",
+        "strict": "Exigeants, avec avertissement",
+        "twoLowDays": "Deux jours avec très peu de calories",
+        "oneDay": "Un jour de jeûne",
+        "notice": "Ceci n'est pas un avis médical. Ne le fais pas si tu es enceinte, si tu as un diabète ou un trouble alimentaire.",
+        "historyTitle": "Ton historique",
+        "streak": "Série",
+        "average": "Moyenne",
+        "streakDays_one": "{{count}} jour",
+        "streakDays_few": "{{count}} jours",
+        "streakDays_many": "{{count}} jours",
+        "streakDays_other": "{{count}} jours",
+        "historyEmpty": "Aucun jeûne terminé pour l'instant"
+      },
+      "warning": {
+        "title": "Avertissement santé",
+        "body": "Les jeûnes longs et les jours à très peu de calories sont exigeants et peuvent être risqués. Parle-en d'abord à un médecin si tu es enceinte, si tu allaites, si tu prends des médicaments, si tu as un diabète ou si tu as eu un trouble alimentaire.",
+        "understand": "Je comprends"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} heures de jeûne, {{eating}} pour manger",
+        "summaryWeekly": "{{fasting}} heures de jeûne",
+        "started": "Commencé",
+        "ends": "Fin",
+        "targetReached": "Objectif atteint",
+        "endFast": "Terminer le jeûne",
+        "changeStart": "Changer l'heure de début",
+        "notifyMe": "M'avertir à la fin",
+        "ofTarget": "sur {{hours}} heures"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Changer de plan",
+        "startFast": "Commencer le jeûne",
+        "weeklyDaysTitle": "Jours de jeûne",
+        "weeklyDaysHint_one": "Choisis {{count}} jour",
+        "weeklyDaysHint_few": "Choisis {{count}} jours",
+        "weeklyDaysHint_many": "Choisis {{count}} jours",
+        "weeklyDaysHint_other": "Choisis {{count}} jours"
+      },
+      "today": "aujourd'hui",
+      "yesterday": "hier",
+      "tomorrow": "demain",
+      "notifyPermissionDenied": "Les notifications sont désactivées. Autorise-les sur l'appareil pour recevoir l'alerte.",
+      "duration": {
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "hoursOnly": "{{hours}} h",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "Cette heure ne peut pas être dans le futur.",
+        "overlap": "Ce jeûne en chevauche un autre.",
+        "endBeforeStart": "Le jeûne ne peut pas se terminer avant de commencer.",
+        "openFast": "Un jeûne est déjà en cours.",
+        "noOpenFast": "Il n'y a pas de jeûne en cours.",
+        "alreadyFinished": "Ce jeûne est déjà terminé.",
+        "notFinished": "Ce jeûne n'est pas encore terminé.",
+        "notFound": "Ce jeûne n'existe plus.",
+        "generic": "Un problème est survenu. Réessaie."
+      },
+      "edit": {
+        "changeStartTitle": "Changer l'heure de début",
+        "editTitle": "Modifier le jeûne",
+        "startDate": "Date de début",
+        "startTime": "Heure de début",
+        "endDate": "Date de fin",
+        "endTime": "Heure de fin",
+        "save": "Enregistrer"
+      },
+      "history": {
+        "edit": "Modifier le jeûne",
+        "delete": "Supprimer le jeûne",
+        "deleted": "Jeûne supprimé",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Terminer le jeûne ?",
+        "message": "Tu as noté un aliment à {{time}}. Terminer le jeûne à cette heure ?",
+        "keepGoing": "Continuer",
+        "end": "Terminer le jeûne"
+      },
+      "openFastCard": {
+        "title": "Jeûne en cours"
+      },
+      "weeklyMarker": {
+        "title": "Jour de jeûne hebdomadaire",
+        "description": "Plan {{plan}} : aujourd'hui est l'un de tes jours de jeûne. Ton objectif de calories ne change pas."
+      }
     }
   }
 }

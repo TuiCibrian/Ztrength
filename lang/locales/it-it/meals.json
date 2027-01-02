@@ -228,6 +228,16 @@
       "servingsMade": "Porzioni ottenute",
       "servingsPerDay": "Porzioni al giorno",
       "shareShoppingList": "Condividi lista della spesa",
+      "shoppingCategories": {
+        "bakery": "Panetteria",
+        "dairy": "Latticini",
+        "drinks": "Bevande",
+        "frozen": "Surgelati",
+        "meat_fish": "Carne e pesce",
+        "other": "Altro",
+        "pantry": "Dispensa",
+        "produce": "Frutta e verdura"
+      },
       "shoppingChanged": "Un piano di preparazione è cambiato. Controlla di nuovo questa quantità.",
       "shoppingHelp": "Gli ingredienti vengono contati una volta per preparazione e uniti solo se le unità sono compatibili.",
       "shoppingList": "Lista della spesa",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "confezione",
-        "pcs": "pz"
+        "pcs": "pz",
+        "tsp": "cucchiaino",
+        "tbsp": "cucchiaio"
       },
       "skipMeal": "Salta pasto",
       "skipNotice": "Libera eventuali porzioni riservate senza modificare il diario.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Aggiungi un pasto per pianificare la settimana senza registrarlo nel diario.",
       "noCooksHelp": "Programma una preparazione futura per creare la tua lista della spesa.",
       "shoppingFor": "Spesa per",
-      "emptyListTitle": "La lista della spesa è vuota"
+      "emptyListTitle": "La lista della spesa è vuota",
+      "addSomethingElse": "Aggiungi altro",
+      "itemCategory": "Categoria",
+      "clearTicked": "Rimuovi spuntati",
+      "clearAll": "Rimuovi tutto",
+      "clearedList": "Lista della spesa svuotata",
+      "shoppingListDesc": "Guarda cosa comprare"
     }
   }
 }

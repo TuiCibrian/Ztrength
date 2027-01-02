@@ -1,6 +1,7 @@
 import i18n from '@/lang/lang';
 import {
   extractLabelsFromOFFProduct,
+  getNutrimentsFromV3Nutrition,
   getNutrimentsWithFallback,
   getNutrimentValue,
   getOffDisplayQuality,
@@ -187,6 +188,48 @@ describe('openFoodFactsMapper', () => {
 
     it('returns null when the product carries no nutrient data in any shape', () => {
       expect(getNutrimentsWithFallback({} as any)).toBeNull();
+    });
+  });
+
+  describe('getNutrimentsFromV3Nutrition', () => {
+    it('omits absent v3 nutrients instead of turning them into zero', () => {
+      const product = {
+        nutrition: {
+          aggregated_set: {
+            'energy-kcal': { value: 250, unit: 'kcal' },
+            proteins: { value: 8 },
+            'saturated-fat': { value: 0 },
+            sugars: { value: 0 },
+          },
+        },
+      };
+
+      const nutriments = getNutrimentsFromV3Nutrition(product as any);
+
+      expect(nutriments).toMatchObject({
+        'energy-kcal': 250,
+        proteins: 8,
+        'saturated-fat': 0,
+        sugars: 0,
+      });
+      expect(getNutrimentValue(nutriments!, 'fat')).toBeUndefined();
+      expect(getNutrimentValue(nutriments!, 'salt')).toBeUndefined();
+      expect(getNutrimentValue(nutriments!, 'sodium')).toBeUndefined();
+    });
+
+    it('falls back to the v3 set when nutriments is an empty object', () => {
+      const result = getNutrimentsWithFallback({
+        nutriments: {},
+        nutrition: {
+          aggregated_set: {
+            'energy-kcal': { value: 100 },
+            proteins: { value: 5 },
+          },
+        },
+      } as any);
+
+      expect(result).toMatchObject({ 'energy-kcal': 100, proteins: 5 });
+      expect(getNutrimentValue(result!, 'salt')).toBeUndefined();
     });
   });
 

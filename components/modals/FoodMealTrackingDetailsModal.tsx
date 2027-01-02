@@ -62,6 +62,7 @@ import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import { useFoodEditForm } from '@/hooks/useFoodEditForm';
 import { useFoodMealTrackingActions } from '@/hooks/useFoodMealTrackingActions';
 import { useFoodProductDetails } from '@/hooks/useFoodProductDetails';
+import { useHasProteinGoal } from '@/hooks/useHasProteinGoal';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useSettings } from '@/hooks/useSettings';
@@ -83,6 +84,7 @@ import { defaultMealType } from '@/utils/defaultMealType';
 import {
   areCoreMacrosEffectivelyZero,
   EMPTY_PRODUCT_NUTRITION,
+  type ExternalFoodProductSource,
   getExternalProductDisplayQuality,
   getProductBarcodeFromSearchProduct,
   inferBarcodeNutritionSource,
@@ -94,6 +96,12 @@ import {
 } from '@/utils/externalFoodProduct';
 import { type FoodAmountValue, sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { foodRecordDisplayQuality } from '@/utils/foodDisplayQuality';
+import { rateFood, saltGToSodiumG } from '@/utils/foodRating';
+import {
+  microsFromExternalProductSource,
+  ratingInputFromExternalProduct,
+  ratingInputFromStoredNutrition,
+} from '@/utils/foodRatingSources';
 import { parseVolumeUnit } from '@/utils/foodVolume';
 import { formatAppRoundedDecimal } from '@/utils/formatAppNumber';
 import { formatRelativeDay } from '@/utils/formatDateLabels';
@@ -232,6 +240,7 @@ export function FoodMealTrackingDetailsModal({
   const decimalSeparator = useMemo(() => getDecimalSeparator(locale), [locale]);
   const { energyUnit, unitLabel, toDisplay } = useEnergyUnit();
   const { units, alwaysAllowFoodEditing, intuitiveEatingMode } = useSettings();
+  const hasProteinGoal = useHasProteinGoal(visible);
   const scrollViewRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const initialServingWhileOpen =
@@ -827,7 +836,9 @@ export function FoodMealTrackingDetailsModal({
       if (isMappedNutriments(nut)) {
         sugar = nut.macronutrients?.sugars ?? 0;
         saturatedFat = nut.macronutrients?.saturatedFat ?? 0;
-        sodium = nut.minerals?.sodium ?? nut.other?.salt ?? 0;
+        sodium =
+          nut.minerals?.sodium ??
+          (typeof nut.other?.salt === 'number' ? saltGToSodiumG(nut.other.salt) : 0);
         alcohol = nut.macronutrients?.alcohol ?? 0;
         potassium = nut.minerals?.potassium ?? 0;
         magnesium = nut.minerals?.magnesium ?? 0;
@@ -903,8 +914,48 @@ export function FoodMealTrackingDetailsModal({
       return cnfMicrosFromNutrition(productFromSearch.nutrition);
     }
 
-    return microsFromNutrition(rawNutritionalData);
-  }, [food, localFood, foodLog, foodLogDecrypted, productFromSearch, rawNutritionalData]);
+    const rawMicros = microsFromNutrition(rawNutritionalData);
+    const effectiveDetails = refetchedProductDetails ?? productDetails;
+    let source: ExternalFoodProductSource | null = null;
+    let product: unknown;
+    if (isSuccessFoodDetailProductState(effectiveDetails)) {
+      source = inferBarcodeNutritionSource(effectiveDetails, null) ?? 'openfood';
+      product = effectiveDetails.product;
+    } else if (productFromSearch) {
+      const searchSource = productFromSearch.source;
+      source =
+        searchSource === 'usda' ||
+        searchSource === 'musclog' ||
+        searchSource === 'cnf' ||
+        searchSource === 'ai'
+          ? searchSource
+          : 'openfood';
+      product = productFromSearch;
+    }
+
+    if (source && product) {
+      return microsFromExternalProductSource(
+        {
+          source,
+          product,
+          nutrition: rawNutritionalData,
+          micros: rawMicros,
+        },
+        rawMicros
+      );
+    }
+
+    return rawMicros;
+  }, [
+    food,
+    localFood,
+    foodLog,
+    foodLogDecrypted,
+    productFromSearch,
+    rawNutritionalData,
+    refetchedProductDetails,
+    productDetails,
+  ]);
 
   const inferredCaloriesPer100g = useMemo(() => {
     return inferCaloriesFromMacrosPer100g(
@@ -1014,6 +1065,106 @@ export function FoodMealTrackingDetailsModal({
       zinc: pickMicro2('zinc'),
     };
   }, [baseNutritionalData, editedOverrides, effectiveMicrosPer100g]);
+
+  const foodRating = useMemo(() => {
+    if (mode === null || mode === 'meal') {
+      return undefined;
+    }
+
+    if (mode === 'externalProduct' && isLoadingDetails && !productFromSearch) {
+      return undefined;
+    }
+
+    if (food || localFood) {
+      return rateFood(
+        ratingInputFromStoredNutrition({
+          basis: resolvedFoodServingMode ? 'per_serving' : 'per_100g',
+          calories: nutritionalData.calories,
+          protein: nutritionalData.protein,
+          carbs: nutritionalData.carbs,
+          fat: nutritionalData.fat,
+          fiber: nutritionalData.fiber,
+          micros: effectiveMicrosPer100g,
+          hasProteinGoal,
+        })
+      );
+    }
+
+    const hasLogSnapshot = Boolean(
+      foodLogDecrypted &&
+      typeof foodLogDecrypted.loggedCalories === 'number' &&
+      !Number.isNaN(foodLogDecrypted.loggedCalories)
+    );
+    if (foodLog && foodLogDecrypted && hasLogSnapshot) {
+      return rateFood(
+        ratingInputFromStoredNutrition({
+          basis: resolvedFoodServingMode ? 'per_serving' : 'per_100g',
+          calories: nutritionalData.calories,
+          protein: nutritionalData.protein,
+          carbs: nutritionalData.carbs,
+          fat: nutritionalData.fat,
+          fiber: nutritionalData.fiber,
+          micros: {
+            ...(foodLogDecrypted.loggedMicros ?? {}),
+            ...(editedOverrides?.micros ?? {}),
+          },
+          hasProteinGoal,
+        })
+      );
+    }
+
+    const effectiveDetails = refetchedProductDetails ?? productDetails;
+    const detailsRecord = effectiveDetails as unknown as Record<string, unknown> | null | undefined;
+    const detailsProduct =
+      detailsRecord && 'product' in detailsRecord ? detailsRecord.product : undefined;
+    const detailsSource = inferBarcodeNutritionSource(effectiveDetails, null);
+    const searchSource = productFromSearch?.source;
+    let externalSource: ExternalFoodProductSource | null = null;
+    if (detailsProduct != null) {
+      externalSource = detailsSource ?? 'openfood';
+    } else if (
+      searchSource === 'openfood' ||
+      searchSource === 'usda' ||
+      searchSource === 'musclog' ||
+      searchSource === 'cnf' ||
+      searchSource === 'ai'
+    ) {
+      externalSource = searchSource;
+    } else if (productFromSearch) {
+      externalSource = 'openfood';
+    }
+
+    const externalProduct = detailsProduct ?? productFromSearch;
+    if (!externalProduct) {
+      return undefined;
+    }
+
+    return rateFood(
+      ratingInputFromExternalProduct({
+        source: externalSource,
+        product: externalProduct,
+        nutrition: nutritionalData,
+        micros: effectiveMicrosPer100g,
+        overrides: editedOverrides,
+        hasProteinGoal,
+      })
+    );
+  }, [
+    mode,
+    isLoadingDetails,
+    productFromSearch,
+    food,
+    localFood,
+    resolvedFoodServingMode,
+    nutritionalData,
+    effectiveMicrosPer100g,
+    hasProteinGoal,
+    foodLog,
+    foodLogDecrypted,
+    editedOverrides,
+    refetchedProductDetails,
+    productDetails,
+  ]);
 
   const hasAllZeroMacros = useMemo(() => {
     if (mode !== 'externalProduct' || refetchedProductDetails) {
@@ -1207,7 +1358,7 @@ export function FoodMealTrackingDetailsModal({
               setServingSize(Math.round(displayAmount.value * 1000) / 1000);
               hasInitializedServingSizeRef.current = true;
             }
-          } catch (e) {}
+          } catch {}
         } else if (food || localFood) {
           const targetFood = food || localFood;
           if (targetFood?.resolvedNutritionBasis === 'per_serving') {
@@ -1380,7 +1531,7 @@ export function FoodMealTrackingDetailsModal({
     initialSource,
     productDetails,
     refetchedProductDetails,
-    productFromSearch?.source,
+    productFromSearch,
     foodMealName,
     getProductCategory,
     nutritionalData.calories,
@@ -1668,6 +1819,7 @@ export function FoodMealTrackingDetailsModal({
             }
             intuitiveMode={intuitiveEatingMode}
             ingredients={mode === 'meal' ? mealIngredientLabels : undefined}
+            foodRating={foodRating}
           />
           <FoodSourceCredit
             source={

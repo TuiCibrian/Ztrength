@@ -40,6 +40,18 @@ describe('unused permissions stay undeclared', () => {
     expect(manifest).toContain('android.speech.RecognitionService');
   });
 
+  it('holds the exact alarm permission that rest, work and cooking timers need', () => {
+    const manifest = read('android/app/src/main/AndroidManifest.xml');
+
+    for (const permission of [
+      'android.permission.SCHEDULE_EXACT_ALARM',
+      'android.permission.USE_EXACT_ALARM',
+    ]) {
+      expect(appJson.android.permissions).toContain(permission);
+      expect(manifest).toContain(`<uses-permission android:name="${permission}"/>`);
+    }
+  });
+
   it('vision-camera does not request the microphone', () => {
     const plugin = appJson.plugins.find(
       (entry: unknown) => Array.isArray(entry) && entry[0] === 'react-native-vision-camera'

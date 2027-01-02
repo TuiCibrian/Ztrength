@@ -65,6 +65,31 @@
   "frequentFoods": {
     "lookbackDays": 90
   },
+  "usualFoods": {
+    "minHistoryDays": 3,
+    "mealWeight": 6,
+    "weekdayWeight": 3,
+    "hourWeight": 1.5,
+    "recentWeight": 0.5,
+    "hourWindowMinutes": 120,
+    "maxUsualShown": 3,
+    "recentLimit": 5,
+    "togetherMinDays": 3,
+    "togetherMinFoods": 2,
+    "togetherMaxFoods": 4,
+    "maxTogetherShown": 2
+  },
+  "foodRating": {
+    "drinkFactor": 0.5,
+    "fat": { "lowMax": 3, "highAbove": 17.5 },
+    "saturatedFat": { "lowMax": 1.5, "highAbove": 5 },
+    "sugars": { "lowMax": 5, "highAbove": 22.5 },
+    "salt": { "lowMax": 0.3, "highAbove": 1.5 },
+    "protein": { "sourceMinPercent": 12, "highMinPercent": 20, "kcalPerG": 4 },
+    "fiber": { "sourceMin": 3, "highMin": 6 },
+    "sodiumToSaltFactor": 2.5,
+    "milligramsPerGram": 1000
+  },
   "healthPrefill": {
     "weightLookbackDays": 365,
     "heightLookbackDays": 7300,
@@ -120,6 +145,83 @@
       "minEveryHours": 1,
       "maxEveryHours": 6
     }
+  },
+  "weekendCalories": {
+    "defaultExtraKcal": 300,
+    "stepKcal": 50,
+    "minExtraKcal": 0,
+    "maxExtraKcal": 1500
+  },
+  "fasting": {
+    "minTargetMinutes": 60,
+    "maxTargetMinutes": 10080,
+    "warningAge": 18,
+    "plans": [
+      {
+        "id": "12_12",
+        "kind": "daily",
+        "fastingMinutes": 720,
+        "eatingMinutes": 720,
+        "warning": false,
+        "lowCalorieDays": 0
+      },
+      {
+        "id": "14_10",
+        "kind": "daily",
+        "fastingMinutes": 840,
+        "eatingMinutes": 600,
+        "warning": false,
+        "lowCalorieDays": 0
+      },
+      {
+        "id": "16_8",
+        "kind": "daily",
+        "fastingMinutes": 960,
+        "eatingMinutes": 480,
+        "warning": false,
+        "lowCalorieDays": 0
+      },
+      {
+        "id": "20_4",
+        "kind": "daily",
+        "fastingMinutes": 1200,
+        "eatingMinutes": 240,
+        "warning": true,
+        "lowCalorieDays": 0
+      },
+      {
+        "id": "23_1",
+        "kind": "daily",
+        "fastingMinutes": 1380,
+        "eatingMinutes": 60,
+        "warning": true,
+        "lowCalorieDays": 0
+      },
+      {
+        "id": "5_2",
+        "kind": "weekly",
+        "fastingMinutes": 1440,
+        "eatingMinutes": 0,
+        "warning": true,
+        "lowCalorieDays": 2
+      },
+      {
+        "id": "6_1",
+        "kind": "weekly",
+        "fastingMinutes": 1440,
+        "eatingMinutes": 0,
+        "warning": true,
+        "lowCalorieDays": 1
+      }
+    ]
+  },
+  "recipe": {
+    "minTotalMinutes": 1,
+    "maxTotalMinutes": 1440,
+    "maxSteps": 100,
+    "maxStepTextLength": 500,
+    "maxTimerSeconds": 86400,
+    "maxViewServings": 99
   },
   "bodyLimits": {
     "heightCm": { "min": 100, "max": 250 },

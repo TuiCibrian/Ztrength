@@ -2,6 +2,7 @@ import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 
+import { fastsTable, mealStepsTable, recipeMealMetaColumns } from './fastingRecipeSchema';
 import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
 import { progressPhotoTable } from './progressPhotoSchema';
@@ -13,6 +14,8 @@ export const schema = appSchema({
   tables: [
     tableSchema(nutritionHealthOwnershipTable),
     tableSchema(mealPrepTable),
+    tableSchema(mealStepsTable),
+    tableSchema(fastsTable),
     tableSchema(progressPhotoTable),
     ...waterActivityTables.map(tableSchema),
     ...weeklyReviewSchemaTables.map(tableSchema),
@@ -314,6 +317,7 @@ export const schema = appSchema({
         { name: 'recipe_servings_count', type: 'number', isOptional: true },
         { name: 'default_portion_name', type: 'string', isOptional: true },
         { name: 'serving_grams', type: 'number', isOptional: true },
+        ...recipeMealMetaColumns,
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },

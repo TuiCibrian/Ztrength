@@ -14,6 +14,8 @@ import {
   type NutritionLogSnapshotRawPatch,
 } from '@/database/encryptionHelpers';
 import Food from '@/database/models/Food';
+import type FoodPortion from '@/database/models/FoodPortion';
+import type Meal from '@/database/models/Meal';
 import { KEEP_MEAL_TYPES, type MealTypeTarget } from '@/database/models/mealTypeTarget';
 import NutritionLog, { MealType } from '@/database/models/NutritionLog';
 import { getNutritionDayCoverage, loggedOrFastedDayKeys } from '@/database/nutritionDayCoverage';
@@ -26,7 +28,7 @@ import {
   assertOrdinaryDiaryRows,
   assertWholeMealPrepDiaryGroups,
 } from '@/database/services/mealPrepDiaryGroups';
-import { resolveMeals } from '@/database/services/mealResolution';
+import { type ResolvedMeal, resolveMeals } from '@/database/services/mealResolution';
 import { MealService } from '@/database/services/MealService';
 import i18n from '@/lang/lang';
 import { validateMealPrepDiaryRestore } from '@/services/mealPrepLedger';
@@ -41,6 +43,7 @@ import {
   consumedDateTimeOnDay,
   dayKeyRange,
   dayKeyRangeForLocalDate,
+  localCalendarDayDate,
   MS_PER_SOLAR_DAY,
   utcDayKeyFromLocalDate,
   utcNormalizedDayKey,
@@ -48,16 +51,29 @@ import {
 } from '@/utils/calendarDate';
 import { aiIngredientMacrosPer100g, totalCarbsForFoodSource } from '@/utils/carbsConvention';
 import { getEncryptionKey } from '@/utils/encryption';
+import { notifyFoodLogged } from '@/utils/fasting/foodPrompt';
 import { sanitizeVolumeEntry } from '@/utils/foodAmountEntry';
 import { collapseDensities } from '@/utils/foodDensity';
 import { type FoodLogFoodPatch, planFoodLogEdits } from '@/utils/foodLogEdits';
 import type { VolumeEntry } from '@/utils/foodVolume';
 import { handleError } from '@/utils/handleError';
 import { invalidateMacroStreakCache } from '@/utils/macroStreakCache';
+import { computeMealScaleFactor, defaultMealPortion } from '@/utils/mealPortion';
 import { isMealPrepGroupId } from '@/utils/mealPrepGroupId';
 import { planPortionIncrease } from '@/utils/portionIncrease';
 import { roundToDecimalPlaces } from '@/utils/roundDecimal';
 import { nutritionRules } from '@/utils/rules/nutrition';
+import {
+  analyzeUsualFoods,
+  pickUsualAmount,
+  type TogetherChoice,
+  type TogetherFoodEntry,
+  USUAL_FOOD_RULES,
+  type UsualFoodChoice,
+  type UsualFoodChoices,
+  type UsualFoodLog,
+  visibleRecentFoods,
+} from '@/utils/usualFoods';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { withRepair } from './DatabaseRepairService';
@@ -261,6 +277,69 @@ export type TrackedLogGroup =
     };
 
 type ConsumedInstant = ReturnType<typeof consumedDateTimeFromDate>;
+
+const USUAL_MEAL_TYPES = new Set<MealType>(['breakfast', 'lunch', 'dinner', 'snack', 'other']);
+
+type RawUsualLogRow = {
+  id: string;
+  food_id?: string | null;
+  date: number;
+  timezone?: string | null;
+  type?: string | null;
+  amount: number;
+  portion_id?: string | null;
+  group_id?: string | null;
+  logged_meal_name?: string | null;
+  created_at?: number | null;
+};
+
+type FoodStats = {
+  perServing: boolean;
+  gramWeight: number;
+  calories: number;
+};
+
+function statsForFood(
+  food: Food,
+  amount: number,
+  portionId: string | undefined,
+  portions: Map<string, FoodPortion>
+): FoodStats {
+  if (food.resolvedNutritionBasis === 'per_serving') {
+    return {
+      perServing: true,
+      gramWeight: 0,
+      calories: Math.max(0, food.calories) * amount,
+    };
+  }
+
+  const portion = portionId ? portions.get(portionId) : undefined;
+  const gramWeight =
+    portion && typeof portion.gramWeight === 'number' ? amount * portion.gramWeight : amount;
+  return {
+    perServing: false,
+    gramWeight,
+    calories: (Math.max(0, food.calories) * gramWeight) / 100,
+  };
+}
+
+function buildUsualFoodChoice(
+  keyPrefix: string,
+  food: Food,
+  amount: { amount: number; portionId?: string },
+  portions: Map<string, FoodPortion>
+): UsualFoodChoice {
+  const stats = statsForFood(food, amount.amount, amount.portionId, portions);
+  return {
+    key: `${keyPrefix}:${food.id}`,
+    kind: 'food',
+    foodId: food.id,
+    name: food.name ?? '',
+    amount: amount.amount,
+    portionId: amount.portionId,
+    ...stats,
+  };
+}
 
 export class NutritionService {
   private static async prepareEstimatedLog(
@@ -467,6 +546,7 @@ export class NutritionService {
       }
 
       publishNutritionChanges('NutritionService.logTrackedGroups', { updated: logs });
+      notifyFoodLogged(logs);
 
       return logs;
     });
@@ -563,9 +643,11 @@ export class NutritionService {
         return preparedLogs;
       });
 
+      const ownLogs = createdLogs.filter((_, index) => !entries[index].externalId);
       publishNutritionChanges('NutritionService.logFoods', {
-        updated: createdLogs.filter((_, index) => !entries[index].externalId),
+        updated: ownLogs,
       });
+      notifyFoodLogged(ownLogs);
 
       return createdLogs;
     });
@@ -1575,6 +1657,7 @@ export class NutritionService {
     });
 
     publishNutritionChanges('NutritionService.duplicateNutritionLog', { updated: [copy] });
+    notifyFoodLogged([copy]);
     return copy;
   }
 
@@ -1849,5 +1932,430 @@ export class NutritionService {
         )
       );
     });
+  }
+
+  static async getUsualFoodChoices(input: {
+    mealType: MealType;
+    date?: Date;
+    now?: Date;
+  }): Promise<UsualFoodChoices> {
+    const now = input.now ?? new Date();
+    const targetDate = input.date
+      ? combineLocalDateAndTime(localCalendarDayDate(input.date), now)
+      : now;
+    const rules = USUAL_FOOD_RULES;
+    const targetDayKey = utcDayKeyFromLocalDate(targetDate);
+    const weekday = new Date(targetDayKey).getUTCDay();
+    const range = dayKeyRange(
+      targetDayKey - (rules.lookbackDays - 1) * MS_PER_SOLAR_DAY,
+      targetDayKey
+    );
+    const rawRows = (await database
+      .get<NutritionLog>('nutrition_logs')
+      .query(Q.where('deleted_at', Q.eq(null)), ...dayRangeClauses(range))
+      .unsafeFetchRaw()) as RawUsualLogRow[];
+
+    const logs: UsualFoodLog[] = [];
+    for (const row of range.filterRecords(rawRows)) {
+      const mealType = row.type as MealType | null | undefined;
+      if (
+        !row.food_id ||
+        !mealType ||
+        !USUAL_MEAL_TYPES.has(mealType) ||
+        typeof row.amount !== 'number' ||
+        !Number.isFinite(row.amount) ||
+        row.amount <= 0
+      ) {
+        continue;
+      }
+
+      logs.push({
+        id: row.id,
+        foodId: row.food_id,
+        date: row.date,
+        timezone: row.timezone ?? null,
+        mealType,
+        amount: row.amount,
+        portionId: row.portion_id ?? null,
+        groupId: row.group_id ?? null,
+        loggedMealName: row.logged_meal_name ?? null,
+        createdAt: row.created_at ?? 0,
+      });
+    }
+
+    if (logs.length === 0) {
+      return {
+        hasEnoughHistory: false,
+        weekday,
+        weekdayDecides: false,
+        usual: [],
+        together: [],
+        recent: [],
+      };
+    }
+
+    const groupInfo = new Map<string, { days: Set<number>; lastDay: number }>();
+    for (const log of logs) {
+      if (log.mealType !== input.mealType || !log.groupId || isMealPrepGroupId(log.groupId)) {
+        continue;
+      }
+
+      const dayKey = utcNormalizedDayKey(log.date, log.timezone);
+      const entry = groupInfo.get(log.groupId) ?? { days: new Set<number>(), lastDay: -Infinity };
+      entry.days.add(dayKey);
+      entry.lastDay = Math.max(entry.lastDay, dayKey);
+      groupInfo.set(log.groupId, entry);
+    }
+
+    const candidateMealIds = [...groupInfo.entries()]
+      .filter(([, info]) => info.days.size >= rules.togetherMinDays)
+      .map(([mealId]) => mealId);
+    const mealRecords =
+      candidateMealIds.length > 0
+        ? await fetchMapByIds<Meal>(
+            'meals',
+            'id',
+            candidateMealIds,
+            Q.where('deleted_at', Q.eq(null))
+          )
+        : new Map<string, Meal>();
+    const resolvedMeals = new Map<string, ResolvedMeal>();
+    for (const mealId of mealRecords.keys()) {
+      const resolved = await MealService.resolveMeal(mealId);
+      if (resolved && resolved.lines.length > 0 && !resolved.meal.deletedAt) {
+        resolvedMeals.set(mealId, resolved);
+      }
+    }
+
+    const allFoodIds = new Set<string>();
+    for (const log of logs) {
+      allFoodIds.add(log.foodId);
+    }
+
+    for (const resolved of resolvedMeals.values()) {
+      for (const line of resolved.lines) {
+        allFoodIds.add(line.foodId);
+      }
+    }
+
+    const liveFoods = await FoodService.getLiveFoodsByIds([...allFoodIds]);
+    const liveLogs = logs.filter((log) => liveFoods.has(log.foodId));
+    const analysis = analyzeUsualFoods(
+      liveLogs,
+      { mealType: input.mealType, date: targetDate },
+      rules
+    );
+    const usualAmountByFood = new Map<string, ReturnType<typeof pickUsualAmount>>();
+    const usualAmountFor = (foodId: string) => {
+      if (!usualAmountByFood.has(foodId)) {
+        usualAmountByFood.set(
+          foodId,
+          pickUsualAmount(
+            liveLogs.filter((log) => log.foodId === foodId && log.mealType === input.mealType)
+          )
+        );
+      }
+
+      return usualAmountByFood.get(foodId) ?? null;
+    };
+
+    type TogetherCandidate =
+      | {
+          kind: 'meal';
+          mealId: string;
+          resolved: ResolvedMeal;
+          foodIds: string[];
+          days: number;
+          lastDay: number;
+        }
+      | {
+          kind: 'foods';
+          foodIds: string[];
+          days: number;
+          lastDay: number;
+        };
+
+    const candidates: TogetherCandidate[] = [];
+    const mealByFoodSet = new Map<string, Extract<TogetherCandidate, { kind: 'meal' }>>();
+    for (const [mealId, resolved] of resolvedMeals) {
+      const info = groupInfo.get(mealId);
+      if (!info) {
+        continue;
+      }
+
+      const foodIds = [...new Set(resolved.lines.map((line) => line.foodId))].sort();
+      if (foodIds.length === 0 || !foodIds.every((foodId) => liveFoods.has(foodId))) {
+        continue;
+      }
+
+      const mealCandidate: Extract<TogetherCandidate, { kind: 'meal' }> = {
+        kind: 'meal',
+        mealId,
+        resolved,
+        foodIds,
+        days: info.days.size,
+        lastDay: info.lastDay,
+      };
+      const key = foodIds.join('\u0001');
+      const existing = mealByFoodSet.get(key);
+      if (
+        !existing ||
+        mealCandidate.days > existing.days ||
+        (mealCandidate.days === existing.days && mealId.localeCompare(existing.mealId) < 0)
+      ) {
+        mealByFoodSet.set(key, mealCandidate);
+      }
+    }
+
+    const usedMealKeys = new Set<string>();
+    if (analysis.hasEnoughHistory) {
+      for (const set of analysis.together) {
+        const key = set.foodIds.join('\u0001');
+        const meal = mealByFoodSet.get(key);
+        if (meal) {
+          usedMealKeys.add(key);
+          candidates.push(meal);
+        } else {
+          candidates.push({
+            kind: 'foods',
+            foodIds: set.foodIds,
+            days: set.days,
+            lastDay: set.lastDay,
+          });
+        }
+      }
+
+      for (const [key, meal] of mealByFoodSet) {
+        if (!usedMealKeys.has(key)) {
+          candidates.push(meal);
+        }
+      }
+    }
+
+    const isSubset = (left: readonly string[], right: readonly string[]) =>
+      left.every((foodId) => right.includes(foodId));
+    const mealCandidates = candidates.filter(
+      (candidate): candidate is Extract<TogetherCandidate, { kind: 'meal' }> =>
+        candidate.kind === 'meal'
+    );
+    const foodCandidates = candidates.filter(
+      (candidate): candidate is Extract<TogetherCandidate, { kind: 'foods' }> =>
+        candidate.kind === 'foods' &&
+        !mealCandidates.some(
+          (meal) =>
+            isSubset(candidate.foodIds, meal.foodIds) || isSubset(meal.foodIds, candidate.foodIds)
+        )
+    );
+    const maximalMeals = mealCandidates.filter(
+      (candidate) =>
+        !mealCandidates.some(
+          (other) =>
+            other !== candidate &&
+            other.foodIds.length > candidate.foodIds.length &&
+            isSubset(candidate.foodIds, other.foodIds)
+        )
+    );
+    const maximalFoods = foodCandidates.filter(
+      (candidate) =>
+        !foodCandidates.some(
+          (other) =>
+            other !== candidate &&
+            other.foodIds.length > candidate.foodIds.length &&
+            isSubset(candidate.foodIds, other.foodIds)
+        )
+    );
+    const maximalTogether = [...maximalMeals, ...maximalFoods]
+      .sort(
+        (a, b) =>
+          b.days - a.days ||
+          b.lastDay - a.lastDay ||
+          b.foodIds.length - a.foodIds.length ||
+          a.foodIds.join('\u0001').localeCompare(b.foodIds.join('\u0001'))
+      )
+      .slice(0, rules.maxTogetherShown);
+
+    const usualRanks = analysis.hasEnoughHistory
+      ? analysis.usual.slice(0, rules.maxUsualShown)
+      : [];
+    const recentRanks = analysis.recent.slice(0, rules.recentLimit);
+
+    const portionIds = new Set<string>();
+    const collectPortion = (portionId?: string | null) => {
+      if (portionId) {
+        portionIds.add(portionId);
+      }
+    };
+
+    for (const rank of usualRanks) {
+      collectPortion(rank.usualAmount.portionId);
+    }
+
+    for (const rank of recentRanks) {
+      collectPortion(rank.amount.portionId);
+    }
+
+    for (const candidate of maximalTogether) {
+      if (candidate.kind !== 'foods') {
+        continue;
+      }
+
+      for (const foodId of candidate.foodIds) {
+        collectPortion(usualAmountFor(foodId)?.portionId);
+      }
+    }
+
+    const loadedPortions =
+      portionIds.size > 0
+        ? await fetchMapByIds<FoodPortion>('food_portions', 'id', [...portionIds])
+        : new Map<string, FoodPortion>();
+
+    const usual: UsualFoodChoice[] = [];
+    for (const rank of usualRanks) {
+      const food = liveFoods.get(rank.foodId);
+      if (!food) {
+        continue;
+      }
+
+      usual.push(buildUsualFoodChoice('usual', food, rank.usualAmount, loadedPortions));
+    }
+
+    const recent: UsualFoodChoice[] = [];
+    for (const rank of recentRanks) {
+      const food = liveFoods.get(rank.foodId);
+      if (!food) {
+        continue;
+      }
+
+      recent.push(buildUsualFoodChoice('recent', food, rank.amount, loadedPortions));
+    }
+
+    const together: TogetherChoice[] = [];
+    for (const candidate of maximalTogether) {
+      if (candidate.kind === 'meal') {
+        const { resolved } = candidate;
+        const meal = resolved.meal;
+        const { totalGrams, amount } = defaultMealPortion(meal, resolved.rawGrams);
+        const scale = computeMealScaleFactor(meal, amount, totalGrams);
+        together.push({
+          key: `together:meal:${meal.id}`,
+          kind: 'meal',
+          mealId: meal.id,
+          name: meal.name || i18n.t('meals.untitledMeal'),
+          foodCount: new Set(resolved.lines.map((line) => line.foodId)).size,
+          calories: resolved.totalNutrients.calories * scale,
+          scale,
+        });
+        continue;
+      }
+
+      const entries: TogetherFoodEntry[] = [];
+      let valid = true;
+      for (const foodId of candidate.foodIds) {
+        const food = liveFoods.get(foodId);
+        const amount = usualAmountFor(foodId);
+        if (!food || !amount) {
+          valid = false;
+          break;
+        }
+
+        const stats = statsForFood(food, amount.amount, amount.portionId, loadedPortions);
+        entries.push({
+          foodId,
+          name: food.name ?? '',
+          amount: amount.amount,
+          portionId: amount.portionId,
+          ...stats,
+        });
+      }
+
+      if (!valid || entries.length < rules.togetherMinFoods) {
+        continue;
+      }
+
+      entries.sort(
+        (a, b) =>
+          b.gramWeight - a.gramWeight ||
+          b.calories - a.calories ||
+          a.name.localeCompare(b.name) ||
+          a.foodId.localeCompare(b.foodId)
+      );
+      together.push({
+        key: `together:set:${candidate.foodIds.join('|')}`,
+        kind: 'foods',
+        foodIds: entries.map((entry) => entry.foodId),
+        names: entries.map((entry) => entry.name),
+        entries,
+        foodCount: entries.length,
+        calories: entries.reduce((sum, entry) => sum + entry.calories, 0),
+      });
+    }
+
+    return {
+      hasEnoughHistory: analysis.hasEnoughHistory,
+      weekday: analysis.weekday,
+      weekdayDecides: analysis.hasEnoughHistory && analysis.weekdayDecides,
+      usual,
+      together,
+      recent: visibleRecentFoods({ usual, together, recent }),
+    };
+  }
+
+  static async logUsualChoice(
+    choice: UsualFoodChoice | TogetherChoice,
+    options: {
+      mealType: MealType;
+      date?: Date;
+      displayName?: string;
+      now?: Date;
+    }
+  ): Promise<NutritionLog[]> {
+    const now = options.now ?? new Date();
+    const loggedAt = options.date
+      ? combineLocalDateAndTime(localCalendarDayDate(options.date), now)
+      : now;
+
+    if (choice.kind === 'food') {
+      return NutritionService.logFoods([
+        {
+          foodId: choice.foodId,
+          date: loggedAt,
+          mealType: options.mealType,
+          amount: choice.amount,
+          portionId: choice.portionId,
+        },
+      ]);
+    }
+
+    if (choice.kind === 'foods') {
+      const groupId = randomUUID();
+      return NutritionService.logFoods(
+        choice.entries.map((entry) => ({
+          foodId: entry.foodId,
+          date: loggedAt,
+          mealType: options.mealType,
+          amount: entry.amount,
+          portionId: entry.portionId,
+          groupId,
+          loggedMealName: options.displayName,
+        }))
+      );
+    }
+
+    const resolved = await MealService.resolveMeal(choice.mealId);
+    if (!resolved || resolved.meal.deletedAt) {
+      throw new Error('Meal not found');
+    }
+
+    return NutritionService.logFoods(
+      resolved.lines.map((line) => ({
+        foodId: line.foodId,
+        date: loggedAt,
+        mealType: options.mealType,
+        amount: line.amount * choice.scale,
+        portionId: line.portionId,
+        groupId: resolved.meal.id,
+        loggedMealName: resolved.meal.name ?? undefined,
+      }))
+    );
   }
 }

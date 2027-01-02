@@ -26,6 +26,19 @@ jest.mock('@/hooks/useFormatAppNumber', () => ({
   useFormatAppNumber: () => ({ formatNumber: (v: number) => `${v}` }),
 }));
 jest.mock('@/hooks/useKeepScreenAwake', () => ({ useKeepScreenAwake: jest.fn() }));
+jest.mock('@/hooks/useUsualFoodChoices', () => ({
+  useUsualFoodChoices: () => ({
+    choices: {
+      hasEnoughHistory: false,
+      weekday: 0,
+      weekdayDecides: false,
+      usual: [],
+      together: [],
+      recent: [],
+    },
+    isLoading: false,
+  }),
+}));
 const mockYesterday = {
   yesterdayMealData: { logs: [{ id: 'y1' }], totalCalories: 100 },
   isLoadingYesterday: false,

@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Benachrichtigungen sind aus",
+      "turnOn": "Aktivieren"
+    },
     "unknownFood": "Unbekanntes Lebensmittel",
     "customFood": "Eigenes Lebensmittel",
     "generic": "Allgemein",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Kalorien passen nicht zu den Makros",
       "caloriesTooLowBody": "Die angegebenen Kalorien passen nicht zu den Makros. Berechneter Wert: {{inferred}} / 100g.",
       "caloriesTooLowAction": "Auf {{inferred}} aktualisieren >",
-      "showMoreNutrition": "Weitere Nährwertdetails anzeigen"
+      "showMoreNutrition": "Weitere Nährwertdetails anzeigen",
+      "rating": {
+        "title": "Bewertung",
+        "verdict": {
+          "good": "Gute Wahl",
+          "moderation": "In Maßen in Ordnung",
+          "watch": "Im Blick behalten"
+        },
+        "inFavour": "Dafür",
+        "toWatch": "Im Blick behalten",
+        "per100g": "Pro 100 g",
+        "missing": "Fehlt: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          },
+          "fiber": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          },
+          "fat": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          },
+          "saturatedFat": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          },
+          "sugars": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          },
+          "salt": {
+            "high": "Hoch",
+            "medium": "Mittel",
+            "low": "Niedrig"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}} % seiner Kalorien",
+          "gramsPer100g": "{{value}} g pro 100 g"
+        },
+        "nutrients": {
+          "energy": "Energie",
+          "protein": "Protein",
+          "carbs": "Kohlenhydrate",
+          "fat": "Fett",
+          "saturatedFat": "Gesättigte Fettsäuren",
+          "sugars": "Zucker",
+          "salt": "Salz",
+          "fiber": "Ballaststoffe"
+        },
+        "reasons": {
+          "proteinGoal": "Für dein Proteinziel",
+          "highInProtein": "Proteinreich",
+          "highInFiber": "Ballaststoffreich",
+          "highInFat": "Fettreich",
+          "highInSaturatedFat": "Reich an gesättigten Fettsäuren",
+          "highInSugars": "Zuckerreich",
+          "highInSalt": "Salzreich",
+          "lowInWatch": "Arm an gesättigten Fettsäuren, Zucker und Salz",
+          "noHigh": "Keine hohen Werte"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Lebensmittel hinzufügen",
@@ -995,6 +1068,82 @@
         "cycle": "Eine Mahlzeit kann sich nicht selbst enthalten, auch nicht über eine andere Mahlzeit.",
         "depth": "Diese Mahlzeiten sind zu tief verschachtelt. Vereinfache eine davon und versuche es erneut.",
         "missing": "Eine Mahlzeit innerhalb dieser Mahlzeit existiert nicht mehr. Entferne sie und versuche es erneut."
+      },
+      "detail": {
+        "title": "Mahlzeitdetails",
+        "notFoundTitle": "Mahlzeit nicht gefunden",
+        "notFoundDescription": "Diese Mahlzeit existiert nicht mehr oder wurde gelöscht.",
+        "loadFailedTitle": "Mahlzeit konnte nicht geladen werden",
+        "loadFailedDescription": "Versuche es gleich noch einmal.",
+        "openRecipe": "Mahlzeit öffnen",
+        "openRecipeDesc": "Zutaten, Portionen und Schritte ansehen",
+        "time": "Zeit",
+        "difficulty": "Schwierigkeit",
+        "perServing": "pro Portion",
+        "minutes": "{{amount}} Min.",
+        "cook": "Kochen",
+        "addToShoppingList": "Zur Einkaufsliste",
+        "addedToShoppingList": "Zur Einkaufsliste hinzugefügt",
+        "addToShoppingListFailed": "Konnte nicht zur Einkaufsliste hinzugefügt werden",
+        "noIngredients": "Diese Mahlzeit hat noch keine Zutaten",
+        "ingredients": "Zutaten",
+        "editRecipe": "Mahlzeit bearbeiten",
+        "menu": "Mahlzeitoptionen",
+        "servingsDecrease": "Weniger Portionen",
+        "servingsIncrease": "Mehr Portionen",
+        "alreadyInShoppingList": "Schon auf deiner Einkaufsliste",
+        "addOrReplaceQuestion": "Diese Portionen dazuzählen oder ersetzen, was dieses Rezept schon hinzufügt?",
+        "addUp": "Dazuzählen",
+        "replace": "Ersetzen"
+      },
+      "difficulty": {
+        "easy": "Einfach",
+        "medium": "Mittel",
+        "hard": "Schwer"
+      },
+      "editor": {
+        "title": "Mahlzeitdetails",
+        "totalMinutes": "Gesamtzeit (Min.)",
+        "difficulty": "Schwierigkeit",
+        "steps": "Schritte",
+        "stepNumber": "Schritt {{number}}",
+        "stepText": "Text von Schritt {{number}}",
+        "stepPlaceholder": "Beschreibe diesen Schritt",
+        "timerMinutes": "Timer (Min.)",
+        "addStep": "Schritt hinzufügen",
+        "moveUp": "Schritt {{number}} nach oben",
+        "moveDown": "Schritt {{number}} nach unten",
+        "removeStep": "Schritt {{number}} entfernen",
+        "invalidTime": "Gib eine Zeit zwischen {{min}} und {{max}} Minuten ein.",
+        "missingStepText": "Schreibe den Text jedes Schritts.",
+        "stepTooLong": "Ein Schritt darf bis zu {{max}} Zeichen lang sein.",
+        "invalidTimer": "Gib einen gültigen Timer in Minuten ein oder lass das Feld leer.",
+        "tooManySteps": "Du kannst bis zu {{max}} Schritte hinzufügen."
+      },
+      "cook": {
+        "title": "Kochen",
+        "stepOf": "Schritt {{current}} von {{total}}",
+        "previous": "Vorheriger",
+        "next": "Weiter",
+        "finish": "Portion erfassen",
+        "ingredients": "Zutaten",
+        "ingredientsButton": "Alle Zutaten",
+        "timer": "Timer",
+        "startTimer": "Starten",
+        "stopTimer": "Stoppen",
+        "timers": "Timer",
+        "timerReady": "Fertig",
+        "dismissTimer": "Verwerfen",
+        "timerForStep": "Schritt {{number}}",
+        "leaveTitle": "Timer laufen noch",
+        "leaveMessage": "Wenn du gehst, laufen sie weiter und benachrichtigen dich, wenn sie fertig sind.",
+        "leaveMessageNoAlerts": "Wenn du gehst, laufen sie weiter, aber du wirst am Ende nicht benachrichtigt.",
+        "leaveConfirm": "Verlassen",
+        "leaveCancel": "Weiterkochen",
+        "noSteps": "Diese Mahlzeit hat noch keine Schritte",
+        "noStepsDescription": "Füge im Mahlzeiteneditor Schritte hinzu, um den Kochmodus zu nutzen.",
+        "loadFailedTitle": "Mahlzeit konnte nicht geladen werden",
+        "loadFailedDescription": "Versuche es gleich noch einmal."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Nährwerte beziehen sich auf 100 g",
       "servingPerServing": "Nährwerte beziehen sich auf eine Portion",
       "servingLocked": "Die Bezugsmenge und die Portionsgrößen können nach dem Erstellen eines Lebensmittels nicht mehr geändert werden."
+    },
+    "fasting": {
+      "title": "Fasten",
+      "menu": {
+        "title": "Fasten",
+        "description": "Starte ein Fasten oder folge deinem Plan"
+      },
+      "plans": {
+        "title": "Fastenpläne",
+        "daily": "Jeden Tag",
+        "weekly": "Pro Woche",
+        "starter": "Für den Einstieg",
+        "current": "Jetzt dein Plan",
+        "strict": "Anspruchsvoll, mit Warnung",
+        "twoLowDays": "Zwei Tage mit sehr wenigen Kalorien",
+        "oneDay": "Ein Fastentag",
+        "notice": "Das ist kein medizinischer Rat. Mach es nicht, wenn du schwanger bist, Diabetes oder eine Essstörung hast.",
+        "historyTitle": "Dein Verlauf",
+        "streak": "Serie",
+        "average": "Durchschnitt",
+        "streakDays_one": "{{count}} Tag",
+        "streakDays_few": "{{count}} Tage",
+        "streakDays_many": "{{count}} Tage",
+        "streakDays_other": "{{count}} Tage",
+        "historyEmpty": "Noch keine beendeten Fasten"
+      },
+      "warning": {
+        "title": "Gesundheitshinweis",
+        "body": "Lange Fasten und Tage mit sehr wenigen Kalorien sind anspruchsvoll und können riskant sein. Sprich vorher mit einer Ärztin oder einem Arzt, wenn du schwanger bist, stillst, Medikamente nimmst, Diabetes oder eine Essstörung hattest.",
+        "understand": "Ich verstehe"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} Stunden fasten, {{eating}} Stunden essen",
+        "summaryWeekly": "{{fasting}} Stunden fasten",
+        "started": "Begonnen",
+        "ends": "Endet",
+        "targetReached": "Ziel erreicht",
+        "endFast": "Fasten beenden",
+        "changeStart": "Startzeit ändern",
+        "notifyMe": "Am Ende benachrichtigen",
+        "ofTarget": "von {{hours}} Stunden"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Plan ändern",
+        "startFast": "Fasten starten",
+        "weeklyDaysTitle": "Fastentage",
+        "weeklyDaysHint_one": "Wähle {{count}} Tag",
+        "weeklyDaysHint_few": "Wähle {{count}} Tage",
+        "weeklyDaysHint_many": "Wähle {{count}} Tage",
+        "weeklyDaysHint_other": "Wähle {{count}} Tage"
+      },
+      "today": "heute",
+      "yesterday": "gestern",
+      "tomorrow": "morgen",
+      "notifyPermissionDenied": "Benachrichtigungen sind aus. Erlaube sie auf dem Gerät, um den Hinweis zu bekommen.",
+      "duration": {
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "hoursOnly": "{{hours}} h",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "Diese Zeit kann nicht in der Zukunft liegen.",
+        "overlap": "Dieses Fasten überschneidet sich mit einem anderen Fasten.",
+        "endBeforeStart": "Das Fasten kann nicht enden, bevor es beginnt.",
+        "openFast": "Es gibt bereits ein offenes Fasten.",
+        "noOpenFast": "Es gibt kein offenes Fasten.",
+        "alreadyFinished": "Dieses Fasten ist bereits beendet.",
+        "notFinished": "Dieses Fasten ist noch nicht beendet.",
+        "notFound": "Dieses Fasten gibt es nicht mehr.",
+        "generic": "Etwas ist schiefgelaufen. Versuche es bitte erneut."
+      },
+      "edit": {
+        "changeStartTitle": "Startzeit ändern",
+        "editTitle": "Fasten bearbeiten",
+        "startDate": "Startdatum",
+        "startTime": "Startzeit",
+        "endDate": "Enddatum",
+        "endTime": "Endzeit",
+        "save": "Speichern"
+      },
+      "history": {
+        "edit": "Fasten bearbeiten",
+        "delete": "Fasten löschen",
+        "deleted": "Fasten gelöscht",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Fasten beenden?",
+        "message": "Du hast um {{time}} Essen eingetragen. Das Fasten zu dieser Zeit beenden?",
+        "keepGoing": "Weiterfasten",
+        "end": "Fasten beenden"
+      },
+      "openFastCard": {
+        "title": "Fasten läuft"
+      },
+      "weeklyMarker": {
+        "title": "Wöchentlicher Fastentag",
+        "description": "Plan {{plan}}: Heute ist einer deiner Fastentage. Dein Kalorienziel ändert sich nicht."
+      }
     }
   }
 }

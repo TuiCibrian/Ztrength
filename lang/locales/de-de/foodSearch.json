@@ -42,6 +42,13 @@
     "noRecentFoods": "Noch keine letzten Lebensmittel. Suche nach einem Lebensmittel oder erstelle dein eigenes.",
     "createFood": "Lebensmittel erstellen",
     "createNamed": "„{{name}}“ anlegen",
+    "addTo": {
+      "breakfast": "Zum Frühstück",
+      "lunch": "Zu Mittag",
+      "dinner": "Zu Abend",
+      "snack": "Zum Snack",
+      "other": "Zu Sonstigem"
+    },
     "noFavoriteFoods": "Keine Lieblingslebensmittel",
     "loadFavoritesError": "Favoriten konnten nicht geladen werden",
     "yourFavoriteFoods": "Deine Lieblingslebensmittel",
@@ -72,6 +79,38 @@
       "usda": "Lebensmitteldaten: USDA FoodData Central.",
       "musclog": "Produktdaten: Musclog-Lebensmitteldatenbank, aus Supermärkten in den Niederlanden. Musclog ist mit ihnen nicht verbunden.",
       "cnf": "Lebensmitteldaten: Canadian Nutrient File, Health Canada, 2026, angegeben pro 100 g und pro Portion. Ztrength ist weder mit Health Canada verbunden noch von Health Canada unterstützt."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Das isst du meist zum Frühstück",
+        "lunch": "Das isst du meist zu Mittag",
+        "dinner": "Das isst du meist zu Abend",
+        "snack": "Das isst du meist als Snack",
+        "other": "Das isst du meist zu einer Mahlzeit"
+      },
+      "titleWeekday": {
+        "breakfast": "Das isst du {{weekday}} meist zum Frühstück",
+        "lunch": "Das isst du {{weekday}} meist zu Mittag",
+        "dinner": "Das isst du {{weekday}} meist zu Abend",
+        "snack": "Das isst du {{weekday}} meist als Snack",
+        "other": "Das isst du {{weekday}} meist zu einer Mahlzeit"
+      },
+      "weekdays": {
+        "sunday": "sonntags",
+        "monday": "montags",
+        "tuesday": "dienstags",
+        "wednesday": "mittwochs",
+        "thursday": "donnerstags",
+        "friday": "freitags",
+        "saturday": "samstags"
+      },
+      "together": "Das isst du oft zusammen",
+      "recent": "Zuletzt",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} und {{last}}",
+      "added": "Hinzugefügt: {{name}}",
+      "addNamed": "{{name}} hinzufügen",
+      "addError": "Das konnte nicht hinzugefügt werden. Versuch es noch einmal."
     }
   }
 }

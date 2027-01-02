@@ -92,6 +92,8 @@ export const MEAL_SHARE_BASE_VERSION = 1;
 
 export const MEAL_SHARE_NESTED_VERSION = 2;
 
+export const MEAL_SHARE_STEPS_VERSION = 3;
+
 export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
   assetColumns: { meals: ['image_url'] },
   assetStore: 'meal',
@@ -109,6 +111,7 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
       'entered_amount',
       ...TIMESTAMP_COLUMNS,
     ],
+    meal_steps: ['meal_id', 'step_order', 'text', 'timer_seconds', ...TIMESTAMP_COLUMNS],
     meal_subrecipes: ['meal_id', 'subrecipe_meal_id', 'amount_g', ...TIMESTAMP_COLUMNS],
     meals: [
       'is_ai_generated',
@@ -122,6 +125,8 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
       'recipe_servings_count',
       'default_portion_name',
       'serving_grams',
+      'total_minutes',
+      'difficulty',
       ...TIMESTAMP_COLUMNS,
     ],
   },
@@ -158,13 +163,16 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
       meal_id: 'meals',
       portion_id: 'food_portions',
     },
+    meal_steps: {
+      meal_id: 'meals',
+    },
     meal_subrecipes: {
       meal_id: 'meals',
       subrecipe_meal_id: 'meals',
     },
   },
   kind: 'meal',
-  kindVersion: MEAL_SHARE_NESTED_VERSION,
+  kindVersion: MEAL_SHARE_STEPS_VERSION,
   pruneUnreferenced: ['food_portions'],
   rootTable: 'meals',
   tables: [
@@ -175,6 +183,7 @@ export const MEAL_SHARE_SPEC: RootedShareKindSpec = {
     'meal_food_portions',
     'meal_foods',
     'meal_subrecipes',
+    'meal_steps',
   ],
 };
 

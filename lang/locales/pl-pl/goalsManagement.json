@@ -111,5 +111,23 @@
     "exerciseGoals": "Cele ćwiczeniowe",
     "exerciseGoalsTitle": "Siła i regularność",
     "exerciseGoalsSubtitle": "Śledź cele 1RM i częstotliwość treningów"
+  },
+  "weekendCalories": {
+    "title": "Kalorie na dzień",
+    "entryDescription": "Więcej kalorii w sobotę i niedzielę, mniej od poniedziałku do piątku, przy tej samej sumie tygodniowej.",
+    "toggle": "Więcej w weekend",
+    "extraAmount": "+ {{amount}}",
+    "weekTitle": "Twój tydzień",
+    "weekAverage": "średnio {{value}}",
+    "weekdays": "Od poniedziałku do piątku",
+    "weekend": "Sobota i niedziela",
+    "minimumNote": "Żaden dzień nie spada poniżej zalecanego minimum.",
+    "minimumDisabledNote": "Twoje zalecane minimum jest wyłączone.",
+    "floorLimitNote": "Dzień w tygodniu jest już na zalecanym minimum i nie może zejść niżej.",
+    "maxLimitNote": "Osiągnięto maksimum dla tej regulacji.",
+    "unavailableTitle": "Niedostępne",
+    "unavailableDescription": "To ustawienie nie jest dostępne przy intuicyjnym jedzeniu lub bez celu.",
+    "errorTitle": "Nie udało się wczytać tygodnia",
+    "errorDescription": "Spróbuj ponownie."
   }
 }

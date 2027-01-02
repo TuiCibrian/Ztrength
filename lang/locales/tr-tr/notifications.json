@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "Su zamanı",
         "body": "Bugünkü su hedefinin gerisindesin."
+      },
+      "recipeTimer": {
+        "title": "Zamanlayıcı bitti",
+        "body": "{{meal}}: adım {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Oruç hedefine ulaşıldı",
+        "body": "Orucun hedefine ulaştı. Şimdi bitirebilirsin."
       }
     },
     "actions": {

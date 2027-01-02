@@ -26,7 +26,7 @@ jest.mock('@/context/SnackbarContext', () => ({
   useSnackbar: () => ({ mockShowSnackbar }),
 }));
 jest.mock('@/database/services/MealService', () => ({
-  MealService: { saveMeal: jest.fn() },
+  MealService: { saveMeal: jest.fn(), getMealSteps: jest.fn(async () => []) },
   RecipeNestingError: class RecipeNestingError extends Error {},
 }));
 jest.mock('@/database/services/NutritionService', () => ({
@@ -108,11 +108,16 @@ jest.mock('@/components/FilterTabs', () => ({
   FilterTabs: ({
     tabs,
     onTabChange,
+    scrollViewContentContainerStyle,
   }: {
     tabs: { id: string; label: string }[];
     onTabChange: (id: string) => void;
+    scrollViewContentContainerStyle?: { paddingHorizontal?: number };
   }) => (
-    <div>
+    <div
+      data-testid="filter-tabs"
+      data-padding-h={scrollViewContentContainerStyle?.paddingHorizontal}
+    >
       {tabs.map((tab) => (
         <button key={tab.id} onClick={() => onTabChange(tab.id)}>
           {tab.label}
@@ -744,5 +749,171 @@ describe('CreateMealModal names you use', () => {
 
     expect(screen.queryByText(/^names-row:/)).toBeNull();
     expect(mockUseFoodAliases).not.toHaveBeenCalled();
+  });
+});
+
+describe('CreateMealModal recipe editor', () => {
+  const getMealSteps = MealService.getMealSteps as jest.Mock;
+
+  beforeEach(() => {
+    saveMeal.mockReset();
+    saveMeal.mockResolvedValue({ id: 'meal-2' });
+    getMealSteps.mockReset();
+    getMealSteps.mockResolvedValue([]);
+    jest.mocked(resolveMeals).mockReset();
+    jest.mocked(resolveMeals).mockResolvedValue(new Map());
+  });
+
+  it('aligns its chips with the other fields', async () => {
+    render(<CreateMealModal visible onClose={jest.fn()} />);
+    await act(async () => {});
+
+    const tabs = screen.getAllByTestId('filter-tabs');
+    expect(tabs.length).toBeGreaterThan(0);
+    for (const group of tabs) {
+      expect(group.getAttribute('data-padding-h')).toBe('0');
+    }
+  });
+
+  it('saves the total time, difficulty and ordered steps with their timers', async () => {
+    render(
+      <CreateMealModal
+        visible
+        onClose={jest.fn()}
+        initialFoods={[{ food: oatsFood, amount: 50 }]}
+      />
+    );
+    await act(async () => {});
+
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.totalMinutes'), {
+      target: { value: '25' },
+    });
+    fireEvent.click(screen.getByText('food.recipe.difficulty.medium'));
+    fireEvent.click(screen.getByText('food.recipe.editor.addStep'));
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.stepText'), {
+      target: { value: 'Boil the oats' },
+    });
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.timerMinutes'), {
+      target: { value: '8' },
+    });
+    fireEvent.click(screen.getByText('food.recipe.editor.addStep'));
+    const stepInputs = screen.getAllByLabelText('food.recipe.editor.stepText');
+    fireEvent.change(stepInputs[1], { target: { value: 'Serve warm' } });
+    fireEvent.click(screen.getAllByLabelText('food.recipe.editor.moveUp')[1]);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.createMeal.saveMeal'));
+    });
+
+    expect(saveMeal).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({
+        totalMinutes: 25,
+        difficulty: 'medium',
+        steps: [
+          expect.objectContaining({ text: 'Serve warm', timerSeconds: null }),
+          expect.objectContaining({ text: 'Boil the oats', timerSeconds: 480 }),
+        ],
+      }),
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it('shows the saved recipe time, difficulty and steps when editing', async () => {
+    const savedRecipe = {
+      ...savedMeal,
+      nutritionBasis: 'per_recipe',
+      recipeServingsCount: 2,
+      totalMinutes: 20,
+      difficulty: 'easy',
+    } as unknown as Meal;
+    const oatsRow = {
+      row: {
+        id: 'meal-food-oats',
+        foodId: 'food-oats',
+        amount: 50,
+        portionId: null,
+        enteredUnit: null,
+        enteredAmount: null,
+      },
+      food: oatsFood,
+      referenceGrams: 50,
+      nutrients: { calories: 50, protein: 2, carbs: 10, fat: 1, fiber: 1.5 },
+      micros: {},
+    };
+    jest
+      .mocked(resolveMeals)
+      .mockResolvedValue(
+        new Map([[savedRecipe.id, { foods: [oatsRow], subrecipes: [] }]]) as never
+      );
+    getMealSteps.mockResolvedValue([
+      { id: 'step-1', stepOrder: 0, text: 'Boil the oats', timerSeconds: 300 },
+    ]);
+
+    await act(async () => {
+      render(<CreateMealModal visible meal={savedRecipe} onClose={jest.fn()} />);
+    });
+
+    expect(
+      (screen.getByLabelText('food.recipe.editor.totalMinutes') as HTMLInputElement).value
+    ).toBe('20');
+    expect((screen.getByLabelText('food.recipe.editor.stepText') as HTMLInputElement).value).toBe(
+      'Boil the oats'
+    );
+    expect(
+      (screen.getByLabelText('food.recipe.editor.timerMinutes') as HTMLInputElement).value
+    ).toBe('5');
+
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.totalMinutes'), {
+      target: { value: '30' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.createMeal.saveMeal'));
+    });
+
+    expect(saveMeal).toHaveBeenCalledWith(
+      savedRecipe.id,
+      expect.objectContaining({
+        totalMinutes: 30,
+        difficulty: 'easy',
+        steps: [
+          expect.objectContaining({ id: 'step-1', text: 'Boil the oats', timerSeconds: 300 }),
+        ],
+      }),
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it('refuses to save invalid time, timer or empty step text', async () => {
+    render(
+      <CreateMealModal
+        visible
+        onClose={jest.fn()}
+        initialFoods={[{ food: oatsFood, amount: 50 }]}
+      />
+    );
+    await act(async () => {});
+    fireEvent.change(screen.getByLabelText(mealNameLabel), { target: { value: 'Porridge' } });
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.totalMinutes'), {
+      target: { value: '0' },
+    });
+    fireEvent.click(screen.getByText('food.recipe.editor.addStep'));
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.stepText'), {
+      target: { value: 'Mix' },
+    });
+    fireEvent.change(screen.getByLabelText('food.recipe.editor.timerMinutes'), {
+      target: { value: '0' },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('food.createMeal.saveMeal'));
+    });
+
+    expect(screen.getByText('food.recipe.editor.invalidTime')).toBeTruthy();
+    expect(screen.getByText('food.recipe.editor.invalidTimer')).toBeTruthy();
+    expect(saveMeal).not.toHaveBeenCalled();
   });
 });

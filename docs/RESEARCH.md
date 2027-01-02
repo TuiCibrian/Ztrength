@@ -90,6 +90,19 @@ app's canonical nutrition shape and `FoodDisplayQuality` once; UI reads the norm
 Nutri-Score, Eco-Score, NOVA, and labels are provider quality metadata, while USDA deliberately
 provides none.
 
+### Food rating cut points
+
+`utils/foodRating.ts` classifies a food from its values per 100 g (per 100 ml when the food is
+known to be a drink). The public cut points live in `data/rules/nutrition.json` (`foodRating`).
+Fat is low at 3 g or less and high above 17.5 g; saturated fat 1.5 g and 5 g; sugars 5 g and
+22.5 g; salt 0.3 g and 1.5 g. Drinks halve those four cut points. Protein is assessed as a share
+of energy: 12% for a source of protein and 20% for high protein; fibre is 3 g for a source of
+fibre and 6 g for high fibre. These are the UK Department of Health and Social Care front-of-pack
+nutrition labelling thresholds and the EU Regulation (EC) No 1924/2006 nutrition-claim
+thresholds. Sodium is not salt: salt in grams is sodium in grams multiplied by 2.5, and
+milligrams are divided by 1,000 before that conversion. Missing values stay missing and never
+become zero; a rating needs energy, protein, saturated fat, sugars and salt.
+
 ### Evidence retained
 
 - Mifflin et al., “A new predictive equation for resting energy expenditure in healthy
@@ -109,6 +122,10 @@ provides none.
 - FDA carbohydrate labeling, 21 CFR 101.9(c)(6):
   <https://www.ecfr.gov/current/title-21/section-101.9>
 - EU food information regulation 1169/2011: <https://eur-lex.europa.eu/eli/reg/2011/1169/oj>
+- UK Department of Health and Social Care, front-of-pack nutrition labelling guidance:
+  <https://www.gov.uk/government/publications/front-of-pack-nutrition-labelling-guidance>
+- Regulation (EC) No 1924/2006 on nutrition and health claims, Annex:
+  <https://eur-lex.europa.eu/eli/reg/2006/1924/oj>
 - Open Food Facts mixed-carbohydrate discussion:
   <https://github.com/openfoodfacts/openfoodfacts-server/issues/5675>
 

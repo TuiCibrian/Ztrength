@@ -1,10 +1,14 @@
 import { fireEvent, render } from '@testing-library/react';
 
-import { CheckRadioBox } from '@/components/theme/CheckRadioBox';
+import { CheckBoxIndicator, CheckRadioBox } from '@/components/theme/CheckRadioBox';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES } from '@/theme';
 
 jest.mock('@/hooks/useTheme', () => ({ useTheme: jest.fn() }));
+jest.mock('lucide-react-native', () => ({
+  Check: ({ color }: { color: string }) =>
+    require('react').createElement('span', { 'data-testid': 'check-icon', 'data-color': color }),
+}));
 jest.mock('@/components/decorativeSvgProps', () => ({
   DECORATIVE_SVG_PROPS: { 'aria-hidden': true },
 }));
@@ -30,6 +34,31 @@ describe('CheckRadioBox on the flat skin', () => {
     expect(container.querySelector('svg')).toBeNull();
     fireEvent.click(getByText('Metric'));
     expect(onValueChange).toHaveBeenCalledWith(true);
+  });
+});
+
+const normalizeColor = (color: string) => {
+  const element = document.createElement('div');
+  element.style.color = color;
+  return element.style.color;
+};
+
+describe('CheckBoxIndicator success tone', () => {
+  it('fills a ticked box green with ink that contrasts, and leaves it plain while unchecked', () => {
+    mockedTheme.mockReturnValue(THEMES['kinetic-depth']);
+    const theme = THEMES['kinetic-depth'];
+    const { getByTestId, queryByTestId, rerender } = render(
+      <CheckBoxIndicator checked checkedTone="success" />
+    );
+
+    expect(getByTestId('checkbox-indicator-success').style.backgroundColor).toBe(
+      normalizeColor(theme.colors.status.green)
+    );
+    expect(getByTestId('check-icon').getAttribute('data-color')).toBe(theme.colors.text.onAccent);
+
+    rerender(<CheckBoxIndicator checked={false} checkedTone="success" />);
+    expect(queryByTestId('checkbox-indicator-success')).toBeNull();
+    expect(queryByTestId('check-icon')).toBeNull();
   });
 });
 

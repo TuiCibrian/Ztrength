@@ -5,6 +5,7 @@ import { EXERCISE_TRACKING_TYPES } from '@/utils/exerciseTracking';
 import { VOLUME_UNIT_IDS } from '@/utils/foodVolume';
 import type { Ingredient } from '@/utils/mealIngredients';
 import { ADDED_FAT_LEVELS, MEAL_ORIGINS } from '@/utils/mealPhotoDraft';
+import { MEAL_DIFFICULTIES } from '@/utils/recipeMeta';
 
 const optionalNumber = z
   .number()
@@ -67,6 +68,15 @@ const ingredientSchema = z.discriminatedUnion('kind', [
   }),
 ]) satisfies z.ZodType<Ingredient>;
 
+export const mealRecipeStepDraftSchema = z.object({
+  localId: z.string(),
+  id: z.string().optional(),
+  text: z.string(),
+  timerMinutes: z.string(),
+});
+
+export type MealRecipeStepDraft = z.infer<typeof mealRecipeStepDraftSchema>;
+
 export const mealDraftSchema = z.object({
   mealName: z.string(),
   mealDescription: z.string(),
@@ -79,6 +89,9 @@ export const mealDraftSchema = z.object({
   saveToMyMeals: z.boolean(),
   isFavorite: z.boolean().default(false),
   amount: z.number(),
+  recipeMinutes: z.string().optional(),
+  difficulty: z.enum(MEAL_DIFFICULTIES).nullable().optional(),
+  steps: z.array(mealRecipeStepDraftSchema).optional(),
   ingredients: z.array(ingredientSchema),
 });
 

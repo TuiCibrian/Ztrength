@@ -101,6 +101,14 @@
       "waterReminder": {
         "title": "C'est l'heure de boire",
         "body": "Tu es en retard sur ton objectif d'eau du jour."
+      },
+      "recipeTimer": {
+        "title": "Minuteur terminé",
+        "body": "{{meal}} : étape {{step}}"
+      },
+      "fastingTarget": {
+        "title": "Objectif de jeûne atteint",
+        "body": "Ton jeûne a atteint son objectif. Tu peux le terminer maintenant."
       }
     },
     "actions": {

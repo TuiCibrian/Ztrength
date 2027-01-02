@@ -42,6 +42,13 @@
     "noRecentFoods": "Aucun aliment récent pour l'instant. Recherche un aliment ou crée le tien.",
     "createFood": "Créer un aliment",
     "createNamed": "Créer « {{name}} »",
+    "addTo": {
+      "breakfast": "Au petit-déjeuner",
+      "lunch": "Au déjeuner",
+      "dinner": "Au dîner",
+      "snack": "À la collation",
+      "other": "À un autre repas"
+    },
     "noFavoriteFoods": "Aucun aliment favori",
     "loadFavoritesError": "Impossible de charger les favoris",
     "yourFavoriteFoods": "Tes aliments favoris",
@@ -72,6 +79,38 @@
       "usda": "Données alimentaires : USDA FoodData Central.",
       "musclog": "Données produits : base alimentaire Musclog, à partir de supermarchés aux Pays-Bas. Musclog n'est pas affilié à ces supermarchés.",
       "cnf": "Données alimentaires : Fichier canadien sur les éléments nutritifs, Santé Canada, 2026, indiquées pour 100 g et par portion. Ztrength n'est ni affiliée à Santé Canada ni approuvée par elle."
+    },
+    "usual": {
+      "title": {
+        "breakfast": "Tu prends souvent ça au petit-déjeuner",
+        "lunch": "Tu prends souvent ça au déjeuner",
+        "dinner": "Tu prends souvent ça au dîner",
+        "snack": "Tu prends souvent ça en collation",
+        "other": "Tu prends souvent ça au cours d'un repas"
+      },
+      "titleWeekday": {
+        "breakfast": "Tu prends souvent ça au petit-déjeuner {{weekday}}",
+        "lunch": "Tu prends souvent ça au déjeuner {{weekday}}",
+        "dinner": "Tu prends souvent ça au dîner {{weekday}}",
+        "snack": "Tu prends souvent ça en collation {{weekday}}",
+        "other": "Tu prends souvent ça au cours d'un repas {{weekday}}"
+      },
+      "weekdays": {
+        "sunday": "le dimanche",
+        "monday": "le lundi",
+        "tuesday": "le mardi",
+        "wednesday": "le mercredi",
+        "thursday": "le jeudi",
+        "friday": "le vendredi",
+        "saturday": "le samedi"
+      },
+      "together": "Tu les prends ensemble",
+      "recent": "Récents",
+      "amountEnergy": "{{amount}}, {{energy}}",
+      "listJoin": "{{head}} et {{last}}",
+      "added": "Ajout de {{name}}",
+      "addNamed": "Ajouter {{name}}",
+      "addError": "Impossible d'ajouter cet élément. Réessaie."
     }
   }
 }

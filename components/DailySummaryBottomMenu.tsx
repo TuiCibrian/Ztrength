@@ -1,4 +1,13 @@
-import { CalendarPlus, Coffee, Pencil, QrCode, Scale, Target } from 'lucide-react-native';
+import {
+  CalendarPlus,
+  Coffee,
+  Moon,
+  Pencil,
+  QrCode,
+  Scale,
+  ShoppingCart,
+  Target,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { BottomPopUpMenu, type BottomPopUpMenuItem } from '@/components/BottomPopUpMenu';
@@ -11,6 +20,8 @@ type DailySummaryBottomMenuProps = {
   showEditCurrentGoal?: boolean;
   onCopyDayFromHistoryPress?: () => void;
   onMarkFastingDayPress?: () => void;
+  onFastingPress?: () => void;
+  onShoppingListPress?: () => void;
   onSendDayToPhonePress?: () => void;
   weeklyReview?: { onPress: () => void; targetsSummary: string };
 };
@@ -23,6 +34,8 @@ export function DailySummaryBottomMenu({
   showEditCurrentGoal = false,
   onCopyDayFromHistoryPress,
   onMarkFastingDayPress,
+  onFastingPress,
+  onShoppingListPress,
   onSendDayToPhonePress,
   weeklyReview,
 }: DailySummaryBottomMenuProps) {
@@ -59,6 +72,29 @@ export function DailySummaryBottomMenu({
             title: t('food.fastingDay.markButton'),
             description: t('food.fastingDay.markDescription'),
             onPress: onMarkFastingDayPress,
+          },
+        ]
+      : []),
+    ...(onFastingPress
+      ? [
+          {
+            icon: Moon,
+            showChevron: true,
+            title: t('food.fasting.menu.title'),
+            description: t('food.fasting.menu.description'),
+            onPress: onFastingPress,
+          },
+        ]
+      : []),
+    ...(onShoppingListPress
+      ? [
+          {
+            icon: ShoppingCart,
+            showChevron: true,
+            title: t('meals.prep.shoppingList'),
+            description: t('meals.prep.shoppingListDesc'),
+            testID: 'shopping-list-entry',
+            onPress: onShoppingListPress,
           },
         ]
       : []),

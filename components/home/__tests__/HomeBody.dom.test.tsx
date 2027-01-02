@@ -93,6 +93,9 @@ jest.mock('@/components/comeback/ComebackCard', () => ({
   ComebackCard: () => (mockRestartSlot === 'comeback' ? <div data-testid="comeback" /> : null),
 }));
 jest.mock('@/components/home/AppUpdateBanner', () => ({ AppUpdateBanner: () => null }));
+jest.mock('@/components/fasting/OpenFastCard', () => ({
+  OpenFastCard: () => <div data-testid="open-fast-card" />,
+}));
 jest.mock('@/components/home/YearInReviewCard', () => ({ YearInReviewCard: () => null }));
 jest.mock('@/components/stats/MonthReportHomeCard', () => ({
   MonthReportHomeCard: () => null,
@@ -194,11 +197,18 @@ describe('HomeBody', () => {
     mockLockPending = false;
     mockRestartSlot = null;
   });
+  it('shows the open fast card above the rest of Home', () => {
+    const { container } = render(<HomeBody {...props('both')} />);
+
+    expect(ids(container).slice(0, 2)).toEqual(['open-fast-card', 'workout-today']);
+  });
+
   it('puts the Fresh start card right below the summary and its steps strip', () => {
     mockRestartSlot = 'freshStart';
     const { container } = render(<HomeBody {...props('both')} />);
 
-    expect(ids(container).slice(0, 5)).toEqual([
+    expect(ids(container).slice(0, 6)).toEqual([
+      'open-fast-card',
       'workout-today',
       'daily-summary',
       'footer',
@@ -226,6 +236,7 @@ describe('HomeBody', () => {
     const { container } = render(<HomeBody {...props('both')} />);
 
     expect(ids(container)).toEqual([
+      'open-fast-card',
       'workout-today',
       'daily-summary',
       'footer',
@@ -249,6 +260,7 @@ describe('HomeBody', () => {
     const { container, getByTestId } = render(<HomeBody {...props('workout')} />);
 
     expect(ids(container)).toEqual([
+      'open-fast-card',
       'workout-today',
       'workout-today-modals',
       'weekly-summary',

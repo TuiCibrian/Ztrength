@@ -70,3 +70,5 @@ export const SUPPORTER_DEVICE_STATE = 'supporterDeviceState';
 export const INSTALL_THEME_KEY = 'musclog_install_theme';
 
 export const WORKOUT_FIRST_TIP_SEEN = 'workoutFirstTipSeen';
+
+export const RECIPE_TIMERS_STORAGE_KEY = 'recipe_timers_v1';

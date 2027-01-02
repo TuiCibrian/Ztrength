@@ -590,9 +590,6 @@ export class FoodMealTrackingActionService {
       carbs: nutrition.nutritionalData.carbs,
       fat: nutrition.nutritionalData.fat,
       fiber: nutrition.nutritionalData.fiber,
-      sugar: nutrition.nutritionalData.sugar,
-      saturatedFat: nutrition.nutritionalData.saturatedFat,
-      sodium: nutrition.nutritionalData.sodium,
       micros: nutrition.effectiveMicrosPer100g,
       isFavorite,
     };

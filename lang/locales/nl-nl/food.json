@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Meldingen staan uit",
+      "turnOn": "Aanzetten"
+    },
     "unknownFood": "Onbekend voedingsmiddel",
     "customFood": "Aangepast voedingsmiddel",
     "generic": "Generiek",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Calorieën komen niet overeen met macro's",
       "caloriesTooLowBody": "De gerapporteerde calorieën komen niet overeen met wat de macro's suggereren. Afgeleide waarde: {{inferred}} / 100g.",
       "caloriesTooLowAction": "Bijwerken naar {{inferred}} >",
-      "showMoreNutrition": "Meer voedingsinformatie tonen"
+      "showMoreNutrition": "Meer voedingsinformatie tonen",
+      "rating": {
+        "title": "Beoordeling",
+        "verdict": {
+          "good": "Goede keuze",
+          "moderation": "Met mate in orde",
+          "watch": "In de gaten houden"
+        },
+        "inFavour": "Positief",
+        "toWatch": "In de gaten houden",
+        "per100g": "Per 100 g",
+        "missing": "Ontbreekt: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          },
+          "fiber": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          },
+          "fat": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          },
+          "saturatedFat": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          },
+          "sugars": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          },
+          "salt": {
+            "high": "Hoog",
+            "medium": "Gemiddeld",
+            "low": "Laag"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}}% van de calorieën",
+          "gramsPer100g": "{{value}} g per 100 g"
+        },
+        "nutrients": {
+          "energy": "Energie",
+          "protein": "Eiwit",
+          "carbs": "Koolhydraten",
+          "fat": "Vetten",
+          "saturatedFat": "Verzadigd vet",
+          "sugars": "Suikers",
+          "salt": "Zout",
+          "fiber": "Vezels"
+        },
+        "reasons": {
+          "proteinGoal": "Voor je eiwitdoel",
+          "highInProtein": "Rijk aan eiwit",
+          "highInFiber": "Rijk aan vezels",
+          "highInFat": "Rijk aan vetten",
+          "highInSaturatedFat": "Rijk aan verzadigd vet",
+          "highInSugars": "Rijk aan suikers",
+          "highInSalt": "Rijk aan zout",
+          "lowInWatch": "Arm aan verzadigd vet, suikers en zout",
+          "noHigh": "Geen hoge waarden"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Item toevoegen",
@@ -995,6 +1068,82 @@
         "cycle": "Een maaltijd kan zichzelf niet bevatten, ook niet via een andere maaltijd.",
         "depth": "Deze maaltijden zijn te diep genest. Vereenvoudig er een en probeer het opnieuw.",
         "missing": "Een maaltijd binnen deze maaltijd bestaat niet meer. Verwijder hem en probeer het opnieuw."
+      },
+      "detail": {
+        "title": "Maaltijdgegevens",
+        "notFoundTitle": "Maaltijd niet gevonden",
+        "notFoundDescription": "Deze maaltijd bestaat niet meer of is verwijderd.",
+        "loadFailedTitle": "Kon deze maaltijd niet laden",
+        "loadFailedDescription": "Probeer het over een moment opnieuw.",
+        "openRecipe": "Maaltijd openen",
+        "openRecipeDesc": "Bekijk ingrediënten, porties en stappen",
+        "time": "tijd",
+        "difficulty": "moeilijkheid",
+        "perServing": "per portie",
+        "minutes": "{{amount}} min",
+        "cook": "Koken",
+        "addToShoppingList": "Naar boodschappenlijst",
+        "addedToShoppingList": "Toegevoegd aan je boodschappenlijst",
+        "addToShoppingListFailed": "Kon het niet aan de boodschappenlijst toevoegen",
+        "noIngredients": "Deze maaltijd heeft nog geen ingrediënten",
+        "ingredients": "Ingrediënten",
+        "editRecipe": "Maaltijd bewerken",
+        "menu": "Maaltijdopties",
+        "servingsDecrease": "Minder porties",
+        "servingsIncrease": "Meer porties",
+        "alreadyInShoppingList": "Staat al op je boodschappenlijst",
+        "addOrReplaceQuestion": "Deze porties erbij optellen of vervangen wat dit recept al toevoegt?",
+        "addUp": "Optellen",
+        "replace": "Vervangen"
+      },
+      "difficulty": {
+        "easy": "Makkelijk",
+        "medium": "Gemiddeld",
+        "hard": "Moeilijk"
+      },
+      "editor": {
+        "title": "Maaltijdgegevens",
+        "totalMinutes": "Totale tijd (min)",
+        "difficulty": "Moeilijkheid",
+        "steps": "Stappen",
+        "stepNumber": "Stap {{number}}",
+        "stepText": "Tekst van stap {{number}}",
+        "stepPlaceholder": "Beschrijf deze stap",
+        "timerMinutes": "Timer (min)",
+        "addStep": "Stap toevoegen",
+        "moveUp": "Stap {{number}} omhoog",
+        "moveDown": "Stap {{number}} omlaag",
+        "removeStep": "Stap {{number}} verwijderen",
+        "invalidTime": "Voer een tijd in tussen {{min}} en {{max}} minuten.",
+        "missingStepText": "Schrijf de tekst van elke stap.",
+        "stepTooLong": "Een stap mag maximaal {{max}} tekens bevatten.",
+        "invalidTimer": "Voer een geldige timer in minuten in of laat het leeg.",
+        "tooManySteps": "Je kunt maximaal {{max}} stappen toevoegen."
+      },
+      "cook": {
+        "title": "Koken",
+        "stepOf": "Stap {{current}} van {{total}}",
+        "previous": "Vorige",
+        "next": "Volgende",
+        "finish": "Portie registreren",
+        "ingredients": "Ingrediënten",
+        "ingredientsButton": "Alle ingrediënten",
+        "timer": "Timer",
+        "startTimer": "Starten",
+        "stopTimer": "Stoppen",
+        "timers": "Timers",
+        "timerReady": "Klaar",
+        "dismissTimer": "Verwijderen",
+        "timerForStep": "Stap {{number}}",
+        "leaveTitle": "Er lopen nog timers",
+        "leaveMessage": "Als je weggaat, blijven ze lopen en krijg je een melding als ze klaar zijn.",
+        "leaveMessageNoAlerts": "Als je weggaat, blijven ze lopen, maar krijg je geen melding als ze klaar zijn.",
+        "leaveConfirm": "Weggaan",
+        "leaveCancel": "Blijf koken",
+        "noSteps": "Deze maaltijd heeft nog geen stappen",
+        "noStepsDescription": "Voeg stappen toe in de maaltijdeditor om de kookmodus te gebruiken.",
+        "loadFailedTitle": "Kon deze maaltijd niet laden",
+        "loadFailedDescription": "Probeer het over een moment opnieuw."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Voedingswaarden zijn per 100 g",
       "servingPerServing": "Voedingswaarden zijn per portie",
       "servingLocked": "De basis van de portie en de portiegroottes kunnen niet meer worden gewijzigd nadat een voedingsmiddel is gemaakt."
+    },
+    "fasting": {
+      "title": "Vasten",
+      "menu": {
+        "title": "Vasten",
+        "description": "Start een vasten of volg je plan"
+      },
+      "plans": {
+        "title": "Vastenplannen",
+        "daily": "Elke dag",
+        "weekly": "Per week",
+        "starter": "Om te beginnen",
+        "current": "Jouw plan nu",
+        "strict": "Veeleisend, met waarschuwing",
+        "twoLowDays": "Twee dagen met heel weinig calorieën",
+        "oneDay": "Eén vastendag",
+        "notice": "Dit is geen medisch advies. Doe het niet als je zwanger bent, diabetes hebt of een eetstoornis hebt.",
+        "historyTitle": "Je geschiedenis",
+        "streak": "Reeks",
+        "average": "Gemiddelde",
+        "streakDays_one": "{{count}} dag",
+        "streakDays_few": "{{count}} dagen",
+        "streakDays_many": "{{count}} dagen",
+        "streakDays_other": "{{count}} dagen",
+        "historyEmpty": "Nog geen afgeronde vasten"
+      },
+      "warning": {
+        "title": "Gezondheidswaarschuwing",
+        "body": "Lange vasten en dagen met heel weinig calorieën zijn veeleisend en kunnen riskant zijn. Praat eerst met een arts als je zwanger bent, borstvoeding geeft, medicijnen slikt, diabetes hebt of een eetstoornis hebt gehad.",
+        "understand": "Ik begrijp het"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} uur vasten, {{eating}} om te eten",
+        "summaryWeekly": "{{fasting}} uur vasten",
+        "started": "Gestart",
+        "ends": "Eindigt",
+        "targetReached": "Doel bereikt",
+        "endFast": "Vasten beëindigen",
+        "changeStart": "Starttijd wijzigen",
+        "notifyMe": "Waarschuw me aan het einde",
+        "ofTarget": "van {{hours}} uur"
+      },
+      "start": {
+        "planLabel": "Plan {{plan}}",
+        "changePlan": "Plan wijzigen",
+        "startFast": "Vasten starten",
+        "weeklyDaysTitle": "Vastendagen",
+        "weeklyDaysHint_one": "Kies {{count}} dag",
+        "weeklyDaysHint_few": "Kies {{count}} dagen",
+        "weeklyDaysHint_many": "Kies {{count}} dagen",
+        "weeklyDaysHint_other": "Kies {{count}} dagen"
+      },
+      "today": "vandaag",
+      "yesterday": "gisteren",
+      "tomorrow": "morgen",
+      "notifyPermissionDenied": "Meldingen staan uit. Sta ze toe op je toestel om de waarschuwing te krijgen.",
+      "duration": {
+        "hoursMinutes": "{{hours}} u {{minutes}} min",
+        "hoursOnly": "{{hours}} u",
+        "minutesOnly": "{{minutes}} min"
+      },
+      "errors": {
+        "futureTime": "Die tijd kan niet in de toekomst liggen.",
+        "overlap": "Dit vasten overlapt met een ander vasten.",
+        "endBeforeStart": "Het vasten kan niet eindigen voordat het begint.",
+        "openFast": "Er is al een open vasten.",
+        "noOpenFast": "Er is geen open vasten.",
+        "alreadyFinished": "Dit vasten is al afgelopen.",
+        "notFinished": "Dit vasten is nog niet afgelopen.",
+        "notFound": "Dit vasten bestaat niet meer.",
+        "generic": "Er ging iets mis. Probeer het opnieuw."
+      },
+      "edit": {
+        "changeStartTitle": "Starttijd wijzigen",
+        "editTitle": "Vasten bewerken",
+        "startDate": "Startdatum",
+        "startTime": "Starttijd",
+        "endDate": "Einddatum",
+        "endTime": "Eindtijd",
+        "save": "Opslaan"
+      },
+      "history": {
+        "edit": "Vasten bewerken",
+        "delete": "Vasten verwijderen",
+        "deleted": "Vasten verwijderd",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Vasten beëindigen?",
+        "message": "Je hebt eten gelogd om {{time}}. Het vasten op dat tijdstip beëindigen?",
+        "keepGoing": "Doorgaan",
+        "end": "Vasten beëindigen"
+      },
+      "openFastCard": {
+        "title": "Vasten bezig"
+      },
+      "weeklyMarker": {
+        "title": "Wekelijkse vastendag",
+        "description": "Plan {{plan}}: vandaag is een van je vastendagen. Je calorie doel verandert niet."
+      }
     }
   }
 }

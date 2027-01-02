@@ -28,6 +28,8 @@ import { useCoach } from '@/components/CoachContext';
 import ConfettiOverlay from '@/components/ConfettiOverlay';
 import { DailySummaryBottomMenu } from '@/components/DailySummaryBottomMenu';
 import { DateNavigator } from '@/components/DateNavigator';
+import { OpenFastCard } from '@/components/fasting/OpenFastCard';
+import { WeeklyFastingDayMarker } from '@/components/fasting/WeeklyFastingDayMarker';
 import { AreaLockGate } from '@/components/lock/AreaLockGate';
 import { MasterLayout } from '@/components/MasterLayout';
 import { AddFoodModal } from '@/components/modals/AddFoodModal';
@@ -89,13 +91,16 @@ import { MealSectionsList } from '@/components/nutrition/MealSectionsList';
 import { useDiaryDelete } from '@/components/nutrition/useDiaryDelete';
 import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
+import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
 import { WaterDiaryCard } from '@/components/water/WaterDiaryCard';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
+import { FASTING_ROUTE } from '@/constants/fastingRoutes';
 import { parseFoodQuickActions } from '@/constants/settings';
+import { SHOPPING_LIST_ROUTE } from '@/constants/shoppingRoutes';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { ConfettiActivity } from '@/context/ConfettiInteractionsContext';
 import { useSmartCamera } from '@/context/SmartCameraContext';
@@ -1472,6 +1477,13 @@ export default function FoodScreen() {
             loadDayStatuses={loadNutritionDayStatuses}
           />
         }
+        actions={
+          <HeaderMenuButton
+            accessibilityLabel={t('common.a11y.moreOptions')}
+            onPress={screenModals.dailySummaryMenu.open}
+            testID="food-screen-menu"
+          />
+        }
       />
       <AreaLockGate area="nutrition">
         <View className="flex-1">
@@ -1490,6 +1502,9 @@ export default function FoodScreen() {
                 }
               >
                 <View className="gap-6">
+                  <OpenFastCard />
+                  <WeeklyFastingDayMarker date={selectedDate} />
+
                   {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
 
                   {dayBody.fastedCard ? (
@@ -1808,6 +1823,7 @@ export default function FoodScreen() {
         ) : null}
 
         <DailySummaryBottomMenu
+          onShoppingListPress={() => router.push(SHOPPING_LIST_ROUTE)}
           visible={screenModals.dailySummaryMenu.visible}
           onClose={screenModals.dailySummaryMenu.close}
           onEditCurrentGoalPress={screenModals.editCurrentGoal.open}
@@ -1819,6 +1835,10 @@ export default function FoodScreen() {
               ? openFastingConfirm
               : undefined
           }
+          onFastingPress={() => {
+            screenModals.dailySummaryMenu.close();
+            router.push(FASTING_ROUTE);
+          }}
           onSendDayToPhonePress={logs.length > 0 ? handleSendDayToPhone : undefined}
           weeklyReview={
             resolvedMacros

@@ -50,6 +50,11 @@ jest.mock('@/services/WaterNotificationService', () => ({
     scheduleWaterReminders: (options: unknown) => mockRun('water', options),
   },
 }));
+jest.mock('@/services/FastingNotificationService', () => ({
+  FastingNotificationService: {
+    scheduleTarget: (options: unknown) => mockRun('fasting', options),
+  },
+}));
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -72,8 +77,9 @@ describe('refreshAllNotifications', () => {
 
   it('re-plans every reminder family', async () => {
     await refreshAllNotifications();
-    expect(mockRun).toHaveBeenCalledTimes(9);
+    expect(mockRun).toHaveBeenCalledTimes(10);
     expect(optionsFor('water')).toEqual({ backOff: false });
+    expect(optionsFor('fasting')).toEqual({ backOff: false });
   });
 
   it('passes the same back-off to the year-review planner', async () => {
@@ -130,6 +136,7 @@ describe('refreshAllNotifications', () => {
     expect(optionsFor('goal')).toEqual({ backOff: true });
     expect(optionsFor('overview')).toEqual({ backOff: true });
     expect(optionsFor('water')).toEqual({ backOff: true });
+    expect(optionsFor('fasting')).toEqual({ backOff: true });
 
     mockRun.mockClear();
     mockState.mockResolvedValue({ status: 'active' });

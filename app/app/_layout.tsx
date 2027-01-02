@@ -25,6 +25,7 @@ import { AppDbReadyGate } from '@/components/AppDbReadyGate';
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { CoachProvider } from '@/components/CoachContext';
 import { DocumentTitle } from '@/components/DocumentTitle';
+import { FastingFoodPromptHost } from '@/components/fasting/FastingFoodPromptHost';
 import { FatalErrorOverlay } from '@/components/FatalErrorOverlay';
 import { LanguageInitializer } from '@/components/LanguageInitializer';
 import { AppLockOverlay } from '@/components/lock/AppLockOverlay';
@@ -122,6 +123,7 @@ function AppContent() {
         }}
       />
       <SnackbarHost isRoot />
+      <FastingFoodPromptHost />
       <AppLockOverlay />
     </>
   );

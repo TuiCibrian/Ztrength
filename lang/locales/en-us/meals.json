@@ -228,6 +228,16 @@
       "servingsMade": "Servings it made",
       "servingsPerDay": "Servings per day",
       "shareShoppingList": "Share shopping list",
+      "shoppingCategories": {
+        "bakery": "Bakery",
+        "dairy": "Dairy",
+        "drinks": "Drinks",
+        "frozen": "Frozen",
+        "meat_fish": "Meat and fish",
+        "other": "Other",
+        "pantry": "Pantry",
+        "produce": "Fruit and vegetables"
+      },
       "shoppingChanged": "A cook changed. Check this quantity again.",
       "shoppingHelp": "Ingredients are counted once per cook and combined only when they use compatible units.",
       "shoppingList": "Shopping list",
@@ -245,7 +255,9 @@
         "ml": "ml",
         "oz": "oz",
         "pack": "pack",
-        "pcs": "pcs"
+        "pcs": "pcs",
+        "tsp": "tsp",
+        "tbsp": "tbsp"
       },
       "skipMeal": "Skip meal",
       "skipNotice": "This releases any reserved portion without changing your diary.",
@@ -348,7 +360,13 @@
       "noPlansHelp": "Add a meal to plan your week without logging it to your diary.",
       "noCooksHelp": "Schedule an upcoming cook to build your shopping list.",
       "shoppingFor": "Shopping for",
-      "emptyListTitle": "Shopping list is empty"
+      "emptyListTitle": "Shopping list is empty",
+      "addSomethingElse": "Add something else",
+      "itemCategory": "Category",
+      "clearTicked": "Clear ticked",
+      "clearAll": "Clear all",
+      "clearedList": "Shopping list cleared",
+      "shoppingListDesc": "See what to buy"
     }
   }
 }

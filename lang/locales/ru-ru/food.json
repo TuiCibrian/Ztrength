@@ -1,5 +1,9 @@
 {
   "food": {
+    "notifications": {
+      "off": "Уведомления выключены",
+      "turnOn": "Включить"
+    },
     "unknownFood": "Неизвестный продукт",
     "customFood": "Пользовательский продукт",
     "generic": "Общий",
@@ -431,7 +435,76 @@
       "caloriesTooLowTitle": "Калории не соответствуют макросам",
       "caloriesTooLowBody": "Указанные калории не соответствуют тому, что предполагают макросы. Вычисленное значение: {{inferred}} / 100г.",
       "caloriesTooLowAction": "Обновить до {{inferred}} >",
-      "showMoreNutrition": "Показать больше сведений о питании"
+      "showMoreNutrition": "Показать больше сведений о питании",
+      "rating": {
+        "title": "Оценка",
+        "verdict": {
+          "good": "Хороший вариант",
+          "moderation": "В меру — нормально",
+          "watch": "Следить"
+        },
+        "inFavour": "Плюсы",
+        "toWatch": "Следить",
+        "per100g": "На 100 г",
+        "missing": "Нет данных: {{nutrients}}",
+        "levels": {
+          "protein": {
+            "high": "Высокий",
+            "medium": "Средний",
+            "low": "Низкий"
+          },
+          "fiber": {
+            "high": "Высокая",
+            "medium": "Средняя",
+            "low": "Низкая"
+          },
+          "fat": {
+            "high": "Высокие",
+            "medium": "Средние",
+            "low": "Низкие"
+          },
+          "saturatedFat": {
+            "high": "Высокие",
+            "medium": "Средние",
+            "low": "Низкие"
+          },
+          "sugars": {
+            "high": "Высокие",
+            "medium": "Средние",
+            "low": "Низкие"
+          },
+          "salt": {
+            "high": "Высокая",
+            "medium": "Средняя",
+            "low": "Низкая"
+          }
+        },
+        "figures": {
+          "percentOfEnergy": "{{value}}% его калорий",
+          "gramsPer100g": "{{value}} г на 100 г"
+        },
+        "nutrients": {
+          "energy": "Энергия",
+          "protein": "Белок",
+          "carbs": "Углеводы",
+          "fat": "Жиры",
+          "saturatedFat": "Насыщенные жиры",
+          "sugars": "Сахара",
+          "salt": "Соль",
+          "fiber": "Клетчатка"
+        },
+        "reasons": {
+          "proteinGoal": "Для вашей цели по белку",
+          "highInProtein": "Много белка",
+          "highInFiber": "Много клетчатки",
+          "highInFat": "Много жиров",
+          "highInSaturatedFat": "Много насыщенных жиров",
+          "highInSugars": "Много сахаров",
+          "highInSalt": "Много соли",
+          "lowInWatch": "Мало насыщенных жиров, сахаров и соли",
+          "noHigh": "Нет высоких значений"
+        }
+      }
     },
     "addFoodItemToMeal": {
       "title": "Добавить продукт",
@@ -995,6 +1068,82 @@
         "cycle": "Блюдо не может содержать само себя, даже через другое блюдо.",
         "depth": "Эти блюда вложены слишком глубоко. Упростите одно из них и попробуйте снова.",
         "missing": "Блюдо внутри этого больше не существует. Удалите его и попробуйте снова."
+      },
+      "detail": {
+        "title": "Детали блюда",
+        "notFoundTitle": "Блюдо не найдено",
+        "notFoundDescription": "Это блюдо больше не существует или было удалено.",
+        "loadFailedTitle": "Не удалось загрузить это блюдо",
+        "loadFailedDescription": "Попробуйте ещё раз чуть позже.",
+        "openRecipe": "Открыть блюдо",
+        "openRecipeDesc": "Посмотреть ингредиенты, порции и шаги",
+        "time": "время",
+        "difficulty": "сложность",
+        "perServing": "на порцию",
+        "minutes": "{{amount}} мин",
+        "cook": "Готовить",
+        "addToShoppingList": "В список покупок",
+        "addedToShoppingList": "Добавлено в список покупок",
+        "addToShoppingListFailed": "Не удалось добавить в список покупок",
+        "noIngredients": "У этого блюда пока нет ингредиентов",
+        "ingredients": "Ингредиенты",
+        "editRecipe": "Изменить блюдо",
+        "menu": "Параметры блюда",
+        "servingsDecrease": "Меньше порций",
+        "servingsIncrease": "Больше порций",
+        "alreadyInShoppingList": "Уже в списке покупок",
+        "addOrReplaceQuestion": "Добавить эти порции или заменить то, что уже добавляет этот рецепт?",
+        "addUp": "Сложить",
+        "replace": "Заменить"
+      },
+      "difficulty": {
+        "easy": "Легко",
+        "medium": "Средне",
+        "hard": "Сложно"
+      },
+      "editor": {
+        "title": "Детали блюда",
+        "totalMinutes": "Общее время (мин)",
+        "difficulty": "Сложность",
+        "steps": "Шаги",
+        "stepNumber": "Шаг {{number}}",
+        "stepText": "Текст шага {{number}}",
+        "stepPlaceholder": "Опишите этот шаг",
+        "timerMinutes": "Таймер (мин)",
+        "addStep": "Добавить шаг",
+        "moveUp": "Переместить шаг {{number}} вверх",
+        "moveDown": "Переместить шаг {{number}} вниз",
+        "removeStep": "Удалить шаг {{number}}",
+        "invalidTime": "Введите время от {{min}} до {{max}} минут.",
+        "missingStepText": "Введите текст каждого шага.",
+        "stepTooLong": "Шаг может содержать до {{max}} символов.",
+        "invalidTimer": "Введите корректный таймер в минутах или оставьте поле пустым.",
+        "tooManySteps": "Можно добавить до {{max}} шагов."
+      },
+      "cook": {
+        "title": "Готовка",
+        "stepOf": "Шаг {{current}} из {{total}}",
+        "previous": "Назад",
+        "next": "Далее",
+        "finish": "Записать порцию",
+        "ingredients": "Ингредиенты",
+        "ingredientsButton": "Все ингредиенты",
+        "timer": "Таймер",
+        "startTimer": "Запустить",
+        "stopTimer": "Остановить",
+        "timers": "Таймеры",
+        "timerReady": "Готово",
+        "dismissTimer": "Убрать",
+        "timerForStep": "Шаг {{number}}",
+        "leaveTitle": "Таймеры ещё идут",
+        "leaveMessage": "Если выйти, они продолжат работу и пришлют уведомление, когда закончатся.",
+        "leaveMessageNoAlerts": "Если выйти, они продолжат работу, но уведомления в конце не будет.",
+        "leaveConfirm": "Выйти",
+        "leaveCancel": "Продолжить готовку",
+        "noSteps": "У этого блюда пока нет шагов",
+        "noStepsDescription": "Добавьте шаги в редакторе блюда, чтобы использовать режим готовки.",
+        "loadFailedTitle": "Не удалось загрузить это блюдо",
+        "loadFailedDescription": "Попробуйте ещё раз чуть позже."
       }
     },
     "namesYouUse": {
@@ -1035,6 +1184,106 @@
       "servingPer100g": "Пищевая ценность указана на 100 г",
       "servingPerServing": "Пищевая ценность указана на порцию",
       "servingLocked": "Основу порции и размеры порций нельзя изменить после создания продукта."
+    },
+    "fasting": {
+      "title": "Голодание",
+      "menu": {
+        "title": "Голодание",
+        "description": "Начните голодание или следуйте плану"
+      },
+      "plans": {
+        "title": "Планы голодания",
+        "daily": "Каждый день",
+        "weekly": "По неделям",
+        "starter": "Для начала",
+        "current": "Ваш сейчас",
+        "strict": "Строгие, с предупреждением",
+        "twoLowDays": "Два дня с очень малым числом калорий",
+        "oneDay": "Один день голодания",
+        "notice": "Это не медицинский совет. Не делайте этого, если вы беременны, у вас диабет или расстройство пищевого поведения.",
+        "historyTitle": "Ваша история",
+        "streak": "Серия",
+        "average": "Среднее",
+        "streakDays_one": "{{count}} день",
+        "streakDays_few": "{{count}} дня",
+        "streakDays_many": "{{count}} дней",
+        "streakDays_other": "{{count}} дня",
+        "historyEmpty": "Пока нет завершённых голоданий"
+      },
+      "warning": {
+        "title": "Предупреждение о здоровье",
+        "body": "Долгое голодание и дни с очень малым числом калорий — тяжёлая нагрузка и возможный риск. Сначала поговорите с врачом, если вы беременны, кормите грудью, принимаете лекарства, у вас диабет или было расстройство пищевого поведения.",
+        "understand": "Понимаю"
+      },
+      "active": {
+        "summaryDaily": "{{fasting}} часов голодания, {{eating}} на еду",
+        "summaryWeekly": "{{fasting}} часов голодания",
+        "started": "Начато",
+        "ends": "Закончится",
+        "targetReached": "Цель достигнута",
+        "endFast": "Завершить голодание",
+        "changeStart": "Изменить время начала",
+        "notifyMe": "Напомнить в конце",
+        "ofTarget": "из {{hours}} часов"
+      },
+      "start": {
+        "planLabel": "План {{plan}}",
+        "changePlan": "Сменить план",
+        "startFast": "Начать голодание",
+        "weeklyDaysTitle": "Дни голодания",
+        "weeklyDaysHint_one": "Выберите {{count}} день",
+        "weeklyDaysHint_few": "Выберите {{count}} дня",
+        "weeklyDaysHint_many": "Выберите {{count}} дней",
+        "weeklyDaysHint_other": "Выберите {{count}} дня"
+      },
+      "today": "сегодня",
+      "yesterday": "вчера",
+      "tomorrow": "завтра",
+      "notifyPermissionDenied": "Уведомления выключены. Разрешите их на устройстве, чтобы получить напоминание.",
+      "duration": {
+        "hoursMinutes": "{{hours}} ч {{minutes}} мин",
+        "hoursOnly": "{{hours}} ч",
+        "minutesOnly": "{{minutes}} мин"
+      },
+      "errors": {
+        "futureTime": "Это время не может быть в будущем.",
+        "overlap": "Это голодание пересекается с другим.",
+        "endBeforeStart": "Голодание не может закончиться раньше, чем началось.",
+        "openFast": "Уже есть открытое голодание.",
+        "noOpenFast": "Нет открытого голодания.",
+        "alreadyFinished": "Это голодание уже завершено.",
+        "notFinished": "Это голодание ещё не завершено.",
+        "notFound": "Этого голодания больше нет.",
+        "generic": "Что-то пошло не так. Попробуйте ещё раз."
+      },
+      "edit": {
+        "changeStartTitle": "Изменить время начала",
+        "editTitle": "Изменить голодание",
+        "startDate": "Дата начала",
+        "startTime": "Время начала",
+        "endDate": "Дата окончания",
+        "endTime": "Время окончания",
+        "save": "Сохранить"
+      },
+      "history": {
+        "edit": "Изменить голодание",
+        "delete": "Удалить голодание",
+        "deleted": "Голодание удалено",
+        "range": "{{start}} – {{end}}"
+      },
+      "foodPrompt": {
+        "title": "Завершить голодание?",
+        "message": "Вы записали еду в {{time}}. Завершить голодание в это время?",
+        "keepGoing": "Продолжать",
+        "end": "Завершить голодание"
+      },
+      "openFastCard": {
+        "title": "Голодание идёт"
+      },
+      "weeklyMarker": {
+        "title": "Еженедельный день голодания",
+        "description": "План {{plan}}: сегодня один из ваших дней голодания. Ваша цель по калориям не меняется."
+      }
     }
   }
 }
