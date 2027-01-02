@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Apri Ztrength per aggiornare",
     "smartCamera": "Fotocamera intelligente",
+    "tapToOpen": "Tocca per aprire",
+    "dayChanged": "Nuovo giorno. Apri Ztrength per aggiornare.",
     "cycle": {
       "day": "Giorno",
       "privateCaption": "Tocca per aprire"
+    },
+    "workouts": {
+      "today": {
+        "title": "Oggi",
+        "empty": "Niente in programma oggi"
+      },
+      "week": {
+        "title": "Allenamenti a settimana"
+      },
+      "routines": {
+        "title": "Ultime routine",
+        "empty": "Ancora nessuna routine"
+      }
+    },
+    "picker": {
+      "nutritionName": "Avanzamento nutrizionale",
+      "nutritionDescription": "Mostra l'avanzamento nutrizionale giornaliero",
+      "smartCameraName": "Fotocamera intelligente",
+      "smartCameraDescription": "Apre la fotocamera intelligente",
+      "activityHeatmapName": "Mappa attività",
+      "activityHeatmapDescription": "Mostra gli ultimi 30 giorni di allenamenti e pasti",
+      "cycleName": "Ciclo",
+      "cycleDescription": "Mostra il giorno del ciclo. Privato per impostazione predefinita.",
+      "waterName": "Acqua",
+      "waterDescription": "Mostra l'acqua giornaliera e aggiunge un bicchiere senza aprire l'app",
+      "todayName": "Allenamento di oggi",
+      "todayDescription": "Mostra l'allenamento di oggi e lo avvia",
+      "weeklyWorkoutsName": "Allenamenti a settimana",
+      "weeklyWorkoutsDescription": "Mostra gli allenamenti settimanali e la tua serie",
+      "latestRoutinesName": "Ultime routine",
+      "latestRoutinesDescription": "Mostra le tue ultime routine"
     }
   }
 }

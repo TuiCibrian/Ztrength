@@ -2,6 +2,7 @@ import { addDays, startOfDay, startOfWeek, subDays, subWeeks } from 'date-fns';
 
 import { formatLocalCalendarDayIso, parseLocalCalendarDate } from '@/utils/calendarDate';
 import { weekdayDates } from '@/utils/monthGrid';
+import type { WeekStart } from '@/utils/trainingProfile';
 
 export const ACTIVITY_HEATMAP_LEVELS = 4;
 
@@ -50,7 +51,7 @@ export type BuildActivityHeatmapInput = {
   days: ActivityHeatmapDay[];
   endDate?: Date;
   weeks?: number;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: WeekStart;
   maxValue?: number;
 };
 

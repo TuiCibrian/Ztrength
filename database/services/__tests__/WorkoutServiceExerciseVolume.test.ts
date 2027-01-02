@@ -24,6 +24,11 @@ jest.mock('../UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: jest.fn() },
 }));
 jest.mock('@/services/healthConnectWorkout', () => ({ writeWorkoutToHealthConnect: jest.fn() }));
+jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
+  ExerciseUserSettingsService: {
+    getCountBothExerciseIds: jest.fn(async () => new Set<string>()),
+  },
+}));
 
 const find = jest.fn();
 const fetchByIdsMock = fetchByIds as jest.Mock;

@@ -9,6 +9,7 @@ import { MonthReportShareCard } from '@/components/stats/MonthReportShareCard';
 import { Button } from '@/components/theme/Button';
 import type { Units } from '@/constants/settings';
 import { useChartCapture } from '@/hooks/useChartCapture';
+import type { WeekStart } from '@/utils/trainingProfile';
 import type { MonthReport, MonthTrainingDay } from '@/utils/trainingStats/monthReport';
 
 type MonthReportShareSheetProps = {
@@ -18,7 +19,7 @@ type MonthReportShareSheetProps = {
   month: number;
   monthLabel: string;
   grid: readonly MonthTrainingDay[];
-  weekStartsOn: 0 | 1;
+  weekStartsOn: WeekStart;
   locale: Locale;
   units: Units;
   inProgress: boolean;

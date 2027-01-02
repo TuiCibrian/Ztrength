@@ -1,7 +1,7 @@
 ---
 id: workout-history
 title: Workout history
-summary: Browse, filter, open, edit and delete finished workouts with typed sets and set types, and import past training from Strong, Hevy or FitNotes CSV files.
+summary: Browse, filter, open, log, edit and delete finished workouts, mark rest days on the calendar and import past training from Strong, Hevy or FitNotes CSV files.
 area: workouts
 platforms: [android, ios, web]
 status: shipped
@@ -9,10 +9,15 @@ keywords: [past workouts, history, past session, import workouts, strong, hevy, 
 routes:
   - /app/workout/workouts
   - /app/workout/calendar
+  - /app/workout/past-workout
   - /app/profile
 sources:
   - app/app/workout/calendar.tsx
   - components/workout/calendar/*.ts*
+  - app/app/workout/past-workout.tsx
+  - components/workout/pastWorkout/*.tsx
+  - database/services/PastWorkoutService.ts
+  - utils/pastWorkout.ts
   - components/profile/ProfileFeed.tsx
   - components/profile/ProfileFeedCard.tsx
   - database/repositories/TrainingProfileRepository.ts
@@ -42,6 +47,10 @@ sources:
   - utils/trainingStats/volume.ts
 tests:
   - components/workout/calendar/__tests__/
+  - components/workout/pastWorkout/__tests__/
+  - utils/__tests__/pastWorkout.test.ts
+  - utils/__tests__/pastWorkoutDst.test.ts
+  - database/services/__tests__/PastWorkoutService.integration.test.ts
   - components/profile/__tests__/ProfileFeedCard.dom.test.tsx
   - components/modals/__tests__/EditPastWorkoutDataModal.dom.test.tsx
   - components/modals/__tests__/PastWorkoutDetailDelete.dom.test.tsx
@@ -57,8 +66,8 @@ tests:
   - utils/__tests__/trackingFormat.test.ts
   - utils/__tests__/workoutDuration.test.ts
   - utils/__tests__/exerciseRecords.test.ts
-testIds: [workout-notes, profile-feed, profile-feed-more, calendar-older]
-tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics]
+testIds: [workout-notes, profile-feed, profile-feed-more, calendar-older, calendar-legend, calendar-day-detail, calendar-day-empty, calendar-log-past, calendar-rest-toggle, calendar-streak, calendar-goal, past-workout-header, past-workout-source, past-workout-with-routine, past-workout-repeat, past-workout-scratch, past-workout-when, past-workout-started, past-workout-continue, past-workout-save, past-workout-add-exercise]
+tables: [workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics, rest_days]
 related: [workout-library, workout-session, exercise-library, data-management, sharing-and-transfer, progress-analytics, profile]
 runtime: []
 ---
@@ -67,12 +76,12 @@ runtime: []
 
 ## Overview
 
-Every finished workout is kept as a session that a person can reopen. The history list shows date, active duration (paused time excluded), shown volume ("Est. vol": weight × reps of performed working sets via `shownVolumeKg`; body weight included for bodyweight types; warm-ups excluded, drop/failure included; time/distance add none; stored `total_volume` is not rewritten) and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets (only the fields of each exercise's tracking type, with set type letters and values such as +kg, −kg, time or distance), edited afterwards, shared, saved as a routine when it was free, or deleted. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before anything is saved, and undo a whole import later.
+Every finished workout is kept as a session that a person can reopen. The history list shows date, active duration (paused time excluded), shown volume ("Est. vol": weight × reps of performed working sets via `shownVolumeKg`; body weight included for bodyweight types; warm-ups excluded, drop/failure included; time/distance add none; stored `total_volume` is not rewritten) and personal-record badges, with filters for type, duration, date range and muscle group. A session can be opened to read its sets (only the fields of each exercise's tracking type, with set type letters and values such as +kg, −kg, time or distance), edited afterwards, shared, saved as a routine when it was free, or deleted. A missed session can be logged later from its own route (`/app/workout/past-workout`, optional `date=YYYY-MM-DD`) with a routine, a repeated past workout or from scratch, and the calendar marks rest days. People with training logged elsewhere can bring it in from a Strong, Hevy or FitNotes CSV export, reviewed before saving, and undo an import later.
 
 ## Availability
 
 - Platforms: Android, iOS and web. No platform sibling exists for these modals.
-- The history list needs no permission. Import reads a file the person picks, on this device; the file is not uploaded.
+- The history list needs no permission. Import reads a picked file on this device; it is not uploaded.
 - The import entry is in Settings → Data (`DataSettingsModal`, "Import workouts": subtitle "From Strong, Hevy or FitNotes"). The What's new tour can also open the import (`WhatsNewModal` renders `WorkoutImportModal`).
 - Editing a finished workout is always available; there is no gate.
 - Mirroring to Health Connect or HealthKit is not part of this feature.
@@ -84,10 +93,11 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - `history-list`: "Workout history" with search ("Search sessions..."), load-more paging and an end state.
 - `filters`: "Filter workouts" with workout type (All types, Strength, Cardio, HIIT, Yoga), minimum duration, date range (Last 30 days, Last 90 days, All time) and muscle group (multi-select). "Reset" and "Apply filters".
 - `profile-feed`: Profile lists finished workouts, five at a time with "See more": date, duration, volume (distance for cardio), records and up to three exercises. Tap opens the detail; the ⋮ opens it with its menu. Volume is shown volume (`shownVolumeKg`) in the account unit. Cardio activities show name, icon, duration and optional distance with no records/volume.
-- `calendar`: Profile → "Calendar" shows months with the days trained, four at a time with "See earlier months". A day with one workout opens its detail; with several, a list first. Each week is a row of seven equal cells; weekday letters are capitals. Month counts cover finished strength workouts only; the day list still includes cardio activities.
+- `calendar`: Profile → "Calendar" shows a summary card with the goal-based week streak and weekly goal (a Goal cell without a goal opens the fitness goals sheet), month cards with strength, sport and rest marks and a legend, and an inline selected-day detail with duration and shown volume, sport time/distance, "Log a past workout" (`/app/workout/past-workout?date=YYYY-MM-DD`, today and past) and a mark/unmark rest day button (future days allowed). Months show four at a time with "See earlier months" and start on the saved week start; weeks are seven equal cells with capital weekday letters. A workout wins over a rest mark (stored but hidden; removing it is still offered). Rest days never break or feed the streak, the current week does not break it, and goal changes apply from this week while past weeks keep stored goals. Month counts cover finished strength workouts only; day lists show cardio and sport too. Goal periods come from `ExerciseGoalService.getConsistencyGoals` via `weekStreak` and `useWeekStart`.
+- `past-workout`: `/app/workout/past-workout` (optional `date=YYYY-MM-DD`, else today): "What did you do?" offers a routine, repeat another workout with the same performed values, or from scratch; one "When" card holds Started and embedded Duration (past days default to the last completed strength workout's start hour or 18:00; today never ends in the future), then the existing `EditPastWorkoutDataModal` editor. Today or past only: future times and active-workout overlap are rejected without touching it; finished-workout overlap warns and still saves. Drafts stay unsaved until "Save workout"; leaving with changes asks to discard. Saving writes one finished workout (log, log exercises, performed sets) in one batch with real start, end, timezone, stored volume and calories and the automatic Health Connect write; it touches no active-workout, progression, clock, rest, notification or rating state. Draft volume uses count-both `shownVolumeKg`.
 - `cardio-logs`: cardio activities show name, icon, duration and optional distance, with no volume, muscles or records; detail Edit opens `LogCardioModal` for cardio logs and delete still works.
-- `session-detail`: `PastWorkoutDetailModal` shows total time (active, paused time excluded), shown volume (weight × reps of performed working sets; body weight included for bodyweight types, no volume for time/distance; stored `total_volume` is not rewritten), calories, and per-exercise sets with only the fields their tracking type uses (weight × reps, weight, +kg, −kg, reps, time, distance), set type letters (Warm-up, Drop set, To failure), partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Old performed sets of a retyped exercise without its typed values show weight × reps. Share is inside this view.
-- `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact; each row edits the fields of its exercise's tracking type with per-type validation, while legacy performed sets stay weight/reps and are saved without inventing time/distance.
+- `session-detail`: `PastWorkoutDetailModal` shows total time (active, paused time excluded), shown volume (weight × reps of performed working sets; count both dumbbells doubles it for eligible exercises; body weight included for bodyweight types, no volume for time/distance; stored `total_volume` is not rewritten), calories, and per-exercise sets with only the fields their tracking type uses (weight × reps, weight, +kg, −kg, reps, time, distance), set type letters (Warm-up, Drop set, To failure), partials and RIR ("Unrated" when the set has no rating), plus any individual set notes. Old performed sets of a retyped exercise without its typed values show weight × reps. Share is inside this view.
+- `edit-finished`: "Edit" on a session opens `EditPastWorkoutDataModal` to change sets and exercises after the fact; each row edits the fields of its exercise's tracking type with per-type validation, while legacy performed sets stay weight/reps and are saved without inventing time/distance. Adding a set copies only the visible fields; hidden set type and set note are never copied.
 - `delete`: the session menu (`PastWorkoutBottomMenu`, "Manage this workout") has Delete, which asks "Delete this workout?" first and then removes the session. It is offered wherever the session is opened from the history list or Home; the coach chat and the post-workout summary open the same detail without it.
 - `save-as-routine`: a free workout's detail menu (`PastWorkoutBottomMenu`) offers "Save as routine", which opens the routine editor prefilled from the session without saving until the person saves.
 - `import-csv`: `WorkoutImportModal` reads a Strong, Hevy or FitNotes CSV file or pasted text, asks for kg or lb when the file does not say, matches exercise names, and imports sessions. Set comments stay on the original sets rather than being merged into exercise notes. A timed set keeps reps 0, stores `duration_s`/`distance_m` when the file has them, and still notes the time/distance; an imported set with no RPE is unrated, never RIR 0.
@@ -101,9 +111,11 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Home also opens the same history modal (`PastWorkoutsHistoryModal` in `app/app/(tabs)/index.tsx`).
 - Profile → the "Workouts" feed, or Profile → Dashboard → "Calendar" (`/app/workout/calendar`). Both are hidden or locked while workouts are locked.
 - Settings → Data → "Import workouts" opens the import. Settings is reached from the bottom bar's Settings destination.
-- In the history list, tap a session to open its detail; the menu on a session has Delete (and "Save as routine" for a free workout). Back closes the sheet.
-- Visible names: "Workout history", "Search sessions...", "Filter workouts", "Apply filters", "Reset", "Load more", "Import workouts", "Choose a file", "Paste text instead", "Undo import", "Import {{count}} sessions", "Save as routine".
-- Leave the import with "Done" on its summary, or close it.
+- History modal → "Log a past workout" pushes `/app/workout/past-workout` (hidden in single-template history); the calendar day detail's "Log a past workout" adds `?date=YYYY-MM-DD` for the selected local day.
+- Calendar: tap any day (future included) for its detail; "Mark a rest day" / "Remove rest day" toggles it; tap a workout row for its detail.
+- In the history list, tap a session to open its detail; the menu has Delete (and "Save as routine" for a free workout). Back closes the sheet.
+- Visible names: "Workout history", "Search sessions...", "Filter workouts", "Apply filters", "Reset", "Load more", "Import workouts", "Choose a file", "Paste text instead", "Undo import", "Import {{count}} sessions", "Save as routine", "Log a past workout", "What did you do?", "With a routine", "Repeat another workout", "From scratch", "When", "Started", "Duration", "Continue", "Choose a routine", "Choose a workout", "Save workout", "Change time", "Mark a rest day", "Remove rest day", "No workouts this day", "No goal".
+- Leave the import with "Done" on its summary, or close it. Leave the past-workout route with Back (it asks to discard changes).
 
 - From a past workout's detail sheet, the edit-time action opens `EditWorkoutMetadataModal` (total time and start time), and the muscles view opens `WorkoutMusclesModal` with the muscles worked and the rep motion.
 
@@ -123,11 +135,13 @@ Every finished workout is kept as a session that a person can reopen. The histor
 10. Re-import the same file. Sessions already present are reported as "Already here" and not duplicated.
 11. Undo. Settings → Data → Import workouts → past imports list → "Undo" on the entry (confirm "Undo this import?" with "Undo import"). Its sessions are removed; custom exercises stay.
 12. Failure. A file that is not a recognised export shows the file error and "Retry"; a failed save keeps your choices ("The import couldn't be saved. Your choices are still here, so you can try again.").
+13. Log a past workout. Calendar day detail or History → "Log a past workout" → routine, repeat or from scratch → Started/Duration → "Continue" → enter sets → "Save workout". Invalid duration, future time, active overlap and empty sets show their error and save nothing; finished overlap warns; success shows "Workout saved" and returns to Calendar (or the previous screen). Changing the time after entering sets warns again.
+14. Mark a rest day. Calendar → tap a day → "Mark a rest day" (future allowed). With a workout that day the workout mark wins and no rest mark shows, and the button still says "Remove rest day". A failed save shows "Could not save the rest day. Try again."
 
 ## Programmatic interaction
 
-- Route: `/app/workout/workouts`; the history and import open as modals from there or Settings → Data. On web the page is `dist/app/workout/workouts.html`.
-- `testID`s: `workout-notes` (session notes in `PastWorkoutDetailModal`), `profile-feed`, `profile-feed-<id>`, `profile-feed-menu-<id>`, `profile-feed-more`, `calendar-older`, `calendar-day-<yyyy-MM-dd>`; otherwise use visible text from `lang/locales/en-us/pastWorkoutHistory.json` and `workoutImport.json`.
+- Routes: `/app/workout/workouts` (history/import modals; web `dist/app/workout/workouts.html`), `/app/workout/calendar`, and `/app/workout/past-workout` with optional `?date=YYYY-MM-DD` (selected local day, else today); both are in `tests/layoutAudit/routes.ts`.
+- `testID`s: `workout-notes` (session notes in `PastWorkoutDetailModal`), `profile-feed`, `profile-feed-<id>`, `profile-feed-menu-<id>`, `profile-feed-more`, `calendar-older`, `calendar-day-<yyyy-MM-dd>`, `calendar-month-<yyyy-MM>`, `calendar-legend`, `calendar-streak`, `calendar-goal`, `calendar-day-detail`, `calendar-day-empty`, `calendar-workout-<id>`, `calendar-log-past`, `calendar-rest-toggle`; past-workout: `past-workout-header`, `past-workout-source`, `past-workout-with-routine`, `past-workout-repeat`, `past-workout-scratch`, `past-workout-when`, `past-workout-started`, `past-workout-continue`, `past-workout-save`, `past-workout-add-exercise`, `past-workout-template-<id>`, `past-workout-repeat-<id>`; otherwise use visible text from `lang/locales/en-us/pastWorkoutHistory.json`, `profileHome.json` and `workoutImport.json`.
 - The fixtures `tests/fixtures/strong-export.csv` (used by the app-store screenshot suite) is a real Strong export for file-picker tests.
 - `components/modals/ImportWorkoutsModal.tsx` is referenced only by the test modal fixture (`app/app/test/modals.tsx`); the Settings and What's new entries use `WorkoutImportModal`.
 
@@ -137,7 +151,9 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Re-importing the same file adds no `workout_logs` rows with the same `import_key`.
 - Undo: the batch's `workout_logs` rows are soft-deleted (`deleted_at` set); exercises created during the import stay in `exercises`.
 - Delete a session: `workout_logs.deleted_at` is set, and so is `deleted_at` on its `workout_log_exercises` and `workout_log_sets`; reload and the list no longer shows it. Cancel in the dialog changes nothing.
-- Edit a session: save a changed set, then return to the still-open list. Its shown volume (from the saved working sets) and calories use the saved values without reopening History; already loaded pages remain available. A legacy performed set saves without adding typed values.
+- Edit a session: save a changed set, then return to the still-open list. Its shown volume (from the saved working sets) and calories use the saved values without reopening History; already loaded pages remain available. A legacy performed set saves without adding typed values. Adding a set copies only weight, reps and other visible fields, never a hidden set type or note.
+- Past workout: Save writes one `workout_logs` row (real `started_at`, `completed_at`, `timezone`, stored volume and calories) plus its `workout_log_exercises` and performed `workout_log_sets` in one batch; nothing is written before. Future start/end or active overlap is rejected without touching the active log; finished overlap only warns. It is never the active workout, writes no progression state, and counts in history, statistics, records, streak and calendar by start date. Health Connect uses real start/end and failure never rolls back the saved workout. Duration is elapsed milliseconds across local DST changes.
+- Calendar: a rest day is one live `rest_days` row (one per local day); unmark soft-deletes it. The summary card shows the shared `weekStreak` and weekly goal; a goal change applies from its week, past weeks keep stored goals, and no goal falls back to one strength workout per week. Month counts cover finished strength workouts only; day lists include cardio and sport. Loading and error-with-retry cover workouts, rest days and goals.
 - Duration: list, detail, profile feed and totals compute `completed_at - started_at - paused_ms` (`workoutDurationMs`), never the paused wall-clock span.
 - Typed sets and set types: detail and editor show only the exercise type's fields; old performed sets lacking typed values fall back to weight × reps; set letters come from translations and change a set's totals at once.
 - Save as routine: prefilled from performed sets (skipped sets left out; warm-ups kept), name/notes/rests/superset groups carried; no row is written until Save.
@@ -146,7 +162,8 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 ## Implementation references
 
-- Screens and modals: `components/modals/PastWorkoutsHistoryModal.tsx` (list), `components/modals/PastWorkoutDetailModal.tsx` (detail), `components/modals/EditPastWorkoutDataModal.tsx` (edit), `components/modals/PastWorkoutBottomMenu.tsx`, `components/modals/PastWorkoutsHistoryFilterMenu.tsx`, `components/modals/WorkoutSessionHistoryModal.tsx`, `components/WorkoutHistorySetRow.tsx`, `components/WorkoutHistoryExerciseItem.tsx`, `app/app/workout/calendar.tsx`, `components/profile/ProfileFeed.tsx`, `components/modals/CreateWorkoutModal.tsx`.
+- Screens and modals: `components/modals/PastWorkoutsHistoryModal.tsx` (list), `components/modals/PastWorkoutDetailModal.tsx` (detail), `components/modals/EditPastWorkoutDataModal.tsx` (edit), `components/modals/PastWorkoutBottomMenu.tsx`, `components/modals/PastWorkoutsHistoryFilterMenu.tsx`, `components/modals/WorkoutSessionHistoryModal.tsx`, `components/WorkoutHistorySetRow.tsx`, `components/WorkoutHistoryExerciseItem.tsx`, `app/app/workout/calendar.tsx`, `components/workout/calendar/`, `app/app/workout/past-workout.tsx`, `components/workout/pastWorkout/`, `database/services/PastWorkoutService.ts`, `utils/pastWorkout.ts`, `components/profile/ProfileFeed.tsx`, `components/modals/CreateWorkoutModal.tsx`.
+- Streak, goals and rest days: `utils/trainingProfile.ts` (`weekStreak`, `presentWeeklyGoal`, `goalSessionsForWeek`), `utils/weeklyWorkoutProgress.ts` (`countStrengthWorkoutsInWeek`), `hooks/useWeekStart.ts`, `hooks/useConsistencyGoals.ts`, `hooks/useRestDays.ts`, `database/services/RestDayService.ts`, `database/services/ExerciseGoalService.ts` (`getConsistencyGoals`), `database/repositories/TrainingStatsRepository.ts`.
 - Typed sets and duration: `utils/exerciseTracking.ts`, `utils/trackingFormat.ts`, `utils/workoutDuration.ts`, `utils/exerciseRecords.ts`, `hooks/usePastWorkoutDetail.ts`.
 - Import: `components/modals/WorkoutImportModal.tsx` (wizard), `database/services/WorkoutImportService.ts` (`commit`, undo), `database/services/WorkoutAnalytics.ts` (record badges), `utils/workoutImport/` (`csv.ts`, `sources.ts`, `rows.ts`, `sessions.ts`, `exerciseMatch.ts`, `foreignExerciseNames.ts`, `importKey.ts`, `commitPlan.ts`).
 - Identity: `workout_logs.import_key` (a hash of the file's own date text and workout name).
@@ -155,7 +172,7 @@ Every finished workout is kept as a session that a person can reopen. The histor
 
 - Intended: importing the same file twice does not duplicate sessions, because identity is `import_key`. Only live logs block a re-import, so a session deleted by hand can come back.
 - Intended: a name with no choice is skipped at commit; Import stays disabled until every name is settled.
-- Intended: a FitNotes file has no time of day; its sessions are placed at local noon.
+- Intended: a FitNotes file has no time of day; sessions sit at local noon.
 - Intended: a timed set without reps keeps reps at 0, stores its time/distance in `duration_s`/`distance_m` when the import has them and still adds the time/distance to the exercise note; none of it is read as reps.
 - Intended: an old performed set of a retyped exercise lacking its type's values (a plank logged as 60 reps) shows and counts as weight × reps; old reps are never treated as seconds or converted.
 - Intended: an imported set with no RPE is unrated, never RIR 0.
@@ -166,15 +183,17 @@ Every finished workout is kept as a session that a person can reopen. The histor
 - Intended: search checks older history pages until the full result set is known; type and muscle filters continue paging through empty batches so a later matching workout is not hidden.
 - Intended: cardio pace in the history list uses the workout's elapsed seconds, including seconds beyond whole minutes.
 - Intended: cardio activities show name, icon, duration and optional distance and no volume, muscles or records; detail Edit opens `LogCardioModal` for cardio logs and delete still works. Month counts in the calendar exclude cardio while the day list still shows them.
-- Intended: undo removes only the sessions of one import batch.
-- Intended: every visible volume in history, detail, preview/share, profile feed/chart, Data log workout list and yearly review is shown volume from performed working sets (`shownVolumeKg`); stored `total_volume`, Health Connect payloads and non-visible AI stored-volume inputs keep their old values.
+- Intended: undo removes only one import batch's sessions.
+- Intended: every visible volume in history, detail, preview/share, profile feed/chart, Data log workout list, past workouts and yearly review is shown volume from performed working sets (`shownVolumeKg`), doubled by Count both dumbbells only for eligible dumbbell/kettlebell weight-and-reps exercises; stored `total_volume`, Health Connect payloads, typed weight, weight/1RM records, strength level and progression keep their old values.
 - Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in history, the preview/share modal, Data log workout list and statistics, so they agree with the workout summary and profile feed.
 - Observed: the list/detail show set type letters (Warm-up, Drop set, To failure; translated) and only typed fields; old sets stay as saved without rewriting stored `total_volume`.
+- Intended: calendar and past-workout setup use one card per section with grouped rows; "When" holds Started and embedded Duration. Past days default to the last completed strength workout's start hour or 18:00; today keeps start + duration no later than now. Saving a cold-opened past-workout screen goes to Calendar. Calendar's Goal without a goal opens `GoalsManagementModal` (fitness). Rest days never feed or break the streak; a workout on a rest day hides the rest mark but keeps the row; goal changes apply from their week and past weeks keep stored goals.
+- Intended: the routine menu (`WorkoutDetailsMenu`) starts with Start; the past-workout picker is nested in its host.
 - Observed: `components/modals/ImportWorkoutsModal.tsx` exists and is imported only by the test modal fixture (`app/app/test/modals.tsx`); no production screen opens it, so it is fixture-only code.
 - Observed: the history list reads each session's stored values; I did not confirm the exact sort key beyond "newest first" shown by the copy.
 
 ## Verification status
 
-- Source: read for the history, detail, edit, delete and import components, the import service and the import utilities.
-- Tests: import service and parser tests exist; no test drives the history list or the import sheet.
+- Source: read for the history, detail, edit, delete, import, calendar and past-workout components and services, plus the streak and rest-day modules.
+- Tests: import service and parser tests exist; past-workout unit/DST/integration/flow and calendar grid/DOM tests cover the new flows; no test drives the history list or import sheet end to end.
 - Runtime: not exercised.

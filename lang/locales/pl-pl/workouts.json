@@ -333,6 +333,49 @@
       "skipped_other": "Nie udało się dołączyć {{count}} ćwiczenia.",
       "ownExercises": "Twoje własne ćwiczenia są wymienione z nazwy.",
       "nothingToExport": "Brak ćwiczeń do zapisania w pliku JSON."
+    },
+    "manageFolderData": {
+      "title": "Zarządzaj folderami rutyn",
+      "searchPlaceholder": "Szukaj folderów...",
+      "noFolders": "Brak folderów rutyn",
+      "noFoldersDesc": "Utwórz foldery rutyn, aby zobaczyć je tutaj",
+      "endOfHistory": "Koniec historii folderów",
+      "folderOptions": "Opcje folderu",
+      "createFolder": "Nowy folder",
+      "editFolder": "Edytuj folder",
+      "editFolderDesc": "Zmień nazwę i kolejność folderu",
+      "deleteFolder": "Usuń folder",
+      "deleteFolderDesc": "Rutyny w nim zostają i trafiają do Bez folderu",
+      "orderLabel": "Kolejność",
+      "orderFormat": "Kolejność {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Zarządzaj dniami odpoczynku",
+      "searchPlaceholder": "Szukaj dni odpoczynku...",
+      "noDays": "Brak dni odpoczynku",
+      "noDaysDesc": "Oznacz dni odpoczynku w kalendarzu, aby zobaczyć je tutaj",
+      "endOfHistory": "Koniec historii dni odpoczynku",
+      "dayOptions": "Opcje dnia odpoczynku",
+      "createRestDay": "Dodaj dzień odpoczynku",
+      "editRestDay": "Edytuj dzień odpoczynku",
+      "editRestDayDesc": "Zmień datę i strefę czasową",
+      "deleteRestDay": "Usuń dzień odpoczynku",
+      "deleteRestDayDesc": "Ten dzień nie będzie już oznaczony jako odpoczynek",
+      "dateLabel": "Dzień",
+      "subtitle": "Dzień odpoczynku"
+    },
+    "folders": {
+      "create": "Utwórz",
+      "nameRequired": "Podaj nazwę folderu",
+      "noFolder": "Bez folderu",
+      "newFolderDescription": "Grupuj rutyny w folderach",
+      "renameDescription": "Zmień nazwę folderu",
+      "moveToFolder": "Przenieś do folderu",
+      "moveToFolderDescription": "Wybierz folder dla tej rutyny",
+      "folderDeleted": "Folder usunięty",
+      "deleteFolderError": "Nie udało się usunąć folderu",
+      "saveFolderError": "Nie udało się zapisać folderu",
+      "emptyFolder": "Przeciągnij tu rutynę"
     }
   }
 }

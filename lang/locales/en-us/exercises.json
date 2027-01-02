@@ -256,7 +256,9 @@
         "failed": "Couldn't save that. Please try again.",
         "repCeilingLabel": "Rep ceiling (no added weight)",
         "repCeilingOption": "{{reps}} reps",
-        "repCeilingHint": "Ztrength adds a rep each session up to this number. After that, progress with a weighted vest or belt, a harder variation or a slower tempo."
+        "repCeilingHint": "Ztrength adds a rep each session up to this number. After that, progress with a weighted vest or belt, a harder variation or a slower tempo.",
+        "countBothLabel": "Count both dumbbells",
+        "countBothExample": "{{weight}} {{unit}} × {{reps}} adds {{total}} {{unit}}"
       }
     },
     "manageExerciseData": {

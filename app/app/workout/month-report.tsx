@@ -18,6 +18,7 @@ import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { useWeekStart } from '@/hooks/useWeekStart';
 import { monthReport } from '@/utils/trainingStats/monthReport';
 
 export default function MonthReportScreen() {
@@ -32,7 +33,7 @@ export default function MonthReportScreen() {
   const locked = pending || isLocked('workout');
   const month = monthFromParam(monthParam, today);
   const monthLabel = monthTitle(month, locale);
-  const weekStartsOn = locale.options?.weekStartsOn ?? 1;
+  const weekStartsOn = useWeekStart();
   const { dataset, isLoading, failed, retry } = useTrainingStatsData(!locked);
   const [shareOpen, setShareOpen] = useState(false);
   const report = useMemo(
@@ -43,7 +44,11 @@ export default function MonthReportScreen() {
             month,
             today,
             weekStartsOn,
-            context: { bodyWeightKg: dataset.bodyWeightKg },
+            context: {
+              bodyWeightKg: dataset.bodyWeightKg,
+              countBothExerciseIds: dataset.countBothExerciseIds,
+            },
+            consistencyGoals: dataset.consistencyGoals,
           })
         : null,
     [dataset, month, today, weekStartsOn]

@@ -45,6 +45,16 @@ describe('ToggleInput on the flat skin', () => {
     expect(container.querySelector('svg')).toBeNull();
     expect(getByText('Show notes')).toBeTruthy();
   });
+
+  it('drops its own card when embedded in another card', () => {
+    mockedTheme.mockReturnValue(depth);
+    const { container, getByText } = render(<ToggleInput embedded items={items(jest.fn())} />);
+
+    expect(getByText('Show notes')).toBeTruthy();
+    const outer = container.firstElementChild as HTMLElement;
+    expect(outer.style.borderWidth).toBe('');
+    expect(outer.style.borderRadius).toBe('');
+  });
 });
 
 describe('ToggleInput on the memphis skin', () => {

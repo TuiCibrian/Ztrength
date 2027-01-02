@@ -18,6 +18,9 @@ it('configures both platforms, previews, identities, and existing compact Androi
     'ActivityHeatmap',
     'Cycle',
     'Water',
+    'WorkoutToday',
+    'WeeklyWorkouts',
+    'LatestRoutines',
   ]);
   expect(config.widgets[0].android).toMatchObject({
     minWidth: 250,
@@ -91,6 +94,79 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(manifest).toContain('android:name=".WaterProvider"');
   expect(manifest).toContain('android:resource="@xml/water_info"');
   expect(manifest).toContain('android:value="Water"');
+
+  const workoutWidgets = [
+    {
+      name: 'WorkoutToday',
+      provider: 'WorkoutTodayProvider',
+      info: 'workout_today_info',
+      resource: 'workout_today',
+      minHeight: 40,
+      targetCellHeight: 1,
+      displayName: "Today's workout",
+      description: "Shows today's workout and starts it",
+    },
+    {
+      name: 'WeeklyWorkouts',
+      provider: 'WeeklyWorkoutsProvider',
+      info: 'weekly_workouts_info',
+      resource: 'weekly_workouts',
+      minHeight: 110,
+      targetCellHeight: 2,
+      displayName: 'Workouts per week',
+      description: 'Shows weekly workouts and your streak',
+    },
+    {
+      name: 'LatestRoutines',
+      provider: 'LatestRoutinesProvider',
+      info: 'latest_routines_info',
+      resource: 'latest_routines',
+      minHeight: 110,
+      targetCellHeight: 2,
+      displayName: 'Latest routines',
+      description: 'Shows your latest routines',
+    },
+  ];
+  workoutWidgets.forEach((expected, index) => {
+    const widget = config.widgets[index + 5];
+    expect(widget.name).toBe(expected.name);
+    expect(widget.android).toMatchObject({
+      minWidth: 250,
+      minHeight: expected.minHeight,
+      targetCellWidth: 4,
+      targetCellHeight: expected.targetCellHeight,
+    });
+    expect(widget.ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
+    for (const layout of [widget.ios.initialLayout, widget.android.initialLayout]) {
+      expect(readFileSync(join(root, layout), 'utf8')).toContain("'widget'");
+    }
+
+    const info = readFileSync(
+      join(root, `android/app/src/main/res/xml/${expected.info}.xml`),
+      'utf8'
+    );
+    expect(info).toContain('android:minWidth="250dp"');
+    expect(info).toContain(`android:minHeight="${expected.minHeight}dp"`);
+    expect(info).toContain('android:targetCellWidth="4"');
+    expect(info).toContain(`android:targetCellHeight="${expected.targetCellHeight}"`);
+    expect(info).toContain(`android:description="@string/${expected.resource}_description"`);
+    expect(waterStrings).toContain(`<item>${expected.name}</item>`);
+    expect(waterStrings).toContain(`name="${expected.resource}_display_name"`);
+    expect(waterStrings).toContain(expected.description.replace(/'/g, "\\'"));
+    expect(manifest).toContain(`android:name=".${expected.provider}"`);
+    expect(manifest).toContain(`android:resource="@xml/${expected.info}"`);
+    expect(manifest).toContain(`android:value="${expected.name}"`);
+    expect(layoutRegistry.widgets.find((entry) => entry.name === expected.name)).toEqual({
+      name: expected.name,
+      initialLayout: widget.android.initialLayout,
+    });
+    expect(iosLayoutRegistry.widgets.find((entry) => entry.name === expected.name)).toEqual({
+      name: expected.name,
+      initialLayout: widget.ios.initialLayout,
+    });
+  });
+  expect(waterStrings).toContain("Today\\'s workout");
+  expect(waterStrings).toContain("Shows today\\'s workout and starts it");
 
   const source = readFileSync(join(root, 'ios/ExpoWidgetsTarget/Info.plist'), 'utf8');
   expect(source).toContain(`<string>${app.version}</string>`);

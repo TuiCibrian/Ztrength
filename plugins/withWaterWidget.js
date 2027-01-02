@@ -8,7 +8,6 @@ function waterProviderSource(androidPackage) {
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import expo.modules.widgets.ExpoWidgetsAppWidgetProvider
 import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
@@ -16,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-class WaterProvider : ExpoWidgetsAppWidgetProvider("Water") {
+class WaterProvider : DayAwareWidgetProvider("Water") {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action == "expo.modules.widgets.ACTION_WIDGET_INTERACTION" &&
         intent.getStringExtra("expo.modules.widgets.extra.SOURCE") == "Water") {

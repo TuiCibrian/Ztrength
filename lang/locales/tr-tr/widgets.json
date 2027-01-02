@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Yenilemek için Ztrength'i aç",
     "smartCamera": "Akıllı kamera",
+    "tapToOpen": "Açmak için dokun",
+    "dayChanged": "Yeni gün. Yenilemek için Ztrength'i aç.",
     "cycle": {
       "day": "Gün",
       "privateCaption": "Açmak için dokun"
+    },
+    "workouts": {
+      "today": {
+        "title": "Bugün",
+        "empty": "Bugün plan yok"
+      },
+      "week": {
+        "title": "Haftalık antrenman"
+      },
+      "routines": {
+        "title": "Son rutinler",
+        "empty": "Henüz rutin yok"
+      }
+    },
+    "picker": {
+      "nutritionName": "Beslenme ilerlemesi",
+      "nutritionDescription": "Günlük beslenme ilerlemesini gösterir",
+      "smartCameraName": "Akıllı kamera",
+      "smartCameraDescription": "Akıllı kamerayı açar",
+      "activityHeatmapName": "Etkinlik haritası",
+      "activityHeatmapDescription": "Son 30 günün antrenmanlarını ve yemek kayıtlarını gösterir",
+      "cycleName": "Döngü",
+      "cycleDescription": "Döngü gününü gösterir. Varsayılan olarak gizlidir.",
+      "waterName": "Su",
+      "waterDescription": "Günlük suyunu gösterir ve uygulamayı açmadan bir bardak ekler",
+      "todayName": "Bugünün antrenmanı",
+      "todayDescription": "Bugünün antrenmanını gösterir ve başlatır",
+      "weeklyWorkoutsName": "Haftalık antrenman",
+      "weeklyWorkoutsDescription": "Haftalık antrenmanları ve serini gösterir",
+      "latestRoutinesName": "Son rutinler",
+      "latestRoutinesDescription": "Son rutinlerini gösterir"
     }
   }
 }

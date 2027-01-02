@@ -16,6 +16,9 @@ const VARIANTS: DataLogModalVariant[] = [
   'chatMessage',
   'waterLog',
   'customActivity',
+  'routineFolder',
+  'restDay',
+  'healthReading',
 ];
 
 const t = ((key: string, options?: unknown) =>
@@ -162,6 +165,55 @@ describe('getDataLogModalTranslations', () => {
         intensity: 'hard',
       })
     ).toBe('workout.activity.effort.hard');
+  });
+
+  it('shows folder order, rest day label and health reading values', () => {
+    expect(
+      copyFor('routineFolder').formatItemSubtitle({
+        id: 'f1',
+        name: 'Plan',
+        icon: 'folder',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        orderIndex: 2,
+      })
+    ).toContain('"order":3');
+    expect(
+      copyFor('restDay').formatItemSubtitle({
+        id: 'd1',
+        name: '18/12/2026',
+        icon: 'event-busy',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        dayLabel: '18/12/2026',
+      })
+    ).toBe('workouts.manageRestDayData.subtitle');
+    expect(
+      copyFor('healthReading').formatItemSubtitle({
+        id: 'h1',
+        name: 'Blood pressure',
+        icon: 'favorite',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        kind: 'blood_pressure',
+        systolic: 121,
+        diastolic: 78,
+        context: 'Morning',
+      })
+    ).toBe(
+      'common.joinBullet|{"first":"121 / 78 bodyMetrics.manageHealthReadingData.units.blood_pressure","second":"Morning"}'
+    );
+    expect(
+      copyFor('healthReading').formatItemSubtitle({
+        id: 'h2',
+        name: 'Glucose',
+        icon: 'water-drop',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        kind: 'glucose',
+        value: 94,
+      })
+    ).toBe('94 bodyMetrics.manageHealthReadingData.units.glucose');
   });
 
   it('shows a metric value with its unit', () => {

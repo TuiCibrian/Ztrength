@@ -140,6 +140,38 @@
       "notTaken": "Не принято",
       "note": "Заметка",
       "notePlaceholder": "Добавить заметку..."
+    },
+    "manageHealthReadingData": {
+      "title": "Управление показателями здоровья",
+      "searchPlaceholder": "Поиск показателей здоровья...",
+      "noReadings": "Показателей здоровья пока нет",
+      "noReadingsDesc": "Добавьте измерения давления, глюкозы или пульса в покое, чтобы увидеть их здесь",
+      "endOfHistory": "Конец истории показателей",
+      "readingOptions": "Действия с измерением",
+      "createReading": "Добавить измерение",
+      "editReading": "Изменить измерение",
+      "editReadingDesc": "Изменить значения, время или заметки",
+      "deleteReading": "Удалить измерение",
+      "deleteReadingDesc": "Удалить это измерение здоровья",
+      "kinds": {
+        "blood_pressure": "Артериальное давление",
+        "glucose": "Глюкоза",
+        "resting_pulse": "Пульс в покое"
+      },
+      "units": {
+        "blood_pressure": "мм рт. ст.",
+        "glucose": "мг/дл",
+        "resting_pulse": "уд/мин"
+      },
+      "fields": {
+        "kind": "Тип",
+        "measuredAt": "Дата и время",
+        "systolic": "Систолическое",
+        "diastolic": "Диастолическое",
+        "value": "Значение",
+        "context": "Контекст",
+        "note": "Заметка"
+      }
     }
   }
 }

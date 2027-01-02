@@ -12,10 +12,13 @@ import {
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import { HealthReadingService } from '@/database/services/HealthReadingService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { RestDayService } from '@/database/services/RestDayService';
+import { RoutineFolderService } from '@/database/services/RoutineFolderService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
@@ -157,5 +160,14 @@ export const dataLogActions: Record<DataLogModalVariant, DataLogActions> = {
   },
   customActivity: {
     remove: (id) => CustomActivityService.delete(id),
+  },
+  routineFolder: {
+    remove: (id) => RoutineFolderService.deleteFolder(id),
+  },
+  restDay: {
+    remove: (id) => RestDayService.delete(id),
+  },
+  healthReading: {
+    remove: (id) => HealthReadingService.delete(id),
   },
 };

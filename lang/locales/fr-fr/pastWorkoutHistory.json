@@ -55,5 +55,43 @@
         "fullBody": "Corps entier"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Ajouter une séance passée",
+    "whatDidYouDo": "Qu'avez-vous fait ?",
+    "withRoutine": "Avec une routine",
+    "withRoutineHint": "Commencez avec une de vos routines",
+    "repeatWorkout": "Répéter une autre séance",
+    "repeatWorkoutHint": "Avec les mêmes charges",
+    "fromScratch": "De zéro",
+    "fromScratchHint": "Ajoutez les exercices vous-même",
+    "when": "Quand",
+    "started": "Début",
+    "duration": "Durée",
+    "continue": "Continuer",
+    "pickRoutine": "Choisir une routine",
+    "pickWorkout": "Choisir une séance",
+    "noRoutines": "Vous n'avez pas encore de routine.",
+    "noRoutinesDescription": "Créez d'abord une routine ou partez de zéro.",
+    "noWorkouts": "Aucune séance terminée pour l'instant.",
+    "noWorkoutsDescription": "Ajoutez plutôt une séance de zéro.",
+    "loadError": "Impossible de charger. Veuillez réessayer.",
+    "note": "Le chrono et les repos ne démarrent pas. Les records et graphiques sont recalculés avec cette date.",
+    "futureError": "Cet horaire est dans le futur. Choisissez un horaire déjà passé.",
+    "overlapsActive": "Cet horaire chevauche la séance en cours. Choisissez un autre horaire.",
+    "overlapWarning": "Cet horaire chevauche une autre séance.",
+    "invalidDuration": "Saisissez une durée supérieure à zéro.",
+    "exercises": "Exercices",
+    "addExercise": "Ajouter un exercice",
+    "noExercises": "Aucun exercice pour l'instant.",
+    "noExercisesDescription": "Ajoutez un exercice pour saisir ses séries.",
+    "noSets": "Aucune série",
+    "noSetsError": "Ajoutez au moins une série avant d'enregistrer.",
+    "invalidSetsError": "Vérifiez les séries : chacune a besoin de ses valeurs.",
+    "save": "Enregistrer la séance",
+    "saved": "Séance enregistrée",
+    "saveFailed": "Impossible d'enregistrer la séance. Veuillez réessayer.",
+    "changeWhen": "Modifier l'heure",
+    "volumeValue": "Volume : {{value}}"
   }
 }

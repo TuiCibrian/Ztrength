@@ -181,7 +181,11 @@ function isDayOfYear(day: string, year: number): boolean {
   return DAY_KEY_PATTERN.test(day) && day.startsWith(`${year}-`);
 }
 
-function volumeOf(sessions: YearSession[], bodyWeightKg: number): number | null {
+function volumeOf(
+  sessions: YearSession[],
+  bodyWeightKg: number,
+  countBothExerciseIds?: ReadonlySet<string>
+): number | null {
   const sets = sessions.flatMap(({ workout }) =>
     workout.sets.map((set) => ({
       weight: set.weightKg,
@@ -197,7 +201,7 @@ function volumeOf(sessions: YearSession[], bodyWeightKg: number): number | null 
     }))
   );
 
-  return positiveOrNull(shownVolumeKg(sets, { bodyWeightKg }));
+  return positiveOrNull(shownVolumeKg(sets, { bodyWeightKg, countBothExerciseIds }));
 }
 
 function trainingSecondsOf(sessions: YearSession[]): number | null {
@@ -426,7 +430,7 @@ export function buildYearInReview(input: YearInReviewInput): YearInReview {
     activeDays: positiveOrNull(activeDayCount),
     workoutDays,
     longestWeeklyStreak: longestWeeklyStreakOf(sessions),
-    totalVolumeKg: volumeOf(sessions, input.bodyWeightKg ?? 0),
+    totalVolumeKg: volumeOf(sessions, input.bodyWeightKg ?? 0, input.countBothExerciseIds),
     trainingSeconds: trainingSecondsOf(sessions),
     topExercises: sessions.length > 0 ? topExercisesOf(sessions) : [],
     personalRecords: positiveOrNull(prsInYear),

@@ -45,8 +45,20 @@ describe('useTableQuery', () => {
       useTableQuery({ tables: ['t'], load, empty: 'empty', scope: 'test' })
     );
 
-    expect(result.current).toEqual({ data: 'empty', isLoading: true });
-    await waitFor(() => expect(result.current).toEqual({ data: 'read', isLoading: false }));
+    expect(result.current).toEqual({
+      data: 'empty',
+      isLoading: true,
+      failed: false,
+      retry: expect.any(Function),
+    });
+    await waitFor(() =>
+      expect(result.current).toEqual({
+        data: 'read',
+        isLoading: false,
+        failed: false,
+        retry: expect.any(Function),
+      })
+    );
     expect(load).toHaveBeenCalledTimes(1);
   });
 
@@ -94,7 +106,15 @@ describe('useTableQuery', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.data).toBe('empty');
+    expect(result.current.failed).toBe(true);
     expect(handleError).toHaveBeenCalledWith(failure, 'the-scope', { showSnackbar: false });
+
+    load.mockResolvedValueOnce('recovered');
+    act(() => result.current.retry());
+    expect(result.current.isLoading).toBe(true);
+    expect(result.current.failed).toBe(false);
+    await waitFor(() => expect(result.current.data).toBe('recovered'));
+    expect(result.current.isLoading).toBe(false);
   });
 
   it('reads nothing and watches nothing while off', async () => {
@@ -106,7 +126,12 @@ describe('useTableQuery', () => {
 
     await act(async () => undefined);
 
-    expect(result.current).toEqual({ data: 'empty', isLoading: false });
+    expect(result.current).toEqual({
+      data: 'empty',
+      isLoading: false,
+      failed: false,
+      retry: expect.any(Function),
+    });
     expect(load).not.toHaveBeenCalled();
     expect(database.withChangesForTables).not.toHaveBeenCalled();
   });

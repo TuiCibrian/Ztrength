@@ -338,7 +338,13 @@
         "retry": "Erneut versuchen"
       },
       "storageSubtitle": "Sieh nach, was Ztrength auf diesem Gerät speichert, und gib Platz frei",
-      "backupReminder": "Deine Daten existieren nur auf diesem Gerät. Wenn du das Gerät verlierst oder Ztrength deinstallierst, sind sie weg. Exportiere ab und zu ein Backup."
+      "backupReminder": "Deine Daten existieren nur auf diesem Gerät. Wenn du das Gerät verlierst oder Ztrength deinstallierst, sind sie weg. Exportiere ab und zu ein Backup.",
+      "manageRoutineFoldersData": "Routineordner verwalten",
+      "manageRoutineFoldersDataSubtitle": "Routineordner ansehen, bearbeiten oder löschen",
+      "manageRestDaysData": "Ruhetage verwalten",
+      "manageRestDaysDataSubtitle": "Ruhetage ansehen, bearbeiten oder löschen",
+      "manageHealthReadingsData": "Gesundheitswerte verwalten",
+      "manageHealthReadingsDataSubtitle": "Gesundheitswerte ansehen, bearbeiten oder löschen"
     },
     "chatMessages": {
       "title": "Chatnachrichten",

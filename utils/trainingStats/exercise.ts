@@ -2,7 +2,6 @@ import type { RecordKind } from '@/utils/exerciseRecords';
 import {
   estimated1RMKg,
   type ExerciseTrackingType,
-  liveVolumeKg,
   parseExerciseTrackingType,
   recordWeightKg,
   resolvedTrackingType,
@@ -329,7 +328,7 @@ export function exerciseStats({
       }
 
       for (const set of sets) {
-        const volumeKg = liveVolumeKg(exercise, valuesOf(set), context);
+        const volumeKg = shownVolumeKg(enrichSetsWithExercise(exercise, [set]), context);
         if (!bestSetVolume || volumeKg >= bestSetVolume.volumeKg) {
           bestSetVolume = { volumeKg, set: bestSetOf(set) };
         }

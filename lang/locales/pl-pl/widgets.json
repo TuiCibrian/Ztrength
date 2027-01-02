@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Otwórz Ztrength, by odświeżyć",
     "smartCamera": "Inteligentna kamera",
+    "tapToOpen": "Stuknij, by otworzyć",
+    "dayChanged": "Nowy dzień. Otwórz Ztrength, by odświeżyć.",
     "cycle": {
       "day": "Dzień",
       "privateCaption": "Stuknij, by otworzyć"
+    },
+    "workouts": {
+      "today": {
+        "title": "Dzisiaj",
+        "empty": "Dziś nic nie zaplanowano"
+      },
+      "week": {
+        "title": "Treningi w tygodniu"
+      },
+      "routines": {
+        "title": "Ostatnie rutyny",
+        "empty": "Brak rutyn"
+      }
+    },
+    "picker": {
+      "nutritionName": "Postęp żywienia",
+      "nutritionDescription": "Pokazuje dzienny postęp żywienia",
+      "smartCameraName": "Inteligentna kamera",
+      "smartCameraDescription": "Otwiera inteligentną kamerę",
+      "activityHeatmapName": "Mapa aktywności",
+      "activityHeatmapDescription": "Pokazuje ostatnie 30 dni treningów i posiłków",
+      "cycleName": "Cykl",
+      "cycleDescription": "Pokazuje dzień cyklu. Domyślnie prywatny.",
+      "waterName": "Woda",
+      "waterDescription": "Pokazuje dzienne nawodnienie i dodaje szklankę bez otwierania aplikacji",
+      "todayName": "Dzisiejszy trening",
+      "todayDescription": "Pokazuje dzisiejszy trening i go zaczyna",
+      "weeklyWorkoutsName": "Treningi w tygodniu",
+      "weeklyWorkoutsDescription": "Pokazuje tygodniowe treningi i twoją serię",
+      "latestRoutinesName": "Ostatnie rutyny",
+      "latestRoutinesDescription": "Pokazuje twoje ostatnie rutyny"
     }
   }
 }

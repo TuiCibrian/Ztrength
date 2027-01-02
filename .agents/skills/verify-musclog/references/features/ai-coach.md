@@ -24,6 +24,7 @@ sources:
   - hooks/useChatMessages.ts
   - hooks/useConversationTransition.ts
   - services/coachReplyStream.ts
+  - services/coachContext/recentTraining.ts
   - services/coachReplyStore.ts
   - services/coachPersona.ts
   - database/services/ChatService.ts
@@ -31,6 +32,7 @@ sources:
   - utils/coachMealItems.ts
 tests:
   - services/__tests__/coachReplyStream.test.ts
+  - services/coachContext/__tests__/recentTraining.test.ts
   - hooks/__tests__/useChatMessages.test.ts
   - components/coach/__tests__/coachStatusBadge.test.ts
   - components/coach/__tests__/CoachContextSheet.dom.test.tsx
@@ -113,6 +115,8 @@ The coach is a chat with an AI that knows your recent meals, workouts, weigh-ins
 
 ## Gotchas
 
+- Intended: recent-training volume shown to the coach uses `shownVolumeKg` with Count both dumbbells, matching the volume shown in the app.
+- Intended: health readings (blood pressure, glucose, resting pulse) never enter the coach context, AI prompts or year in review (isolation test).
 - Intended: closing the custom coach persona editor after a change asks "Discard your changes?".
 - Intended: the coach can be wrong, so every AI reply surface shows `AiOutputNotice` and the disclaimer sheet.
 - Intended: an armed intention is removed when the chat is sent; plan intentions are refused on on-device AI.

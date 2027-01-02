@@ -39,6 +39,9 @@ const ENTITY_TABLE_MAP: Record<GenericEditVariant, string> = {
   chatMessage: 'chat_messages',
   waterLog: 'water_logs',
   customActivity: 'custom_activities',
+  routineFolder: 'routine_folders',
+  restDay: 'rest_days',
+  healthReading: 'health_readings',
 };
 
 type EditTarget = { entityType: GenericEditVariant; recordId: string; units: Units };

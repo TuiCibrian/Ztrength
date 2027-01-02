@@ -5,30 +5,46 @@ import { Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { Button } from '@/components/theme/Button';
 import { TextInput } from '@/components/theme/TextInput';
+import { ToggleInput } from '@/components/theme/ToggleInput';
 import { BodyweightRepCeilingPicker } from '@/components/workout/BodyweightRepCeilingPicker';
 import { WeightUnitOverridePicker } from '@/components/workout/WeightUnitOverridePicker';
 import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { DEFAULT_BODYWEIGHT_REP_CEILING } from '@/utils/bodyweightRepCeiling';
+import { supportsCountBothDumbbells } from '@/utils/exerciseTracking';
+import { formatDisplayVolumeKg, formatDisplayWeightKg } from '@/utils/formatDisplayWeight';
 import { MAX_NOTE_LENGTH } from '@/utils/noteText';
 import type { WeightUnitOverride } from '@/utils/unitConversion';
+import { getWeightUnitI18nKey } from '@/utils/units';
 
 type ExerciseUserSettingsSectionProps = {
   exerciseId: string;
   isBodyweight?: boolean;
   defaultRepCeiling?: number;
+  equipmentType?: string | null;
+  trackingType?: string | null;
 };
 
 export function ExerciseUserSettingsSection({
   exerciseId,
   isBodyweight = false,
   defaultRepCeiling = DEFAULT_BODYWEIGHT_REP_CEILING,
+  equipmentType,
+  trackingType,
 }: ExerciseUserSettingsSectionProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { locale, formatInteger } = useFormatAppNumber();
+  const { units } = useSettings();
   const { get, isLoading } = useExerciseUserSettings();
   const stored = get(exerciseId);
+  const countBothOffered = supportsCountBothDumbbells({ equipmentType, trackingType });
+  const exampleWeight = formatDisplayWeightKg(locale, units, 20);
+  const exampleTotal = formatDisplayVolumeKg(locale, units, 400);
+  const exampleUnit = t(getWeightUnitI18nKey(units));
   const [draft, setDraft] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -49,6 +65,15 @@ export function ExerciseUserSettingsSection({
     setError(null);
     try {
       await ExerciseUserSettingsService.setRepCeiling(exerciseId, ceiling);
+    } catch {
+      setError(t('exercises.viewExercise.preferences.failed'));
+    }
+  };
+
+  const chooseCountBoth = async (value: boolean) => {
+    setError(null);
+    try {
+      await ExerciseUserSettingsService.setCountBoth(exerciseId, value);
     } catch {
       setError(t('exercises.viewExercise.preferences.failed'));
     }
@@ -75,6 +100,25 @@ export function ExerciseUserSettingsSection({
       <Text className="mb-4 text-sm" style={{ color: theme.colors.text.secondary }}>
         {t('exercises.viewExercise.preferences.hint')}
       </Text>
+      {countBothOffered ? (
+        <ToggleInput
+          items={[
+            {
+              key: 'countBoth',
+              label: t('exercises.viewExercise.preferences.countBothLabel'),
+              subtitle: t('exercises.viewExercise.preferences.countBothExample', {
+                weight: exampleWeight,
+                unit: exampleUnit,
+                reps: formatInteger(10),
+                total: exampleTotal,
+              }),
+              value: stored.countBoth === true,
+              disabled: isLoading,
+              onValueChange: (value) => void chooseCountBoth(value),
+            },
+          ]}
+        />
+      ) : null}
       <GenericCard variant="flat">
         <View className="gap-4 p-4">
           <WeightUnitOverridePicker

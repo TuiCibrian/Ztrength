@@ -1,0 +1,13 @@
+{
+  "glucoseMgdlPerMmol": 18.0156,
+  "typingMistakes": {
+    "systolic": { "min": 50, "max": 300 },
+    "diastolic": { "min": 30, "max": 200 },
+    "glucoseMgDl": { "min": 20, "max": 800 },
+    "pulse": { "min": 25, "max": 250 }
+  },
+  "noteMaxLength": 300,
+  "cardChartPoints": 7,
+  "historyChartPoints": 30,
+  "healthConnectLookbackDays": 30
+}

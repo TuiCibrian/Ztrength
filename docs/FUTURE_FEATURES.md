@@ -63,10 +63,6 @@ collects.
 - A non-blocking “what if?” preview showing how a proposed meal changes today's totals.
 - iOS Share Extension and Android share target for routing images into the existing analysis flow.
 
-### Optional adjacent tools
-
-- Water logging with goals, quick amounts, history, widgets, and optional local reminders.
-
 ## Workouts and recovery
 
 ### High-value session improvements
@@ -157,7 +153,7 @@ and the existing 1RM/consistency behavior intact.
   against frozen cases (meal text and photos with known macros, the coach replay scenarios, plans):
   `docs/AI_EFFORT_EVALUATION.md`. Not built yet; the document says what to build and how to read it.
 - Inline voice input for the coach that uses the same send path as typed messages and preserves image attachments and armed intentions; a screen-reader way to start and stop a hold, and a short-tap "start/stop" mode for people who cannot hold.
-- More voice commands (`utils/voiceCommand/`): several actions in one hold, marking a fasted day, copying a workout, a "describe a workout" command (search, then about 60 local candidates, then the model picks an exact exercise or asks a question with options), narrowing a small model's tools by the current screen; a rules-first shortcut for obvious sentences; and routing the downloaded models better once a function-calling model is worth trying. Logging a set needs a microphone during the live session and a way to fill a set draft. Logging water amounts needs quantity tracking.
+- More voice commands (`utils/voiceCommand/`): several actions in one hold, marking a fasted day, copying a workout, a "describe a workout" command (search, then about 60 local candidates, then the model picks an exact exercise or asks a question with options), narrowing a small model's tools by the current screen; a rules-first shortcut for obvious sentences; and routing the downloaded models better once a function-calling model is worth trying. Logging a set needs a microphone during the live session and a way to fill a set draft. Water amounts are tracked in the diary, but logging one by voice is not built.
 - Ordered AI-provider failover on top of the shared error classification, bounded retry and
   credential guidance that now exist (`utils/aiErrors.ts`). Do not fail over malformed requests as
   if they were transient outages, and never fail over an invalid-key error to another provider
@@ -173,8 +169,8 @@ and the existing 1RM/consistency behavior intact.
   the watch once a conflict policy exists (see docs/RESEARCH.md, "Watch companion").
 - Notes per set, and editing a finished workout's note from its detail view (today the workout note
   is written when finishing, and exercise notes in the session).
-- iOS widget parity and more focused widgets backed by versioned snapshots rather than direct
-  database access.
+- iOS native widget build parity (the layouts are ready; the Xcode widget bundle still needs a Mac
+  prebuild) and more focused widgets backed by versioned snapshots rather than direct database access.
 - Cycle widget follow-ups: a tap-through to a confirm screen for logging a period start (never a direct write from the home screen, which would bypass the cycle lock), and more sizes.
 - Health-backed reinstall recovery once stable cross-source deduplication identifiers exist.
 
@@ -227,7 +223,7 @@ and the existing 1RM/consistency behavior intact.
 
 ## Deliberately out of scope
 
-- General health-record, glucose, screen-time, or “biological age” tracking.
+- General health-record tracking, insulin or medication dosing, screen-time, or “biological age” scoring beyond the bounded blood pressure, glucose and resting pulse readings.
 - A proprietary curated food database; user correction and source normalization are the better
   investment for this project.
 - A hard AI paywall or a requirement to configure AI before the core app works.

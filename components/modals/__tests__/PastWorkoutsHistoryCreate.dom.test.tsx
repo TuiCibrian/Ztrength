@@ -3,6 +3,7 @@
  */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { router } from 'expo-router';
 
 import PastWorkoutsHistoryModal from '@/components/modals/PastWorkoutsHistoryModal';
 
@@ -198,4 +199,28 @@ it('refreshes History only when the opened detail reports a successful set save'
   fireEvent.click(screen.getByRole('button', { name: 'Back to history' }));
   expect(screen.getByText('Push A')).toBeTruthy();
   expect(refresh).toHaveBeenCalledTimes(1);
+});
+
+describe('PastWorkoutsHistoryModal past workout entry', () => {
+  beforeEach(() => {
+    mockUseWorkoutHistory.mockReset();
+    mockUseWorkoutHistory.mockReturnValue(historyFor(''));
+    jest.mocked(router.push).mockClear();
+  });
+
+  it('opens the past-workout route and closes the history', () => {
+    const onClose = jest.fn();
+    render(<PastWorkoutsHistoryModal visible onClose={onClose} />);
+
+    fireEvent.click(screen.getByText('pastWorkout.addPastWorkout'));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith('/app/workout/past-workout');
+  });
+
+  it('is not offered in the history of a single template', () => {
+    render(<PastWorkoutsHistoryModal visible onClose={jest.fn()} templateId="template-1" />);
+
+    expect(screen.queryByText('pastWorkout.addPastWorkout')).toBeNull();
+  });
 });

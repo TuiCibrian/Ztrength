@@ -18,6 +18,7 @@ const VOLUME_TABLES = [
   'workout_log_sets',
   'exercises',
   'user_metrics',
+  'exercise_user_settings',
 ];
 const REPS_TABLES = ['workout_logs', 'workout_log_exercises', 'workout_log_sets'];
 const WORKOUT_DAY_TABLES = ['workout_logs'];

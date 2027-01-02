@@ -38,5 +38,79 @@
       "refresh": "Check again",
       "noPending": "You're all caught up."
     }
+  },
+  "health": {
+    "title": "Health",
+    "add": "Add reading",
+    "addTitle": "Add reading",
+    "editTitle": "Edit reading",
+    "average": "avg {{value}}",
+    "emptyKind": "No readings yet",
+    "loadError": "Could not load your readings",
+    "disclaimer": "Ztrength stores the numbers and does not interpret them. Ask your doctor.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Blood pressure",
+      "glucose": "Glucose",
+      "resting_pulse": "Resting pulse"
+    },
+    "moments": {
+      "label": "Moment",
+      "fasting": "Fasting",
+      "before_eating": "Before eating",
+      "after_eating": "After eating",
+      "other": "Other"
+    },
+    "when": {
+      "today": "today {{time}}",
+      "yesterday": "yesterday {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "today",
+      "dayYesterday": "yesterday"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "From the watch, {{day}}",
+    "chart": {
+      "a11y": "{{kind}} chart"
+    },
+    "form": {
+      "kind": "What did you measure?",
+      "systolic": "Systolic",
+      "diastolic": "Diastolic",
+      "glucose": "Glucose",
+      "pulse": "Resting pulse",
+      "date": "Date",
+      "time": "Time",
+      "note": "Note",
+      "notePlaceholder": "Optional",
+      "missingNumber": "Enter a number.",
+      "typoTitle": "Check the numbers",
+      "typoMessage": "Something looks like a typing mistake. You can still save it.",
+      "review": "Review",
+      "saveAnyway": "Save anyway",
+      "saveError": "Could not save the reading"
+    },
+    "history": {
+      "menuTitle": "Reading options",
+      "edit": "Edit reading",
+      "editDescription": "Change values, time or note",
+      "delete": "Delete reading",
+      "deleteDescription": "Delete this reading",
+      "deleted": "Reading deleted",
+      "deleteError": "Could not delete the reading"
+    },
+    "settings": {
+      "open": "Health settings",
+      "title": "Health settings",
+      "glucoseUnit": "Glucose units",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Off until you turn each kind on. Permission is asked only then."
+    }
   }
 }

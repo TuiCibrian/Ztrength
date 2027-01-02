@@ -161,7 +161,7 @@ export default function WorkoutSessionScreen() {
     isLoading: isSettingsLoading,
   } = useSettings();
   const { gym } = useActiveGym();
-  const { unitsFor, get } = useExerciseUserSettings();
+  const { unitsFor, get, countBothExerciseIds } = useExerciseUserSettings();
   const { locale, formatInteger } = useFormatAppNumber();
   const clock = useClockFormat();
   const voiceCommands = useVoiceCommands();
@@ -919,7 +919,7 @@ export default function WorkoutSessionScreen() {
   }
 
   const done = sets.filter(isResolvedWorkoutSet).length;
-  const totals = sessionTotals(sets, { bodyWeightKg });
+  const totals = sessionTotals(sets, { bodyWeightKg, countBothExerciseIds });
   let content;
   if (session.isLoading) {
     content = (

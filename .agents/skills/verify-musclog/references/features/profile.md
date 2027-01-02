@@ -35,7 +35,7 @@ tests:
 testIds: [profile-finish-setup, profile-edit, profile-avatar, profile-body-strip, profile-training-chart, profile-chart-range, profile-locked, profile-feed, profile-feed-more, edit-profile-name, edit-profile-photo, edit-profile-save]
 tables: [users, workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics]
 settings: [show_weight_prediction]
-related: [body-metrics, workout-history, exercise-library, progress-analytics, statistics, month-report, settings, app-lock, cycle-tracking, ai-providers]
+related: [body-metrics, workout-history, exercise-library, progress-analytics, statistics, month-report, settings, app-lock, cycle-tracking, ai-providers, health]
 runtime: []
 ---
 
@@ -54,10 +54,10 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 ## Sub-features
 
-- `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal. Profile totals, month and streak exclude cardio logs.
+- `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal. Profile totals, month and streak exclude cardio logs; the streak counts consecutive weeks that reach the weekly goal with finished strength workouts, an empty current week does not break it, without a goal it keeps the old one-workout week rule, and a goal change applies from this week while past weeks keep stored goals (shared `weekStreak` and `useWeekStart` with the calendar).
 - `body-strip`: Weight, Height, BMI and Body fat ("–" when missing); tap opens Measurements.
 - `training-chart`: "... this week", a range (3 months by week, 1 year or All by month) and Duration, Volume or Reps; volume is shown volume (weight x reps of performed working sets via `shownVolumeKg`, body weight included for bodyweight types, warm-ups excluded).
-- `dashboard`: "Statistics" (`/app/workout/statistics`), "Exercises" (library), "Measurements", "Calendar".
+- `dashboard`: "Statistics" (`/app/workout/statistics`), "Exercises" (library), "Measurements", "Calendar", and "Health" (`/app/health`, behind the `progress` lock).
 - `cards`: weight prediction and the rest game highscore.
 - `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)); each card's volume is shown volume (`shownVolumeKg`) in the account unit. Cardio activities show with an icon, duration and distance and no records or volume.
 - `edit-profile`: "Change photo" ("Take a photo", "Choose from gallery", "Use an icon", "Remove photo"); "Personal details" (Name, Date of birth, Sex, Dominant hand, Height); "Training" (Goal, Weight goal, Activity, Experience); "More" (menstrual cycle, "Update with AI", "App settings").
@@ -79,7 +79,7 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 ## Programmatic interaction
 
-- `testID`s listed in the frontmatter; panel buttons are `profile-panel-statistics|exercises|measurements|calendar`, chart chips `profile-metric-duration|volume|reps`, feed cards `profile-feed-<id>`, form fields `edit-profile-<field>`.
+- `testID`s listed in the frontmatter; panel buttons are `profile-panel-statistics|exercises|measurements|calendar|health`, chart chips `profile-metric-duration|volume|reps`, feed cards `profile-feed-<id>`, form fields `edit-profile-<field>`.
 - Labels are in `lang/locales/en-us/`. The user is one row in `users`; the photo is named in `avatar_photo`.
 
 ## Verification
@@ -99,8 +99,9 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 - Intended: the birthday is optional and never invented.
 - Intended: the streak, totals and month count finished strength workouts only; cardio logs are excluded. The profile feed still shows cardio activities with icon, duration and distance and no records or volume.
-- Intended: the streak counts weeks with a finished strength workout; an empty current week does not break it.
-- Intended: `TrainingProfileRepository.hasFinishedWorkoutInWindow` and `WorkoutService.getCompletedWorkoutCount` use `isStrengthWorkout`, so the calendar month count, weekly goal and streak exclude cardio.
+- Intended: the streak counts consecutive weeks that reach the weekly goal with finished strength workouts; an empty current week does not break it; without a goal it keeps the old one-workout week rule; cardio is excluded. Rest days neither break nor feed it.
+- Intended: `TrainingProfileRepository.hasFinishedWorkoutInWindow`, `TrainingProfileRepository.countStrengthWorkoutsInWeek` (`countStrengthWorkoutsInWeek`) and `WorkoutService.getCompletedWorkoutCount` use `isStrengthWorkout`, so the calendar month count, weekly card, goal notice, consistency-goal progress and streak exclude cardio and count strength workouts by local start day in the chosen week start with the goal in force for that week.
+- Intended: Count both dumbbells doubles only shown volume in statistics, monthly report, exercise page, profile, history and past workouts; month report and calendar follow the saved week start (Monday/Saturday/Sunday).
 - Intended: the profile feed and training chart use shown volume from performed working sets, not stored `total_volume`; their hooks observe `workout_logs`, `workout_log_exercises`, `workout_log_sets`, `exercises` and `user_metrics`, so a body-weight or exercise change refreshes them while mounted.
 - Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in the feed and chart volume, matching Statistics and history.
 - Intended: the form has no weight or body fat field; those are measurements.

@@ -55,5 +55,43 @@
         "fullBody": "Full body"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Log a past workout",
+    "whatDidYouDo": "What did you do?",
+    "withRoutine": "With a routine",
+    "withRoutineHint": "Start from one of your routines",
+    "repeatWorkout": "Repeat another workout",
+    "repeatWorkoutHint": "With the same weights",
+    "fromScratch": "From scratch",
+    "fromScratchHint": "Add exercises yourself",
+    "when": "When",
+    "started": "Started",
+    "duration": "Duration",
+    "continue": "Continue",
+    "pickRoutine": "Choose a routine",
+    "pickWorkout": "Choose a workout",
+    "noRoutines": "You don't have any routines yet.",
+    "noRoutinesDescription": "Create a routine first or start from scratch.",
+    "noWorkouts": "No finished workouts yet.",
+    "noWorkoutsDescription": "Log a workout from scratch instead.",
+    "loadError": "Couldn't load this. Please try again.",
+    "note": "No clock or rests start. Records and charts are recalculated with this date.",
+    "futureError": "That time is in the future. Choose a time that has already passed.",
+    "overlapsActive": "That time overlaps the workout in progress. Choose another time.",
+    "overlapWarning": "This time overlaps another workout.",
+    "invalidDuration": "Enter a duration longer than zero.",
+    "exercises": "Exercises",
+    "addExercise": "Add exercise",
+    "noExercises": "No exercises yet.",
+    "noExercisesDescription": "Add an exercise to enter its sets.",
+    "noSets": "No sets",
+    "noSetsError": "Add at least one set before saving.",
+    "invalidSetsError": "Check the sets: each one needs its values.",
+    "save": "Save workout",
+    "saved": "Workout saved",
+    "saveFailed": "Couldn't save the workout. Please try again.",
+    "changeWhen": "Change time",
+    "volumeValue": "Volume: {{value}}"
   }
 }

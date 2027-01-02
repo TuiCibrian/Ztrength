@@ -117,6 +117,24 @@
       "noticesHint": "Show a notice above the list when a set beats your history. The cups on sets stay either way.",
       "sound": "Record sound",
       "soundHint": "Play a chime with the record notice, separately from the rest timer sound."
+    },
+    "week": {
+      "title": "Week",
+      "startsOn": "Starts on",
+      "monday": "Monday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "weeklyGoal": {
+      "title": "Weekly goal",
+      "sessionsPerWeek": "Workouts per week",
+      "sessionsHint": "Used for your streak",
+      "notice": "Warn if it's slipping",
+      "noticeHint": "On the last day possible",
+      "note": "Count both dumbbells is chosen per exercise. Changing it recalculates charts, but your sets stay untouched.",
+      "loadFailed": "Could not load your weekly goal.",
+      "saveFailed": "Could not save your weekly goal. Try again.",
+      "remove": "Remove weekly goal"
     }
   }
 }

@@ -6,6 +6,13 @@ import { fastsTable, mealStepsTable, recipeMealMetaColumns } from './fastingReci
 import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
 import { progressPhotoTable } from './progressPhotoSchema';
+import {
+  exerciseUserSettingsCountBothColumns,
+  healthReadingsTable,
+  restDaysTable,
+  routineFoldersTable,
+  workoutTemplateFolderColumns,
+} from './v13Schema';
 import { waterActivityTables } from './waterActivitySchema';
 import { weeklyReviewSchemaTables } from './weeklyReviewSchema';
 
@@ -19,6 +26,9 @@ export const schema = appSchema({
     tableSchema(progressPhotoTable),
     ...waterActivityTables.map(tableSchema),
     ...weeklyReviewSchemaTables.map(tableSchema),
+    tableSchema(routineFoldersTable),
+    tableSchema(restDaysTable),
+    tableSchema(healthReadingsTable),
     tableSchema({
       name: 'exercises',
       columns: [
@@ -79,6 +89,7 @@ export const schema = appSchema({
         { name: 'icon', type: 'string', isOptional: true },
         { name: 'type', type: 'string', isOptional: true },
         { name: 'week_days_json', type: 'string', isOptional: true },
+        ...workoutTemplateFolderColumns,
         { name: 'is_archived', type: 'boolean' },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
@@ -763,6 +774,7 @@ export const schema = appSchema({
         { name: 'weight_unit', type: 'string', isOptional: true },
         { name: 'note', type: 'string', isOptional: true },
         { name: 'rep_ceiling', type: 'number', isOptional: true },
+        ...exerciseUserSettingsCountBothColumns,
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
         { name: 'deleted_at', type: 'number', isOptional: true },

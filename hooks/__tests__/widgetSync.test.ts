@@ -6,13 +6,17 @@ import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import CycleWidget from '@/widgets/CycleWidget';
+import LatestRoutinesWidget from '@/widgets/LatestRoutinesWidget';
 import NutritionWidget from '@/widgets/NutritionWidget';
 import WaterWidget from '@/widgets/WaterWidget';
+import WeeklyWorkoutsWidget from '@/widgets/WeeklyWorkoutsWidget';
+import WorkoutTodayWidget from '@/widgets/WorkoutTodayWidget';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 let mockLoading = false;
 let mockLocale = 'en-us';
 let mockDay = new Date(2026, 9, 17).getTime();
+let mockWeekStart: number | null = 1;
 const mockTranslate = (key: string) => key;
 const mockTheme = {
   colors: {
@@ -40,7 +44,12 @@ jest.mock('react-i18next', () => ({
 }));
 jest.mock('@/context/ThemeContext', () => ({ useThemeContext: () => ({ theme: mockTheme }) }));
 jest.mock('@/hooks/useSettings', () => ({
-  useSettings: () => ({ isLoading: mockLoading, units: 'metric' }),
+  useSettings: () => ({
+    isLoading: mockLoading,
+    units: 'metric',
+    weekStart: mockWeekStart,
+    language: 'en-US',
+  }),
 }));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockDay }));
 jest.mock('@/database/dbReady', () => ({ waitForDbReady: jest.fn(async () => {}) }));
@@ -106,6 +115,30 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
 const mockWaterInputs = jest.fn();
 const mockDrainWater = jest.fn();
 const mockScheduleWater = jest.fn();
+const mockWorkoutInputs = jest.fn();
+const mockSubscribeWorkoutChanges = jest.fn(() => jest.fn());
+jest.mock('@/widgets/WorkoutTodayWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
+jest.mock('@/widgets/WeeklyWorkoutsWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
+jest.mock('@/widgets/LatestRoutinesWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
+jest.mock('@/widgets/workoutWidgetData', () => ({
+  loadWorkoutWidgetInputs: (...args: unknown[]) => mockWorkoutInputs(...args),
+  subscribeToWorkoutWidgetChanges: (listener: () => void) => mockSubscribeWorkoutChanges(listener),
+  UNREADABLE_WORKOUT_WIDGET_INPUTS: {
+    lockScopes: ['app'],
+    today: null,
+    week: null,
+    routines: null,
+  },
+}));
 jest.mock('@/widgets/WaterWidget', () => ({
   __esModule: true,
   default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
@@ -127,9 +160,22 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockLoading = false;
   mockLocale = 'en-us';
+  mockWeekStart = 1;
   mockWaterInputs.mockResolvedValue({ drunkMl: 1750, goalMl: 3000, glassMl: 250 });
   mockDrainWater.mockResolvedValue(0);
   mockScheduleWater.mockResolvedValue(undefined);
+  mockWorkoutInputs.mockResolvedValue({
+    lockScopes: [],
+    today: { templateId: 't1', planId: 'p1', name: 'Push A' },
+    week: {
+      entries: [
+        { id: 'w1', day: new Date(2026, 9, 17).getTime(), durationMinutes: 30, volumeKg: 0 },
+      ],
+      consistencyGoals: [{ targetSessionsPerWeek: 3, createdAt: 0 }],
+    },
+    routines: [{ templateId: 't1', name: 'Push A' }],
+  });
+  mockSubscribeWorkoutChanges.mockReturnValue(jest.fn());
 });
 
 it('waits for settings and publishes resolved targets with a midnight expiration', async () => {
@@ -197,7 +243,14 @@ describe('water widget', () => {
       palette: { background: '#001122', card: '#112233', water: '#6fb4e8' },
     });
     expect(tomorrow.date.getHours()).toBe(0);
-    expect(tomorrow.props).toMatchObject({ state: 'stale', drunkMl: 0, goalMl: 0 });
+    expect(tomorrow.props).toMatchObject({
+      state: 'ready',
+      drunkMl: 0,
+      goalMl: 3000,
+      glassMl: 250,
+      goalLabel: 'nutrition.water.ofGoal',
+    });
+    expect(tomorrow.props.dayKey).not.toBe(today.props.dayKey);
     unmount();
   });
 
@@ -294,6 +347,133 @@ describe('cycle widget', () => {
     const [{ props }] = (CycleWidget.updateTimeline as jest.Mock).mock.calls[0][0];
     expect(props.value).toBe('');
     expect(props.state).toBe('private');
+    unmount();
+  });
+});
+
+describe('workout widgets', () => {
+  it('publishes today, the week streak and the latest routines with a midnight expiration', async () => {
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(1));
+
+    const [todayNow, todayMidnight] = (WorkoutTodayWidget.updateTimeline as jest.Mock).mock
+      .calls[0][0];
+    expect(todayNow.props).toMatchObject({
+      state: 'ready',
+      title: 'widgets.workouts.today.title',
+      workoutName: 'Push A',
+      templateId: 't1',
+      planId: 'p1',
+      startLabel: 'startWorkout.start',
+    });
+    expect(todayMidnight.date.getHours()).toBe(0);
+    expect(todayMidnight.props).toMatchObject({
+      state: 'expired',
+      workoutName: '',
+      templateId: '',
+      planId: '',
+      dayKey: '',
+    });
+
+    const weekEntries = (WeeklyWorkoutsWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    const weekNow = weekEntries[0];
+    expect(weekNow.props).toMatchObject({
+      state: 'ready',
+      title: 'widgets.workouts.week.title',
+      streakLabel: 'profileHome.calendarStreakWeeks',
+    });
+    expect(weekNow.props.weeks).toHaveLength(8);
+    expect(weekEntries).toHaveLength(9);
+    const nextWeek = weekEntries[1];
+    expect(nextWeek.date.getHours()).toBe(0);
+    expect(nextWeek.date.getTime()).toBeGreaterThan(weekNow.date.getTime());
+    expect(nextWeek.props).toMatchObject({ state: 'ready' });
+    expect(nextWeek.props.dayKey > weekNow.props.dayKey).toBe(true);
+    expect(nextWeek.props.weeks).toHaveLength(8);
+    expect(nextWeek.props.weeks[7]).toMatchObject({ count: 0, fraction: 0 });
+
+    const [routinesNow, routinesMidnight] = (LatestRoutinesWidget.updateTimeline as jest.Mock).mock
+      .calls[0][0];
+    expect(routinesNow.props).toMatchObject({
+      state: 'ready',
+      title: 'widgets.workouts.routines.title',
+      routines: [{ templateId: 't1', name: 'Push A' }],
+    });
+    expect(routinesMidnight.date.getHours()).toBe(0);
+    expect(routinesMidnight.props.routines).toEqual([{ templateId: 't1', name: 'Push A' }]);
+    unmount();
+  });
+
+  it('refreshes all three after a workout change, a week start change and unmounts cleanly', async () => {
+    const unsubscribe = jest.fn();
+    let notify: () => void = () => {};
+    mockSubscribeWorkoutChanges.mockImplementationOnce((listener: () => void) => {
+      notify = listener;
+      return unsubscribe;
+    });
+    const { rerender, unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(1));
+
+    act(() => notify());
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(2));
+    expect(WeeklyWorkoutsWidget.updateTimeline).toHaveBeenCalledTimes(2);
+    expect(LatestRoutinesWidget.updateTimeline).toHaveBeenCalledTimes(2);
+
+    mockWeekStart = 0;
+    rerender();
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(3));
+
+    unmount();
+    expect(unsubscribe).toHaveBeenCalled();
+  });
+
+  it('publishes private neutral snapshots under the workout or app lock', async () => {
+    mockWorkoutInputs.mockResolvedValueOnce({
+      lockScopes: ['app'],
+      today: null,
+      week: null,
+      routines: null,
+    });
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(1));
+
+    const [, todayEntry] = (WorkoutTodayWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    const [weekEntry] = (WeeklyWorkoutsWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    const [routinesEntry] = (LatestRoutinesWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    expect(todayEntry.props).toMatchObject({
+      state: 'private',
+      title: 'Ztrength',
+      workoutName: '',
+      templateId: '',
+      privateLabel: 'widgets.tapToOpen',
+    });
+    expect(weekEntry.props).toMatchObject({
+      state: 'private',
+      title: 'Ztrength',
+      streakLabel: '',
+      weeks: [],
+    });
+    expect(routinesEntry.props).toMatchObject({
+      state: 'private',
+      title: 'Ztrength',
+      routines: [],
+    });
+    expect(JSON.stringify([todayEntry.props, weekEntry.props, routinesEntry.props])).not.toContain(
+      'Push A'
+    );
+    unmount();
+  });
+
+  it('replaces previous workout data with private snapshots when the read fails', async () => {
+    mockWorkoutInputs.mockRejectedValueOnce(new Error('database failed'));
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WorkoutTodayWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    const [todayEntry] = (WorkoutTodayWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    expect(todayEntry.props.state).toBe('private');
+    expect(todayEntry.props.title).toBe('Ztrength');
+    expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'widgets.workouts', {
+      showSnackbar: false,
+    });
     unmount();
   });
 });

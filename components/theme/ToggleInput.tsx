@@ -22,12 +22,13 @@ type ToggleItem = {
 type TogglableSettingsProps = {
   items: ToggleItem[];
   header?: ReactNode;
+  embedded?: boolean;
 };
 
 const DEFAULT_ICON_WIDTH = 40;
 const MIN_TEXT_SIZE = 12;
 
-function ToggleRow({ item }: { item: ToggleItem }) {
+function ToggleRow({ item, embedded = false }: { item: ToggleItem; embedded?: boolean }) {
   const theme = useTheme();
   const cramped = useIsCramped();
   const { width: rowWidth, fontScale, onLayout: onRowLayout } = useMeasuredWidth();
@@ -35,7 +36,12 @@ function ToggleRow({ item }: { item: ToggleItem }) {
   const plated = isPlated(theme.skin);
   const switchWidth = plated ? PLATED_TRACK_WIDTH + theme.skin.plateOffset.sm : FLAT_SWITCH_WIDTH;
   const gap = plated ? theme.spacing.gap.base : theme.spacing.gap.sm;
-  const rowPadding = plated ? theme.spacing.padding.lg : theme.spacing.padding.md;
+  let rowPadding: number = plated ? theme.spacing.padding.lg : theme.spacing.padding.md;
+  let rowVerticalPadding: number = plated ? theme.spacing.padding.base : theme.spacing.padding.md;
+  if (embedded) {
+    rowPadding = 0;
+    rowVerticalPadding = 0;
+  }
 
   const { showIcon, stackSwitch, fontSize } = layoutToggleRow(
     item.subtitle ? [item.label, item.subtitle] : [item.label],
@@ -64,7 +70,7 @@ function ToggleRow({ item }: { item: ToggleItem }) {
             justifyContent: 'space-between',
             gap,
             paddingHorizontal: rowPadding,
-            paddingVertical: plated ? theme.spacing.padding.base : rowPadding,
+            paddingVertical: rowVerticalPadding,
             backgroundColor: pressed ? theme.colors.background.tint : undefined,
             opacity: item.disabled ? 0.4 : 1,
           }}
@@ -125,8 +131,28 @@ function ToggleRow({ item }: { item: ToggleItem }) {
 
 export function ToggleInput(props: TogglableSettingsProps) {
   const theme = useTheme();
-  const items: ToggleItem[] = props.items;
+  const { items, embedded = false } = props;
   const hasHeader = !!props.header;
+
+  if (embedded) {
+    return (
+      <View>
+        {items.map((it, idx) => (
+          <Fragment key={it.key}>
+            <ToggleRow item={it} embedded />
+            {idx < items.length - 1 ? (
+              <View
+                style={{
+                  height: theme.borderWidth.thin,
+                  backgroundColor: theme.colors.border.light,
+                }}
+              />
+            ) : null}
+          </Fragment>
+        ))}
+      </View>
+    );
+  }
 
   if (isPlated(theme.skin)) {
     return (

@@ -45,6 +45,9 @@ export async function verifyDatabaseTables(): Promise<{
     'water_logs',
     'custom_activities',
     'health_activity_decisions',
+    'routine_folders',
+    'rest_days',
+    'health_readings',
   ];
 
   const missingTables: string[] = [];

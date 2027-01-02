@@ -23,6 +23,15 @@ export interface ExerciseUserSettingsPatch {
   weightUnit?: WeightUnitOverride | null;
   note?: string | null;
   repCeiling?: number | null;
+  countBoth?: boolean | null;
+}
+
+export function countBothExerciseIdsOf(
+  rows: readonly Pick<ExerciseUserSettings, 'exerciseId' | 'countBoth'>[]
+): Set<string> {
+  return new Set(
+    rows.filter((row) => row.countBoth === true).map((exerciseIdRow) => exerciseIdRow.exerciseId)
+  );
 }
 
 export function weightUnitOverridesOf(
@@ -71,6 +80,11 @@ export class ExerciseUserSettingsService {
     return (await ExerciseUserSettingsService.getResolvers(gym)).unitsFor;
   }
 
+  static async getCountBothExerciseIds(): Promise<ReadonlySet<string>> {
+    const rows = await ExerciseUserSettingsService.settingsQuery().fetch();
+    return countBothExerciseIdsOf(rows);
+  }
+
   static async getFor(exerciseId: string): Promise<ExerciseUserSettings | null> {
     const rows = await database
       .get<ExerciseUserSettings>('exercise_user_settings')
@@ -98,9 +112,18 @@ export class ExerciseUserSettingsService {
       const repCeiling = storedRepCeiling(
         patch.repCeiling === undefined ? keep?.repCeiling : patch.repCeiling
       );
+      const countBoth =
+        (patch.countBoth === undefined ? keep?.countBoth : patch.countBoth) === true
+          ? true
+          : undefined;
 
       const operations = duplicates.map((row) => prepareSoftDelete(row, now));
-      if (safeUnit === undefined && note === undefined && repCeiling === undefined) {
+      if (
+        safeUnit === undefined &&
+        note === undefined &&
+        repCeiling === undefined &&
+        countBoth === undefined
+      ) {
         if (keep) {
           operations.push(prepareSoftDelete(keep, now));
         }
@@ -110,6 +133,7 @@ export class ExerciseUserSettingsService {
             row.weightUnit = safeUnit;
             row.note = note;
             row.repCeiling = repCeiling;
+            row.countBoth = countBoth;
             row.updatedAt = now;
           })
         );
@@ -120,6 +144,7 @@ export class ExerciseUserSettingsService {
             row.weightUnit = safeUnit;
             row.note = note;
             row.repCeiling = repCeiling;
+            row.countBoth = countBoth;
             row.createdAt = now;
             row.updatedAt = now;
             row.deletedAt = undefined;
@@ -143,5 +168,9 @@ export class ExerciseUserSettingsService {
 
   static async setRepCeiling(exerciseId: string, repCeiling: number | null) {
     await ExerciseUserSettingsService.update(exerciseId, { repCeiling });
+  }
+
+  static async setCountBoth(exerciseId: string, countBoth: boolean) {
+    await ExerciseUserSettingsService.update(exerciseId, { countBoth: countBoth === true });
   }
 }

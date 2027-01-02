@@ -5,6 +5,7 @@ import {
   Apple,
   Bluetooth,
   CalendarCheck,
+  CalendarX,
   ChevronRight,
   Coffee,
   Database,
@@ -13,7 +14,9 @@ import {
   Dumbbell,
   FileUp,
   Flag,
+  Folder,
   HardDrive,
+  HeartPulse,
   Lock,
   MessageSquare,
   ScanLine,
@@ -58,10 +61,13 @@ import {
   ExerciseDataModal,
   FoodDataModal,
   FoodPortionDataModal,
+  HealthReadingDataModal,
   MealDataModal,
   NutritionCheckinDataModal,
   NutritionGoalDataModal,
   NutritionLogModal,
+  RestDayDataModal,
+  RoutineFolderDataModal,
   UserMetricDataModal,
   WaterLogDataModal,
   WorkoutLogDataModal,
@@ -297,6 +303,9 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const [showChatMessagesModal, setShowChatMessagesModal] = useState(false);
   const [showWaterLogsModal, setShowWaterLogsModal] = useState(false);
   const [showCustomActivitiesModal, setShowCustomActivitiesModal] = useState(false);
+  const [showRoutineFoldersModal, setShowRoutineFoldersModal] = useState(false);
+  const [showRestDaysModal, setShowRestDaysModal] = useState(false);
+  const [showHealthReadingsModal, setShowHealthReadingsModal] = useState(false);
   const [showBleWorkoutDataModal, setShowBleWorkoutDataModal] = useState(false);
 
   const settingsChevron = (
@@ -480,6 +489,27 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                 title={t('settings.advancedSettings.manageWorkoutsLogData')}
                 subtitle={t('settings.advancedSettings.manageWorkoutsLogDataSubtitle')}
                 onPress={() => setShowWorkoutLogsModal(true)}
+                rightIcon={settingsChevron}
+              />
+              <SettingsCard
+                icon={<Folder size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+                title={t('settings.advancedSettings.manageRoutineFoldersData')}
+                subtitle={t('settings.advancedSettings.manageRoutineFoldersDataSubtitle')}
+                onPress={() => setShowRoutineFoldersModal(true)}
+                rightIcon={settingsChevron}
+              />
+              <SettingsCard
+                icon={<CalendarX size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+                title={t('settings.advancedSettings.manageRestDaysData')}
+                subtitle={t('settings.advancedSettings.manageRestDaysDataSubtitle')}
+                onPress={() => setShowRestDaysModal(true)}
+                rightIcon={settingsChevron}
+              />
+              <SettingsCard
+                icon={<HeartPulse size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+                title={t('settings.advancedSettings.manageHealthReadingsData')}
+                subtitle={t('settings.advancedSettings.manageHealthReadingsDataSubtitle')}
+                onPress={() => setShowHealthReadingsModal(true)}
                 rightIcon={settingsChevron}
               />
               <SettingsCard
@@ -798,6 +828,15 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       <CustomActivityDataModal
         visible={showCustomActivitiesModal}
         onClose={() => setShowCustomActivitiesModal(false)}
+      />
+      <RoutineFolderDataModal
+        visible={showRoutineFoldersModal}
+        onClose={() => setShowRoutineFoldersModal(false)}
+      />
+      <RestDayDataModal visible={showRestDaysModal} onClose={() => setShowRestDaysModal(false)} />
+      <HealthReadingDataModal
+        visible={showHealthReadingsModal}
+        onClose={() => setShowHealthReadingsModal(false)}
       />
 
       <StorageUsageModal visible={storageVisible} onClose={() => setStorageVisible(false)} />

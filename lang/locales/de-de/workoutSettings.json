@@ -117,6 +117,24 @@
       "noticesHint": "Zeigt einen Hinweis über der Liste, wenn ein Satz deinen Verlauf übertrifft. Die Trophäen an den Sätzen bleiben trotzdem.",
       "sound": "Rekordton",
       "soundHint": "Spielt einen Ton mit dem Rekordhinweis, getrennt vom Ton des Pausentimers."
+    },
+    "week": {
+      "title": "Woche",
+      "startsOn": "Beginnt am",
+      "monday": "Montag",
+      "saturday": "Samstag",
+      "sunday": "Sonntag"
+    },
+    "weeklyGoal": {
+      "title": "Wochenziel",
+      "sessionsPerWeek": "Trainingseinheiten pro Woche",
+      "sessionsHint": "Wird für deine Serie verwendet",
+      "notice": "Warnen, wenn es knapp wird",
+      "noticeHint": "Am letzten möglichen Tag",
+      "note": "Beide Kurzhanteln zählen wird pro Übung gewählt. Eine Änderung berechnet die Grafiken neu, deine Sätze bleiben unverändert.",
+      "loadFailed": "Wochenziel konnte nicht geladen werden.",
+      "saveFailed": "Wochenziel konnte nicht gespeichert werden. Versuche es erneut.",
+      "remove": "Wochenziel entfernen"
     }
   }
 }

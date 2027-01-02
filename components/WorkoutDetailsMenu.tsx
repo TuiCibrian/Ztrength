@@ -3,11 +3,14 @@ import {
   ArchiveRestore,
   Copy,
   Eye,
+  FolderInput,
   FolderPlus,
   Pencil,
+  Play,
   Share2,
   Trash2,
 } from 'lucide-react-native';
+import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/hooks/useTheme';
@@ -18,6 +21,8 @@ type WorkoutDetailsMenuProps = {
   visible: boolean;
   onClose: () => void;
   workoutName: string;
+  nestedModals?: ReactNode;
+  onStart?: () => void;
   onEdit?: () => void;
   onDuplicate?: () => void;
   onShare?: () => void;
@@ -26,12 +31,15 @@ type WorkoutDetailsMenuProps = {
   onDelete?: () => void;
   onPreview?: () => void;
   onAddToPlan?: () => void;
+  onMoveToFolder?: () => void;
 };
 
 export function WorkoutDetailsMenu({
   visible,
   onClose,
   workoutName,
+  nestedModals,
+  onStart,
   onEdit,
   onDuplicate,
   onShare,
@@ -40,29 +48,43 @@ export function WorkoutDetailsMenu({
   onDelete,
   onPreview,
   onAddToPlan,
+  onMoveToFolder,
 }: WorkoutDetailsMenuProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
-  const archiveItem: BottomPopUpMenuItem | null = onUnarchive
-    ? {
-        icon: ArchiveRestore,
-        iconColor: theme.colors.text.primary,
-        title: t('workoutDetails.unarchive'),
-        description: t('workoutDetails.unarchiveDescription'),
-        onPress: () => onUnarchive(),
-      }
-    : onArchive
-      ? {
-          icon: Archive,
-          iconColor: theme.colors.text.primary,
-          title: t('workoutDetails.archive'),
-          description: t('workoutDetails.archiveDescription'),
-          onPress: () => onArchive(),
-        }
-      : null;
+  let archiveItem: BottomPopUpMenuItem | null = null;
+  if (onUnarchive) {
+    archiveItem = {
+      icon: ArchiveRestore,
+      iconColor: theme.colors.text.primary,
+      title: t('workoutDetails.unarchive'),
+      description: t('workoutDetails.unarchiveDescription'),
+      onPress: () => onUnarchive(),
+    };
+  } else if (onArchive) {
+    archiveItem = {
+      icon: Archive,
+      iconColor: theme.colors.text.primary,
+      title: t('workoutDetails.archive'),
+      description: t('workoutDetails.archiveDescription'),
+      onPress: () => onArchive(),
+    };
+  }
 
   const items: BottomPopUpMenuItem[] = [
+    ...(onStart
+      ? [
+          {
+            icon: Play,
+            iconColor: theme.colors.text.primary,
+            title: t('startWorkout.start'),
+            description: t('workoutDetails.startDescription'),
+            testID: 'workout-details-start',
+            onPress: () => onStart(),
+          },
+        ]
+      : []),
     {
       icon: Eye,
       iconColor: theme.colors.text.primary,
@@ -91,6 +113,19 @@ export function WorkoutDetailsMenu({
       description: t('workouts.plans.addToPlanDescription'),
       onPress: () => onAddToPlan?.(),
     },
+    ...(onMoveToFolder
+      ? [
+          {
+            icon: FolderInput,
+            iconColor: theme.colors.text.primary,
+            title: t('workouts.folders.moveToFolder'),
+            description: t('workouts.folders.moveToFolderDescription'),
+            testID: 'workout-details-move-to-folder',
+            keepOpenOnPress: true,
+            onPress: () => onMoveToFolder(),
+          },
+        ]
+      : []),
     {
       icon: Share2,
       iconColor: theme.colors.text.primary,
@@ -116,6 +151,7 @@ export function WorkoutDetailsMenu({
       title={workoutName}
       subtitle={t('workoutDetails.subtitle')}
       items={items}
+      nestedModals={nestedModals}
     />
   );
 }

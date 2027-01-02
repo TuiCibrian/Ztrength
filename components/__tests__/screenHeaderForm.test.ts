@@ -44,4 +44,10 @@ describe('navigateBack', () => {
     expect(router.back).not.toHaveBeenCalled();
     expect(router.replace).toHaveBeenCalledWith('/app');
   });
+
+  it('falls back to the given screen when opened cold', () => {
+    const router = makeRouter(false);
+    navigateBack(router, '/app/workout/calendar');
+    expect(router.replace).toHaveBeenCalledWith('/app/workout/calendar');
+  });
 });

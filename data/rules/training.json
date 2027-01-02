@@ -139,6 +139,11 @@
   "monthReport": {
     "offerLastDay": 7
   },
+  "pastWorkout": {
+    "defaultDurationMinutes": 60,
+    "durationStepMinutes": 5,
+    "maxDurationHours": 24
+  },
   "activity": {
     "restMet": 1,
     "kcalPerStep": 0.04,

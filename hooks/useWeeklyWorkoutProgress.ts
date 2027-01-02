@@ -6,8 +6,10 @@ import type ExerciseGoal from '@/database/models/ExerciseGoal';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { WorkoutService } from '@/database/services/WorkoutService';
+import { useWeekStart } from '@/hooks/useWeekStart';
 import { localDayStartMs } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
+import { weeklyGoalForDay } from '@/utils/trainingProfile';
 
 type WeeklyWorkoutProgress = {
   workoutsThisWeek: number;
@@ -24,6 +26,7 @@ export function useWeeklyWorkoutProgress({
   date,
   visible = true,
 }: UseWeeklyWorkoutProgressParams = {}): WeeklyWorkoutProgress {
+  const weekStartsOn = useWeekStart();
   const [progress, setProgress] = useState<WeeklyWorkoutProgress>({
     workoutsThisWeek: 0,
     weeklyGoal: null,
@@ -35,12 +38,12 @@ export function useWeeklyWorkoutProgress({
   const loadProgress = useCallback(async () => {
     try {
       const progressDate = new Date(dayKey);
-      const [workoutsThisWeek, consistencyGoal] = await Promise.all([
-        WorkoutService.getRollingWeeklyCompletedWorkoutCount(progressDate),
-        ExerciseGoalService.getActiveConsistencyGoal(),
+      const [workoutsThisWeek, consistencyGoals] = await Promise.all([
+        WorkoutService.getWeeklyStrengthWorkoutCount(progressDate, weekStartsOn),
+        ExerciseGoalService.getConsistencyGoals(),
       ]);
 
-      const weeklyGoal = consistencyGoal?.targetSessionsPerWeek ?? null;
+      const weeklyGoal = weeklyGoalForDay(dayKey, weekStartsOn, consistencyGoals);
       setProgress((prev) =>
         prev.workoutsThisWeek === workoutsThisWeek &&
         prev.weeklyGoal === weeklyGoal &&
@@ -57,7 +60,7 @@ export function useWeeklyWorkoutProgress({
       console.error('Error loading weekly workout progress:', error);
       setProgress((prev) => (prev.isLoading ? { ...prev, isLoading: false } : prev));
     }
-  }, [dayKey]);
+  }, [dayKey, weekStartsOn]);
 
   useEffect(() => {
     if (!visible) {

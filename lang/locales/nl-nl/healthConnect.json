@@ -38,5 +38,79 @@
       "refresh": "Opnieuw controleren",
       "noPending": "Je bent bij."
     }
+  },
+  "health": {
+    "title": "Gezondheid",
+    "add": "Meting toevoegen",
+    "addTitle": "Meting toevoegen",
+    "editTitle": "Meting bewerken",
+    "average": "gem. {{value}}",
+    "emptyKind": "Nog geen metingen",
+    "loadError": "Metingen konden niet worden geladen",
+    "disclaimer": "Ztrength slaat de getallen op en interpreteert ze niet. Overleg met je arts.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Bloeddruk",
+      "glucose": "Glucose",
+      "resting_pulse": "Rustpols"
+    },
+    "moments": {
+      "label": "Moment",
+      "fasting": "Nuchter",
+      "before_eating": "Voor het eten",
+      "after_eating": "Na het eten",
+      "other": "Anders"
+    },
+    "when": {
+      "today": "vandaag {{time}}",
+      "yesterday": "gisteren {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "vandaag",
+      "dayYesterday": "gisteren"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Van het horloge, {{day}}",
+    "chart": {
+      "a11y": "Grafiek van {{kind}}"
+    },
+    "form": {
+      "kind": "Wat heb je gemeten?",
+      "systolic": "Systolisch",
+      "diastolic": "Diastolisch",
+      "glucose": "Glucose",
+      "pulse": "Rustpols",
+      "date": "Datum",
+      "time": "Tijd",
+      "note": "Notitie",
+      "notePlaceholder": "Optioneel",
+      "missingNumber": "Voer een getal in.",
+      "typoTitle": "Controleer de getallen",
+      "typoMessage": "Iets lijkt een typefout. Je kunt het toch opslaan.",
+      "review": "Controleren",
+      "saveAnyway": "Toch opslaan",
+      "saveError": "Meting kon niet worden opgeslagen"
+    },
+    "history": {
+      "menuTitle": "Opties voor meting",
+      "edit": "Meting bewerken",
+      "editDescription": "Waarden, tijd of notitie wijzigen",
+      "delete": "Meting verwijderen",
+      "deleteDescription": "Deze meting verwijderen",
+      "deleted": "Meting verwijderd",
+      "deleteError": "Meting kon niet worden verwijderd"
+    },
+    "settings": {
+      "open": "Gezondheidsinstellingen",
+      "title": "Gezondheidsinstellingen",
+      "glucoseUnit": "Glucose-eenheden",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Uit tot je elk type inschakelt. Toestemming wordt pas dan gevraagd."
+    }
   }
 }

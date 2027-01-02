@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} Übungen konnten nicht aufgenommen werden.",
       "ownExercises": "Selbst erstellte Übungen werden mit ihrem Namen aufgelistet.",
       "nothingToExport": "Es gibt keine Übungen für eine JSON-Datei."
+    },
+    "manageFolderData": {
+      "title": "Routineordner verwalten",
+      "searchPlaceholder": "Ordner suchen...",
+      "noFolders": "Noch keine Routineordner",
+      "noFoldersDesc": "Erstelle Routineordner, um sie hier zu sehen",
+      "endOfHistory": "Ende des Ordnerverlaufs",
+      "folderOptions": "Ordneroptionen",
+      "createFolder": "Neuer Ordner",
+      "editFolder": "Ordner bearbeiten",
+      "editFolderDesc": "Name und Reihenfolge des Ordners ändern",
+      "deleteFolder": "Ordner löschen",
+      "deleteFolderDesc": "Die Routinen bleiben erhalten und wechseln zu Ohne Ordner",
+      "orderLabel": "Reihenfolge",
+      "orderFormat": "Reihenfolge {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Ruhetage verwalten",
+      "searchPlaceholder": "Ruhetage suchen...",
+      "noDays": "Noch keine Ruhetage",
+      "noDaysDesc": "Markiere Ruhetage im Kalender, um sie hier zu sehen",
+      "endOfHistory": "Ende des Ruhetagverlaufs",
+      "dayOptions": "Optionen des Ruhetags",
+      "createRestDay": "Ruhetag hinzufügen",
+      "editRestDay": "Ruhetag bearbeiten",
+      "editRestDayDesc": "Datum und Zeitzone ändern",
+      "deleteRestDay": "Ruhetag löschen",
+      "deleteRestDayDesc": "Dieser Tag gilt nicht mehr als Ruhetag",
+      "dateLabel": "Tag",
+      "subtitle": "Ruhetag"
+    },
+    "folders": {
+      "create": "Erstellen",
+      "nameRequired": "Gib einen Ordnernamen ein",
+      "noFolder": "Ohne Ordner",
+      "newFolderDescription": "Routinen in Ordnern gruppieren",
+      "renameDescription": "Namen des Ordners ändern",
+      "moveToFolder": "In Ordner verschieben",
+      "moveToFolderDescription": "Wähle, in welchem Ordner diese Routine liegt",
+      "folderDeleted": "Ordner gelöscht",
+      "deleteFolderError": "Ordner konnte nicht gelöscht werden",
+      "saveFolderError": "Ordner konnte nicht gespeichert werden",
+      "emptyFolder": "Ziehe eine Routine hierher"
     }
   }
 }

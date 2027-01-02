@@ -8,10 +8,13 @@ import { CustomActivityService } from '@/database/services/CustomActivityService
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
+import { HealthReadingService } from '@/database/services/HealthReadingService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { RestDayService } from '@/database/services/RestDayService';
+import { RoutineFolderService } from '@/database/services/RoutineFolderService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
@@ -35,6 +38,15 @@ jest.mock('@/database/services/ExerciseService', () => ({
 }));
 jest.mock('@/database/services/FoodPortionService', () => ({
   FoodPortionService: { deleteFoodPortion: jest.fn(), duplicatePortion: jest.fn() },
+}));
+jest.mock('@/database/services/HealthReadingService', () => ({
+  HealthReadingService: { delete: jest.fn() },
+}));
+jest.mock('@/database/services/RestDayService', () => ({
+  RestDayService: { delete: jest.fn() },
+}));
+jest.mock('@/database/services/RoutineFolderService', () => ({
+  RoutineFolderService: { deleteFolder: jest.fn() },
 }));
 jest.mock('@/database/services/FoodService', () => ({
   FoodService: {
@@ -120,6 +132,9 @@ describe('dataLogActions', () => {
     ['chatMessage', 'remove', ChatService.deleteMessage],
     ['waterLog', 'remove', WaterService.delete],
     ['customActivity', 'remove', CustomActivityService.delete],
+    ['routineFolder', 'remove', RoutineFolderService.deleteFolder],
+    ['restDay', 'remove', RestDayService.delete],
+    ['healthReading', 'remove', HealthReadingService.delete],
     ['meal', 'duplicate', MealService.duplicateMeal],
     ['nutrition_log', 'duplicate', NutritionService.duplicateNutritionLog],
     ['food', 'duplicate', FoodService.duplicateFood],

@@ -25,7 +25,7 @@ describe('calendar grid', () => {
   });
 
   it('pads the first week according to the week start', () => {
-    const blanks = (weekStartsOn: 0 | 1) =>
+    const blanks = (weekStartsOn: 0 | 1 | 6) =>
       buildCalendarMonths({ entries, today: TODAY, weekStartsOn, months: 1 })[0].cells.filter(
         (cell) => cell === null
       ).length;
@@ -67,8 +67,32 @@ describe('calendar grid', () => {
     });
 
     expect(month.count).toBe(2);
-    expect(
-      month.cells.filter((cell) => cell !== null && cell.day === day(2026, 12, 5))[0]?.workoutIds
-    ).toEqual(['walk']);
+    const walkDay = month.cells.filter((cell) => cell !== null && cell.day === day(2026, 12, 5))[0];
+    expect(walkDay?.workoutIds).toEqual(['walk']);
+    expect(walkDay?.strengthWorkoutIds).toEqual([]);
+    expect(walkDay?.sportWorkoutIds).toEqual(['walk']);
+    expect(walkDay?.sportActivity).toBe('walk');
+  });
+
+  it('marks rest days and hides the rest mark when a workout wins the day', () => {
+    const restDays = new Set([day(2026, 12, 3), day(2026, 12, 6), day(2026, 12, 20)]);
+    const [month] = buildCalendarMonths({
+      entries,
+      today: TODAY,
+      weekStartsOn: 1,
+      months: 1,
+      restDays,
+    });
+    const cell = (date: number) => month.cells.find((item) => item?.day === day(2026, 12, date));
+
+    expect(cell(6)).toMatchObject({ isRestDay: true, showsRestMark: true });
+    expect(cell(20)).toMatchObject({ isRestDay: true, showsRestMark: true });
+    expect(cell(3)).toMatchObject({
+      isRestDay: true,
+      showsRestMark: false,
+      workoutIds: ['early', 'late'],
+      strengthWorkoutIds: ['early', 'late'],
+    });
+    expect(cell(4)).toMatchObject({ isRestDay: false, showsRestMark: false });
   });
 });

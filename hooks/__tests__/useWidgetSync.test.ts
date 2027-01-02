@@ -57,6 +57,13 @@ const mockWaterTimeline = jest.fn();
 const mockWaterInputs = jest.fn();
 const mockDrainWater = jest.fn();
 const mockScheduleWater = jest.fn();
+const mockWorkoutInputs = jest.fn();
+const mockWorkoutTodaySnapshot = jest.fn();
+const mockWorkoutTodayTimeline = jest.fn();
+const mockWeeklyWorkoutsSnapshot = jest.fn();
+const mockWeeklyWorkoutsTimeline = jest.fn();
+const mockLatestRoutinesSnapshot = jest.fn();
+const mockLatestRoutinesTimeline = jest.fn();
 
 jest.mock('@/widgets/activityWidgetData', () => ({
   loadActivityWidgetDays: () => mockActivityDays(),
@@ -65,6 +72,37 @@ jest.mock('@/widgets/activityWidgetData', () => ({
 jest.mock('@/widgets/waterWidgetData', () => ({
   loadWaterWidgetInputs: () => mockWaterInputs(),
   subscribeToWaterChanges: () => jest.fn(),
+}));
+jest.mock('@/widgets/workoutWidgetData', () => ({
+  loadWorkoutWidgetInputs: () => mockWorkoutInputs(),
+  subscribeToWorkoutWidgetChanges: () => jest.fn(),
+  UNREADABLE_WORKOUT_WIDGET_INPUTS: {
+    lockScopes: ['app'],
+    today: null,
+    week: null,
+    routines: null,
+  },
+}));
+jest.mock('@/widgets/WorkoutTodayWidget', () => ({
+  __esModule: true,
+  default: {
+    updateSnapshot: (...args: unknown[]) => mockWorkoutTodaySnapshot(...args),
+    updateTimeline: (...args: unknown[]) => mockWorkoutTodayTimeline(...args),
+  },
+}));
+jest.mock('@/widgets/WeeklyWorkoutsWidget', () => ({
+  __esModule: true,
+  default: {
+    updateSnapshot: (...args: unknown[]) => mockWeeklyWorkoutsSnapshot(...args),
+    updateTimeline: (...args: unknown[]) => mockWeeklyWorkoutsTimeline(...args),
+  },
+}));
+jest.mock('@/widgets/LatestRoutinesWidget', () => ({
+  __esModule: true,
+  default: {
+    updateSnapshot: (...args: unknown[]) => mockLatestRoutinesSnapshot(...args),
+    updateTimeline: (...args: unknown[]) => mockLatestRoutinesTimeline(...args),
+  },
 }));
 jest.mock('@/widgets/waterWidgetQueue', () => ({
   drainWaterWidgetQueue: (...args: unknown[]) => mockDrainWater(...args),
@@ -119,6 +157,12 @@ beforeEach(() => {
   mockWaterInputs.mockResolvedValue({ drunkMl: 1750, goalMl: 3000, glassMl: 250 });
   mockDrainWater.mockResolvedValue(0);
   mockScheduleWater.mockResolvedValue(undefined);
+  mockWorkoutInputs.mockResolvedValue({
+    lockScopes: [],
+    today: { templateId: 't1', planId: '', name: 'Push A' },
+    week: { entries: [], consistencyGoals: [] },
+    routines: [{ templateId: 't1', name: 'Push A' }],
+  });
   jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
     calories: 100,
     protein: 10,
@@ -182,15 +226,31 @@ it('keeps the other widgets publishing when the activity read fails', async () =
 });
 
 it.each(['android', 'ios'])(
-  'refreshes all five widgets when switching Plated style or palette on %s',
+  'refreshes all eight widgets when switching Plated style or palette on %s',
   async (platform) => {
     const { Platform } = jest.requireMock('react-native');
     Platform.OS = platform;
     const view = render(createElement(WidgetSync));
     const dailyCalls =
       platform === 'ios'
-        ? [mockNutritionTimeline, mockCycleTimeline, mockActivityTimeline, mockWaterTimeline]
-        : [mockNutritionSnapshot, mockCycleSnapshot, mockActivitySnapshot, mockWaterSnapshot];
+        ? [
+            mockNutritionTimeline,
+            mockCycleTimeline,
+            mockActivityTimeline,
+            mockWaterTimeline,
+            mockWorkoutTodayTimeline,
+            mockWeeklyWorkoutsTimeline,
+            mockLatestRoutinesTimeline,
+          ]
+        : [
+            mockNutritionSnapshot,
+            mockCycleSnapshot,
+            mockActivitySnapshot,
+            mockWaterSnapshot,
+            mockWorkoutTodaySnapshot,
+            mockWeeklyWorkoutsSnapshot,
+            mockLatestRoutinesSnapshot,
+          ];
 
     const looks: [ThemeId, boolean][] = [
       ['kinetic-retro', true],
@@ -219,7 +279,7 @@ it.each(['android', 'ios'])(
           expect(spy).toHaveBeenCalled();
           const latest = spy.mock.calls.at(-1)?.[0];
           if (platform === 'ios') {
-            expect(latest).toHaveLength(2);
+            expect(latest.length).toBeGreaterThanOrEqual(2);
             latest.forEach((entry: { props: Parameters<typeof checkPalette>[0] }) => {
               checkPalette(entry.props);
             });

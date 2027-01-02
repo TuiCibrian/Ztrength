@@ -9,6 +9,7 @@ import type { ProgressiveOverloadDataPoint } from '@/database/services/WorkoutAn
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { useKeyedState } from '@/hooks/useKeyedState';
+import { useWeekStart } from '@/hooks/useWeekStart';
 import type { ProjectionResult } from '@/utils/exerciseGoalProjection';
 
 interface UseExerciseGoalProgressResult {
@@ -23,6 +24,7 @@ interface UseExerciseGoalProgressResult {
 }
 
 export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProgressResult {
+  const weekStartsOn = useWeekStart();
   const [dataPoints, setDataPoints] = useState<ProgressiveOverloadDataPoint[]>([]);
   const [sessionsThisWeek, setSessionsThisWeek] = useState(0);
   const [bodyWeight, setBodyWeight] = useState(0);
@@ -53,7 +55,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
           setMuscleGroup(inputs.muscleGroup);
         }
       } else if (goal.goalType === 'consistency') {
-        const count = await WorkoutService.getRollingWeeklyCompletedWorkoutCount();
+        const count = await WorkoutService.getWeeklyStrengthWorkoutCount(new Date(), weekStartsOn);
         setSessionsThisWeek(count);
       }
     } catch (err) {
@@ -61,7 +63,7 @@ export function useExerciseGoalProgress(goal: ExerciseGoal): UseExerciseGoalProg
     } finally {
       setIsLoading(false);
     }
-  }, [goal]);
+  }, [goal, weekStartsOn]);
 
   useEffect(() => {
     const run = () => {

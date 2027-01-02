@@ -2,6 +2,10 @@ import { WATER_ROUTE } from '@/constants/waterRoutes';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { OPEN_LINK_ROUTES, parseOpenLink } from '@/utils/openLink';
 import { setPendingOpenLink } from '@/utils/openLinkInbox';
+import {
+  normalizeWidgetWorkoutStart,
+  setPendingWidgetWorkoutStart,
+} from '@/utils/widgetWorkoutStart';
 
 // This file intercepts native deep link intents before Expo Router processes them.
 // On cold start, imperative router.navigate() before the Root Layout mounts causes:
@@ -22,6 +26,9 @@ const VALID_ACTIONS = [
   'open-water',
   'open-cycle',
   'open-home',
+  'open-workouts',
+  'open-calendar',
+  'start-workout',
 ] as const;
 type ValidAction = (typeof VALID_ACTIONS)[number];
 
@@ -79,6 +86,26 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
 
       if (action === 'open-home') {
         return '/app';
+      }
+
+      if (action === 'open-workouts') {
+        return '/app/workout/workouts';
+      }
+
+      if (action === 'open-calendar') {
+        return '/app/workout/calendar';
+      }
+
+      if (action === 'start-workout') {
+        const request = normalizeWidgetWorkoutStart(
+          url.searchParams.get('templateId'),
+          url.searchParams.get('planId')
+        );
+        if (request) {
+          setPendingWidgetWorkoutStart(request);
+        }
+
+        return initial ? '/app' : '';
       }
     }
   } catch {}

@@ -1,4 +1,5 @@
 import {
+  countBothVolumeMultiplier,
   liveVolumeKg,
   parseExerciseTrackingType,
   type TrackingContext,
@@ -31,7 +32,9 @@ export function shownVolumeKg(
       continue;
     }
 
-    total += liveVolumeKg(set, set, context);
+    const countBoth =
+      set.exerciseId !== undefined && context.countBothExerciseIds?.has(set.exerciseId) === true;
+    total += liveVolumeKg(set, set, context) * countBothVolumeMultiplier(set, countBoth);
   }
 
   return total;
@@ -43,6 +46,7 @@ export function enrichSetsWithExercise(
 ): ShownVolumeSet[] {
   return sets.map((set) => ({
     ...set,
+    exerciseId: set.exerciseId ?? exercise.id,
     equipmentType: exercise.equipmentType,
     trackingType: exercise.trackingType,
   }));
@@ -62,7 +66,11 @@ export function shownWorkoutVolumeKg(
 ): number {
   let total = 0;
   for (const block of workout.exercises) {
-    total += shownExerciseVolumeKg(block.exercise, block.sets, context);
+    total += shownExerciseVolumeKg(
+      { ...block.exercise, id: block.exercise.id ?? block.exerciseId },
+      block.sets,
+      context
+    );
   }
 
   return total;

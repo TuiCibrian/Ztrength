@@ -38,5 +38,79 @@
       "refresh": "Vérifier à nouveau",
       "noPending": "Tout est à jour."
     }
+  },
+  "health": {
+    "title": "Santé",
+    "add": "Ajouter une mesure",
+    "addTitle": "Ajouter une mesure",
+    "editTitle": "Modifier la mesure",
+    "average": "moy. {{value}}",
+    "emptyKind": "Aucune mesure pour l'instant",
+    "loadError": "Impossible de charger les mesures",
+    "disclaimer": "Ztrength enregistre les chiffres sans les interpréter. Parlez-en à votre médecin.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Tension artérielle",
+      "glucose": "Glycémie",
+      "resting_pulse": "Pouls au repos"
+    },
+    "moments": {
+      "label": "Moment",
+      "fasting": "À jeun",
+      "before_eating": "Avant de manger",
+      "after_eating": "Après avoir mangé",
+      "other": "Autre"
+    },
+    "when": {
+      "today": "aujourd'hui {{time}}",
+      "yesterday": "hier {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "aujourd'hui",
+      "dayYesterday": "hier"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "De la montre, {{day}}",
+    "chart": {
+      "a11y": "Graphique : {{kind}}"
+    },
+    "form": {
+      "kind": "Qu'avez-vous mesuré ?",
+      "systolic": "Systolique",
+      "diastolic": "Diastolique",
+      "glucose": "Glycémie",
+      "pulse": "Pouls au repos",
+      "date": "Date",
+      "time": "Heure",
+      "note": "Note",
+      "notePlaceholder": "Facultatif",
+      "missingNumber": "Saisissez un nombre.",
+      "typoTitle": "Vérifiez les chiffres",
+      "typoMessage": "Une valeur semble être une faute de frappe. Vous pouvez quand même l'enregistrer.",
+      "review": "Vérifier",
+      "saveAnyway": "Enregistrer quand même",
+      "saveError": "Impossible d'enregistrer la mesure"
+    },
+    "history": {
+      "menuTitle": "Options de la mesure",
+      "edit": "Modifier la mesure",
+      "editDescription": "Changer les valeurs, l'heure ou la note",
+      "delete": "Supprimer la mesure",
+      "deleteDescription": "Supprimer cette mesure",
+      "deleted": "Mesure supprimée",
+      "deleteError": "Impossible de supprimer la mesure"
+    },
+    "settings": {
+      "open": "Réglages de santé",
+      "title": "Réglages de santé",
+      "glucoseUnit": "Unités de glycémie",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Désactivé jusqu'à ce que vous activiez chaque type. L'autorisation est demandée seulement alors."
+    }
   }
 }

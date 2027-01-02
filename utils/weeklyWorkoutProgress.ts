@@ -1,11 +1,34 @@
-import { localCalendarDayPlusDays, localDayStartMs } from '@/utils/calendarDate';
+import { startOfWeek } from 'date-fns';
 
-export function getRollingWeeklyWorkoutRange(date: Date = new Date()): {
-  startDate: number;
-  endDate: number;
-} {
-  return {
-    startDate: localDayStartMs(localCalendarDayPlusDays(date, -6)),
-    endDate: localDayStartMs(localCalendarDayPlusDays(date, 1)) - 1,
-  };
+import { localDayStartMs } from '@/utils/calendarDate';
+import type { WeekStart } from '@/utils/trainingProfile';
+import { isStrengthWorkout, workoutDay } from '@/utils/trainingStats/day';
+
+export type WeeklyStrengthWorkout = {
+  startedAt: number;
+  completedAt?: number | null;
+  timezone?: string | null;
+  type?: string | null;
+  activity?: string | null;
+};
+
+export function countStrengthWorkoutsInWeek(
+  workouts: readonly WeeklyStrengthWorkout[],
+  today: Date | number,
+  weekStartsOn: WeekStart
+): number {
+  const todayDay = localDayStartMs(typeof today === 'number' ? new Date(today) : today);
+  const weekStart = startOfWeek(todayDay, { weekStartsOn }).getTime();
+  let count = 0;
+  for (const workout of workouts) {
+    if (!isStrengthWorkout(workout)) {
+      continue;
+    }
+
+    if (startOfWeek(workoutDay(workout), { weekStartsOn }).getTime() === weekStart) {
+      count += 1;
+    }
+  }
+
+  return count;
 }

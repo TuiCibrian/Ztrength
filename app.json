@@ -106,6 +106,8 @@
       "./plugins/withWidgetDeepLinks",
       "./plugins/withWidgetProgressRing",
       "./plugins/withWaterWidget",
+      "./plugins/withWorkoutWidgets",
+      "./plugins/withWidgetRuntime",
       "./plugins/withMainActivityNewIntent",
       [
         "expo-widgets",
@@ -115,7 +117,7 @@
           "widgets": [
             {
               "name": "Nutrition",
-              "displayName": "Nutrition Progress",
+              "displayName": "Nutrition progress",
               "description": "Shows daily nutrition progress",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium"],
@@ -132,8 +134,8 @@
             },
             {
               "name": "SmartCamera",
-              "displayName": "Smart Camera",
-              "description": "Open Smart Camera",
+              "displayName": "Smart camera",
+              "description": "Open smart camera",
               "ios": {
                 "supportedFamilies": ["systemSmall"],
                 "initialLayout": "widgets/SmartCameraWidget.tsx"
@@ -149,7 +151,7 @@
             },
             {
               "name": "ActivityHeatmap",
-              "displayName": "Activity Heatmap",
+              "displayName": "Activity heatmap",
               "description": "Shows your last 30 days of workouts and food logging",
               "ios": {
                 "supportedFamilies": ["systemSmall", "systemMedium"],
@@ -196,6 +198,57 @@
                 "targetCellHeight": 1,
                 "resizeMode": "none",
                 "initialLayout": "widgets/WaterWidget.android.tsx"
+              }
+            },
+            {
+              "name": "WorkoutToday",
+              "displayName": "Today's workout",
+              "description": "Shows today's workout and starts it",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "widgets/WorkoutTodayWidget.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 40,
+                "targetCellWidth": 4,
+                "targetCellHeight": 1,
+                "resizeMode": "none",
+                "initialLayout": "widgets/WorkoutTodayWidget.android.tsx"
+              }
+            },
+            {
+              "name": "WeeklyWorkouts",
+              "displayName": "Workouts per week",
+              "description": "Shows weekly workouts and your streak",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "widgets/WeeklyWorkoutsWidget.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "none",
+                "initialLayout": "widgets/WeeklyWorkoutsWidget.android.tsx"
+              }
+            },
+            {
+              "name": "LatestRoutines",
+              "displayName": "Latest routines",
+              "description": "Shows your latest routines",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"],
+                "initialLayout": "widgets/LatestRoutinesWidget.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "none",
+                "initialLayout": "widgets/LatestRoutinesWidget.android.tsx"
               }
             }
           ],
@@ -397,6 +450,9 @@
         "android.permission.health.WRITE_DISTANCE",
         "android.permission.health.READ_LEAN_BODY_MASS",
         "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_BLOOD_GLUCOSE",
+        "android.permission.health.READ_BLOOD_PRESSURE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
         "android.permission.health.WRITE_LEAN_BODY_MASS",
         "android.permission.health.READ_HEALTH_DATA_HISTORY",
         "android.permission.health.READ_MENSTRUATION",

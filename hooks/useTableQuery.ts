@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { database } from '@/database/database-instance';
 import { handleError } from '@/utils/handleError';
@@ -13,6 +13,13 @@ type TableQueryOptions<T> = {
   debounceMs?: number;
 };
 
+export type TableQueryResult<T> = {
+  data: T;
+  isLoading: boolean;
+  failed: boolean;
+  retry: () => void;
+};
+
 export function useTableQuery<T>({
   tables,
   load,
@@ -21,9 +28,11 @@ export function useTableQuery<T>({
   key = '',
   enabled = true,
   debounceMs = 0,
-}: TableQueryOptions<T>): { data: T; isLoading: boolean } {
+}: TableQueryOptions<T>): TableQueryResult<T> {
   const [data, setData] = useState<T>(empty);
   const [isLoading, setIsLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const requestRef = useRef(0);
   const tablesKey = tables.join('|');
   const read = useEffectEvent(async (isNewest: () => boolean) => {
@@ -31,11 +40,13 @@ export function useTableQuery<T>({
       const next = await load();
       if (isNewest()) {
         setData(next);
+        setFailed(false);
       }
     } catch (error) {
       handleError(error, scope, { showSnackbar: false });
       if (isNewest()) {
         setData(empty);
+        setFailed(true);
       }
     } finally {
       if (isNewest()) {
@@ -77,11 +88,17 @@ export function useTableQuery<T>({
 
       subscription.unsubscribe();
     };
-  }, [enabled, key, tablesKey, debounceMs]);
+  }, [enabled, key, tablesKey, debounceMs, revision]);
+
+  const retry = useCallback(() => {
+    setFailed(false);
+    setIsLoading(true);
+    setRevision((value) => value + 1);
+  }, []);
 
   if (!enabled) {
-    return { data: empty, isLoading: false };
+    return { data: empty, isLoading: false, failed: false, retry };
   }
 
-  return { data, isLoading };
+  return { data, isLoading, failed, retry };
 }

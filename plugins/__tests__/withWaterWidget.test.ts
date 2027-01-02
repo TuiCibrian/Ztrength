@@ -11,7 +11,7 @@ const root = join(__dirname, '../..');
 it('routes the widget to Water and queues + taps without opening the database', () => {
   const source = waterProviderSource('com.ztrength.app');
 
-  expect(source).toContain('class WaterProvider : ExpoWidgetsAppWidgetProvider("Water")');
+  expect(source).toContain('class WaterProvider : DayAwareWidgetProvider("Water")');
   expect(source).toContain('com.ztrength.app://?action=open-water');
   expect(source).toContain('"__expo_widgets_target_0"');
   expect(source).toContain('"__expo_widgets_target_1"');

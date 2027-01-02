@@ -1,5 +1,6 @@
 import { database } from '@/database/database-instance';
 import { CardioLogService } from '@/database/services/CardioLogService';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import { activityLogContribution } from '@/utils/activityTarget';
 
 jest.mock('@nozbe/watermelondb', () => ({
@@ -59,6 +60,10 @@ jest.mock('../UserMetricService', () => ({
 
 jest.mock('@/services/healthConnectWorkout', () => ({
   writeWorkoutToHealthConnect: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
 }));
 
 const mockDatabase = database as jest.Mocked<typeof database>;
@@ -132,6 +137,7 @@ describe('CardioLogService', () => {
         created.workout_logs[0],
         created.workout_log_exercises[0]
       );
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
 
     it('stamps the activity, the distance and a window that ends where it was told to', async () => {
@@ -425,6 +431,7 @@ describe('CardioLogService', () => {
         caloriesEstimateWeightKg: 70,
       });
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
 
     it('updates the saved estimate weight and gross calories when editing a past-day run without an override', async () => {

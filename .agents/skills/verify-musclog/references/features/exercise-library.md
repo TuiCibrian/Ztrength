@@ -58,6 +58,7 @@ tests:
   - database/services/__tests__/ExerciseAliasService.test.ts
   - database/services/__tests__/ExerciseRestrictionService.test.ts
   - database/services/__tests__/ExerciseUserSettingsService.test.ts
+  - components/workout/__tests__/ExerciseUserSettingsSection.dom.test.tsx
   - database/services/__tests__/CatalogueTranslationService.test.ts
   - database/services/__tests__/exerciseCatalogueServices.test.ts
   - hooks/__tests__/useExerciseUserSettings.test.ts
@@ -111,6 +112,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - `frequent`: the exercise goal wizard has a Frequent tab with the exercises you did most in the 90 days up to your newest finished workout, recent sessions counting more.
 - `create-from-picker`: "Add exercise" has a "Create" header button (`add-exercises-create`) and offers `Create "{name}"` for a search with no exercise of that name; swap, the goal wizard and the library search offer the same row. The new exercise comes back selected.
 - `weight-unit`: a per-exercise kg or lbs override (`Weight unit`, default `Account setting`).
+- `count-both`: "Count both dumbbells" for dumbbell/kettlebell weight-and-reps exercises (including a legacy null tracking type with that equipment), off by default; the row shows the example (`20 kg x 10 adds 400 kg` in app units/formatters). It doubles only shown volume everywhere, not sets, typed weight, weight/1RM records, strength level, progression or stored `total_volume`.
 - `note`: one note per exercise, under "Your preferences".
 - `suggestions`: Suggest normally, Dislike, Injury (with an "Avoid for" expiry), Never suggest.
 - `rep-ceiling`: for bodyweight movements, the reps a session may climb to before it holds.
@@ -127,6 +129,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 1. Find an exercise: Profile → "Exercises", or "Add exercise" in a routine or a live workout. Type in the search field; results narrow as you type.
 2. Open an exercise: tap it. The sheet opens on Summary (or Instructions if never done); switch between Summary, History and Instructions. Instructions holds "Your preferences" and "Suggestions"; History lists days newest first with one card per same-day workout, warm-up/drop/failure badges, set numbers and record cups, and each card opens that workout.
 3. Set a weight unit: open the exercise → "Weight unit" → pick kg, lbs or "Account setting". Weights in its sessions follow that unit.
+3a. Count both dumbbells: on a dumbbell or kettlebell weight-and-reps exercise, open its preferences → "Count both dumbbells" switch. It saves at once and every shown volume (session, summary, history, statistics, monthly report, exercise page, profile, past workouts, year in review, coach recent-training volume) doubles while stored totals and records' typed weights stay the same; volume records compare both sides with the same rule.
 4. Note: type in "Note" and press "Save" (the note label is `exercises.viewExercise.preferences.noteLabel`). Saving an empty note clears it.
 5. Restrict: under "Suggestions" choose "Injury", set "Avoid for", or "Never suggest". The exercise then stops appearing in swaps and generated workouts. "Dislike" only ranks it last.
 6. Custom exercise: create one with "Create exercise" (name and primary muscle are required); pick its tracking type (or leave the default). It appears in search like a built-in.
@@ -177,6 +180,7 @@ The list of movements a person can put in a workout. It ships with about 870 bui
 - Intended: deleting an exercise soft-deletes its live rows and sets in saved workout templates in the same write, while past finished workouts still display soft-deleted exercises and statistics/history keep their name, tracking type, equipment and muscles.
 - Intended: exercise History shows performed warm-up sets with their translated badge and lets every same-day workout be opened, but warm-ups never count in records, bests, series, totals or working-set numbering.
 - Intended: Summary, History and Instructions read through `useExerciseStats` and load the exercise dataset in one repository call; retry is offered on error, and a nested workout edit/delete refreshes the statistics.
+- Intended: Count both dumbbells is offered only for dumbbell/kettlebell weight-and-reps exercises (legacy null tracking type counts), stored `true` only when chosen, and doubles only shown volume via `shownVolumeKg`/`countBothExerciseIds`; graph reload is wired to `exercise_user_settings` changes, and weight/1RM records compare both sides with the same rule while typed weights, strength level, progression and stored totals stay unchanged.
 - Intended: shown weights are what was typed (+10 kg added, -20 kg assisted); weights follow `unitsFor(exerciseId)` and totals use the account unit; exercise volume uses `shownVolumeKg` (same as Statistics and history).
 - Observed: the library list itself has no testIDs, so scripted checks match visible text in the locale in use.
 - Observed: the weight-unit precedence (exercise, then gym, then account) is implemented in `utils/unitConversion.ts` (`resolveWeightUnits`); this page did not trace every caller.

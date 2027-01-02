@@ -4,10 +4,12 @@ import { database } from '@/database/database-instance';
 import type Exercise from '@/database/models/Exercise';
 import type { MuscleGroup } from '@/database/models/Exercise';
 import ExerciseGoal, { type ExerciseGoalType } from '@/database/models/ExerciseGoal';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import { calculationProfile } from '@/utils/calculationProfile';
 import { MS_PER_SOLAR_DAY } from '@/utils/calendarDate';
 import { projectGoal, type ProjectionResult } from '@/utils/exerciseGoalProjection';
 import { getCurrentTimezone } from '@/utils/timezone';
+import type { ConsistencyGoalPeriod } from '@/utils/trainingProfile';
 
 import { UserMetricService } from './UserMetricService';
 import { UserService } from './UserService';
@@ -143,6 +145,29 @@ export class ExerciseGoalService {
     return goals[0] ?? null;
   }
 
+  static async getConsistencyGoals(): Promise<ConsistencyGoalPeriod[]> {
+    const goals = await database
+      .get<ExerciseGoal>('exercise_goals')
+      .query(
+        Q.where('goal_type', 'consistency'),
+        Q.where('deleted_at', Q.eq(null)),
+        Q.sortBy('created_at', Q.asc)
+      )
+      .fetch();
+
+    return goals.flatMap((goal) =>
+      goal.targetSessionsPerWeek == null
+        ? []
+        : [
+            {
+              targetSessionsPerWeek: goal.targetSessionsPerWeek,
+              createdAt: goal.createdAt,
+              effectiveUntil: goal.effectiveUntil,
+            },
+          ]
+    );
+  }
+
   static async getActiveGoalForExercise(
     exerciseId: string,
     goalType: ExerciseGoalType
@@ -181,7 +206,7 @@ export class ExerciseGoalService {
   }
 
   static async saveGoal(data: ExerciseGoalInput): Promise<ExerciseGoal> {
-    return await database.write(async () => {
+    const saved = await database.write(async () => {
       const now = Date.now();
 
       let existingGoalToSupersede: ExerciseGoal | null = null;
@@ -235,10 +260,16 @@ export class ExerciseGoalService {
         record.updatedAt = now;
       });
     });
+
+    if (data.goalType === 'consistency') {
+      replanTrainingNotifications();
+    }
+
+    return saved;
   }
 
   static async updateGoal(id: string, updates: Partial<ExerciseGoalInput>): Promise<ExerciseGoal> {
-    return await database.write(async () => {
+    const updated = await database.write(async () => {
       const goal = await database.get<ExerciseGoal>('exercise_goals').find(id);
 
       if (goal.deletedAt) {
@@ -267,6 +298,12 @@ export class ExerciseGoalService {
 
       return goal;
     });
+
+    if (updated.goalType === 'consistency') {
+      replanTrainingNotifications();
+    }
+
+    return updated;
   }
 
   static async getActiveGoalsForExercise(exerciseId: string): Promise<ExerciseGoal[]> {
@@ -296,6 +333,7 @@ export class ExerciseGoalService {
   }
 
   static async deleteGoal(id: string): Promise<void> {
+    let deletedGoalType: ExerciseGoalType | null = null;
     await database.write(async (writer) => {
       const goal = await database.get<ExerciseGoal>('exercise_goals').find(id);
 
@@ -303,6 +341,7 @@ export class ExerciseGoalService {
       const goalCreatedAt = goal.createdAt;
       const goalType = goal.goalType;
       const exerciseId = goal.exerciseId;
+      deletedGoalType = goalType;
 
       await writer.callWriter(() => goal.markAsDeleted());
 
@@ -342,5 +381,8 @@ export class ExerciseGoalService {
         }
       }
     });
+    if (deletedGoalType === 'consistency') {
+      replanTrainingNotifications();
+    }
   }
 }

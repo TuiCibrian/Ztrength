@@ -202,4 +202,17 @@ describe('bodyweight rep ceiling', () => {
     expect(repCeilingFor({ id: 'push-ups', loadMultiplier: 0.7 })).toBe(25);
     expect(repCeilingFor({ id: 'pull-ups', loadMultiplier: 0.99 })).toBe(15);
   });
+
+  it('returns the stored exercises that count both dumbbells', async () => {
+    mockState.rows = [
+      row({ exerciseId: 'db-press', countBoth: true }),
+      row({ exerciseId: 'kb-press', countBoth: true }),
+      row({ exerciseId: 'bench' }),
+      row({ exerciseId: 'old', countBoth: false }),
+    ];
+
+    const ids = await ExerciseUserSettingsService.getCountBothExerciseIds();
+
+    expect([...ids].sort()).toEqual(['db-press', 'kb-press']);
+  });
 });

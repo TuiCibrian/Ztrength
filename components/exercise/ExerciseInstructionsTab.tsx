@@ -160,6 +160,8 @@ export function ExerciseInstructionsTab({
         exerciseId={exercise.id}
         isBodyweight={exercise.equipmentType === 'bodyweight'}
         defaultRepCeiling={defaultRepCeilingFor(exercise.loadMultiplier)}
+        equipmentType={exercise.equipmentType}
+        trackingType={exercise.trackingType}
       />
 
       <ExerciseRestrictionSection exerciseId={exercise.id} />

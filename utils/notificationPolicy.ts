@@ -1,3 +1,4 @@
+import type { WeekStart } from '@/utils/trainingProfile';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 
 export const ACCOUNTABILITY_STYLES = ['structured', 'gentle', 'flexible'] as const;
@@ -221,37 +222,48 @@ export function planWorkoutReminders(input: {
   return planned.sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
-export function calendarWeekBounds(date: Date): { start: Date; end: Date; daysLeft: number } {
-  const dayIndex = jsDayToWeekdayIndex(date.getDay());
+export function calendarWeekBounds(
+  date: Date,
+  weekStartsOn: WeekStart = 1
+): { start: Date; end: Date; daysLeft: number } {
+  const dayIndex = (date.getDay() - weekStartsOn + 7) % 7;
   const start = new Date(date.getFullYear(), date.getMonth(), date.getDate() - dayIndex);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
   return { start, end, daysLeft: 7 - dayIndex };
 }
 
-export function goalAtRiskRemaining(input: {
-  goalPerWeek: number | null;
-  doneThisWeek: number;
-  daysLeft: number;
-}): number | null {
-  const { goalPerWeek, doneThisWeek, daysLeft } = input;
+export function weeklyGoalRemaining(
+  goalPerWeek: number | null | undefined,
+  doneThisWeek: number
+): number | null {
   if (!goalPerWeek || goalPerWeek <= 0) {
     return null;
   }
 
   const remaining = goalPerWeek - doneThisWeek;
-  return remaining > 0 && remaining >= daysLeft - 1 ? remaining : null;
+  return remaining > 0 ? remaining : null;
 }
 
-export const GOAL_AT_RISK_HOUR = 18;
+export const WEEKLY_GOAL_NOTICE_HOUR = 18;
 
-export function goalAtRiskFireDate(now: Date, weekEnd: Date): Date | null {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), GOAL_AT_RISK_HOUR);
-  const fire =
-    today.getTime() > now.getTime()
-      ? today
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, GOAL_AT_RISK_HOUR);
+export function weeklyGoalNoticeDate(now: Date, weekEnd: Date, remaining: number): Date | null {
+  if (!Number.isInteger(remaining) || remaining <= 0) {
+    return null;
+  }
 
-  return fire.getTime() < weekEnd.getTime() ? fire : null;
+  const lastDay = new Date(
+    weekEnd.getFullYear(),
+    weekEnd.getMonth(),
+    weekEnd.getDate() - remaining
+  );
+  const fire = new Date(
+    lastDay.getFullYear(),
+    lastDay.getMonth(),
+    lastDay.getDate(),
+    WEEKLY_GOAL_NOTICE_HOUR
+  );
+
+  return fire.getTime() > now.getTime() && fire.getTime() < weekEnd.getTime() ? fire : null;
 }
 
 export const NUTRITION_OVERVIEW_HOUR = 21;

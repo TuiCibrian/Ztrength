@@ -45,6 +45,7 @@ import { UnreadChatProvider } from '@/context/UnreadChatContext';
 import { VoiceCommandProvider } from '@/context/VoiceCommandContext';
 import { WebModalShellProvider } from '@/context/WebModalShellContext';
 import { runWebPreMigrationBackupIfNeeded } from '@/database/preMigrationBackup';
+import { useWidgetWorkoutStart } from '@/hooks/useWidgetWorkoutStart';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 // Fix NativeWind className support on iOS for these components
@@ -69,6 +70,7 @@ const queryClient = new QueryClient({
 
 function AppContent() {
   const { theme, themeMode } = useThemeContext();
+  useWidgetWorkoutStart();
 
   const [webBackupDone, setWebBackupDone] = useState(Platform.OS !== 'web');
 

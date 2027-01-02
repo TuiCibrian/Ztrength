@@ -117,6 +117,24 @@
       "noticesHint": "Mostra un avviso sopra l'elenco quando una serie supera il tuo storico. Le coppe sulle serie restano comunque.",
       "sound": "Suono del record",
       "soundHint": "Riproduci un suono con l'avviso di record, separato dal suono del timer di recupero."
+    },
+    "week": {
+      "title": "Settimana",
+      "startsOn": "Inizia il",
+      "monday": "Lunedì",
+      "saturday": "Sabato",
+      "sunday": "Domenica"
+    },
+    "weeklyGoal": {
+      "title": "Obiettivo settimanale",
+      "sessionsPerWeek": "Allenamenti a settimana",
+      "sessionsHint": "Serve per la serie",
+      "notice": "Avvisa se sta per sfuggire",
+      "noticeHint": "L'ultimo giorno possibile",
+      "note": "Contare entrambi i manubri si sceglie per esercizio. Se lo cambi, i grafici vengono ricalcolati, ma le tue serie non vengono toccate.",
+      "loadFailed": "Impossibile caricare l'obiettivo settimanale.",
+      "saveFailed": "Impossibile salvare l'obiettivo settimanale. Riprova.",
+      "remove": "Rimuovi obiettivo settimanale"
     }
   }
 }

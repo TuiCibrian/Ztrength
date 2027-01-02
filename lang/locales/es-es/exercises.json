@@ -256,7 +256,9 @@
         "failed": "No se pudo guardar. Inténtalo de nuevo.",
         "repCeilingLabel": "Límite de repeticiones (sin peso añadido)",
         "repCeilingOption": "{{reps}} repeticiones",
-        "repCeilingHint": "Ztrength añade una repetición por sesión hasta este número. Después, progresa con un chaleco o cinturón lastrado, una variante más difícil o un tempo más lento."
+        "repCeilingHint": "Ztrength añade una repetición por sesión hasta este número. Después, progresa con un chaleco o cinturón lastrado, una variante más difícil o un tempo más lento.",
+        "countBothLabel": "Contar las dos mancuernas",
+        "countBothExample": "{{weight}} {{unit}} × {{reps}} suma {{total}} {{unit}}"
       }
     },
     "manageExerciseData": {

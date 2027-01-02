@@ -17,6 +17,11 @@ describe('monthGridDays', () => {
   it('can start weeks on Monday', () => {
     expect(monthGridDays(new Date(2024, 1, 15), 1)[0].date.getDay()).toBe(1);
   });
+
+  it('can start weeks on Saturday', () => {
+    expect(monthGridDays(new Date(2024, 1, 15), 6)[0].date.getDay()).toBe(6);
+    expect(weekdayDates(new Date(2024, 1, 15), 6)[0].getDay()).toBe(6);
+  });
 });
 
 describe('weekdayDates', () => {

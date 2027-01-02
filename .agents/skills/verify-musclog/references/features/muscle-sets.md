@@ -65,7 +65,7 @@ Sets per muscle turns stored workouts into a weekly volume picture: a front and 
 - `group-bars`: six bars for Chest, Back, Shoulders, Legs, Arms and Abs, sorted by weekly average descending, with the total weekly average in the header and a vertical line at the 10-set weekly target (`weeklyTargetSets()`). Each bar is a button with an accessible label naming the muscle and value; tapping opens the group breakdown.
 - `breakdown`: a bottom sheet listing each exercise that adds sets to the selected muscle or group, sorted by weighted sets descending then by name, with the weekly average in the subtitle, the weighted set total in the period, per-exercise weighted set counts and the note that performed sets from finished strength workouts count, warm-ups do not and secondary muscles count as half a set.
 - `levels`: classification rounds the weekly average first, then uses none for 0, blue below 5, yellow below 10, green 10 to 20 and orange above 20. The five colours are dedicated fixed accessible `muscleLevels` tokens (none grey, blue, yellow, green, orange) identical across all eleven themes and contrast-checked on both card surfaces; they are separate from semantic `status.green` used for positive comparisons.
-- `counted-data`: performed working sets of finished, non-deleted strength workouts (cardio logs are excluded by `isStrengthWorkout`); warm-ups are excluded and drop/failure sets count. Each set contributes 1 to a primary muscle slug and 0.5 to a secondary one; a group takes each set's highest role in that group, and a muscle slug is credited once per set at its strongest role. An exercise with no `exercise_muscles` links takes its muscles from its `muscleGroup` (`MUSCLE_GROUP_MUSCLES`).
+- `counted-data`: performed working sets of finished, non-deleted strength workouts (cardio logs are excluded by `isStrengthWorkout`); warm-ups are excluded and drop/failure sets count. Count both dumbbells does not affect set counts. Each set contributes 1 to a primary muscle slug and 0.5 to a secondary one; a group takes each set's highest role in that group, and a muscle slug is credited once per set at its strongest role. An exercise with no `exercise_muscles` links takes its muscles from its `muscleGroup` (`MUSCLE_GROUP_MUSCLES`).
 
 ## User navigation
 
@@ -114,6 +114,7 @@ Sets per muscle turns stored workouts into a weekly volume picture: a front and 
 - Intended: a group's value is the highest role in that group per set, while the body map uses each muscle slug's own value; both use the same weighted weekly averages.
 - Intended: the period route parameter is only an initial/selected value, not a lock on the pill control; a later Statistics visit passes its current period again.
 - Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in the breakdown.
+- Intended: Sets per muscle counts sets, not volume, so Count both dumbbells never changes it; its periods are rolling day windows and have no week-start reader (week start applies to calendar, profile, monthly report and home heat map).
 - Observed: `bodyHighlighter` is shared with the Progress recent-training-load card, which now also accepts dynamic muscle colours and press callbacks; the old static behaviour is preserved for callers that do not pass them.
 
 ## Verification status

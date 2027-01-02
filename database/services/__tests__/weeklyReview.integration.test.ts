@@ -1,5 +1,9 @@
 import './weeklyProgressionMocks';
 
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
+}));
+
 import { Query } from '@nozbe/watermelondb';
 import encodeQuery from '@nozbe/watermelondb/adapters/sqlite/encodeQuery';
 

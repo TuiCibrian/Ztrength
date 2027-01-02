@@ -55,5 +55,43 @@
         "fullBody": "Corpo Inteiro"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Registrar um treino passado",
+    "whatDidYouDo": "O que você fez?",
+    "withRoutine": "Com uma rotina",
+    "withRoutineHint": "Comece com uma das suas rotinas",
+    "repeatWorkout": "Repetir outro treino",
+    "repeatWorkoutHint": "Com os mesmos pesos",
+    "fromScratch": "Do zero",
+    "fromScratchHint": "Adicione os exercícios você mesmo",
+    "when": "Quando",
+    "started": "Começou",
+    "duration": "Duração",
+    "continue": "Continuar",
+    "pickRoutine": "Escolha uma rotina",
+    "pickWorkout": "Escolha um treino",
+    "noRoutines": "Você ainda não tem rotinas.",
+    "noRoutinesDescription": "Crie uma rotina primeiro ou comece do zero.",
+    "noWorkouts": "Ainda não há treinos concluídos.",
+    "noWorkoutsDescription": "Registre um treino do zero.",
+    "loadError": "Não foi possível carregar. Tente novamente.",
+    "note": "O relógio e os descansos não iniciam. Recordes e gráficos são recalculados com esta data.",
+    "futureError": "Esse horário está no futuro. Escolha um horário que já passou.",
+    "overlapsActive": "Esse horário coincide com o treino em andamento. Escolha outro horário.",
+    "overlapWarning": "Este horário coincide com outro treino.",
+    "invalidDuration": "Informe uma duração maior que zero.",
+    "exercises": "Exercícios",
+    "addExercise": "Adicionar exercício",
+    "noExercises": "Ainda não há exercícios.",
+    "noExercisesDescription": "Adicione um exercício para preencher as séries.",
+    "noSets": "Sem séries",
+    "noSetsError": "Adicione pelo menos uma série antes de salvar.",
+    "invalidSetsError": "Confira as séries: cada uma precisa dos seus valores.",
+    "save": "Salvar treino",
+    "saved": "Treino salvo",
+    "saveFailed": "Não foi possível salvar o treino. Tente novamente.",
+    "changeWhen": "Alterar horário",
+    "volumeValue": "Volume: {{value}}"
   }
 }

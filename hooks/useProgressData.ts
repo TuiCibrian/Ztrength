@@ -1,6 +1,7 @@
 import { subMonths, subYears } from 'date-fns';
 import { useCallback, useEffect, useState } from 'react';
 
+import { database } from '@/database/database-instance';
 import { ProgressData, ProgressService } from '@/database/services/ProgressService';
 import {
   localDayClosedRangeMaxMs,
@@ -94,6 +95,27 @@ export function useProgressData({ initialPreset = '30d' }: UseProgressDataParams
     };
 
     run();
+  }, [fetchData]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const subscription = database.withChangesForTables(['exercise_user_settings']).subscribe(() => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+
+      timer = setTimeout(() => {
+        timer = undefined;
+        void fetchData();
+      }, 300);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
   }, [fetchData]);
 
   const changePreset = (newPreset: DateRangePreset) => {

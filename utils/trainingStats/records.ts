@@ -80,11 +80,15 @@ export function collectExerciseRecords(
       }
 
       const history = historyByExercise.get(exerciseId) ?? [];
+      const recordContext = {
+        bodyWeightKg: context.bodyWeightKg,
+        countBoth: context.countBothExerciseIds?.has(exerciseId) === true,
+      };
       const records = deriveExerciseRecordSets({
         exercise,
         historySets: history,
         currentSets: sets,
-        context,
+        context: recordContext,
       });
 
       if (records.size > 0) {
@@ -104,7 +108,7 @@ export function collectExerciseRecords(
             exercise,
             exerciseId,
             exerciseName: exercise.name || exerciseId,
-            context,
+            context: recordContext,
           });
           output.push({
             ...base,

@@ -338,7 +338,13 @@
         "retry": "Tekrar dene"
       },
       "storageSubtitle": "Ztrength'in bu cihazda neleri sakladığını gör ve yer aç",
-      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Ztrength'i kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar."
+      "backupReminder": "Verilerin yalnızca bu cihazda bulunur. Cihazını kaybedersen ya da Ztrength'i kaldırırsan, veriler kaybolur. Arada bir bir yedek dışa aktar.",
+      "manageRoutineFoldersData": "Rutin klasörlerini yönet",
+      "manageRoutineFoldersDataSubtitle": "Rutin klasörlerini görüntüle, düzenle veya sil",
+      "manageRestDaysData": "Dinlenme günlerini yönet",
+      "manageRestDaysDataSubtitle": "Dinlenme günlerini görüntüle, düzenle veya sil",
+      "manageHealthReadingsData": "Sağlık ölçümlerini yönet",
+      "manageHealthReadingsDataSubtitle": "Sağlık ölçümlerini görüntüle, düzenle veya sil"
     },
     "chatMessages": {
       "title": "Sohbet mesajları",

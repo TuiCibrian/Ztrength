@@ -11,6 +11,7 @@ import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import {
   type CardioActivity,
   type CardioCaloriesSource,
@@ -559,6 +560,7 @@ export class WorkoutImportService {
       }
     }
 
+    replanTrainingNotifications();
     return { batchId, ...totals, exercisesCreated, exercisesSkipped: resolved.skipped.size };
   }
 
@@ -605,7 +607,7 @@ export class WorkoutImportService {
   }
 
   static async undoBatch(batchId: string): Promise<number> {
-    return await database.write(async () => {
+    const undone = await database.write(async () => {
       const logs = await database
         .get<WorkoutLog>('workout_logs')
         .query(Q.where('import_batch_id', batchId), Q.where('deleted_at', Q.eq(null)))
@@ -636,5 +638,10 @@ export class WorkoutImportService {
 
       return logs.length;
     });
+    if (undone > 0) {
+      replanTrainingNotifications();
+    }
+
+    return undone;
   }
 }

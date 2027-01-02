@@ -350,6 +350,53 @@ const COPY: {
     deleteDesc: t('workout.activity.manageData.deleteActivityDesc'),
     formatItemSubtitle: (item) => t(`workout.activity.effort.${item.intensity}`),
   }),
+  routineFolder: ({ t }) => ({
+    title: t('workouts.manageFolderData.title'),
+    searchPlaceholder: t('workouts.manageFolderData.searchPlaceholder'),
+    noItemsText: t('workouts.manageFolderData.noFolders'),
+    noItemsDesc: t('workouts.manageFolderData.noFoldersDesc'),
+    endOfHistoryText: t('workouts.manageFolderData.endOfHistory'),
+    menuTitle: t('workouts.manageFolderData.folderOptions'),
+    editTitle: t('workouts.manageFolderData.editFolder'),
+    editDesc: t('workouts.manageFolderData.editFolderDesc'),
+    deleteTitle: t('workouts.manageFolderData.deleteFolder'),
+    deleteDesc: t('workouts.manageFolderData.deleteFolderDesc'),
+    formatItemSubtitle: (item) =>
+      t('workouts.manageFolderData.orderFormat', { order: item.orderIndex + 1 }),
+  }),
+  restDay: ({ t }) => ({
+    title: t('workouts.manageRestDayData.title'),
+    searchPlaceholder: t('workouts.manageRestDayData.searchPlaceholder'),
+    noItemsText: t('workouts.manageRestDayData.noDays'),
+    noItemsDesc: t('workouts.manageRestDayData.noDaysDesc'),
+    endOfHistoryText: t('workouts.manageRestDayData.endOfHistory'),
+    menuTitle: t('workouts.manageRestDayData.dayOptions'),
+    editTitle: t('workouts.manageRestDayData.editRestDay'),
+    editDesc: t('workouts.manageRestDayData.editRestDayDesc'),
+    deleteTitle: t('workouts.manageRestDayData.deleteRestDay'),
+    deleteDesc: t('workouts.manageRestDayData.deleteRestDayDesc'),
+    formatItemSubtitle: () => t('workouts.manageRestDayData.subtitle'),
+  }),
+  healthReading: ({ t }) => ({
+    title: t('bodyMetrics.manageHealthReadingData.title'),
+    searchPlaceholder: t('bodyMetrics.manageHealthReadingData.searchPlaceholder'),
+    noItemsText: t('bodyMetrics.manageHealthReadingData.noReadings'),
+    noItemsDesc: t('bodyMetrics.manageHealthReadingData.noReadingsDesc'),
+    endOfHistoryText: t('bodyMetrics.manageHealthReadingData.endOfHistory'),
+    menuTitle: t('bodyMetrics.manageHealthReadingData.readingOptions'),
+    editTitle: t('bodyMetrics.manageHealthReadingData.editReading'),
+    editDesc: t('bodyMetrics.manageHealthReadingData.editReadingDesc'),
+    deleteTitle: t('bodyMetrics.manageHealthReadingData.deleteReading'),
+    deleteDesc: t('bodyMetrics.manageHealthReadingData.deleteReadingDesc'),
+    formatItemSubtitle: (item) => {
+      const unit = t(`bodyMetrics.manageHealthReadingData.units.${item.kind}`);
+      const main =
+        item.kind === 'blood_pressure'
+          ? `${item.systolic ?? '—'} / ${item.diastolic ?? '—'} ${unit}`
+          : `${item.value ?? '—'} ${unit}`;
+      return item.context ? t('common.joinBullet', { first: main, second: item.context }) : main;
+    },
+  }),
 };
 
 export function getDataLogModalTranslations<Variant extends DataLogModalVariant>(

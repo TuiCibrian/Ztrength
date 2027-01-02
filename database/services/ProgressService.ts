@@ -37,6 +37,7 @@ import { TREND_WEIGHT_WARMUP_DAYS } from '@/utils/trendWeight';
 import { cmToDisplay, kgToDisplay, storedWeightToKg } from '@/utils/unitConversion';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
+import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { NutritionGoalService } from './NutritionGoalService';
 import { NutritionService } from './NutritionService';
 import { SettingsService } from './SettingsService';
@@ -272,7 +273,12 @@ export class ProgressService {
       )
       .fetch();
 
-    const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(workoutLogs);
+    const countBothExerciseIds = await ExerciseUserSettingsService.getCountBothExerciseIds();
+    const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(
+      workoutLogs,
+      undefined,
+      countBothExerciseIds
+    );
     const workoutVolumeHistory = await this.calculateWorkoutVolumeHistory(workoutLogs, volumeByLog);
     const muscleGroupSets = useWeeklyAverages
       ? []
@@ -383,7 +389,8 @@ export class ProgressService {
       workoutLogs,
       startDate,
       endDate,
-      aggregation
+      aggregation,
+      countBothExerciseIds
     );
 
     const moodHistory = this.calculateMoodHistory(moodPoints, aggregation);
@@ -1110,7 +1117,8 @@ export class ProgressService {
     workoutLogs: WorkoutLog[],
     startDate: number,
     endDate: number,
-    aggregation: TimeAggregation
+    aggregation: TimeAggregation,
+    countBothExerciseIds: ReadonlySet<string> = new Set()
   ): Promise<MacroMusclePoint[]> {
     const history: MacroMusclePoint[] = [];
 
@@ -1169,6 +1177,7 @@ export class ProgressService {
         const sets = setsByLogExId.get(le.id) || [];
         const volume = shownVolumeKg(
           sets.map((s) => ({
+            exerciseId: le.exerciseId,
             weight: s.weight,
             reps: s.reps,
             durationS: s.durationS,
@@ -1179,7 +1188,7 @@ export class ProgressService {
             equipmentType: exercise?.equipmentType ?? null,
             trackingType: parseExerciseTrackingType(exercise?.trackingType),
           })),
-          { bodyWeightKg }
+          { bodyWeightKg, countBothExerciseIds }
         );
         muscleGroupVolume[muscleGroup] = (muscleGroupVolume[muscleGroup] || 0) + volume;
       }

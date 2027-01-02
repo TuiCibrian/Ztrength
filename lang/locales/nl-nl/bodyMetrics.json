@@ -140,6 +140,38 @@
       "notTaken": "Niet genomen",
       "note": "Notitie",
       "notePlaceholder": "Voeg een notitie toe..."
+    },
+    "manageHealthReadingData": {
+      "title": "Gezondheidsmetingen beheren",
+      "searchPlaceholder": "Zoek gezondheidsmetingen...",
+      "noReadings": "Nog geen gezondheidsmetingen",
+      "noReadingsDesc": "Voeg bloeddruk-, glucose- of rustpolsmetingen toe om ze hier te zien",
+      "endOfHistory": "Einde gezondheidsmetingen",
+      "readingOptions": "Opties meting",
+      "createReading": "Meting toevoegen",
+      "editReading": "Meting bewerken",
+      "editReadingDesc": "Waarden, tijd of notities wijzigen",
+      "deleteReading": "Meting verwijderen",
+      "deleteReadingDesc": "Deze gezondheidsmeting verwijderen",
+      "kinds": {
+        "blood_pressure": "Bloeddruk",
+        "glucose": "Glucose",
+        "resting_pulse": "Rustpols"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Type",
+        "measuredAt": "Datum en tijd",
+        "systolic": "Systolisch",
+        "diastolic": "Diastolisch",
+        "value": "Waarde",
+        "context": "Context",
+        "note": "Notitie"
+      }
     }
   }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Прогресс питания</string>
+  <string name="nutrition_description">Показывает дневной прогресс питания</string>
+  <string name="smart_camera_display_name">Умная камера</string>
+  <string name="smart_camera_description">Открывает умную камеру</string>
+  <string name="activity_heatmap_display_name">Карта активности</string>
+  <string name="activity_heatmap_description">Показывает последние 30 дней тренировок и приёмов пищи</string>
+  <string name="cycle_display_name">Цикл</string>
+  <string name="cycle_description">Показывает день цикла. По умолчанию скрыто.</string>
+  <string name="water_display_name">Вода</string>
+  <string name="water_description">Показывает дневную воду и добавляет стакан, не открывая приложение</string>
+  <string name="workout_today_display_name">Тренировка на сегодня</string>
+  <string name="workout_today_description">Показывает тренировку на сегодня и запускает её</string>
+  <string name="weekly_workouts_display_name">Тренировки за неделю</string>
+  <string name="weekly_workouts_description">Показывает недельные тренировки и вашу серию</string>
+  <string name="latest_routines_display_name">Последние рутины</string>
+  <string name="latest_routines_description">Показывает ваши последние рутины</string>
+</resources>

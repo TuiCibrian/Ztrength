@@ -37,6 +37,9 @@ jest.mock('@/services/healthActivities', () => ({
 jest.mock('@/services/healthConnectWorkout', () => ({
   writeWorkoutToHealthConnect: (...args: unknown[]) => mockWriteWorkoutToHealthConnect(...args),
 }));
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
+}));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 jest.mock('@/lang/lang', () => ({
   __esModule: true,

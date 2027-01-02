@@ -32,6 +32,7 @@ jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
   ExerciseUserSettingsService: {
     getWeightUnitsResolver: async () => () => 'metric',
     getResolvers: async () => ({ unitsFor: () => 'metric', repCeilingFor: () => 25 }),
+    getCountBothExerciseIds: async () => new Set<string>(),
   },
 }));
 jest.mock('@/database/services/UserMetricService', () => ({

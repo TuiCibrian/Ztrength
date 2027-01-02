@@ -8,6 +8,7 @@ import type NutritionLog from '@/database/models/NutritionLog';
 import type UserMetric from '@/database/models/UserMetric';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import { fetchMapByIds } from '@/database/queryByIds';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { toWorkoutLogSetSnapshot } from '@/database/workoutLogSetSnapshot';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
@@ -107,17 +108,23 @@ export class YearInReviewRepository {
   private static async readWorkouts(
     readStart: number,
     readEnd: number
-  ): Promise<Pick<YearInReviewInput, 'workouts' | 'personalRecords' | 'bodyWeightKg'>> {
+  ): Promise<
+    Pick<
+      YearInReviewInput,
+      'workouts' | 'personalRecords' | 'bodyWeightKg' | 'countBothExerciseIds'
+    >
+  > {
     const { logs, logExercises, sets } = await fetchCompletedSetHistory({
       startedTo: readEnd,
       oldestFirst: true,
     });
     const logExerciseById = new Map(logExercises.map((le) => [le.id, le]));
-    const [exercises, bodyWeightKg] = await Promise.all([
+    const [exercises, bodyWeightKg, countBothExerciseIds] = await Promise.all([
       fetchMapByIds<Exercise>('exercises', 'id', [
         ...new Set(logExercises.map((le) => le.exerciseId)),
       ]),
       UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
     ]);
 
     const setsByLog = new Map<string, LoggedSet[]>();
@@ -195,7 +202,12 @@ export class YearInReviewRepository {
       });
     }
 
-    return { workouts, personalRecords: findPersonalRecords(allSessions), bodyWeightKg };
+    return {
+      workouts,
+      personalRecords: findPersonalRecords(allSessions),
+      bodyWeightKg,
+      countBothExerciseIds,
+    };
   }
 
   private static async readNutrition(

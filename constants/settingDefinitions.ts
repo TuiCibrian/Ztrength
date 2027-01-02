@@ -52,6 +52,8 @@ import {
   FOOD_QUICK_ACTIONS_SETTING_TYPE,
   type FoodDiaryGrouping,
   FRESH_START_STATE_SETTING_TYPE,
+  GLUCOSE_UNIT_SETTING_TYPE,
+  type GlucoseUnit,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
   HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE,
@@ -80,6 +82,7 @@ import {
   parseEnergyUnit,
   parseFoodDiaryGrouping,
   parseFoodQuickActions,
+  parseGlucoseUnit,
   parseHomeHeatmapLayout,
   parseHomeHeatmaps,
   parseLabelEnergyUnitChoice,
@@ -96,9 +99,12 @@ import {
   PREVIOUS_COLUMN_SETTING_TYPE,
   type PreviousColumn,
   READ_HEALTH_ACTIVITIES_SETTING_TYPE,
+  READ_HEALTH_BLOOD_PRESSURE_SETTING_TYPE,
   READ_HEALTH_BODY_METRICS_SETTING_TYPE,
   READ_HEALTH_DATA_SETTING_TYPE,
+  READ_HEALTH_GLUCOSE_SETTING_TYPE,
   READ_HEALTH_NUTRITION_SETTING_TYPE,
+  READ_HEALTH_RESTING_PULSE_SETTING_TYPE,
   RECORD_NOTICES_SETTING_TYPE,
   RECORD_SOUND_SETTING_TYPE,
   REQUIRE_EXPORT_ENCRYPTION_SETTING_TYPE,
@@ -146,6 +152,7 @@ import {
   WATER_REMINDER_START_HOUR_SETTING_TYPE,
   WATER_REMINDERS_ENABLED_SETTING_TYPE,
   WATER_WORKOUT_BONUS_SETTING_TYPE,
+  WEEK_START_SETTING_TYPE,
   WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE,
   WEEKEND_CALORIE_EXTRA_SETTING_TYPE,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
@@ -190,6 +197,7 @@ import {
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
 import { parseTrainingCarbDays, serializeTrainingCarbDays } from '@/utils/trainingDayCarbs';
+import type { WeekStart } from '@/utils/trainingProfile';
 import { clampManualWaterGoalMl } from '@/utils/water/goal';
 import { waterRules } from '@/utils/water/rules';
 import {
@@ -201,6 +209,7 @@ import {
   serializeWeekendCalorieExtra,
   weekendCaloriesRules,
 } from '@/utils/weekendCalories';
+import { parseWeekStartPreference, serializeWeekStartPreference } from '@/utils/weekStart';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -309,6 +318,10 @@ export const SETTINGS = {
     HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE,
     true
   ),
+  glucoseUnit: choiceSetting<GlucoseUnit>(GLUCOSE_UNIT_SETTING_TYPE, parseGlucoseUnit),
+  readHealthBloodPressure: booleanSetting(READ_HEALTH_BLOOD_PRESSURE_SETTING_TYPE, false),
+  readHealthGlucose: booleanSetting(READ_HEALTH_GLUCOSE_SETTING_TYPE, false),
+  readHealthRestingPulse: booleanSetting(READ_HEALTH_RESTING_PULSE_SETTING_TYPE, false),
   notificationsWorkoutReminders: booleanSetting(
     NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
     false
@@ -398,6 +411,12 @@ export const SETTINGS = {
     parse: parseWeekendCalorieEnabledFrom,
     serialize: serializeWeekendCalorieEnabledFrom,
   } satisfies SettingDefinition<string>,
+  weekStart: {
+    type: WEEK_START_SETTING_TYPE,
+    defaultValue: null,
+    parse: parseWeekStartPreference,
+    serialize: serializeWeekStartPreference,
+  } satisfies SettingDefinition<WeekStart | null>,
   activityTarget: booleanSetting(ACTIVITY_TARGET_SETTING_TYPE, false),
   activityTargetSteps: booleanSetting(ACTIVITY_TARGET_STEPS_SETTING_TYPE, true),
   activityTargetInviteDismissed: booleanSetting(
@@ -600,6 +619,12 @@ export const SETTINGS = {
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;
+
+export const HEALTH_READING_READ_SETTINGS = {
+  blood_pressure: SETTINGS.readHealthBloodPressure,
+  glucose: SETTINGS.readHealthGlucose,
+  resting_pulse: SETTINGS.readHealthRestingPulse,
+} as const;
 
 export type SettingValue<N extends SettingName> = ReturnType<(typeof SETTINGS)[N]['parse']>;
 

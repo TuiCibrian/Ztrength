@@ -30,6 +30,7 @@ import {
 import { calculateTracked1RM, calculateTrackedSetVolume } from '@/utils/workoutCalculator';
 import { WARMUP_SET_TYPE } from '@/utils/workoutSetCompletion';
 
+import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { SettingsService } from './SettingsService';
 import { UserMetricService } from './UserMetricService';
 
@@ -205,8 +206,14 @@ export class WorkoutAnalytics {
     bodyWeightKg?: number
   ): Promise<PersonalRecord[]> {
     const records: PersonalRecord[] = [];
-    const bwKg = bodyWeightKg ?? (await UserMetricService.getUserBodyWeightKgForVolume());
-    const sets = await this.getEnrichedSetsForWorkout(workoutLog);
+    const [resolvedBodyWeightKg, countBothExerciseIds, sets] = await Promise.all([
+      bodyWeightKg !== undefined
+        ? Promise.resolve(bodyWeightKg)
+        : UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
+      this.getEnrichedSetsForWorkout(workoutLog),
+    ]);
+    const bwKg = resolvedBodyWeightKg;
 
     const exerciseSets = new Map<string, EnrichedSet[]>();
     for (const set of sets) {
@@ -242,7 +249,10 @@ export class WorkoutAnalytics {
           exerciseName: exercise.name ?? '',
           currentSets: currentInputs,
           historicalSets: historicalSets.map((set) => toRecordSetInput(set)),
-          context: { bodyWeightKg: bwKg },
+          context: {
+            bodyWeightKg: bwKg,
+            countBoth: countBothExerciseIds.has(exerciseId),
+          },
         })
       );
     }

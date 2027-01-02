@@ -7,9 +7,12 @@ import { useExerciseDataLogs } from '@/hooks/useExerciseDataLogs';
 import { useFoodDataLogs } from '@/hooks/useFoodDataLogs';
 import { useFoodPortionDataLogs } from '@/hooks/useFoodPortionDataLogs';
 import { useFoodsDataLogs } from '@/hooks/useFoodsDataLogs';
+import { useHealthReadingDataLogs } from '@/hooks/useHealthReadingDataLogs';
 import { useMealDataLogs } from '@/hooks/useMealDataLogs';
 import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
 import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
+import { useRestDayDataLogs } from '@/hooks/useRestDayDataLogs';
+import { useRoutineFolderDataLogs } from '@/hooks/useRoutineFolderDataLogs';
 import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
 import { useWaterLogDataLogs } from '@/hooks/useWaterLogDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
@@ -155,4 +158,19 @@ export const WaterLogDataModal = createDataLogModal({
 export const CustomActivityDataModal = createDataLogModal({
   variant: 'customActivity',
   useLogs: useCustomActivityDataLogs,
+});
+
+export const RoutineFolderDataModal = createDataLogModal({
+  variant: 'routineFolder',
+  useLogs: useRoutineFolderDataLogs,
+});
+
+export const RestDayDataModal = createDataLogModal({
+  variant: 'restDay',
+  useLogs: useRestDayDataLogs,
+});
+
+export const HealthReadingDataModal = createDataLogModal({
+  variant: 'healthReading',
+  useLogs: useHealthReadingDataLogs,
 });

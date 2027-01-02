@@ -1,3 +1,5 @@
+import { Folder } from 'lucide-react-native';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -8,6 +10,21 @@ const lightTheme = THEMES['kinetic-light'];
 
 let mockTheme = THEMES['kinetic-depth'];
 
+jest.mock('lucide-react-native', () => {
+  return new Proxy(
+    { __esModule: true },
+    {
+      get: (target, name) => {
+        if (name in target) {
+          return target[name as keyof typeof target];
+        }
+
+        return (props: Record<string, unknown>) =>
+          require('react').createElement('span', { 'data-icon': String(name), ...props });
+      },
+    }
+  );
+});
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => mockTheme,
 }));
@@ -30,6 +47,15 @@ describe('ListAddButton', () => {
       expect(style[`border${edge}Width`]).toBe('2px');
       expect(style[`border${edge}Color`]).toBe(color);
     }
+  });
+
+  it('shows its custom icon in place of the default plus', () => {
+    const { container } = render(
+      <ListAddButton label="New folder" icon={Folder} onPress={jest.fn()} />
+    );
+
+    expect(container.querySelector('[data-icon="Folder"]')).toBeTruthy();
+    expect(container.querySelector('[data-icon="Plus"]')).toBeNull();
   });
 
   it('shows its label as the accessible button name', () => {

@@ -53,6 +53,7 @@ import migrationV51 from '@/database/migrations/2026/12/migration-v51';
 import migrationV52 from '@/database/migrations/2026/12/migration-v52';
 import migrationV53 from '@/database/migrations/2026/12/migration-v53';
 import migrationV54 from '@/database/migrations/2027/01/migration-v54';
+import migrationV55 from '@/database/migrations/2027/01/migration-v55';
 
 export const migrations = schemaMigrations({
   migrations: [
@@ -112,5 +113,6 @@ export const migrations = schemaMigrations({
     migrationV52,
     migrationV53,
     migrationV54,
+    migrationV55,
   ],
 });

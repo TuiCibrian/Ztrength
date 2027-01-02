@@ -88,6 +88,66 @@ describe('shownVolumeKg', () => {
 
     expect(shownExerciseVolumeKg(bench, sets)).toBe(1000);
   });
+
+  it('doubles the shown volume only for dumbbell and kettlebell weight and reps exercises with count both', () => {
+    const dumbbell = exercise('db-press', {
+      trackingType: 'weight_reps',
+      equipmentType: 'dumbbell',
+    });
+    const kettlebell = exercise('kb-press', {
+      trackingType: 'weight_reps',
+      equipmentType: 'kettlebell',
+    });
+    const barbell = exercise('bb-press', {
+      trackingType: 'weight_reps',
+      equipmentType: 'barbell',
+    });
+    const weightedBodyweight = exercise('bw-press', {
+      trackingType: 'bodyweight_weighted',
+      equipmentType: 'dumbbell',
+    });
+    const sets = [dumbbell, kettlebell, barbell, weightedBodyweight].map((ex) => ({
+      id: ex.id,
+      exerciseId: ex.id,
+      weight: 20,
+      reps: 10,
+      completionStatus: 'performed' as const,
+      equipmentType: ex.equipmentType,
+      trackingType: ex.trackingType,
+    }));
+    const countBothExerciseIds = new Set(['db-press', 'kb-press', 'bb-press', 'bw-press']);
+
+    expect(shownVolumeKg(sets, { countBothExerciseIds })).toBe(
+      20 * 10 * 2 + 20 * 10 * 2 + 20 * 10 + 20 * 10
+    );
+    expect(shownVolumeKg(sets, { countBothExerciseIds: new Set(['bb-press']) })).toBe(20 * 10 * 4);
+    expect(shownVolumeKg(sets, { countBothExerciseIds: new Set(['db-press']) })).toBe(
+      20 * 10 * 2 + 20 * 10 * 3
+    );
+  });
+
+  it('doubles workout volume for a dumbbell exercise with count both and keeps other exercises unchanged', () => {
+    const dumbbell = exercise('db-press', {
+      trackingType: 'weight_reps',
+      equipmentType: 'dumbbell',
+    });
+    const barbell = exercise('bb-press', {
+      trackingType: 'weight_reps',
+      equipmentType: 'barbell',
+    });
+    const w = workout({
+      id: 'w1',
+      startedAt: at(2026, 12, 1),
+      exercises: [
+        block(dumbbell, [{ weight: 20, reps: 10 }]),
+        block(barbell, [{ weight: 50, reps: 5 }]),
+      ],
+    });
+
+    expect(shownWorkoutVolumeKg(w, { countBothExerciseIds: new Set(['db-press']) })).toBe(
+      20 * 10 * 2 + 50 * 5
+    );
+  });
 });
 
 describe('shownVolumeByWorkoutId', () => {
@@ -201,5 +261,26 @@ describe('shownVolumeByWorkoutId', () => {
     });
 
     expect(volumes.get('legacy')).toBe(100 * 5);
+  });
+
+  it('doubles a counted dumbbell exercise in the batch history volume', () => {
+    const volumes = shownVolumeByWorkoutId({
+      logs: [{ id: 'dumbbell' }],
+      logExercises: [{ id: 'le', workoutLogId: 'dumbbell', exerciseId: 'db-press' }],
+      sets: [
+        {
+          id: 's1',
+          logExerciseId: 'le',
+          exerciseId: 'db-press',
+          weight: 20,
+          reps: 10,
+          completionStatus: 'performed',
+        },
+      ],
+      exercises: [{ id: 'db-press', trackingType: 'weight_reps', equipmentType: 'dumbbell' }],
+      context: { bodyWeightKg: 0, countBothExerciseIds: new Set(['db-press']) },
+    });
+
+    expect(volumes.get('dumbbell')).toBe(20 * 10 * 2);
   });
 });

@@ -61,7 +61,13 @@ function StatisticsBody({
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
   const workouts = dataset.workouts;
   const hasStrengthWorkouts = workouts.some(isStrengthWorkout);
-  const context = useMemo(() => ({ bodyWeightKg: dataset.bodyWeightKg }), [dataset.bodyWeightKg]);
+  const context = useMemo(
+    () => ({
+      bodyWeightKg: dataset.bodyWeightKg,
+      countBothExerciseIds: dataset.countBothExerciseIds,
+    }),
+    [dataset.bodyWeightKg, dataset.countBothExerciseIds]
+  );
   const comparison = useMemo(
     () => comparePeriodTotals({ workouts, period, today, context }),
     [workouts, period, today, context]

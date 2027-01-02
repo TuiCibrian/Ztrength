@@ -49,6 +49,18 @@ it.each([true, false])(
   }
 );
 
+it.each([true, false])(
+  'routes the workout widgets for initial=%s to the library and calendar',
+  async (initial) => {
+    await expect(
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-workouts', initial })
+    ).resolves.toBe('/app/workout/workouts');
+    await expect(
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-calendar', initial })
+    ).resolves.toBe('/app/workout/calendar');
+  }
+);
+
 it('defers a cold camera launch until the app navigator is mounted', async () => {
   await expect(redirectSystemPath({ path: '/?action=open-camera', initial: true })).resolves.toBe(
     '/app'
@@ -62,16 +74,22 @@ it('stashes a warm camera intent as well so Home consumes it if not yet mounted'
   expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
 });
 
-it.each(['open-nutrition', 'open-water', 'open-camera', 'open-cycle', 'open-home'])(
-  'keeps %s inert before onboarding completes',
-  async (action) => {
-    (isOnboardingCompleted as jest.Mock).mockResolvedValue(false);
-    await expect(
-      redirectSystemPath({ path: `/?action=${action}`, initial: true })
-    ).resolves.toBeNull();
-    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
-  }
-);
+it.each([
+  'open-nutrition',
+  'open-water',
+  'open-camera',
+  'open-cycle',
+  'open-home',
+  'open-workouts',
+  'open-calendar',
+  'start-workout',
+])('keeps %s inert before onboarding completes', async (action) => {
+  (isOnboardingCompleted as jest.Mock).mockResolvedValue(false);
+  await expect(
+    redirectSystemPath({ path: `/?action=${action}`, initial: true })
+  ).resolves.toBeNull();
+  expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
+});
 
 it('leaves an ordinary app route intact', async () => {
   const path = '/app/progress';

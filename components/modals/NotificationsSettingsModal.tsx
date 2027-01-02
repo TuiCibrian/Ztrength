@@ -10,7 +10,6 @@ import {
   Flag,
   MoonStar,
   Repeat,
-  Target,
   Timer,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +23,7 @@ import { tracksNutrition, tracksWorkouts } from '@/constants/trackingFocus';
 import { useDebouncedSettings } from '@/hooks/useDebouncedSettings';
 import { type PauseChoice, useNotificationPreferences } from '@/hooks/useNotificationPreferences';
 import { useSettings } from '@/hooks/useSettings';
+import { useSubModalState } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
@@ -75,7 +75,7 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
 
   const { prefs, update, pauseChoice, setPause, weeklyReview, updateWeeklyReview } =
     useNotificationPreferences(visible);
-  const [timePicker, setTimePicker] = useState<'start' | 'end' | null>(null);
+  const [timePicker, setTimePicker] = useSubModalState<'start' | 'end' | null>(visible, null);
   const [delivery, setDelivery] = useState<{ permission: string; pending: number } | null>(null);
 
   const refreshDelivery = useCallback(() => {
@@ -178,14 +178,6 @@ export function NotificationsSettingsModal({ visible, onClose }: NotificationsSe
       value: notificationsWorkoutReminders,
       onValueChange: (value: boolean) =>
         ensurePermissionsAndEnable(value, handleChange.bind(null, 'notificationsWorkoutReminders')),
-    },
-    {
-      key: 'goalAtRisk',
-      label: t('settings.notificationsSettings.goalAtRisk'),
-      subtitle: t('settings.notificationsSettings.goalAtRiskSubtitle'),
-      icon: icon(Target, ...info),
-      value: prefs.goalAtRisk,
-      onValueChange: withPermission((value) => void update({ goalAtRisk: value })),
     },
   ];
 

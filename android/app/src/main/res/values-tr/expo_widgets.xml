@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Beslenme ilerlemesi</string>
+  <string name="nutrition_description">Günlük beslenme ilerlemesini gösterir</string>
+  <string name="smart_camera_display_name">Akıllı kamera</string>
+  <string name="smart_camera_description">Akıllı kamerayı açar</string>
+  <string name="activity_heatmap_display_name">Etkinlik haritası</string>
+  <string name="activity_heatmap_description">Son 30 günün antrenmanlarını ve yemek kayıtlarını gösterir</string>
+  <string name="cycle_display_name">Döngü</string>
+  <string name="cycle_description">Döngü gününü gösterir. Varsayılan olarak gizlidir.</string>
+  <string name="water_display_name">Su</string>
+  <string name="water_description">Günlük suyunu gösterir ve uygulamayı açmadan bir bardak ekler</string>
+  <string name="workout_today_display_name">Bugünün antrenmanı</string>
+  <string name="workout_today_description">Bugünün antrenmanını gösterir ve başlatır</string>
+  <string name="weekly_workouts_display_name">Haftalık antrenman</string>
+  <string name="weekly_workouts_description">Haftalık antrenmanları ve serini gösterir</string>
+  <string name="latest_routines_display_name">Son rutinler</string>
+  <string name="latest_routines_description">Son rutinlerini gösterir</string>
+</resources>

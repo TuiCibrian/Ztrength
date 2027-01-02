@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Open Ztrength om te vernieuwen",
     "smartCamera": "Slimme camera",
+    "tapToOpen": "Tik om te openen",
+    "dayChanged": "Nieuwe dag. Open Ztrength om te vernieuwen.",
     "cycle": {
       "day": "Dag",
       "privateCaption": "Tik om te openen"
+    },
+    "workouts": {
+      "today": {
+        "title": "Vandaag",
+        "empty": "Vandaag niets gepland"
+      },
+      "week": {
+        "title": "Trainingen per week"
+      },
+      "routines": {
+        "title": "Laatste routines",
+        "empty": "Nog geen routines"
+      }
+    },
+    "picker": {
+      "nutritionName": "Voedingsvoortgang",
+      "nutritionDescription": "Toont de dagelijkse voedingsvoortgang",
+      "smartCameraName": "Slimme camera",
+      "smartCameraDescription": "Opent de slimme camera",
+      "activityHeatmapName": "Activiteitenheatmap",
+      "activityHeatmapDescription": "Toont je laatste 30 dagen trainingen en maaltijden",
+      "cycleName": "Cyclus",
+      "cycleDescription": "Toont je cyclusdag. Standaard privé.",
+      "waterName": "Water",
+      "waterDescription": "Toont je dagelijkse water en voegt een glas toe zonder de app te openen",
+      "todayName": "Training van vandaag",
+      "todayDescription": "Toont de training van vandaag en start deze",
+      "weeklyWorkoutsName": "Trainingen per week",
+      "weeklyWorkoutsDescription": "Toont wekelijkse trainingen en je reeks",
+      "latestRoutinesName": "Laatste routines",
+      "latestRoutinesDescription": "Toont je laatste routines"
     }
   }
 }

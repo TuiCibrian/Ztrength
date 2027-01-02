@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} egzersiz eklenemedi.",
       "ownExercises": "Kendi oluşturduğun egzersizler adlarıyla listelenir.",
       "nothingToExport": "JSON dosyasına koyacak egzersiz yok."
+    },
+    "manageFolderData": {
+      "title": "Rutin klasörlerini yönet",
+      "searchPlaceholder": "Klasör ara...",
+      "noFolders": "Henüz rutin klasörü yok",
+      "noFoldersDesc": "Burada görmek için rutin klasörleri oluştur",
+      "endOfHistory": "Klasör geçmişi sonu",
+      "folderOptions": "Klasör seçenekleri",
+      "createFolder": "Yeni klasör",
+      "editFolder": "Klasörü düzenle",
+      "editFolderDesc": "Klasör adını ve sırasını değiştir",
+      "deleteFolder": "Klasörü sil",
+      "deleteFolderDesc": "İçindeki rutinler kalır ve Klasörsüz'e geçer",
+      "orderLabel": "Sıra",
+      "orderFormat": "Sıra {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Dinlenme günlerini yönet",
+      "searchPlaceholder": "Dinlenme günü ara...",
+      "noDays": "Henüz dinlenme günü yok",
+      "noDaysDesc": "Burada görmek için takvimden dinlenme günleri işaretle",
+      "endOfHistory": "Dinlenme günleri geçmişi sonu",
+      "dayOptions": "Dinlenme günü seçenekleri",
+      "createRestDay": "Dinlenme günü ekle",
+      "editRestDay": "Dinlenme gününü düzenle",
+      "editRestDayDesc": "Tarih ve saat dilimini değiştir",
+      "deleteRestDay": "Dinlenme gününü sil",
+      "deleteRestDayDesc": "Bu gün artık dinlenme olarak işaretlenmeyecek",
+      "dateLabel": "Gün",
+      "subtitle": "Dinlenme günü"
+    },
+    "folders": {
+      "create": "Oluştur",
+      "nameRequired": "Bir klasör adı gir",
+      "noFolder": "Klasörsüz",
+      "newFolderDescription": "Rutinleri klasörlerde grupla",
+      "renameDescription": "Klasör adını değiştir",
+      "moveToFolder": "Klasöre taşı",
+      "moveToFolderDescription": "Bu rutinin hangi klasörde olacağını seç",
+      "folderDeleted": "Klasör silindi",
+      "deleteFolderError": "Klasör silinemedi",
+      "saveFolderError": "Klasör kaydedilemedi",
+      "emptyFolder": "Bir rutini buraya sürükle"
     }
   }
 }

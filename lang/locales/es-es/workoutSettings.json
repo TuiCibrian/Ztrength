@@ -117,6 +117,24 @@
       "noticesHint": "Muestra un aviso sobre la lista cuando una serie supera tu historial. Las copas en las series se mantienen igualmente.",
       "sound": "Sonido de récord",
       "soundHint": "Reproduce un tono con el aviso de récord, aparte del sonido del temporizador de descanso."
+    },
+    "week": {
+      "title": "Semana",
+      "startsOn": "Empieza el",
+      "monday": "Lunes",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "weeklyGoal": {
+      "title": "Meta semanal",
+      "sessionsPerWeek": "Entrenos por semana",
+      "sessionsHint": "Se usa para la racha",
+      "notice": "Avisar si se va a perder",
+      "noticeHint": "El último día posible",
+      "note": "Contar las dos mancuernas se elige en cada ejercicio. Al cambiarlo, se recalculan las gráficas, pero tus series no se tocan.",
+      "loadFailed": "No se pudo cargar la meta semanal.",
+      "saveFailed": "No se pudo guardar la meta semanal. Inténtalo de nuevo.",
+      "remove": "Quitar meta semanal"
     }
   }
 }

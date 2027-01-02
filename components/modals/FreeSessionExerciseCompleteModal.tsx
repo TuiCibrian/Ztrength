@@ -13,6 +13,7 @@ import type { Units } from '@/constants/settings';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import type { EnrichedWorkoutLogSet } from '@/database/services/WorkoutService';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
+import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useTheme } from '@/hooks/useTheme';
 import type { ExerciseTrackingType } from '@/utils/exerciseTracking';
@@ -62,6 +63,7 @@ export function FreeSessionExerciseCompleteModal({
   const displayFont = useDisplayFont();
   const { t } = useTranslation();
   const { formatDecimal, formatInteger } = useFormatAppNumber();
+  const { countBothExerciseIds } = useExerciseUserSettings();
   const weightUnitKey = getWeightUnitI18nKey(units);
   const plated = isPlated(theme.skin);
 
@@ -85,6 +87,7 @@ export function FreeSessionExerciseCompleteModal({
       equipmentType ?? exerciseSets.find((s) => s.equipmentType != null)?.equipmentType ?? null;
     const volume = shownVolumeKg(
       exerciseSets.map((s) => ({
+        exerciseId,
         weight: s.weight,
         reps: s.reps,
         durationS: s.durationS,
@@ -95,11 +98,11 @@ export function FreeSessionExerciseCompleteModal({
         equipmentType: s.equipmentType ?? resolvedEquipmentType,
         trackingType: s.trackingType ?? resolvedTrackingType,
       })),
-      { bodyWeightKg }
+      { bodyWeightKg, countBothExerciseIds }
     );
 
     return { setsCompleted: completed, totalVolumeKg: volume };
-  }, [sets, exerciseId, equipmentType, trackingType, bodyWeightKg]);
+  }, [sets, exerciseId, equipmentType, trackingType, bodyWeightKg, countBothExerciseIds]);
 
   const displayVolume = kgToDisplay(totalVolumeKg, units);
   const displayVolumeStr =

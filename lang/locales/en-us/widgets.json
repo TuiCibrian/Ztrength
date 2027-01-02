@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Open Ztrength to refresh",
     "smartCamera": "Smart camera",
+    "tapToOpen": "Tap to open",
+    "dayChanged": "New day. Open Ztrength to update.",
     "cycle": {
       "day": "Day",
       "privateCaption": "Tap to open"
+    },
+    "workouts": {
+      "today": {
+        "title": "Today",
+        "empty": "Nothing planned today"
+      },
+      "week": {
+        "title": "Workouts per week"
+      },
+      "routines": {
+        "title": "Latest routines",
+        "empty": "No routines yet"
+      }
+    },
+    "picker": {
+      "nutritionName": "Nutrition progress",
+      "nutritionDescription": "Shows daily nutrition progress",
+      "smartCameraName": "Smart camera",
+      "smartCameraDescription": "Open smart camera",
+      "activityHeatmapName": "Activity heatmap",
+      "activityHeatmapDescription": "Shows your last 30 days of workouts and food logging",
+      "cycleName": "Cycle",
+      "cycleDescription": "Shows your cycle day. Private by default.",
+      "waterName": "Water",
+      "waterDescription": "Shows your daily water and adds a glass without opening the app",
+      "todayName": "Today's workout",
+      "todayDescription": "Shows today's workout and starts it",
+      "weeklyWorkoutsName": "Workouts per week",
+      "weeklyWorkoutsDescription": "Shows weekly workouts and your streak",
+      "latestRoutinesName": "Latest routines",
+      "latestRoutinesDescription": "Shows your latest routines"
     }
   }
 }

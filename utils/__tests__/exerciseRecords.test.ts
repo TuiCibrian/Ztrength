@@ -384,4 +384,50 @@ describe('detectExerciseRecords', () => {
     expect(records[0].newRecord.weight).toBe(20);
     expect(records[0].previousBest.weight).toBe(30);
   });
+
+  it('recomputes volume records with the same count-both rule on both sides', () => {
+    const dumbbell = { trackingType: 'weight_reps', equipmentType: 'dumbbell' };
+    const equal = detectExerciseRecords({
+      exercise: dumbbell,
+      exerciseId: 'ex-db',
+      exerciseName: 'Dumbbell press',
+      currentSets: [set('s1', { weight: 20, reps: 10 })],
+      historicalSets: [set('h1', { weight: 20, reps: 10, workoutStartedAt: 1000 })],
+      context: { countBoth: true },
+    });
+    expect(equal).toEqual([]);
+
+    const improved = detectExerciseRecords({
+      exercise: dumbbell,
+      exerciseId: 'ex-db',
+      exerciseName: 'Dumbbell press',
+      currentSets: [set('s1', { weight: 20, reps: 6 })],
+      historicalSets: [
+        set('h1', { weight: 10, reps: 10, workoutStartedAt: 1000 }),
+        set('h2', { weight: 100, reps: 1, workoutStartedAt: 1000 }),
+      ],
+      context: { countBoth: true },
+    });
+    expect(improved).toHaveLength(1);
+    expect(improved[0].type).toBe('volume');
+    expect(improved[0].newRecord.volume).toBe(20 * 6 * 2);
+    expect(improved[0].previousBest.volume).toBe(10 * 10 * 2);
+  });
+
+  it('keeps the weight and estimated one-rep max record kinds untouched by count both', () => {
+    const plain = evaluateSetRecord({
+      exercise: { trackingType: 'weight_reps', equipmentType: 'dumbbell' },
+      set: set('s1', { weight: 105, reps: 5 }),
+      history: [set('h1', { weight: 100, reps: 5, workoutStartedAt: 1000 })],
+    });
+    const counted = evaluateSetRecord({
+      exercise: { trackingType: 'weight_reps', equipmentType: 'dumbbell' },
+      set: set('s1', { weight: 105, reps: 5 }),
+      history: [set('h1', { weight: 100, reps: 5, workoutStartedAt: 1000 })],
+      context: { countBoth: true },
+    });
+    expect(counted?.kinds).toEqual(plain?.kinds);
+    expect(counted?.typedValue).toBe(plain?.typedValue);
+    expect(counted?.kind).toBe('weight');
+  });
 });

@@ -82,6 +82,12 @@ export const MAIN_ROUTES: AuditRoute[] = [
     area: 'main',
   },
   { name: 'workouts', path: '/workout/workouts', file: 'workout/workouts', area: 'main' },
+  {
+    name: 'past-workout',
+    path: '/workout/past-workout',
+    file: 'workout/past-workout',
+    area: 'main',
+  },
   { name: 'calendar', path: '/workout/calendar', file: 'workout/calendar', area: 'main' },
   {
     name: 'health-activities',
@@ -98,6 +104,7 @@ export const MAIN_ROUTES: AuditRoute[] = [
     area: 'main',
   },
   { name: 'measurements', path: '/measurements', file: 'measurements', area: 'main' },
+  { name: 'health', path: '/health', file: 'health', area: 'main' },
 ];
 
 export const ONBOARDING_ROUTES: AuditRoute[] = [
@@ -347,6 +354,15 @@ export const MODAL_AUDIT_BUTTONS: string[] = [...MODAL_BUTTON_TEXTS, ...AUDIT_ON
 export type ModalCoverage = { fixture: string } | { flow: string } | { unaudited: string };
 
 export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
+  'components/health/HealthHistoryModal.tsx': {
+    unaudited: 'not scripted yet: Health → a reading card opens the history',
+  },
+  'components/health/HealthReadingModal.tsx': {
+    unaudited: 'not scripted yet: Health → the + button or a history row',
+  },
+  'components/health/HealthSettingsModal.tsx': {
+    unaudited: 'not scripted yet: Health → the settings button',
+  },
   'components/measurements/EntryMenu.tsx': {
     unaudited: 'not scripted yet: Measurements → a history row, needs a logged measure',
   },
@@ -712,6 +728,13 @@ export const MODAL_COVERAGE: Record<string, ModalCoverage> = {
   'components/weeklyReview/TargetsEditorSheet.tsx': { flow: 'weekly-review (edit recommendation)' },
   'components/whatsNew/WhatsNewModal.tsx': { flow: 'whats-new (tour intro)' },
   'components/workout/ExerciseNotesSheet.tsx': { flow: 'workout-session (notes)' },
+  'components/workout/RoutineFolderNameModal.tsx': {
+    unaudited: 'not scripted yet: Workouts → new folder or rename a folder',
+  },
+  'components/workout/pastWorkout/PastWorkoutPickerModal.tsx': {
+    unaudited:
+      'not scripted yet: the past-workout route opens it from the routine and repeat choices',
+  },
   'components/workout/PlateCalculatorSheet.tsx': {
     unaudited:
       'not scripted yet: a barbell lift’s menu → Plate calculator, which needs an active gym',

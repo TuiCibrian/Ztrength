@@ -338,7 +338,13 @@
         "retry": "Spróbuj ponownie"
       },
       "storageSubtitle": "Zobacz, co Ztrength przechowuje na tym urządzeniu, i zwolnij miejsce",
-      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Ztrength, znikną. Od czasu do czasu eksportuj kopię zapasową."
+      "backupReminder": "Twoje dane istnieją tylko na tym urządzeniu. Jeśli zgubisz urządzenie lub odinstalujesz Ztrength, znikną. Od czasu do czasu eksportuj kopię zapasową.",
+      "manageRoutineFoldersData": "Zarządzaj folderami rutyn",
+      "manageRoutineFoldersDataSubtitle": "Wyświetlaj, edytuj lub usuwaj swoje foldery rutyn",
+      "manageRestDaysData": "Zarządzaj dniami odpoczynku",
+      "manageRestDaysDataSubtitle": "Wyświetlaj, edytuj lub usuwaj swoje dni odpoczynku",
+      "manageHealthReadingsData": "Zarządzaj pomiarami zdrowia",
+      "manageHealthReadingsDataSubtitle": "Wyświetlaj, edytuj lub usuwaj swoje pomiary zdrowia"
     },
     "chatMessages": {
       "title": "Wiadomości czatu",

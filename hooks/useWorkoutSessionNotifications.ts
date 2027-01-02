@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SettingsService } from '@/database/services/SettingsService';
-import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
 import { inBackground } from '@/utils/inBackground';
 import {
@@ -110,6 +109,5 @@ export function useWorkoutSessionNotifications({
     }
 
     void NotificationService.cancelUnfinishedWorkoutReminder();
-    inBackground(refreshAllNotifications(), 'workout-session.refreshNotifications');
   }, [isFinished]);
 }

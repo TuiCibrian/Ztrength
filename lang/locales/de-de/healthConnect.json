@@ -38,5 +38,79 @@
       "refresh": "Erneut prüfen",
       "noPending": "Alles erledigt."
     }
+  },
+  "health": {
+    "title": "Gesundheit",
+    "add": "Messwert hinzufügen",
+    "addTitle": "Messwert hinzufügen",
+    "editTitle": "Messwert bearbeiten",
+    "average": "Schnitt {{value}}",
+    "emptyKind": "Noch keine Messwerte",
+    "loadError": "Messwerte konnten nicht geladen werden",
+    "disclaimer": "Ztrength speichert die Zahlen und interpretiert sie nicht. Frage deinen Arzt.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Blutdruck",
+      "glucose": "Glukose",
+      "resting_pulse": "Ruhepuls"
+    },
+    "moments": {
+      "label": "Zeitpunkt",
+      "fasting": "Nüchtern",
+      "before_eating": "Vor dem Essen",
+      "after_eating": "Nach dem Essen",
+      "other": "Sonstiges"
+    },
+    "when": {
+      "today": "heute {{time}}",
+      "yesterday": "gestern {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "heute",
+      "dayYesterday": "gestern"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Von der Uhr, {{day}}",
+    "chart": {
+      "a11y": "{{kind}}-Diagramm"
+    },
+    "form": {
+      "kind": "Was hast du gemessen?",
+      "systolic": "Systolisch",
+      "diastolic": "Diastolisch",
+      "glucose": "Glukose",
+      "pulse": "Ruhepuls",
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "note": "Notiz",
+      "notePlaceholder": "Optional",
+      "missingNumber": "Gib eine Zahl ein.",
+      "typoTitle": "Zahlen prüfen",
+      "typoMessage": "Etwas sieht nach einem Tippfehler aus. Du kannst es trotzdem speichern.",
+      "review": "Prüfen",
+      "saveAnyway": "Trotzdem speichern",
+      "saveError": "Messwert konnte nicht gespeichert werden"
+    },
+    "history": {
+      "menuTitle": "Optionen für den Messwert",
+      "edit": "Messwert bearbeiten",
+      "editDescription": "Werte, Uhrzeit oder Notiz ändern",
+      "delete": "Messwert löschen",
+      "deleteDescription": "Diesen Messwert löschen",
+      "deleted": "Messwert gelöscht",
+      "deleteError": "Messwert konnte nicht gelöscht werden"
+    },
+    "settings": {
+      "open": "Gesundheitseinstellungen",
+      "title": "Gesundheitseinstellungen",
+      "glucoseUnit": "Glukose-Einheiten",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Aus, bis du jede Art einschaltest. Erst dann wird die Berechtigung gefragt."
+    }
   }
 }

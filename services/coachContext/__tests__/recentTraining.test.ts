@@ -1,4 +1,5 @@
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn(async () => undefined) }));
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
@@ -17,10 +18,15 @@ jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: jest.fn() },
 }));
 
+jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
+  ExerciseUserSettingsService: { getCountBothExerciseIds: jest.fn() },
+}));
+
 const mockedHistory = WorkoutService.getWorkoutHistory as jest.Mock;
 const mockedDetails = WorkoutService.getWorkoutWithDetails as jest.Mock;
 const mockedHistoryDays = SettingsService.getWorkoutHistoryDays as jest.Mock;
 const mockedBodyWeight = UserMetricService.getUserBodyWeightKgForVolume as jest.Mock;
+const mockedCountBoth = ExerciseUserSettingsService.getCountBothExerciseIds as jest.Mock;
 
 const request: RetrieveRequest = {
   message: 'what did I train',
@@ -47,6 +53,7 @@ describe('retrieveRecentTraining', () => {
     jest.clearAllMocks();
     mockedHistoryDays.mockResolvedValue('30');
     mockedBodyWeight.mockResolvedValue(80);
+    mockedCountBoth.mockResolvedValue(new Set<string>());
   });
 
   it('reads the recent completed workouts with the configured cap', async () => {
@@ -164,6 +171,45 @@ describe('retrieveRecentTraining', () => {
     expect(block?.long).toContain('volume 375 kg');
     expect(block?.long).not.toContain('volume 625 kg');
     expect(block?.long).not.toContain('volume 125 kg');
+  });
+
+  it('shows count both dumbbells the same way as the rest of the app', async () => {
+    const startedAt = Date.UTC(2026, 11, 3, 6);
+    mockedHistory.mockResolvedValue([workout('cb', startedAt, 'Dumbbell Day')]);
+    mockedCountBoth.mockResolvedValue(new Set(['fx-db']));
+    mockedDetails.mockResolvedValue({
+      workoutLog: workout('cb', startedAt, 'Dumbbell Day'),
+      exercises: [
+        {
+          id: 'fx-db',
+          name: 'Dumbbell Press',
+          equipmentType: 'dumbbell',
+          trackingType: 'weight_reps',
+        },
+      ],
+      logExercises: [{ id: 'le1', exerciseId: 'fx-db' }],
+      sets: [
+        {
+          logExerciseId: 'le1',
+          weight: 20,
+          reps: 10,
+          setType: 'normal',
+          completionStatus: 'performed',
+        },
+        {
+          logExerciseId: 'le1',
+          weight: 20,
+          reps: 10,
+          setType: 'normal',
+          completionStatus: 'performed',
+        },
+      ],
+    });
+
+    const block = await retrieveRecentTraining(request);
+
+    expect(block?.long).toContain('volume 800 kg');
+    expect(block?.long).not.toContain('volume 400 kg');
   });
 
   it('reports the workouts kept, fewer for the short form', async () => {

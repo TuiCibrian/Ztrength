@@ -32,6 +32,7 @@ type StepperInlineInputProps = {
   iconSize?: 'sm' | 'md';
   step?: number;
   maxFractionDigits?: number;
+  embedded?: boolean;
 };
 
 export function StepperInlineInput({
@@ -47,6 +48,7 @@ export function StepperInlineInput({
   iconSize = 'md',
   step = 1,
   maxFractionDigits = 1,
+  embedded = false,
 }: StepperInlineInputProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -336,13 +338,25 @@ export function StepperInlineInput({
           </View>
         ) : null}
         <View className="min-w-0 flex-1">
-          <Text className="font-semibold text-text-primary">{label}</Text>
+          <Text
+            className={
+              embedded
+                ? 'text-base font-medium text-text-primary'
+                : 'font-semibold text-text-primary'
+            }
+          >
+            {label}
+          </Text>
           {subtitle ? <Text className="text-xs text-text-tertiary">{subtitle}</Text> : null}
         </View>
       </View>
       {controls}
     </View>
   );
+
+  if (embedded) {
+    return <View className="min-h-14 px-4 py-3">{body}</View>;
+  }
 
   if (plated) {
     return <FieldSurface faceClassName={cardClassName}>{body}</FieldSurface>;

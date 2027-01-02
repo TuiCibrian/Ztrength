@@ -76,10 +76,9 @@ export function MonthReportView({
   const { unitsFor } = useExerciseUserSettings();
   const [panel, setPanel] = useKeyedState<Panel>(() => null, [month]);
   const inProgress = isMonthInProgress(month, today);
-  const gridWeekStartsOn: 0 | 1 = weekStartsOn === 1 ? 1 : 0;
   const grid = useMemo(
-    () => monthTrainingGrid({ workouts, month, weekStartsOn: gridWeekStartsOn }),
-    [workouts, month, gridWeekStartsOn]
+    () => monthTrainingGrid({ workouts, month, weekStartsOn }),
+    [workouts, month, weekStartsOn]
   );
   const workoutsByDay = useMemo(() => monthWorkoutsByDay(workouts, month), [workouts, month]);
   const workoutCountByDay = useMemo(() => {
@@ -171,7 +170,7 @@ export function MonthReportView({
           grid={grid}
           month={month}
           locale={locale}
-          weekStartsOn={gridWeekStartsOn}
+          weekStartsOn={weekStartsOn}
           workoutCountByDay={workoutCountByDay}
           onPressDay={handlePressDay}
         />
@@ -196,7 +195,7 @@ export function MonthReportView({
         month={month}
         monthLabel={monthLabel}
         grid={grid}
-        weekStartsOn={gridWeekStartsOn}
+        weekStartsOn={weekStartsOn}
         locale={locale}
         units={units}
         inProgress={inProgress}

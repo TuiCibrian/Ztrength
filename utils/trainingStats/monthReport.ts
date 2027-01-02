@@ -3,7 +3,12 @@ import { addMonths, startOfMonth, subDays } from 'date-fns';
 import { RECORD_KIND_PRIORITY, type RecordKind } from '@/utils/exerciseRecords';
 import type { TrackingContext } from '@/utils/exerciseTracking';
 import { monthGridDays } from '@/utils/monthGrid';
-import { type TrainingEntry, type WeekStart, weekStreak } from '@/utils/trainingProfile';
+import {
+  type ConsistencyGoalPeriod,
+  type TrainingEntry,
+  type WeekStart,
+  weekStreak,
+} from '@/utils/trainingProfile';
 
 import { isStrengthWorkout, localDayOf, workoutDay } from './day';
 import { workoutsInWindow } from './periods';
@@ -94,7 +99,7 @@ export function monthTrainingGrid({
 }: {
   workouts: readonly StatsWorkout[];
   month: number;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: WeekStart;
 }): MonthTrainingDay[] {
   const trained = new Set(
     workoutsInWindow(workouts, monthWindow(month)).map((workout) => workoutDay(workout))
@@ -180,12 +185,14 @@ export function monthReport({
   today,
   weekStartsOn,
   context = {},
+  consistencyGoals,
 }: {
   workouts: readonly StatsWorkout[];
   month: number;
   today: number;
   weekStartsOn: WeekStart;
   context?: TrackingContext;
+  consistencyGoals?: readonly ConsistencyGoalPeriod[];
 }): MonthReport {
   const window = monthWindow(month);
   const previousStart = addMonths(new Date(window.start), -1).getTime();
@@ -216,7 +223,7 @@ export function monthReport({
       durationMinutes: 0,
       volumeKg: 0,
     }));
-  const streak = weekStreak(entries, referenceDay, weekStartsOn);
+  const streak = weekStreak(entries, referenceDay, weekStartsOn, { consistencyGoals });
 
   return {
     monthStart: window.start,

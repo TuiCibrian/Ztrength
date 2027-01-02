@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} ejercicios no se pudieron incluir.",
       "ownExercises": "Los ejercicios que creaste aparecen por nombre.",
       "nothingToExport": "No hay ejercicios para poner en un archivo JSON."
+    },
+    "manageFolderData": {
+      "title": "Gestionar carpetas de rutinas",
+      "searchPlaceholder": "Buscar carpetas...",
+      "noFolders": "Aún no hay carpetas de rutinas",
+      "noFoldersDesc": "Crea carpetas de rutinas para verlas aquí",
+      "endOfHistory": "Fin del historial de carpetas",
+      "folderOptions": "Opciones de la carpeta",
+      "createFolder": "Nueva carpeta",
+      "editFolder": "Editar carpeta",
+      "editFolderDesc": "Cambia el nombre y el orden de la carpeta",
+      "deleteFolder": "Borrar carpeta",
+      "deleteFolderDesc": "Sus rutinas se conservan y pasan a Sin carpeta",
+      "orderLabel": "Orden",
+      "orderFormat": "Orden {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Gestionar días de descanso",
+      "searchPlaceholder": "Buscar días de descanso...",
+      "noDays": "Aún no hay días de descanso",
+      "noDaysDesc": "Marca días de descanso en el calendario para verlos aquí",
+      "endOfHistory": "Fin del historial de días de descanso",
+      "dayOptions": "Opciones del día de descanso",
+      "createRestDay": "Añadir día de descanso",
+      "editRestDay": "Editar día de descanso",
+      "editRestDayDesc": "Cambia la fecha y la zona horaria",
+      "deleteRestDay": "Borrar día de descanso",
+      "deleteRestDayDesc": "Este día ya no estará marcado como descanso",
+      "dateLabel": "Día",
+      "subtitle": "Día de descanso"
+    },
+    "folders": {
+      "create": "Crear",
+      "nameRequired": "Escribe un nombre para la carpeta",
+      "noFolder": "Sin carpeta",
+      "newFolderDescription": "Agrupa tus rutinas en carpetas",
+      "renameDescription": "Cambia el nombre de la carpeta",
+      "moveToFolder": "Mover a carpeta",
+      "moveToFolderDescription": "Elige en qué carpeta va esta rutina",
+      "folderDeleted": "Carpeta borrada",
+      "deleteFolderError": "No se ha podido borrar la carpeta",
+      "saveFolderError": "No se ha podido guardar la carpeta",
+      "emptyFolder": "Arrastra una rutina aquí"
     }
   }
 }

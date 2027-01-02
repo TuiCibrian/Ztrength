@@ -31,9 +31,9 @@ const NEW_TABLES = [
 
 describe('schema 53 migration', () => {
   it('is the current schema version and adds only optional columns and new tables', () => {
-    expect(CURRENT_DATABASE_VERSION).toBe(54);
-    expect(schema.version).toBe(54);
-    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(54);
+    expect(CURRENT_DATABASE_VERSION).toBe(55);
+    expect(schema.version).toBe(55);
+    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(55);
     expect(migrationV53.toVersion).toBe(53);
 
     const addedColumns = migrationV53.steps.flatMap((step) =>

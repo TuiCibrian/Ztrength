@@ -95,6 +95,7 @@ import {
 import { createKeyedSerialQueue } from '@/utils/serialQueue';
 import { normalizeThemeOption } from '@/utils/themeSelection';
 import { FOCUS_PRESETS } from '@/utils/trackingFocusPreset';
+import type { WeekStart } from '@/utils/trainingProfile';
 import { getDefaultUnits } from '@/utils/units';
 
 type SettingValueUpdate = {
@@ -452,6 +453,22 @@ export class SettingsService {
 
   static async getNotificationsWorkoutDuration(): Promise<boolean> {
     return SettingsService.getBooleanSetting(NOTIFICATIONS_WORKOUT_DURATION_SETTING_TYPE, false);
+  }
+
+  static async getWeekStart(): Promise<WeekStart | null> {
+    return SettingsService.get(SETTINGS.weekStart);
+  }
+
+  static async setWeekStart(weekStart: WeekStart | null): Promise<void> {
+    await SettingsService.set(SETTINGS.weekStart, weekStart);
+  }
+
+  static async getStreakAtRiskNotice(): Promise<boolean> {
+    return (await SettingsService.getNotificationPreferences()).goalAtRisk;
+  }
+
+  static async setStreakAtRiskNotice(value: boolean): Promise<void> {
+    await SettingsService.updateNotificationPreferences({ goalAtRisk: value });
   }
 
   static async getNotificationPreferences(): Promise<NotificationPreferences> {

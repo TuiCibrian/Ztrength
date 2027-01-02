@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} exercises couldn't be included.",
       "ownExercises": "Exercises you created are listed by name.",
       "nothingToExport": "There are no exercises to put in a JSON file."
+    },
+    "manageFolderData": {
+      "title": "Manage routine folders",
+      "searchPlaceholder": "Search folders...",
+      "noFolders": "No routine folders yet",
+      "noFoldersDesc": "Create routine folders to see them here",
+      "endOfHistory": "End of folder history",
+      "folderOptions": "Folder options",
+      "createFolder": "New folder",
+      "editFolder": "Edit folder",
+      "editFolderDesc": "Change folder name and order",
+      "deleteFolder": "Delete folder",
+      "deleteFolderDesc": "Routines in it stay and move to No folder",
+      "orderLabel": "Order",
+      "orderFormat": "Order {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Manage rest days",
+      "searchPlaceholder": "Search rest days...",
+      "noDays": "No rest days yet",
+      "noDaysDesc": "Mark rest days from the calendar to see them here",
+      "endOfHistory": "End of rest days",
+      "dayOptions": "Rest day options",
+      "createRestDay": "Add rest day",
+      "editRestDay": "Edit rest day",
+      "editRestDayDesc": "Change date and time zone",
+      "deleteRestDay": "Delete rest day",
+      "deleteRestDayDesc": "This day will no longer be marked as rest",
+      "dateLabel": "Day",
+      "subtitle": "Rest day"
+    },
+    "folders": {
+      "create": "Create",
+      "nameRequired": "Enter a folder name",
+      "noFolder": "No folder",
+      "newFolderDescription": "Group routines in folders",
+      "renameDescription": "Change the folder name",
+      "moveToFolder": "Move to folder",
+      "moveToFolderDescription": "Pick which folder holds this routine",
+      "folderDeleted": "Folder deleted",
+      "deleteFolderError": "Failed to delete folder",
+      "saveFolderError": "Failed to save folder",
+      "emptyFolder": "Drag a routine here"
     }
   }
 }

@@ -33,6 +33,7 @@ import {
   readSavedForLaterGroupNote,
 } from './encryptionHelpers';
 import { flushWebDatabase } from './flushWebDatabase';
+import { encryptHealthReadingImportRow } from './healthReadingCrypto';
 import { findImportedCurrentUserSyncId, markImportedProfileOnboarded } from './importCurrentUser';
 import { restoreLegacyV1Database } from './legacyV1Import';
 import { RestoredPhotos } from './personalPhotoBackup';
@@ -361,6 +362,49 @@ async function restoreDump(
 
             if (raw.logged_nova_group != null) {
               rec.loggedNovaGroup = Number(raw.logged_nova_group);
+            }
+
+            rec.createdAt = Number(raw.created_at);
+            rec.updatedAt = Number(raw.updated_at);
+            if (raw.deleted_at != null) {
+              rec.deletedAt = Number(raw.deleted_at);
+            }
+          })
+        );
+        continue;
+      }
+
+      if (tableName === 'health_readings') {
+        const encrypted = await encryptHealthReadingImportRow(raw);
+        createOperations.push(
+          collection.prepareCreate((rec: any) => {
+            rec._raw.id = oldId;
+            rec.kind = String(raw.kind ?? '');
+            rec.measuredAt = Number(raw.measured_at);
+            rec.timezone = String(raw.timezone ?? '');
+            rec.source = String(raw.source ?? 'manual');
+            if (raw.source_record_id != null) {
+              rec.sourceRecordId = String(raw.source_record_id);
+            }
+
+            if (encrypted.systolic !== undefined) {
+              rec.systolicRaw = encrypted.systolic;
+            }
+
+            if (encrypted.diastolic !== undefined) {
+              rec.diastolicRaw = encrypted.diastolic;
+            }
+
+            if (encrypted.value !== undefined) {
+              rec.valueRaw = encrypted.value;
+            }
+
+            if (encrypted.context !== undefined) {
+              rec.contextRaw = encrypted.context;
+            }
+
+            if (encrypted.note !== undefined) {
+              rec.noteRaw = encrypted.note;
             }
 
             rec.createdAt = Number(raw.created_at);

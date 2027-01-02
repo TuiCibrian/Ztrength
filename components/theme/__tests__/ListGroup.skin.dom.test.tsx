@@ -41,6 +41,14 @@ describe('ListGroup on the flat skin', () => {
       Array.from(container.querySelectorAll('div')).some((d) => d.style.paddingRight !== '')
     ).toBe(false);
   });
+
+  it('draws an optional heading inside the card', () => {
+    mockedTheme.mockReturnValue(depth);
+    const { getByText } = render(<ListGroup heading="When">{rows(1)}</ListGroup>);
+
+    expect(getByText('When')).toBeTruthy();
+    expect(getByText('Row 1')).toBeTruthy();
+  });
 });
 
 describe('ListGroup on the memphis skin', () => {

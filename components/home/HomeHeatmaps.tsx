@@ -15,6 +15,7 @@ import { SurfaceColorProvider } from '@/context/SurfaceColorContext';
 import { useActivityHeatmapDays } from '@/hooks/useActivityHeatmapDays';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { useWeekStart } from '@/hooks/useWeekStart';
 import {
   NUTRITION_HEATMAP_MAX_VALUE,
   WORKOUT_HEATMAP_MAX_VALUE,
@@ -57,6 +58,7 @@ type HomeHeatmapCardProps = {
 function HomeHeatmapCard({ source, today }: HomeHeatmapCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const weekStartsOn = useWeekStart();
   const days = useActivityHeatmapDays(source, today, HOME_HEATMAP_FULL_WEEKS);
 
   const describeValue = useDescribeValue(source);
@@ -73,6 +75,7 @@ function HomeHeatmapCard({ source, today }: HomeHeatmapCardProps) {
           days={days}
           endDate={today}
           weeks={HOME_HEATMAP_FULL_WEEKS}
+          weekStartsOn={weekStartsOn}
           maxValue={MAX_VALUE[source]}
           summary={t('home.heatmaps.tapHint')}
           describeDay={({ dateLabel, value }) => `${dateLabel}: ${describeValue(value)}`}

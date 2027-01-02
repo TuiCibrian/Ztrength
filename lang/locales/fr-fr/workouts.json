@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} exercices n’ont pas pu être inclus.",
       "ownExercises": "Les exercices que tu as créés sont listés par nom.",
       "nothingToExport": "Il n’y a aucun exercice à mettre dans un fichier JSON."
+    },
+    "manageFolderData": {
+      "title": "Gérer les dossiers de routines",
+      "searchPlaceholder": "Rechercher des dossiers...",
+      "noFolders": "Aucun dossier de routine",
+      "noFoldersDesc": "Créez des dossiers de routines pour les voir ici",
+      "endOfHistory": "Fin de l'historique des dossiers",
+      "folderOptions": "Options du dossier",
+      "createFolder": "Nouveau dossier",
+      "editFolder": "Modifier le dossier",
+      "editFolderDesc": "Changer le nom et l'ordre du dossier",
+      "deleteFolder": "Supprimer le dossier",
+      "deleteFolderDesc": "Les routines qu'il contient restent et passent dans Sans dossier",
+      "orderLabel": "Ordre",
+      "orderFormat": "Ordre {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Gérer les jours de repos",
+      "searchPlaceholder": "Rechercher des jours de repos...",
+      "noDays": "Aucun jour de repos",
+      "noDaysDesc": "Marquez des jours de repos dans le calendrier pour les voir ici",
+      "endOfHistory": "Fin de l'historique des jours de repos",
+      "dayOptions": "Options du jour de repos",
+      "createRestDay": "Ajouter un jour de repos",
+      "editRestDay": "Modifier le jour de repos",
+      "editRestDayDesc": "Changer la date et le fuseau horaire",
+      "deleteRestDay": "Supprimer le jour de repos",
+      "deleteRestDayDesc": "Ce jour ne sera plus marqué comme repos",
+      "dateLabel": "Jour",
+      "subtitle": "Jour de repos"
+    },
+    "folders": {
+      "create": "Créer",
+      "nameRequired": "Saisissez un nom de dossier",
+      "noFolder": "Sans dossier",
+      "newFolderDescription": "Regroupez vos routines dans des dossiers",
+      "renameDescription": "Changer le nom du dossier",
+      "moveToFolder": "Déplacer dans un dossier",
+      "moveToFolderDescription": "Choisissez le dossier de cette routine",
+      "folderDeleted": "Dossier supprimé",
+      "deleteFolderError": "Impossible de supprimer le dossier",
+      "saveFolderError": "Impossible d'enregistrer le dossier",
+      "emptyFolder": "Glissez une routine ici"
     }
   }
 }

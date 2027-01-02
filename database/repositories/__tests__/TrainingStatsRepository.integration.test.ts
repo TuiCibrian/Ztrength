@@ -11,6 +11,7 @@ import { database } from '@/database/database-instance';
 import { TrainingProfileRepository } from '@/database/repositories/TrainingProfileRepository';
 import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { ExerciseService } from '@/database/services/ExerciseService';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { sessionTotals } from '@/components/workout/session/sessionModel';
 import { exerciseStats } from '@/utils/trainingStats/exercise';
@@ -284,6 +285,46 @@ describe('shown volume agreement', () => {
     expect(workouts[0].volumeKg).toBe(90 * 8);
     const feed = await TrainingProfileRepository.fetchFeed(5);
     expect(feed.items[0].volumeKg).toBe(90 * 8);
+  });
+
+  it('doubles only shown volume for a dumbbell exercise marked count both, in history and stats', async () => {
+    await addExercise('ex-db', 'Dumbbell Press', 'weight_reps', 'dumbbell');
+    await addMuscleLink('ex-db');
+    await addWorkout({
+      id: 'log-db',
+      startedAt: STARTED,
+      totalVolume: 211.8,
+      exerciseId: 'ex-db',
+      sets: [{ weight: 20, reps: 10 }],
+    });
+    await ExerciseUserSettingsService.setCountBoth('ex-db', true);
+    const countBothExerciseIds = await ExerciseUserSettingsService.getCountBothExerciseIds();
+
+    expect([...countBothExerciseIds]).toEqual(['ex-db']);
+    expect(shownVolumeKg([], { countBothExerciseIds })).toBe(0);
+
+    const { sets } = await WorkoutService.getWorkoutWithDetails('log-db');
+    expect(sessionTotals(sets, { bodyWeightKg: 0 }).volumeKg).toBe(20 * 10);
+    expect(sessionTotals(sets, { bodyWeightKg: 0, countBothExerciseIds }).volumeKg).toBe(
+      20 * 10 * 2
+    );
+    expect(shownVolumeKg(sets, { bodyWeightKg: 0, countBothExerciseIds })).toBe(20 * 10 * 2);
+
+    const workouts = await TrainingProfileRepository.fetchWorkouts();
+    expect(workouts[0]?.volumeKg).toBe(20 * 10 * 2);
+    const feed = await TrainingProfileRepository.fetchFeed(5);
+    expect(feed.items[0]?.volumeKg).toBe(20 * 10 * 2);
+
+    const volumes = await TrainingStatsRepository.fetchShownVolumesForLogs([{ id: 'log-db' }], 0);
+    expect(volumes.get('log-db')).toBe(20 * 10 * 2);
+    const loaded = await TrainingStatsRepository.loadAll();
+    expect(loaded.countBothExerciseIds?.has('ex-db')).toBe(true);
+    expect(
+      shownWorkoutVolumeKg(loaded.workouts[0], {
+        bodyWeightKg: 0,
+        countBothExerciseIds: loaded.countBothExerciseIds,
+      })
+    ).toBe(20 * 10 * 2);
   });
 
   it('loads muscle links and one exercise history from the database', async () => {

@@ -1,11 +1,14 @@
 import {
   buildBuckets,
   countInMonth,
+  goalSessionsForWeek,
   niceAxisMax,
+  presentWeeklyGoal,
   rangeStart,
   type TrainingEntry,
   weekStreak,
   weekTotals,
+  weeklyGoalForDay,
 } from '@/utils/trainingProfile';
 
 const day = (year: number, month: number, date: number) =>
@@ -46,6 +49,149 @@ describe('weekStreak', () => {
     const entries = [entry('a', day(2026, 3, 30)), entry('b', day(2026, 3, 23))];
 
     expect(weekStreak(entries, day(2026, 4, 1), 1)).toBe(2);
+  });
+
+  it('counts only weeks that reach the weekly goal', () => {
+    const entries = [
+      entry('a', day(2026, 12, 29)),
+      entry('b', day(2026, 12, 30)),
+      entry('c', day(2026, 12, 22)),
+      entry('d', day(2026, 12, 23)),
+      entry('e', day(2026, 12, 15)),
+    ];
+
+    expect(weekStreak(entries, TODAY, 1, { goalSessionsPerWeek: 2 })).toBe(2);
+  });
+
+  it('does not let the week in progress break the streak before it ends', () => {
+    const entries = [
+      entry('a', day(2026, 12, 22)),
+      entry('b', day(2026, 12, 23)),
+      entry('c', day(2026, 12, 15)),
+      entry('d', day(2026, 12, 16)),
+      entry('e', day(2026, 12, 8)),
+    ];
+
+    expect(weekStreak(entries, TODAY, 1, { goalSessionsPerWeek: 2 })).toBe(2);
+  });
+
+  it('counts the current week once it reaches the goal', () => {
+    const entries = [
+      entry('a', day(2026, 12, 29)),
+      entry('b', day(2026, 12, 30)),
+      entry('c', day(2026, 12, 22)),
+      entry('d', day(2026, 12, 23)),
+    ];
+
+    expect(weekStreak(entries, TODAY, 1, { goalSessionsPerWeek: 2 })).toBe(2);
+  });
+
+  it('applies a goal change from this week and keeps the stored goal of past weeks', () => {
+    const consistencyGoals = [
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: day(2026, 12, 1) + 10 * 3_600_000,
+        effectiveUntil: day(2026, 12, 29) + 10 * 3_600_000,
+      },
+      {
+        targetSessionsPerWeek: 1,
+        createdAt: day(2026, 12, 29) + 10 * 3_600_000,
+        effectiveUntil: null,
+      },
+    ];
+
+    expect(goalSessionsForWeek(day(2026, 12, 28), 1, { consistencyGoals })).toBe(1);
+    expect(goalSessionsForWeek(day(2026, 12, 21), 1, { consistencyGoals })).toBe(2);
+    expect(
+      weekStreak([entry('a', day(2026, 12, 29)), entry('b', day(2026, 12, 22))], TODAY, 1, {
+        consistencyGoals,
+      })
+    ).toBe(1);
+  });
+
+  it('keeps past weeks on their stored goal after raising the goal this week', () => {
+    const consistencyGoals = [
+      {
+        targetSessionsPerWeek: 1,
+        createdAt: day(2026, 12, 1),
+        effectiveUntil: day(2026, 12, 29),
+      },
+      { targetSessionsPerWeek: 3, createdAt: day(2026, 12, 29), effectiveUntil: null },
+    ];
+    const entries = [
+      entry('a', day(2026, 12, 28)),
+      entry('b', day(2026, 12, 29)),
+      entry('c', day(2026, 12, 30)),
+      entry('d', day(2026, 12, 22)),
+      entry('e', day(2026, 12, 15)),
+      entry('f', day(2026, 12, 16)),
+      entry('g', day(2026, 12, 8)),
+    ];
+
+    expect(weekStreak(entries, TODAY, 1, { consistencyGoals })).toBe(4);
+  });
+
+  it('uses the present goal for past weeks before any goal was stored', () => {
+    const consistencyGoals = [
+      { targetSessionsPerWeek: 2, createdAt: day(2026, 12, 21), effectiveUntil: null },
+    ];
+    const entries = [
+      entry('a', day(2026, 12, 29)),
+      entry('b', day(2026, 12, 30)),
+      entry('c', day(2026, 12, 22)),
+      entry('d', day(2026, 12, 23)),
+      entry('e', day(2026, 12, 15)),
+      entry('f', day(2026, 12, 16)),
+      entry('g', day(2026, 12, 8)),
+    ];
+
+    expect(weekStreak(entries, TODAY, 1, { consistencyGoals })).toBe(3);
+  });
+
+  it('reads the present goal from the active period, or the latest stored one', () => {
+    expect(presentWeeklyGoal([])).toBeNull();
+    expect(
+      presentWeeklyGoal([
+        { targetSessionsPerWeek: 2, createdAt: 1, effectiveUntil: 5 },
+        { targetSessionsPerWeek: 4, createdAt: 5, effectiveUntil: null },
+      ])
+    ).toBe(4);
+    expect(presentWeeklyGoal([{ targetSessionsPerWeek: 3, createdAt: 1, effectiveUntil: 5 }])).toBe(
+      3
+    );
+  });
+
+  it('gives the goal in force for each week and no goal when none exists', () => {
+    const consistencyGoals = [
+      {
+        targetSessionsPerWeek: 3,
+        createdAt: day(2026, 12, 1),
+        effectiveUntil: day(2026, 12, 28) + 10 * 3_600_000,
+      },
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: day(2026, 12, 28) + 10 * 3_600_000,
+        effectiveUntil: null,
+      },
+    ];
+    const sundayGoals = [
+      {
+        targetSessionsPerWeek: 3,
+        createdAt: day(2026, 12, 1),
+        effectiveUntil: day(2026, 12, 27) + 10 * 3_600_000,
+      },
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: day(2026, 12, 27) + 10 * 3_600_000,
+        effectiveUntil: null,
+      },
+    ];
+
+    expect(weeklyGoalForDay(day(2026, 12, 28), 1, consistencyGoals)).toBe(2);
+    expect(weeklyGoalForDay(day(2026, 12, 21), 1, consistencyGoals)).toBe(3);
+    expect(weeklyGoalForDay(day(2026, 12, 27), 0, sundayGoals)).toBe(2);
+    expect(weeklyGoalForDay(day(2026, 12, 20), 0, sundayGoals)).toBe(3);
+    expect(weeklyGoalForDay(day(2026, 12, 28), 1, [])).toBeNull();
   });
 });
 

@@ -55,5 +55,43 @@
         "fullBody": "Ganzkörper"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Vergangenes Training eintragen",
+    "whatDidYouDo": "Was hast du gemacht?",
+    "withRoutine": "Mit einem Plan",
+    "withRoutineHint": "Starte mit einem deiner Pläne",
+    "repeatWorkout": "Anderes Training wiederholen",
+    "repeatWorkoutHint": "Mit den gleichen Gewichten",
+    "fromScratch": "Von Grund auf",
+    "fromScratchHint": "Füge Übungen selbst hinzu",
+    "when": "Wann",
+    "started": "Begonnen",
+    "duration": "Dauer",
+    "continue": "Weiter",
+    "pickRoutine": "Plan auswählen",
+    "pickWorkout": "Training auswählen",
+    "noRoutines": "Du hast noch keine Pläne.",
+    "noRoutinesDescription": "Erstelle zuerst einen Plan oder starte von Grund auf.",
+    "noWorkouts": "Noch keine abgeschlossenen Trainings.",
+    "noWorkoutsDescription": "Trage stattdessen ein Training von Grund auf ein.",
+    "loadError": "Konnte nicht geladen werden. Bitte versuche es erneut.",
+    "note": "Uhr und Pausen starten nicht. Rekorde und Diagramme werden mit diesem Datum neu berechnet.",
+    "futureError": "Diese Zeit liegt in der Zukunft. Wähle eine Zeit, die schon vergangen ist.",
+    "overlapsActive": "Diese Zeit überschneidet sich mit dem laufenden Training. Wähle eine andere Zeit.",
+    "overlapWarning": "Diese Zeit überschneidet sich mit einem anderen Training.",
+    "invalidDuration": "Gib eine Dauer größer als null ein.",
+    "exercises": "Übungen",
+    "addExercise": "Übung hinzufügen",
+    "noExercises": "Noch keine Übungen.",
+    "noExercisesDescription": "Füge eine Übung hinzu, um ihre Sätze einzutragen.",
+    "noSets": "Keine Sätze",
+    "noSetsError": "Füge vor dem Speichern mindestens einen Satz hinzu.",
+    "invalidSetsError": "Prüfe die Sätze: Jeder braucht seine Werte.",
+    "save": "Training speichern",
+    "saved": "Training gespeichert",
+    "saveFailed": "Das Training konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "changeWhen": "Zeit ändern",
+    "volumeValue": "Volumen: {{value}}"
   }
 }

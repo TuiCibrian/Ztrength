@@ -150,9 +150,9 @@ beforeEach(resetDatabase);
 
 describe('schema 52 migration', () => {
   it('is an additive schema step with only optional columns', () => {
-    expect(CURRENT_DATABASE_VERSION).toBe(54);
-    expect(schema.version).toBe(54);
-    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(54);
+    expect(CURRENT_DATABASE_VERSION).toBe(55);
+    expect(schema.version).toBe(55);
+    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(55);
     expect(migrationV52.toVersion).toBe(52);
 
     const columns = migrationV52.steps.flatMap((step) =>

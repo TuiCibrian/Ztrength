@@ -206,6 +206,11 @@ const trainingRulesSchema = z.strictObject({
   monthReport: z.strictObject({
     offerLastDay: z.number().int().min(1).max(31),
   }),
+  pastWorkout: z.strictObject({
+    defaultDurationMinutes: z.number().int().min(1).max(1440),
+    durationStepMinutes: z.number().int().min(1).max(60),
+    maxDurationHours: z.number().int().min(1).max(48),
+  }),
   activity: activityRulesSchema,
 });
 

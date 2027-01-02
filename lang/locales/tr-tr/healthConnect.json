@@ -38,5 +38,79 @@
       "refresh": "Tekrar kontrol et",
       "noPending": "Her şey güncel."
     }
+  },
+  "health": {
+    "title": "Sağlık",
+    "add": "Ölçüm ekle",
+    "addTitle": "Ölçüm ekle",
+    "editTitle": "Ölçümü düzenle",
+    "average": "ort. {{value}}",
+    "emptyKind": "Henüz ölçüm yok",
+    "loadError": "Ölçümler yüklenemedi",
+    "disclaimer": "Ztrength sayıları saklar ve yorumlamaz. Doktorunuza danışın.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Tansiyon",
+      "glucose": "Glikoz",
+      "resting_pulse": "Dinlenme nabzı"
+    },
+    "moments": {
+      "label": "Zaman",
+      "fasting": "Aç karnına",
+      "before_eating": "Yemekten önce",
+      "after_eating": "Yemekten sonra",
+      "other": "Diğer"
+    },
+    "when": {
+      "today": "bugün {{time}}",
+      "yesterday": "dün {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "bugün",
+      "dayYesterday": "dün"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Saatten, {{day}}",
+    "chart": {
+      "a11y": "{{kind}} grafiği"
+    },
+    "form": {
+      "kind": "Neyi ölçtünüz?",
+      "systolic": "Sistolik",
+      "diastolic": "Diyastolik",
+      "glucose": "Glikoz",
+      "pulse": "Dinlenme nabzı",
+      "date": "Tarih",
+      "time": "Saat",
+      "note": "Not",
+      "notePlaceholder": "İsteğe bağlı",
+      "missingNumber": "Bir sayı girin.",
+      "typoTitle": "Sayıları kontrol edin",
+      "typoMessage": "Bir şey yazım hatası gibi görünüyor. Yine de kaydedebilirsiniz.",
+      "review": "Kontrol et",
+      "saveAnyway": "Yine de kaydet",
+      "saveError": "Ölçüm kaydedilemedi"
+    },
+    "history": {
+      "menuTitle": "Ölçüm seçenekleri",
+      "edit": "Ölçümü düzenle",
+      "editDescription": "Değerleri, saati veya notu değiştir",
+      "delete": "Ölçümü sil",
+      "deleteDescription": "Bu ölçümü sil",
+      "deleted": "Ölçüm silindi",
+      "deleteError": "Ölçüm silinemedi"
+    },
+    "settings": {
+      "open": "Sağlık ayarları",
+      "title": "Sağlık ayarları",
+      "glucoseUnit": "Glikoz birimleri",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Her türü açana kadar kapalıdır. İzin yalnızca o zaman istenir."
+    }
   }
 }

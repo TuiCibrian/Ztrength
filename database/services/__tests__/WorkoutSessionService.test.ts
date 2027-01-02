@@ -45,7 +45,10 @@ jest.mock('@/database/services/GymService', () => ({
   GymService: { getActiveGym: jest.fn(async () => mockGym) },
 }));
 jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
-  ExerciseUserSettingsService: { getWeightUnitsResolver: jest.fn(async () => () => mockUnits) },
+  ExerciseUserSettingsService: {
+    getWeightUnitsResolver: jest.fn(async () => () => mockUnits),
+    getCountBothExerciseIds: jest.fn(async () => new Set<string>()),
+  },
 }));
 
 const row = (id: string, setOrder: number, status: string, extra: Record<string, unknown> = {}) => {

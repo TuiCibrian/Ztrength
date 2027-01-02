@@ -38,5 +38,79 @@
       "refresh": "Sprawdź ponownie",
       "noPending": "Wszystko ogarnięte."
     }
+  },
+  "health": {
+    "title": "Zdrowie",
+    "add": "Dodaj odczyt",
+    "addTitle": "Dodaj odczyt",
+    "editTitle": "Edytuj odczyt",
+    "average": "średnia {{value}}",
+    "emptyKind": "Brak odczytów",
+    "loadError": "Nie udało się wczytać odczytów",
+    "disclaimer": "Ztrength zapisuje liczby i ich nie interpretuje. Skonsultuj się z lekarzem.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Ciśnienie",
+      "glucose": "Glukoza",
+      "resting_pulse": "Puls w spoczynku"
+    },
+    "moments": {
+      "label": "Moment",
+      "fasting": "Na czczo",
+      "before_eating": "Przed posiłkiem",
+      "after_eating": "Po posiłku",
+      "other": "Inny"
+    },
+    "when": {
+      "today": "dziś {{time}}",
+      "yesterday": "wczoraj {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "dziś",
+      "dayYesterday": "wczoraj"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Z zegarka, {{day}}",
+    "chart": {
+      "a11y": "Wykres: {{kind}}"
+    },
+    "form": {
+      "kind": "Co zmierzono?",
+      "systolic": "Skurczowe",
+      "diastolic": "Rozkurczowe",
+      "glucose": "Glukoza",
+      "pulse": "Puls w spoczynku",
+      "date": "Data",
+      "time": "Godzina",
+      "note": "Notatka",
+      "notePlaceholder": "Opcjonalnie",
+      "missingNumber": "Wpisz liczbę.",
+      "typoTitle": "Sprawdź liczby",
+      "typoMessage": "Coś wygląda na literówkę. Nadal możesz to zapisać.",
+      "review": "Sprawdź",
+      "saveAnyway": "Zapisz mimo to",
+      "saveError": "Nie udało się zapisać odczytu"
+    },
+    "history": {
+      "menuTitle": "Opcje odczytu",
+      "edit": "Edytuj odczyt",
+      "editDescription": "Zmień wartości, godzinę lub notatkę",
+      "delete": "Usuń odczyt",
+      "deleteDescription": "Usuń ten odczyt",
+      "deleted": "Odczyt usunięty",
+      "deleteError": "Nie udało się usunąć odczytu"
+    },
+    "settings": {
+      "open": "Ustawienia zdrowia",
+      "title": "Ustawienia zdrowia",
+      "glucoseUnit": "Jednostki glukozy",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Wyłączone, dopóki nie włączysz każdego typu. Wtedy dopiero pytamy o uprawnienie."
+    }
   }
 }

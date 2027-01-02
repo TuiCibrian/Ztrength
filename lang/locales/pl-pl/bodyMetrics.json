@@ -140,6 +140,38 @@
       "notTaken": "Nie wzięte",
       "note": "Notatka",
       "notePlaceholder": "Dodaj notatkę..."
+    },
+    "manageHealthReadingData": {
+      "title": "Zarządzaj pomiarami zdrowia",
+      "searchPlaceholder": "Szukaj pomiarów zdrowia...",
+      "noReadings": "Brak pomiarów zdrowia",
+      "noReadingsDesc": "Dodaj pomiary ciśnienia, glukozy lub tętna spoczynkowego, aby zobaczyć je tutaj",
+      "endOfHistory": "Koniec historii pomiarów",
+      "readingOptions": "Opcje pomiaru",
+      "createReading": "Dodaj pomiar",
+      "editReading": "Edytuj pomiar",
+      "editReadingDesc": "Zmień wartości, czas lub notatki",
+      "deleteReading": "Usuń pomiar",
+      "deleteReadingDesc": "Usuń ten pomiar zdrowia",
+      "kinds": {
+        "blood_pressure": "Ciśnienie krwi",
+        "glucose": "Glukoza",
+        "resting_pulse": "Tętno spoczynkowe"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Rodzaj",
+        "measuredAt": "Data i godzina",
+        "systolic": "Skurczowe",
+        "diastolic": "Rozkurczowe",
+        "value": "Wartość",
+        "context": "Kontekst",
+        "note": "Notatka"
+      }
     }
   }
 }

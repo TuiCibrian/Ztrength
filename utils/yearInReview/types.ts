@@ -68,6 +68,7 @@ export interface YearInReviewInput {
   firstWeighIn: YearWeighInInput | null;
   lastWeighIn: YearWeighInInput | null;
   bodyWeightKg?: number;
+  countBothExerciseIds?: ReadonlySet<string>;
 }
 
 export type TrainingTimeBucket = 'morning' | 'afternoon' | 'evening' | 'night';

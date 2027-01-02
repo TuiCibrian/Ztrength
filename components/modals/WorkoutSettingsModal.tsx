@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
 import { SettingsCard } from '@/components/cards/SettingsCard';
+import { TrainingPreferencesSection } from '@/components/settings/TrainingPreferencesSection';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
@@ -168,6 +169,8 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
   return (
     <FullScreenModal visible={visible} onClose={onClose} title={t('workoutSettings.title')}>
       <View className="gap-8 px-4 pb-10 pt-4" testID="workout-settings">
+        <TrainingPreferencesSection visible={visible} />
+
         <View className="gap-4" testID="workout-start-settings">
           {sectionHeader(
             t('workoutSettings.autonomy.title'),

@@ -1,6 +1,10 @@
 import { redirectSystemPath } from '../../app/+native-intent';
 import { isOnboardingCompleted } from '../onboardingService';
 import { setPendingOpenLink, takePendingOpenLink } from '../openLinkInbox';
+import {
+  clearPendingWidgetWorkoutStart,
+  takePendingWidgetWorkoutStart,
+} from '../widgetWorkoutStart';
 
 jest.mock('../onboardingService', () => ({ isOnboardingCompleted: jest.fn() }));
 
@@ -12,6 +16,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   delete (global as any).__PENDING_WIDGET_ACTION;
   setPendingOpenLink(null);
+  clearPendingWidgetWorkoutStart();
   (isOnboardingCompleted as jest.Mock).mockResolvedValue(true);
 });
 
@@ -101,5 +106,51 @@ describe('share links', () => {
     await redirectSystemPath({ path: link('share'), initial: true });
 
     expect(takePendingOpenLink('share')).toEqual({ kind: 'share', payload: PAYLOAD });
+  });
+});
+
+describe('workout widget actions', () => {
+  it.each([
+    ['com.ztrength.app://?action=open-workouts', '/app/workout/workouts'],
+    ['com.ztrength.app://?action=open-calendar', '/app/workout/calendar'],
+  ])('routes %s to its screen', async (path, expected) => {
+    await expect(redirectSystemPath({ path, initial: true })).resolves.toBe(expected);
+    await expect(redirectSystemPath({ path, initial: false })).resolves.toBe(expected);
+  });
+
+  it('stashes a start request and opens the app on a cold start', async () => {
+    const path = 'com.ztrength.app://?action=start-workout&templateId=t%2F1&planId=plan%201';
+    await expect(redirectSystemPath({ path, initial: true })).resolves.toBe('/app');
+    expect(takePendingWidgetWorkoutStart()).toEqual({
+      templateId: 't/1',
+      planId: 'plan 1',
+    });
+  });
+
+  it('stashes a start request without navigating on a warm link', async () => {
+    const path = 'com.ztrength.app://?action=start-workout&templateId=t1';
+    await expect(redirectSystemPath({ path, initial: false })).resolves.toBe('');
+    expect(takePendingWidgetWorkoutStart()).toEqual({ templateId: 't1' });
+  });
+
+  it('ignores a start action without a usable template id', async () => {
+    await expect(
+      redirectSystemPath({ path: 'com.ztrength.app://?action=start-workout', initial: true })
+    ).resolves.toBe('/app');
+    expect(takePendingWidgetWorkoutStart()).toBeNull();
+
+    await expect(
+      redirectSystemPath({
+        path: 'com.ztrength.app://?action=start-workout&templateId=%20%20',
+        initial: false,
+      })
+    ).resolves.toBe('');
+    expect(takePendingWidgetWorkoutStart()).toBeNull();
+  });
+
+  it('never lets a payload reach the start summary branch', async () => {
+    const path = `https://musclog.app/open#food=${encodeURIComponent('action=start-workout')}`;
+    await expect(redirectSystemPath({ path, initial: true })).resolves.toBe('/app/nutrition/food');
+    expect(takePendingWidgetWorkoutStart()).toBeNull();
   });
 });

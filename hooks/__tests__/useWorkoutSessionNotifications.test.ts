@@ -5,7 +5,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 
 import { useWorkoutSessionNotifications } from '@/hooks/useWorkoutSessionNotifications';
-import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
 
 jest.mock('react-i18next', () => ({
@@ -17,8 +16,6 @@ jest.mock('@/database/services/SettingsService', () => ({
     getNotificationPreferences: jest.fn().mockResolvedValue({ activeWorkoutUpdateSeconds: 60 }),
   },
 }));
-
-jest.mock('@/services/notificationRefresh', () => ({ refreshAllNotifications: jest.fn() }));
 
 jest.mock('@/services/NotificationService', () => ({
   NotificationService: {
@@ -145,7 +142,7 @@ describe('useWorkoutSessionNotifications', () => {
     expect(service.cancelWorkoutDurationWarning).toHaveBeenCalled();
   });
 
-  it('cancels the reminder and re-plans notifications when the workout finishes', () => {
+  it('cancels the reminder when the workout finishes', () => {
     const { rerender } = render({ resolvedSetCount: 2 });
     expect(service.cancelUnfinishedWorkoutReminder).not.toHaveBeenCalled();
 
@@ -157,7 +154,6 @@ describe('useWorkoutSessionNotifications', () => {
     });
 
     expect(service.cancelUnfinishedWorkoutReminder).toHaveBeenCalledTimes(1);
-    expect(refreshAllNotifications).toHaveBeenCalledTimes(1);
     expect(service.scheduleUnfinishedWorkoutReminder).toHaveBeenCalledTimes(1);
   });
 

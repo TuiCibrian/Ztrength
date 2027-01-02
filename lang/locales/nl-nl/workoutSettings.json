@@ -117,6 +117,24 @@
       "noticesHint": "Toon een melding boven de lijst als een set je geschiedenis verslaat. De bekers op sets blijven altijd staan.",
       "sound": "Recordgeluid",
       "soundHint": "Speel een geluid bij de recordmelding, los van het geluid van de rusttimer."
+    },
+    "week": {
+      "title": "Week",
+      "startsOn": "Begint op",
+      "monday": "Maandag",
+      "saturday": "Zaterdag",
+      "sunday": "Zondag"
+    },
+    "weeklyGoal": {
+      "title": "Weekdoel",
+      "sessionsPerWeek": "Trainingen per week",
+      "sessionsHint": "Wordt gebruikt voor je streak",
+      "notice": "Waarschuw als het krap wordt",
+      "noticeHint": "Op de laatst mogelijke dag",
+      "note": "Beide dumbbells meetellen kies je per oefening. Als je het wijzigt, worden de grafieken opnieuw berekend, maar je sets blijven onaangeroerd.",
+      "loadFailed": "Kon je weekdoel niet laden.",
+      "saveFailed": "Kon je weekdoel niet opslaan. Probeer het opnieuw.",
+      "remove": "Weekdoel verwijderen"
     }
   }
 }

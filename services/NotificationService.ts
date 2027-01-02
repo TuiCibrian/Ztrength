@@ -32,8 +32,6 @@ import { darkTheme } from '@/theme';
 import { localDayStartMs } from '@/utils/calendarDate';
 import {
   calendarWeekBounds,
-  goalAtRiskFireDate,
-  goalAtRiskRemaining,
   isSuppressed,
   planWorkoutReminders,
   REST_ADD_SECONDS,
@@ -41,7 +39,11 @@ import {
   REST_REPEAT_DELAY_SECONDS,
   SNOOZE_MINUTES,
   UNFINISHED_WORKOUT_DELAY_MINUTES,
+  weeklyGoalNoticeDate,
+  weeklyGoalRemaining,
 } from '@/utils/notificationPolicy';
+import { goalSessionsForWeek, presentWeeklyGoal } from '@/utils/trainingProfile';
+import { resolveWeekStart } from '@/utils/weekStart';
 
 export class NotificationService {
   private static isConfigured = false;
@@ -744,22 +746,38 @@ export class NotificationService {
     }
 
     const now = new Date();
-    const week = calendarWeekBounds(now);
-    const [{ ExerciseGoalService }, { WorkoutService }] = await Promise.all([
+    const [{ ExerciseGoalService }, { WorkoutService }, weekStartPreference] = await Promise.all([
       import('@/database/services/ExerciseGoalService'),
       import('@/database/services/WorkoutService'),
+      SettingsService.getWeekStart(),
     ]);
-    const goal = await ExerciseGoalService.getActiveConsistencyGoal();
-    const done = await WorkoutService.getCompletedWorkoutCount({
-      startDate: week.start.getTime(),
-      endDate: now.getTime(),
-    });
-    const remaining = goalAtRiskRemaining({
-      goalPerWeek: goal?.targetSessionsPerWeek ?? null,
-      doneThisWeek: done,
-      daysLeft: week.daysLeft,
-    });
-    const date = remaining === null ? null : goalAtRiskFireDate(now, week.end);
+    const weekStartsOn = resolveWeekStart(
+      weekStartPreference,
+      i18n.resolvedLanguage ?? i18n.language
+    );
+    const week = calendarWeekBounds(now, weekStartsOn);
+    const [goal, consistencyGoals] = await Promise.all([
+      ExerciseGoalService.getActiveConsistencyGoal(),
+      ExerciseGoalService.getConsistencyGoals?.() ?? Promise.resolve([]),
+    ]);
+    const presentGoal =
+      consistencyGoals.length > 0
+        ? presentWeeklyGoal(consistencyGoals)
+        : (goal?.targetSessionsPerWeek ?? null);
+    if (presentGoal === null) {
+      return;
+    }
+
+    const weekGoal =
+      consistencyGoals.length > 0
+        ? goalSessionsForWeek(localDayStartMs(week.start), weekStartsOn, {
+            consistencyGoals,
+            goalSessionsPerWeek: presentGoal,
+          })
+        : presentGoal;
+    const done = await WorkoutService.getWeeklyStrengthWorkoutCount(now, weekStartsOn);
+    const remaining = weeklyGoalRemaining(weekGoal, done);
+    const date = remaining === null ? null : weeklyGoalNoticeDate(now, week.end, remaining);
     if (remaining === null || !date || isSuppressed(date, prefs)) {
       return;
     }

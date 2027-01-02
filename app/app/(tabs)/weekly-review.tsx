@@ -207,12 +207,12 @@ export default function WeeklyReviewScreen() {
     );
 
   const changeConsistencyGoal = (sessionsPerWeek: number) =>
-    run(() =>
-      ExerciseGoalService.saveGoal({
+    run(async () => {
+      await ExerciseGoalService.saveGoal({
         goalType: 'consistency',
         targetSessionsPerWeek: sessionsPerWeek,
-      })
-    );
+      });
+    });
 
   const switchWeekly = () =>
     data?.goal &&

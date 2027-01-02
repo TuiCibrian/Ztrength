@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Progression nutritionnelle</string>
+  <string name="nutrition_description">Affiche la progression nutritionnelle du jour</string>
+  <string name="smart_camera_display_name">Caméra intelligente</string>
+  <string name="smart_camera_description">Ouvre la caméra intelligente</string>
+  <string name="activity_heatmap_display_name">Carte d\'activité</string>
+  <string name="activity_heatmap_description">Affiche tes 30 derniers jours d\'entraînement et de repas</string>
+  <string name="cycle_display_name">Cycle</string>
+  <string name="cycle_description">Affiche ton jour de cycle. Privé par défaut.</string>
+  <string name="water_display_name">Eau</string>
+  <string name="water_description">Affiche ton eau du jour et ajoute un verre sans ouvrir l\'app</string>
+  <string name="workout_today_display_name">Séance du jour</string>
+  <string name="workout_today_description">Affiche la séance du jour et la lance</string>
+  <string name="weekly_workouts_display_name">Séances par semaine</string>
+  <string name="weekly_workouts_description">Affiche les séances de la semaine et ta série</string>
+  <string name="latest_routines_display_name">Dernières routines</string>
+  <string name="latest_routines_description">Affiche tes dernières routines</string>
+</resources>

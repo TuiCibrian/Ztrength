@@ -62,9 +62,16 @@ describe('buildActivityHeatmap', () => {
       weeks: 3,
       weekStartsOn: 1,
     });
+    const saturday = buildActivityHeatmap({
+      days: [],
+      endDate: WEDNESDAY,
+      weeks: 3,
+      weekStartsOn: 6,
+    });
 
     sunday.columns.forEach((column) => expect(column[0]?.date.getDay()).toBe(0));
     monday.columns.forEach((column) => expect(column[0]?.date.getDay()).toBe(1));
+    saturday.columns.forEach((column) => expect(column[0]?.date.getDay()).toBe(6));
   });
 
   it('leaves the days after the end date empty and keeps the others in place', () => {

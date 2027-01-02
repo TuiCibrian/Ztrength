@@ -7,6 +7,7 @@ import {
   defaultGlassMl,
   expiredWaterWidgetSnapshot,
   INITIAL_WATER_SNAPSHOT,
+  rolloverWaterWidgetSnapshot,
   WATER_WIDGET_URL,
   waterDecimalSeparator,
 } from '../waterWidgetSnapshot';
@@ -107,6 +108,30 @@ describe('water widget snapshot', () => {
       glassMl: 0,
     });
     expect(containsNull(INITIAL_WATER_SNAPSHOT)).toBe(false);
+  });
+});
+
+describe('rolloverWaterWidgetSnapshot', () => {
+  it('starts the new day at zero with the same goal and glass', () => {
+    const snapshot = build();
+    const nextDay = new Date(2026, 9, 18, 0, 0, 30);
+    const rolled = rolloverWaterWidgetSnapshot(snapshot, nextDay);
+
+    expect(rolled).toMatchObject({
+      state: 'ready',
+      drunkMl: 0,
+      goalMl: 3000,
+      goalLabel: snapshot.goalLabel,
+      glassMl: 250,
+      dayKey: formatLocalCalendarDayIso(nextDay),
+      url: WATER_WIDGET_URL,
+    });
+    expect(snapshot.drunkMl).toBe(1750);
+    expect(rolloverWaterWidgetSnapshot(rolled, nextDay)).toBe(rolled);
+    expect(rolloverWaterWidgetSnapshot(snapshot, date)).toBe(snapshot);
+    expect(rolloverWaterWidgetSnapshot(INITIAL_WATER_SNAPSHOT, nextDay)).toBe(
+      INITIAL_WATER_SNAPSHOT
+    );
   });
 });
 

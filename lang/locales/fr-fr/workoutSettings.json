@@ -117,6 +117,24 @@
       "noticesHint": "Affiche une annonce au-dessus de la liste quand une série bat ton historique. Les coupes sur les séries restent dans tous les cas.",
       "sound": "Son de record",
       "soundHint": "Joue un son avec l’annonce de record, indépendamment du son du minuteur de repos."
+    },
+    "week": {
+      "title": "Semaine",
+      "startsOn": "Commence le",
+      "monday": "Lundi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    },
+    "weeklyGoal": {
+      "title": "Objectif hebdomadaire",
+      "sessionsPerWeek": "Séances par semaine",
+      "sessionsHint": "Sert à ta série",
+      "notice": "Prévenir si ça devient juste",
+      "noticeHint": "Le dernier jour possible",
+      "note": "Compter les deux haltères se choisit par exercice. En le modifiant, les graphiques sont recalculés, mais tes séries ne changent pas.",
+      "loadFailed": "Impossible de charger l'objectif hebdomadaire.",
+      "saveFailed": "Impossible d'enregistrer l'objectif hebdomadaire. Réessaie.",
+      "remove": "Retirer l'objectif hebdomadaire"
     }
   }
 }

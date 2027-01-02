@@ -4,6 +4,7 @@ import { database } from '@/database/database-instance';
 import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import {
   type ActivityEffort,
   activityRules,
@@ -275,6 +276,7 @@ export class CardioLogService {
       return log;
     });
 
+    replanTrainingNotifications();
     if (input.exportToHealth === false) {
       return workoutLog;
     }
@@ -422,6 +424,7 @@ export class CardioLogService {
       }
     });
 
+    replanTrainingNotifications();
     return log;
   }
 }

@@ -11,6 +11,7 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import type WorkoutTemplate from '@/database/models/WorkoutTemplate';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { TrainingProfileRepository } from '@/database/repositories/TrainingProfileRepository';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { loadWorkoutEnergyProfile } from '@/database/services/workoutEnergyProfile';
 import {
@@ -19,6 +20,7 @@ import {
 } from '@/database/workoutLogSetSnapshot';
 import i18n from '@/lang/lang';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import {
   clearActiveWorkoutLogId,
   getActiveWorkoutLogId,
@@ -39,10 +41,10 @@ import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
+import type { WeekStart } from '@/utils/trainingProfile';
 import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
-import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   estimateWorkoutKcalFromSets,
@@ -62,6 +64,7 @@ import {
 } from '@/utils/workoutSupersetOrder';
 
 import { withRepair } from './DatabaseRepairService';
+import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { SettingsService } from './SettingsService';
 import { UserMetricService } from './UserMetricService';
 import { WorkoutAnalytics } from './WorkoutAnalytics';
@@ -299,8 +302,11 @@ export class WorkoutService {
     return logs.filter(isStrengthWorkout).length;
   }
 
-  static async getRollingWeeklyCompletedWorkoutCount(date: Date = new Date()): Promise<number> {
-    return await this.getCompletedWorkoutCount(getRollingWeeklyWorkoutRange(date));
+  static async getWeeklyStrengthWorkoutCount(
+    date: Date | number = new Date(),
+    weekStartsOn: WeekStart = 1
+  ): Promise<number> {
+    return await TrainingProfileRepository.countStrengthWorkoutsInWeek(date, weekStartsOn);
   }
 
   private static async tryEstimateWorkoutKcal(workoutLogId: string): Promise<number | undefined> {
@@ -437,6 +443,7 @@ export class WorkoutService {
         }
 
         const completedWorkout = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
+        replanTrainingNotifications();
 
         const totalKcal = await this.tryEstimateWorkoutKcal(workoutLogId);
         if (totalKcal !== undefined) {
@@ -577,6 +584,7 @@ export class WorkoutService {
   ): Promise<void> {
     const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
     await workoutLog.updateFeedback(feedback);
+    replanTrainingNotifications();
   }
 
   static async getWorkoutStatistics(timeframe: { startDate: number; endDate: number }): Promise<{
@@ -957,6 +965,7 @@ export class WorkoutService {
           record.updatedAt = Date.now();
         });
       });
+      replanTrainingNotifications();
       return { workoutLogId, totalVolume: finalTotal };
     } catch (error) {
       if (error instanceof Error) {
@@ -1014,6 +1023,7 @@ export class WorkoutService {
           log.updatedAt = Date.now();
         });
       });
+      replanTrainingNotifications();
     } catch (error) {
       if (error instanceof Error) {
         throw new Error(`Failed to update workout metadata: ${error.message}`);
@@ -1064,6 +1074,7 @@ export class WorkoutService {
           await database.batch(...preparedUpdates);
         }
       });
+      replanTrainingNotifications();
     } catch (error) {
       if (error instanceof Error) {
         throw new Error(`Failed to reorder workout log exercises: ${error.message}`);
@@ -1210,7 +1221,7 @@ export class WorkoutService {
       return [];
     }
 
-    const [sets, exercise, bodyWeightKg] = await Promise.all([
+    const [sets, exercise, bodyWeightKg, countBothExerciseIds] = await Promise.all([
       fetchByIds<WorkoutLogSet>(
         'workout_log_sets',
         'log_exercise_id',
@@ -1219,6 +1230,7 @@ export class WorkoutService {
       ),
       database.get<Exercise>('exercises').find(exerciseId),
       UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
     ]);
 
     const logIdByLogExercise = new Map(logExercises.map((le) => [le.id, le.workoutLogId]));
@@ -1243,10 +1255,11 @@ export class WorkoutService {
         volume: shownVolumeKg(
           setsByLog.get(log.id)!.map((set) => ({
             ...toWorkoutLogSetSnapshot(set),
+            exerciseId,
             equipmentType: exerciseEquipmentType,
             trackingType: exerciseTrackingType,
           })),
-          { bodyWeightKg }
+          { bodyWeightKg, countBothExerciseIds }
         ),
       }));
   }
@@ -1356,6 +1369,7 @@ export class WorkoutService {
       }
     });
 
+    replanTrainingNotifications();
     void deleteBleDataPointsFiles(deletedSetIds).catch(() => {});
   }
 

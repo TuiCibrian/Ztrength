@@ -9,6 +9,8 @@ import {
   subWeeks,
 } from 'date-fns';
 
+import { countStrengthWorkoutsInWeek } from '@/utils/weeklyWorkoutProgress';
+
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export type ChartRange = '3m' | '1y' | 'all';
@@ -28,31 +30,123 @@ export type TrainingTotals = {
 
 export type TrainingBucket = TrainingTotals & { start: number };
 
+export type ConsistencyGoalPeriod = {
+  targetSessionsPerWeek: number;
+  createdAt: number;
+  effectiveUntil?: number | null;
+};
+
+export type WeekStreakOptions = {
+  consistencyGoals?: readonly ConsistencyGoalPeriod[];
+  goalSessionsPerWeek?: number | null;
+};
+
 export const WEEKS_IN_THREE_MONTHS = 13;
 const MONTHS_IN_YEAR = 12;
 const MIN_MONTHS_FOR_ALL = 6;
 
-function weekOf(day: number, weekStartsOn: WeekStart): number {
+export function weekStartOf(day: number, weekStartsOn: WeekStart): number {
   return startOfWeek(day, { weekStartsOn }).getTime();
+}
+
+function weekOf(day: number, weekStartsOn: WeekStart): number {
+  return weekStartOf(day, weekStartsOn);
 }
 
 export function countInMonth(entries: readonly TrainingEntry[], today: number): number {
   return entries.filter((entry) => isSameMonth(entry.day, today)).length;
 }
 
+function validGoal(value: number | null | undefined): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+export function presentWeeklyGoal(
+  consistencyGoals: readonly ConsistencyGoalPeriod[] = []
+): number | null {
+  let active: ConsistencyGoalPeriod | null = null;
+  let latest: ConsistencyGoalPeriod | null = null;
+  for (const goal of consistencyGoals) {
+    if (!validGoal(goal.targetSessionsPerWeek)) {
+      continue;
+    }
+
+    if (!latest || goal.createdAt >= latest.createdAt) {
+      latest = goal;
+    }
+
+    if (goal.effectiveUntil == null && (!active || goal.createdAt >= active.createdAt)) {
+      active = goal;
+    }
+  }
+
+  return active?.targetSessionsPerWeek ?? latest?.targetSessionsPerWeek ?? null;
+}
+
+export function goalSessionsForWeek(
+  weekStart: number,
+  weekStartsOn: WeekStart,
+  options: WeekStreakOptions = {}
+): number {
+  const present = validGoal(options.goalSessionsPerWeek)
+    ? options.goalSessionsPerWeek
+    : (presentWeeklyGoal(options.consistencyGoals) ?? 1);
+  let stored: ConsistencyGoalPeriod | null = null;
+  for (const goal of options.consistencyGoals ?? []) {
+    if (!validGoal(goal.targetSessionsPerWeek)) {
+      continue;
+    }
+
+    const goalWeek = weekOf(goal.createdAt, weekStartsOn);
+    if (goalWeek <= weekStart && (!stored || goal.createdAt >= stored.createdAt)) {
+      stored = goal;
+    }
+  }
+
+  return stored?.targetSessionsPerWeek ?? present;
+}
+
+export function weeklyGoalForDay(
+  day: number,
+  weekStartsOn: WeekStart,
+  consistencyGoals: readonly ConsistencyGoalPeriod[] = []
+): number | null {
+  const present = presentWeeklyGoal(consistencyGoals);
+  if (present === null) {
+    return null;
+  }
+
+  return goalSessionsForWeek(weekStartOf(day, weekStartsOn), weekStartsOn, {
+    consistencyGoals,
+    goalSessionsPerWeek: present,
+  });
+}
+
 export function weekStreak(
   entries: readonly TrainingEntry[],
   today: number,
-  weekStartsOn: WeekStart
+  weekStartsOn: WeekStart,
+  options: WeekStreakOptions = {}
 ): number {
-  const trained = new Set(entries.map((entry) => weekOf(entry.day, weekStartsOn)));
+  const workouts = entries.map((entry) => ({
+    startedAt: entry.day,
+    completedAt: entry.day,
+    timezone: null,
+    type: null,
+    activity: null,
+  }));
+
+  const meets = (week: number) =>
+    countStrengthWorkoutsInWeek(workouts, week, weekStartsOn) >=
+    goalSessionsForWeek(week, weekStartsOn, options);
+
   let week = weekOf(today, weekStartsOn);
-  if (!trained.has(week)) {
+  let streak = 0;
+  if (!meets(week)) {
     week = subWeeks(week, 1).getTime();
   }
 
-  let streak = 0;
-  while (trained.has(week)) {
+  while (meets(week)) {
     streak += 1;
     week = subWeeks(week, 1).getTime();
   }

@@ -156,7 +156,12 @@ describe('useTrainingProfile', () => {
     mockChangesByTable();
     const disabled = renderHook(() => useTrainingWorkouts(false));
     await act(async () => undefined);
-    expect(disabled.result.current).toEqual({ data: [], isLoading: false });
+    expect(disabled.result.current).toEqual({
+      data: [],
+      isLoading: false,
+      failed: false,
+      retry: expect.any(Function),
+    });
     expect(fetchWorkouts).not.toHaveBeenCalled();
     expect(database.withChangesForTables).not.toHaveBeenCalled();
 
@@ -175,7 +180,12 @@ describe('useTrainingProfile', () => {
       initialProps: { month: new Date(2025, 11, 15).getTime() },
     });
 
-    expect(result.current).toEqual({ data: false, isLoading: true });
+    expect(result.current).toEqual({
+      data: false,
+      isLoading: true,
+      failed: false,
+      retry: expect.any(Function),
+    });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.data).toBe(true);
     expect(hasFinishedWorkoutInWindow).toHaveBeenCalledWith({
@@ -204,7 +214,12 @@ describe('useTrainingProfile', () => {
       useTrainingWorkoutInMonth(new Date(2025, 11, 15).getTime(), false)
     );
     await act(async () => undefined);
-    expect(disabled.result.current).toEqual({ data: false, isLoading: false });
+    expect(disabled.result.current).toEqual({
+      data: false,
+      isLoading: false,
+      failed: false,
+      retry: expect.any(Function),
+    });
     expect(hasFinishedWorkoutInWindow).not.toHaveBeenCalled();
     expect(database.withChangesForTables).not.toHaveBeenCalled();
 
@@ -215,6 +230,7 @@ describe('useTrainingProfile', () => {
     );
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.data).toBe(false);
+    expect(result.current.failed).toBe(true);
     expect(handleError).toHaveBeenCalledWith(failure, 'useTrainingWorkoutInMonth', {
       showSnackbar: false,
     });

@@ -239,4 +239,38 @@ describe('refreshAllNotifications', () => {
     expect(mockRun.mock.calls.map(([key]) => key)).toContain('overview');
     expect(optionsFor('overview')).toEqual({ backOff: true });
   });
+
+  it('serialises overlapping refreshes and runs one more pass for the newer call', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let started: () => void = () => {};
+    const firstStarted = new Promise<void>((resolve) => {
+      started = resolve;
+    });
+    let workoutCalls = 0;
+    mockRun.mockImplementation(async (name: string) => {
+      if (name === 'workout') {
+        workoutCalls += 1;
+        if (workoutCalls === 1) {
+          started();
+          await gate;
+        }
+      }
+      return undefined;
+    });
+
+    try {
+      const first = refreshAllNotifications();
+      await firstStarted;
+      const second = refreshAllNotifications();
+      expect(second).toBe(first);
+      release();
+      await Promise.all([first, second]);
+      expect(workoutCalls).toBe(2);
+    } finally {
+      mockRun.mockImplementation(async () => undefined);
+    }
+  });
 });

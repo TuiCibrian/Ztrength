@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Ernährungsfortschritt</string>
+  <string name="nutrition_description">Zeigt den täglichen Ernährungsfortschritt</string>
+  <string name="smart_camera_display_name">Smarte Kamera</string>
+  <string name="smart_camera_description">Öffnet die smarte Kamera</string>
+  <string name="activity_heatmap_display_name">Aktivitäts-Heatmap</string>
+  <string name="activity_heatmap_description">Zeigt deine letzten 30 Tage mit Workouts und Mahlzeiten</string>
+  <string name="cycle_display_name">Zyklus</string>
+  <string name="cycle_description">Zeigt deinen Zyklustag. Standardmäßig privat.</string>
+  <string name="water_display_name">Wasser</string>
+  <string name="water_description">Zeigt dein tägliches Wasser und fügt ein Glas hinzu, ohne die App zu öffnen</string>
+  <string name="workout_today_display_name">Heutiges Workout</string>
+  <string name="workout_today_description">Zeigt das heutige Workout und startet es</string>
+  <string name="weekly_workouts_display_name">Workouts pro Woche</string>
+  <string name="weekly_workouts_description">Zeigt wöchentliche Workouts und deine Serie</string>
+  <string name="latest_routines_display_name">Letzte Routinen</string>
+  <string name="latest_routines_description">Zeigt deine letzten Routinen</string>
+</resources>

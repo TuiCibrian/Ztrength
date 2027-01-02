@@ -6,18 +6,25 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { fetchByIds } from '@/database/queryByIds';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import {
+  localDayKeyPlusCalendarDays,
   localDayStartMs,
   TIMEZONE_QUERY_BUFFER_MS,
   wallClockDateInTimezone,
 } from '@/utils/calendarDate';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
-import type { TrainingEntry } from '@/utils/trainingProfile';
+import type { TrainingEntry, WeekStart } from '@/utils/trainingProfile';
+import { weekStartOf } from '@/utils/trainingProfile';
 import { isStrengthWorkout, workoutDay } from '@/utils/trainingStats/day';
 import { isDayInWindow } from '@/utils/trainingStats/periods';
 import { shownVolumeByWorkoutId } from '@/utils/trainingStats/volume';
+import {
+  countStrengthWorkoutsInWeek,
+  type WeeklyStrengthWorkout,
+} from '@/utils/weeklyWorkoutProgress';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
@@ -84,6 +91,39 @@ function plainExercise(exercise: Exercise) {
 }
 
 export class TrainingProfileRepository {
+  static async countStrengthWorkoutsInWeek(
+    date: Date | number,
+    weekStartsOn: WeekStart
+  ): Promise<number> {
+    const todayDay = localDayStartMs(typeof date === 'number' ? new Date(date) : date);
+    const weekStart = weekStartOf(todayDay, weekStartsOn);
+    const weekEnd = localDayKeyPlusCalendarDays(weekStart, 7);
+    const rows: FinishedWorkoutDayRow[] = await database
+      .get<WorkoutLog>('workout_logs')
+      .query(
+        ...completedClauses(),
+        Q.where('started_at', Q.gte(weekStart - FINISHED_WORKOUT_DAY_QUERY_BUFFER_MS)),
+        Q.where('started_at', Q.lt(weekEnd + FINISHED_WORKOUT_DAY_QUERY_BUFFER_MS))
+      )
+      .unsafeFetchRaw();
+
+    const workouts: WeeklyStrengthWorkout[] = rows.flatMap((row) =>
+      typeof row.started_at === 'number' && Number.isFinite(row.started_at)
+        ? [
+            {
+              startedAt: row.started_at,
+              completedAt: row.completed_at ?? null,
+              timezone: row.timezone ?? null,
+              type: row.type ?? null,
+              activity: row.activity ?? null,
+            },
+          ]
+        : []
+    );
+
+    return countStrengthWorkoutsInWeek(workouts, weekStart, weekStartsOn);
+  }
+
   static async hasFinishedWorkoutInWindow({
     start,
     endExclusive,
@@ -121,13 +161,16 @@ export class TrainingProfileRepository {
 
   static async fetchWorkouts(): Promise<TrainingWorkout[]> {
     const { logs, logExercises, sets, exercises = [] } = await fetchCompletedSetHistory();
-    const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+    const [bodyWeightKg, countBothExerciseIds] = await Promise.all([
+      UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
+    ]);
     const volumeByLog = shownVolumeByWorkoutId({
       logs,
       logExercises: logExercises.map(plainLogExercise),
       sets: sets.map(plainSet),
       exercises: exercises.map(plainExercise),
-      context: { bodyWeightKg },
+      context: { bodyWeightKg, countBothExerciseIds },
     });
 
     return logs.map((log) => ({
@@ -182,13 +225,16 @@ export class TrainingProfileRepository {
       'id',
       logExercises.map((row) => row.exerciseId ?? '').filter(Boolean)
     );
-    const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+    const [bodyWeightKg, countBothExerciseIds] = await Promise.all([
+      UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
+    ]);
     const volumeByLog = shownVolumeByWorkoutId({
       logs,
       logExercises: logExercises.map(plainLogExercise),
       sets: sets.map(plainSet),
       exercises: exercises.map(plainExercise),
-      context: { bodyWeightKg },
+      context: { bodyWeightKg, countBothExerciseIds },
     });
     const exerciseById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
     const counts = new Map<string, number>();

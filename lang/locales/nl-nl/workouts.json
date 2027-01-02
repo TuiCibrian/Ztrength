@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} oefeningen konden niet worden opgenomen.",
       "ownExercises": "Oefeningen die je zelf hebt gemaakt staan op naam in de lijst.",
       "nothingToExport": "Er zijn geen oefeningen om in een JSON-bestand te zetten."
+    },
+    "manageFolderData": {
+      "title": "Routinefolders beheren",
+      "searchPlaceholder": "Zoek folders...",
+      "noFolders": "Nog geen routinefolders",
+      "noFoldersDesc": "Maak routinefolders aan om ze hier te zien",
+      "endOfHistory": "Einde folderoverzicht",
+      "folderOptions": "Folderopties",
+      "createFolder": "Nieuwe folder",
+      "editFolder": "Folder bewerken",
+      "editFolderDesc": "Naam en volgorde van de folder wijzigen",
+      "deleteFolder": "Folder verwijderen",
+      "deleteFolderDesc": "De routines erin blijven bestaan en gaan naar Geen folder",
+      "orderLabel": "Volgorde",
+      "orderFormat": "Volgorde {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Rustdagen beheren",
+      "searchPlaceholder": "Zoek rustdagen...",
+      "noDays": "Nog geen rustdagen",
+      "noDaysDesc": "Markeer rustdagen in de kalender om ze hier te zien",
+      "endOfHistory": "Einde rustdagenoverzicht",
+      "dayOptions": "Opties rustdag",
+      "createRestDay": "Rustdag toevoegen",
+      "editRestDay": "Rustdag bewerken",
+      "editRestDayDesc": "Datum en tijdzone wijzigen",
+      "deleteRestDay": "Rustdag verwijderen",
+      "deleteRestDayDesc": "Deze dag is niet langer gemarkeerd als rustdag",
+      "dateLabel": "Dag",
+      "subtitle": "Rustdag"
+    },
+    "folders": {
+      "create": "Aanmaken",
+      "nameRequired": "Voer een foldernaam in",
+      "noFolder": "Geen folder",
+      "newFolderDescription": "Groepeer routines in folders",
+      "renameDescription": "De naam van de folder wijzigen",
+      "moveToFolder": "Naar folder verplaatsen",
+      "moveToFolderDescription": "Kies in welke folder deze routine staat",
+      "folderDeleted": "Folder verwijderd",
+      "deleteFolderError": "Kan de folder niet verwijderen",
+      "saveFolderError": "Kan de folder niet opslaan",
+      "emptyFolder": "Sleep hier een routine naartoe"
     }
   }
 }

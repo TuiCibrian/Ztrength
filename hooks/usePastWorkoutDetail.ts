@@ -49,7 +49,7 @@ export function usePastWorkoutDetail({
   const { t, i18n } = useTranslation();
   const appNumberLocale = i18n.resolvedLanguage ?? i18n.language;
   const { units } = useSettings();
-  const { unitsFor } = useExerciseUserSettings();
+  const { unitsFor, countBothExerciseIds } = useExerciseUserSettings();
   const theme = useTheme();
   const dateFnsLocale = useDateFnsLocale();
   const [isMenuVisible, setIsMenuVisible] = useSubModalState(visible, openMenu);
@@ -155,7 +155,8 @@ export function usePastWorkoutDetail({
               theme,
               appNumberLocale,
               logExs.map((le) => le.exerciseId),
-              unitsFor
+              unitsFor,
+              countBothExerciseIds
             )
           ).pipe(
             map((transformed) => ({
@@ -208,7 +209,17 @@ export function usePastWorkoutDetail({
       });
 
     return () => subscription.unsubscribe();
-  }, [visible, workoutId, t, units, unitsFor, dateFnsLocale, appNumberLocale, theme]);
+  }, [
+    visible,
+    workoutId,
+    t,
+    units,
+    unitsFor,
+    countBothExerciseIds,
+    dateFnsLocale,
+    appNumberLocale,
+    theme,
+  ]);
 
   const reload = () => {
     if (!workoutId) {
@@ -235,7 +246,8 @@ export function usePastWorkoutDetail({
           theme,
           appNumberLocale,
           logExs.map((le) => le.exerciseId),
-          unitsFor
+          unitsFor,
+          countBothExerciseIds
         );
       })
       .then(setWorkout)

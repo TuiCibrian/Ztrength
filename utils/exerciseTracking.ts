@@ -35,12 +35,14 @@ export type TrackingValues = {
 };
 
 export type TrackingExercise = {
+  id?: string;
   trackingType?: ExerciseTrackingType | string | null;
   equipmentType?: string | null;
 };
 
 export type TrackingContext = {
   bodyWeightKg?: number | null;
+  countBothExerciseIds?: ReadonlySet<string>;
 };
 
 export type EffectiveLoad = {
@@ -323,6 +325,25 @@ export function effectiveLoadKg(
     case 'distance_weight':
       return { loadKg: rawNumber(values.weight), missingBodyWeight: false };
   }
+}
+
+export function supportsCountBothDumbbells(exercise: TrackingExercise): boolean {
+  if (exercise.equipmentType !== 'dumbbell' && exercise.equipmentType !== 'kettlebell') {
+    return false;
+  }
+
+  if (exercise.trackingType == null) {
+    return true;
+  }
+
+  return parseExerciseTrackingType(exercise.trackingType) === 'weight_reps';
+}
+
+export function countBothVolumeMultiplier(
+  exercise: TrackingExercise,
+  countBoth: boolean | undefined
+): number {
+  return countBoth === true && supportsCountBothDumbbells(exercise) ? 2 : 1;
 }
 
 export function liveVolumeKg(

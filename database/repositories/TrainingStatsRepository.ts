@@ -8,9 +8,12 @@ import type WorkoutLog from '@/database/models/WorkoutLog';
 import type WorkoutLogExercise from '@/database/models/WorkoutLogExercise';
 import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { fetchByIds, fetchMapByIds } from '@/database/queryByIds';
+import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
+import type { ConsistencyGoalPeriod } from '@/utils/trainingProfile';
 import type {
   StatsExercise,
   StatsMuscleRole,
@@ -28,6 +31,8 @@ import {
 export type TrainingStatsDataset = {
   workouts: StatsWorkout[];
   bodyWeightKg: number;
+  countBothExerciseIds?: ReadonlySet<string>;
+  consistencyGoals?: readonly ConsistencyGoalPeriod[];
 };
 
 export type ExerciseTrainingStatsDataset = TrainingStatsDataset & {
@@ -195,10 +200,13 @@ export class TrainingStatsRepository {
   static async loadAll(): Promise<TrainingStatsDataset> {
     const history = await fetchCompletedSetHistory();
     const exerciseIds = [...new Set(history.logExercises.map((row) => row.exerciseId))];
-    const [musclesByExerciseId, bodyWeightKg] = await Promise.all([
-      loadMusclesByExerciseId(exerciseIds),
-      UserMetricService.getUserBodyWeightKgForVolume(),
-    ]);
+    const [musclesByExerciseId, bodyWeightKg, countBothExerciseIds, consistencyGoals] =
+      await Promise.all([
+        loadMusclesByExerciseId(exerciseIds),
+        UserMetricService.getUserBodyWeightKgForVolume(),
+        ExerciseUserSettingsService.getCountBothExerciseIds(),
+        ExerciseGoalService.getConsistencyGoals(),
+      ]);
     const exerciseById = new Map(
       (history.exercises ?? []).map((exercise) => [
         exercise.id,
@@ -214,6 +222,8 @@ export class TrainingStatsRepository {
         exerciseById,
       }),
       bodyWeightKg,
+      countBothExerciseIds,
+      consistencyGoals,
     };
   }
 
@@ -228,9 +238,10 @@ export class TrainingStatsRepository {
       rows.push(...(await fetchByIds<Exercise>('exercises', 'id', [exerciseId])));
     }
 
-    const [musclesByExerciseId, bodyWeightKg] = await Promise.all([
+    const [musclesByExerciseId, bodyWeightKg, countBothExerciseIds] = await Promise.all([
       loadMusclesByExerciseId([exerciseId]),
       UserMetricService.getUserBodyWeightKgForVolume(),
+      ExerciseUserSettingsService.getCountBothExerciseIds(),
     ]);
     const exerciseById = new Map(
       rows.map((exercise) => [
@@ -250,13 +261,15 @@ export class TrainingStatsRepository {
         exerciseById,
       }),
       bodyWeightKg,
+      countBothExerciseIds,
       exercise: exerciseById.get(exerciseId) ?? null,
     };
   }
 
   static async fetchShownVolumesForLogs(
     logs: readonly { id: string }[],
-    bodyWeightKg?: number
+    bodyWeightKg?: number,
+    countBothExerciseIds?: ReadonlySet<string>
   ): Promise<Map<string, number>> {
     if (logs.length === 0) {
       return new Map();
@@ -276,9 +289,15 @@ export class TrainingStatsRepository {
       Q.where('deleted_at', Q.eq(null))
     );
     const exerciseIds = [...new Set(logExercises.map((row) => row.exerciseId))];
-    const exercises = await fetchByIds<Exercise>('exercises', 'id', exerciseIds);
-    const resolvedBodyWeight =
-      bodyWeightKg ?? (await UserMetricService.getUserBodyWeightKgForVolume());
+    const [exercises, resolvedBodyWeight, resolvedCountBoth] = await Promise.all([
+      fetchByIds<Exercise>('exercises', 'id', exerciseIds),
+      bodyWeightKg !== undefined
+        ? Promise.resolve(bodyWeightKg)
+        : UserMetricService.getUserBodyWeightKgForVolume(),
+      countBothExerciseIds !== undefined
+        ? Promise.resolve(countBothExerciseIds)
+        : ExerciseUserSettingsService.getCountBothExerciseIds(),
+    ]);
 
     return shownVolumeByWorkoutId({
       logs,
@@ -293,7 +312,7 @@ export class TrainingStatsRepository {
         trackingType: parseExerciseTrackingType(exercise.trackingType),
         equipmentType: exercise.equipmentType ?? null,
       })),
-      context: { bodyWeightKg: resolvedBodyWeight },
+      context: { bodyWeightKg: resolvedBodyWeight, countBothExerciseIds: resolvedCountBoth },
     });
   }
 

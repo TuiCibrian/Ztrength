@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} esercizi non sono stati inclusi.",
       "ownExercises": "Gli esercizi che hai creato sono elencati per nome.",
       "nothingToExport": "Non ci sono esercizi da mettere in un file JSON."
+    },
+    "manageFolderData": {
+      "title": "Gestisci cartelle delle routine",
+      "searchPlaceholder": "Cerca cartelle...",
+      "noFolders": "Ancora nessuna cartella delle routine",
+      "noFoldersDesc": "Crea cartelle delle routine per vederle qui",
+      "endOfHistory": "Fine cronologia cartelle",
+      "folderOptions": "Opzioni cartella",
+      "createFolder": "Nuova cartella",
+      "editFolder": "Modifica cartella",
+      "editFolderDesc": "Cambia nome e ordine della cartella",
+      "deleteFolder": "Elimina cartella",
+      "deleteFolderDesc": "Le routine restano e passano a Senza cartella",
+      "orderLabel": "Ordine",
+      "orderFormat": "Ordine {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Gestisci giorni di riposo",
+      "searchPlaceholder": "Cerca giorni di riposo...",
+      "noDays": "Ancora nessun giorno di riposo",
+      "noDaysDesc": "Segna i giorni di riposo nel calendario per vederli qui",
+      "endOfHistory": "Fine cronologia giorni di riposo",
+      "dayOptions": "Opzioni giorno di riposo",
+      "createRestDay": "Aggiungi giorno di riposo",
+      "editRestDay": "Modifica giorno di riposo",
+      "editRestDayDesc": "Cambia data e fuso orario",
+      "deleteRestDay": "Elimina giorno di riposo",
+      "deleteRestDayDesc": "Questo giorno non sarà più segnato come riposo",
+      "dateLabel": "Giorno",
+      "subtitle": "Giorno di riposo"
+    },
+    "folders": {
+      "create": "Crea",
+      "nameRequired": "Inserisci un nome per la cartella",
+      "noFolder": "Senza cartella",
+      "newFolderDescription": "Raggruppa le routine in cartelle",
+      "renameDescription": "Cambia il nome della cartella",
+      "moveToFolder": "Sposta nella cartella",
+      "moveToFolderDescription": "Scegli in quale cartella va questa routine",
+      "folderDeleted": "Cartella eliminata",
+      "deleteFolderError": "Impossibile eliminare la cartella",
+      "saveFolderError": "Impossibile salvare la cartella",
+      "emptyFolder": "Trascina qui una routine"
     }
   }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Nutrition progress</string>
+  <string name="nutrition_description">Shows daily nutrition progress</string>
+  <string name="smart_camera_display_name">Smart camera</string>
+  <string name="smart_camera_description">Open smart camera</string>
+  <string name="activity_heatmap_display_name">Activity heatmap</string>
+  <string name="activity_heatmap_description">Shows your last 30 days of workouts and food logging</string>
+  <string name="cycle_display_name">Cycle</string>
+  <string name="cycle_description">Shows your cycle day. Private by default.</string>
+  <string name="water_display_name">Water</string>
+  <string name="water_description">Shows your daily water and adds a glass without opening the app</string>
+  <string name="workout_today_display_name">Today\'s workout</string>
+  <string name="workout_today_description">Shows today\'s workout and starts it</string>
+  <string name="weekly_workouts_display_name">Workouts per week</string>
+  <string name="weekly_workouts_description">Shows weekly workouts and your streak</string>
+  <string name="latest_routines_display_name">Latest routines</string>
+  <string name="latest_routines_description">Shows your latest routines</string>
+</resources>

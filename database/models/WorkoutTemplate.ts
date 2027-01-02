@@ -35,6 +35,8 @@ export default class WorkoutTemplate extends Model {
   @field('icon') icon?: string;
   @field('type') type?: string;
   @json('week_days_json', sanitizeWeekDaysJson) weekDaysJson?: number[];
+  @field('folder_id') folderId?: string;
+  @field('folder_order') folderOrder?: number;
   @field('is_archived') declare isArchived: boolean;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;

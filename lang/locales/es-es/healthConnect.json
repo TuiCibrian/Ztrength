@@ -38,5 +38,79 @@
       "refresh": "Comprobar de nuevo",
       "noPending": "Estás al día."
     }
+  },
+  "health": {
+    "title": "Salud",
+    "add": "Añadir lectura",
+    "addTitle": "Añadir lectura",
+    "editTitle": "Editar lectura",
+    "average": "media {{value}}",
+    "emptyKind": "Aún no hay lecturas",
+    "loadError": "No se pudieron cargar las lecturas",
+    "disclaimer": "Ztrength guarda los números y no los interpreta. Consulta a tu médico.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "ppm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Tensión",
+      "glucose": "Glucosa",
+      "resting_pulse": "Pulso en reposo"
+    },
+    "moments": {
+      "label": "Momento",
+      "fasting": "En ayunas",
+      "before_eating": "Antes de comer",
+      "after_eating": "Después de comer",
+      "other": "Otro"
+    },
+    "when": {
+      "today": "hoy {{time}}",
+      "yesterday": "ayer {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "hoy",
+      "dayYesterday": "ayer"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Del reloj, {{day}}",
+    "chart": {
+      "a11y": "Gráfico de {{kind}}"
+    },
+    "form": {
+      "kind": "¿Qué has medido?",
+      "systolic": "Sistólica",
+      "diastolic": "Diastólica",
+      "glucose": "Glucosa",
+      "pulse": "Pulso en reposo",
+      "date": "Fecha",
+      "time": "Hora",
+      "note": "Nota",
+      "notePlaceholder": "Opcional",
+      "missingNumber": "Escribe un número.",
+      "typoTitle": "Revisa los números",
+      "typoMessage": "Algo parece un error al teclear. Puedes guardarlo igualmente.",
+      "review": "Revisar",
+      "saveAnyway": "Guardar igualmente",
+      "saveError": "No se pudo guardar la lectura"
+    },
+    "history": {
+      "menuTitle": "Opciones de la lectura",
+      "edit": "Editar lectura",
+      "editDescription": "Cambia valores, hora o nota",
+      "delete": "Eliminar lectura",
+      "deleteDescription": "Eliminar esta lectura",
+      "deleted": "Lectura eliminada",
+      "deleteError": "No se pudo eliminar la lectura"
+    },
+    "settings": {
+      "open": "Ajustes de salud",
+      "title": "Ajustes de salud",
+      "glucoseUnit": "Unidades de glucosa",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Desactivado hasta que actives cada tipo. Solo entonces se pide permiso."
+    }
   }
 }

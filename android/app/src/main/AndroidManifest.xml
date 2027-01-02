@@ -23,6 +23,8 @@
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
   <uses-permission android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE"/>
   <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE"/>
+  <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE"/>
+  <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE"/>
   <uses-permission android:name="android.permission.health.READ_BODY_FAT"/>
   <uses-permission android:name="android.permission.health.READ_DISTANCE"/>
   <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
@@ -32,6 +34,7 @@
   <uses-permission android:name="android.permission.health.READ_LEAN_BODY_MASS"/>
   <uses-permission android:name="android.permission.health.READ_MENSTRUATION"/>
   <uses-permission android:name="android.permission.health.READ_NUTRITION"/>
+  <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE"/>
   <uses-permission android:name="android.permission.health.READ_STEPS"/>
   <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED"/>
   <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
@@ -133,6 +136,38 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/water_info"/>
       <meta-data android:name="expo.modules.widgets.NAME" android:value="Water"/>
+    </receiver>
+    <receiver android:name=".WorkoutTodayProvider" android:exported="true" android:label="@string/workout_today_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/workout_today_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="WorkoutToday"/>
+    </receiver>
+    <receiver android:name=".WeeklyWorkoutsProvider" android:exported="true" android:label="@string/weekly_workouts_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/weekly_workouts_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="WeeklyWorkouts"/>
+    </receiver>
+    <receiver android:name=".LatestRoutinesProvider" android:exported="true" android:label="@string/latest_routines_display_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="expo.modules.widgets.ACTION_WIDGET_INTERACTION"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/latest_routines_info"/>
+      <meta-data android:name="expo.modules.widgets.NAME" android:value="LatestRoutines"/>
+    </receiver>
+    <receiver android:name=".WidgetDayRefreshReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="com.ztrength.app.action.WIDGET_DAY_REFRESH"/>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.TIME_SET"/>
+        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+      </intent-filter>
     </receiver>
     <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter>

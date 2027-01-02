@@ -16,13 +16,16 @@ export function resolveScreenHeaderForm(
 type BackRouter = {
   canGoBack: () => boolean;
   back: () => void;
-  replace: (href: '/app') => void;
+  replace: (href: string) => void;
 };
 
-export function navigateBack(router: BackRouter): void {
+export function navigateBack(
+  router: BackRouter,
+  fallback: '/app' | '/app/workout/calendar' = '/app'
+): void {
   if (router.canGoBack()) {
     router.back();
   } else {
-    router.replace('/app');
+    router.replace(fallback);
   }
 }

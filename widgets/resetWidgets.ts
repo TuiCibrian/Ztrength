@@ -8,6 +8,11 @@ import { INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetSnapshot';
 import { clearWaterWidgetQueue } from './waterWidgetQueue';
 import { INITIAL_WATER_SNAPSHOT } from './waterWidgetSnapshot';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from './widgetSnapshot';
+import {
+  INITIAL_LATEST_ROUTINES_SNAPSHOT,
+  INITIAL_WEEKLY_WORKOUTS_SNAPSHOT,
+  INITIAL_WORKOUT_TODAY_SNAPSHOT,
+} from './workoutWidgetsSnapshot';
 
 export async function resetWidgets(): Promise<void> {
   widgetEvents.emitReset();
@@ -39,6 +44,21 @@ export async function resetWidgets(): Promise<void> {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const widget = (require('./WaterWidget') as typeof import('./WaterWidget')).default;
       widget.updateSnapshot(INITIAL_WATER_SNAPSHOT);
+    },
+    () => {
+      const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require('./WorkoutTodayWidget') as typeof import('./WorkoutTodayWidget')).default;
+      widget.updateSnapshot(INITIAL_WORKOUT_TODAY_SNAPSHOT);
+    },
+    () => {
+      const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require('./WeeklyWorkoutsWidget') as typeof import('./WeeklyWorkoutsWidget')).default;
+      widget.updateSnapshot(INITIAL_WEEKLY_WORKOUTS_SNAPSHOT);
+    },
+    () => {
+      const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
+        (require('./LatestRoutinesWidget') as typeof import('./LatestRoutinesWidget')).default;
+      widget.updateSnapshot(INITIAL_LATEST_ROUTINES_SNAPSHOT);
     },
   ];
   for (const reset of clear) {

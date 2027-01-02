@@ -45,6 +45,13 @@ sources:
   - services/healthBodyMetricsPrefill.ios.ts
   - services/healthSimulation.ts
   - services/healthSimulation.web.ts
+  - services/healthReadings.ts
+  - services/healthReadings.ios.ts
+  - services/healthReadings.web.ts
+  - services/healthReadingsSync.ts
+  - services/healthReadingPermissions.ts
+  - database/services/HealthReadingService.ts
+  - components/health/HealthSettingsModal.tsx
   - services/nutritionHealthExport.ts
   - services/nutritionHealthOwnership.ts
   - services/dailyStepsRefresh.ts
@@ -82,7 +89,15 @@ tests:
   - services/__tests__/dailyStepsRefresh.test.ts
   - utils/__tests__/healthPermissionCancellations.test.ts
   - utils/__tests__/healthSyncFreshness.test.ts
+  - services/__tests__/healthReadings.test.ts
+  - services/__tests__/healthReadingPermissions.test.ts
+  - services/__tests__/healthReadingPlatformStubs.test.ts
+  - database/__tests__/healthReadingsSyncV13.test.ts
+  - components/health/__tests__/HealthScreen.dom.test.tsx
 settings:
+  - read_health_blood_pressure
+  - read_health_glucose
+  - read_health_resting_pulse
   - connect_health_data
   - read_health_data
   - write_health_data
@@ -94,8 +109,8 @@ settings:
   - read_health_activities
   - health_activities_ask_before_adding
   - health_nutrition_takeovers
-tables: [user_metrics, nutrition_logs, nutrition_health_ownership, health_activity_decisions]
-related: [onboarding, workout-session, nutrition-goals, body-metrics, home, devices-bluetooth, data-management]
+tables: [user_metrics, nutrition_logs, nutrition_health_ownership, health_activity_decisions, health_readings]
+related: [onboarding, workout-session, nutrition-goals, body-metrics, home, devices-bluetooth, data-management, health]
 runtime: []
 ---
 
@@ -111,6 +126,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Web: `services/healthConnect.web.ts` exists, but this pass did not confirm its behaviour, so no web health sync is claimed. For quick-setup UI development and screenshots on web, localStorage `musclog_health_simulation` (`granted`, `partial`, `denied`, `unavailable`) simulates `services/healthBodyMetricsPrefill.ts` via `services/healthSimulation.web.ts` (inactive outside `__DEV__` and screenshot builds; `services/healthSimulation.ts` is the inert native sibling).
 - Permissions are asked by the OS. The list of requested types is `REQUIRED_HEALTH_PERMISSIONS` in `services/healthPermissionsShared.ts`; the Android manifest entries come from the `react-native-health-connect` plugin.
 - Settings that gate the sync: `connect_health_data` ("Connect health data") is the master switch. "Read health data" and "Write health data" appear only when it is on (`components/modals/BasicSettingsModal.tsx`), with per-category switches beneath them (`read_health_body_metrics`, `read_health_nutrition` under Read; `write_health_body_metrics`, `write_health_nutrition`, `write_health_workouts` under Write; all default on unless explicitly saved as `false`). Both are in Settings → Basic settings. On native, `HealthSyncPanel` appears underneath with sync freshness ("Last synced" / "Not synced yet"), a "Sync now" button, "Manage access", "Fix double counting", platform-specific notices (Android Health Connect install/update CTA, Android two-dismissal lockout notice, Android battery optimization tip, iOS limited-history notice via `getEarliestAuthorizedSampleDates`, iOS read-opacity hint), and pause-vs-revoke copy.
+- Health readings (blood pressure, glucose, resting pulse) have their own per-kind read-only opt-in in Health → settings (`/app/health`), off by default: `read_health_blood_pressure`, `read_health_glucose` and `read_health_resting_pulse`. Turning a kind on asks only that kind's read permission (`READ_BLOOD_PRESSURE`, `READ_BLOOD_GLUCOSE`, `READ_RESTING_HEART_RATE`, declared identically in `app.json` and the committed `AndroidManifest.xml`); sync reads enabled kinds only and never asks. `services/healthReadings.ts` maps BloodPressure, BloodGlucose (level, relationToMeal → moment) and RestingHeartRate with paging up to 100 pages over the 30-day lookback (`healthConnectLookbackDays` in `data/rules/health.json`). Repeated source records, including soft-deleted ones, are skipped by `HealthReadingService.findExistingSourceRecordIds` and never return. iOS and web stubs report unsupported (`isHealthReadingSupported() === false`, permission false, no records), and `HealthSettingsModal` hides the Health Connect section there.
 - Other apps' activities have their own opt-in: Settings → Workout settings → Activity of other apps (`/app/workout/health-activities`, workout lock). `read_health_activities` ("Bring activities") is off by default and `health_activities_ask_before_adding` ("Ask before adding") is on by default. The new read permissions (`ExerciseSession`, `Distance`, `TotalCaloriesBurned`) are requested only when Bring activities is turned on (also adding Android `READ_EXERCISE` and `READ_DISTANCE`); `readHealthActivities` never requests them. iOS and web are stubs (`services/healthActivities.ios.ts`, `.web.ts`) returning true/[] and no records.
 - Nutrition ownership facts live in `nutrition_health_ownership`; the legacy setting `health_nutrition_takeovers` is only read by a one-time boot migration.
 
@@ -124,10 +140,12 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - `prefill-body-metrics`: quick setup (`quick-body-stats.tsx` via `HealthPrefillCard`) and personalized setup/profile (`hooks/useHealthBodyMetricsPrefill.ts`) prefill weight, height and body fat (plus DOB and biological sex on iOS) via `services/healthBodyMetricsPrefill*.ts` and `utils/healthProfilePrefill.ts`. Each metric uses its own lookback window from `data/rules/nutrition.json` → `healthPrefill` (`weightLookbackDays: 365`, `heightLookbackDays: 7300`, `bodyFatMaxAgeDays: 90`, `skipMaxWeightAgeDays: 90`). On Android, `requestHealthProfileAccess` checks `isReadHistoryAvailable()` (`getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_HISTORY)` in `services/healthConnect.ts`) and requests `READ_HEALTH_DATA_HISTORY_PERMISSION` when supported so heights older than 30 days can be read. On iOS, `requestProfileAccess` (`services/healthConnect.ios.ts`) requests `HKCharacteristicTypeIdentifierDateOfBirth` and `HKCharacteristicTypeIdentifierBiologicalSex` alongside the standard read types (`fetchHealthProfile` reads them via `getDateOfBirth` and `getBiologicalSex`). Untouched prefilled values keep their Health `externalId` and measured date (`enteredReading` in `utils/healthProfilePrefill.ts`, checked with `UserMetricService.findByExternalId` in `utils/fitnessProfilePersistence.ts`) so Health sync neither writes a duplicate copy back nor re-imports the record as a second weigh-in.
 - `onboarding-health`: quick setup offers Health prefill directly on `quick-body-stats.tsx`; personalized setups without training answers get `/app/onboarding/health-connect` after nutrition results, and training setups get the Health prompt once after the first workout summary unless sync is already enabled.
 - `other-app-activities`: Activity of other apps reads ExerciseSession, Distance and TotalCaloriesBurned from Health Connect (last 14 local days, throttled 15 minutes, refreshed on Home mount, app return and native boot without blocking), ignores records written by Ztrength by `metadata.dataOrigin` `com.ztrength.app`, and shows To review and Already in your diary. Ask before adding holds records for Add/Dismiss; with it off, non-overlapping records are added alone while two overlapping source records still ask as a possible duplicate. A compatible sport (rules `healthTypes`) overlapping more than half of the shorter window of a local cardio log shows in Already in your diary with "Logged here and on the watch: counted once"; the local log is never auto-added or touched. Added activities become sport cardio logs (effort `normal`, distance and calories from Health Connect when present, source timezone, `exportToHealth: false`). Add/dismiss decisions are upserted per source record in `health_activity_decisions` and survive deleting the workout.
+- `health-readings`: per-kind read-only Health Connect import for blood pressure, glucose and resting pulse, off by default in Health → settings; each kind asks only its own permission when turned on, sync reads enabled kinds only and never asks, and imported rows store `source: 'health'` with `source_record_id` (repeated or deleted source ids are skipped). See [health](health.md) for the screen, encryption and presentation rules.
 
 ## User navigation
 
 - Settings → Basic settings → "Connect health data" (switch), then "Read health data" (with "Import body measurements", "Import food") and "Write health data" (with "Export body measurements", "Export food", "Export workouts") beneath it, followed on native by `HealthSyncPanel` ("Last synced", "Sync now", "Manage access", "Fix double counting"). "Health data" is the group title with the subtitle "Sync your workouts and body metrics".
+- Health readings: Profile → Health → settings icon ("Health settings") holds the "Health Connect" section with one switch per kind (only where readings can be read, i.e. Android); turning one on asks that kind's permission first, and refusing shows "Health Connect permissions were denied". Glucose units are chosen in the same sheet.
 - Onboarding: quick setup offers "Use Apple Health / Health Connect" on `/app/onboarding/quick-body-stats` (`HealthPrefillCard`). The full Health screen `/app/onboarding/health-connect` ("Connect Your Health"; primary button "Allow health access", "Review health access" when some access is granted, "Install Health Connect" on Android when Health Connect is missing/outdated, or "Open Health Connect settings" after two consecutive Android dismissals) shows platform-specific priming text beforehand (reminding iOS users to allow full history), and is shown after nutrition results for personalized setups without training answers; setups with training get it after the first workout summary.
 - After the first completed workout, the workout summary may show the Health Connect prompt once (`HEALTH_CONNECT_PROMPT_PENDING` is set by `app/app/onboarding/first-workout.tsx` only when `healthDataSyncService.isSyncEnabled()` is false, and read by `app/app/workout/workout-summary.tsx`).
 - Other apps' activities: Settings → Workout settings → "Activity of other apps" opens the screen with "Bring activities" and "Ask before adding" switches, "To review" pending rows with Add/Dismiss, and "Already in your diary" rows with the counted-once check. Back leaves to Workout settings.
@@ -145,6 +163,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 8. Steps on Home. With steps permitted, the Home footer shows today's steps; tapping it opens the daily steps history.
 9. Other apps' activities. Settings → Workout settings → "Activity of other apps" → turn on "Bring activities" and accept the read permissions. Records from other apps in the last 14 days appear under "To review" (when "Ask before adding" is on); tap Add on one and it is logged as a sport cardio log in the diary and appears in "Already in your diary". A record matching a local cardio log shows there as counted once and is never added twice. Dismiss hides a record; decisions remain per source record even if the added workout is deleted.
 10. Other apps' activities off. With "Bring activities" off the screen shows "Activity of other apps is off" and offers "Bring activities"; with no records it shows "No activities from other apps" and "Check again".
+11. Health readings. Health → settings → turn on Blood pressure under "Health Connect" and grant only that permission: recent Health Connect pressures appear on the Health screen; glucose and pulse stay off and unrequested until their own switches are turned on. Turning a kind off stops reading it. Reopening Health runs a coalesced sync of enabled kinds only; a deleted Health record with the same source id never returns. On iOS and web the Health Connect section is absent and no reading is read.
 
 ## Programmatic interaction
 
@@ -158,6 +177,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 
 - Overlapping Home and full sync refreshes leave one `daily_steps` row for a new day. Both platforms skip buckets before the requested start or at or after the end.
 - Android release smoke test: install a native build over an existing installation with Health Connect enabled. Open Basic settings and check that granted types still show as connected. Import a test weigh-in from Health Connect, then log a test meal in Musclog and confirm one nutrition record appears in Health Connect. Delete the test meal and confirm its mirror is removed. On a clean install, also check that the OS permission sheet opens.
+- Health readings: `services/__tests__/healthReadings.test.ts` covers record mapping and paging, `healthReadingPermissions.test.ts` the per-kind permissions and manifest parity, `healthReadingPlatformStubs.test.ts` and `healthReadingsSyncV13.test.ts` the unsupported stubs, per-kind opt-in sync and that deleted source records never return; `HealthScreen.dom.test.tsx` covers the sheet hidden where unsupported. Values are stored encrypted in `health_readings` and the source record id is kept apart from manual rows.
 - Other apps' activities: `services/__tests__/healthActivityPermissions.test.ts` pins that new read permissions are requested only when Bring activities is turned on and `healthActivities` never requests them; `healthActivities.test.ts` and `utils/__tests__/healthActivities.test.ts` cover own-origin exclusion, compatible sport overlap > 0.5 of the shorter window, lookback 14 days and formatting; `healthActivitiesSync.integration.test.ts` covers ask on/off, overlap handling, added log shape and counted-once rows; `healthActivityDecision.integration.test.ts` covers decisions per source record surviving workout deletion. `healthActivitiesRefresh.test.ts` covers the 15-minute throttle and skip when off; `HealthActivitiesScreen.dom.test.tsx` covers loading, empty, off and error states and Add/Dismiss.
 - Database: `nutrition_health_ownership` gains a row for each log Musclog owns; deleting the log keeps the fact. `health_activity_decisions` stores one live decision per source record (`source_record_id`, `decision` added/dismissed, optional `workout_id`).
 - Safety rule (intended): a missing mirror record never deletes a local log. Pulls check owned log ids first.
@@ -175,6 +195,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Body metrics prefill: `services/healthBodyMetricsPrefill.ts`, `services/healthBodyMetricsPrefill.android.ts`, `services/healthBodyMetricsPrefill.ios.ts`, `services/healthSimulation.ts`, `services/healthSimulation.web.ts`, `utils/healthProfilePrefill.ts`, `hooks/useHealthBodyMetricsPrefill.ts`.
 - Permissions UI: `hooks/useHealthConnectPermissions.ts`, `app/app/onboarding/health-connect.tsx`.
 - Other apps' activities: `services/healthActivities.ts` (and `.ios.ts` / `.web.ts`), `services/healthActivitiesSync.ts`, `services/healthActivitiesRefresh.ts`, `utils/healthActivities.ts`, `utils/healthActivityFormat.ts`, `database/services/HealthActivityDecisionService.ts`, `constants/healthActivitiesRoute.ts`, `components/workout/HealthActivitiesScreen.tsx`, `app/app/workout/health-activities.tsx`, entry row in `components/modals/WorkoutSettingsModal.tsx`, refresh callers `hooks/boot/useNativeBootTasks.ts` and `components/home/useHomeShell.tsx`.
+- Health readings: `services/healthReadings.ts` (and `.ios.ts` / `.web.ts`), `services/healthReadingsSync.ts`, `services/healthReadingPermissions.ts`, `database/services/HealthReadingService.ts`, `components/health/HealthSettingsModal.tsx`, `components/health/HealthScreen.tsx`.
 
 ## Gotchas
 
@@ -185,6 +206,7 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 - Intended: a local nutrition log is authoritative; a mirror record that disappears never removes it.
 - Intended: exported strength-workout payloads keep using stored `total_volume` (and stored values), not the shown volume displayed in the app; do not rewrite `total_volume` to change what Health Connect receives.
 - Intended: an imported record from another app is never overwritten; a corrected copy is written beside it.
+- Intended: health readings are read-only imports and are never interpreted, sent to AI, shared or logged; each kind is off until turned on, enabling one asks only its permission, sync never asks, and repeated or soft-deleted source records never return (`findExistingSourceRecordIds` includes deleted rows). iOS and web report the feature unsupported and hide its Health Connect switches. Glucose canonical storage is mg/dl; its mmol/l unit is display-only.
 - Intended: Apple Health keeps body fat as a fraction from 0 to 1 and Health Connect as a percentage; iOS converts through `HealthKitBodyFatConverter`, which reads a sample above 1 (written by an earlier build) as already a percentage.
 - Intended: each day's step count is the total the health store works out (Health Connect aggregate, HealthKit statistics), so a phone and a watch counting the same walk are not added together. Days older than the sync lookback are not rewritten.
 - Intended: the daily steps refresh stamps its clock only on success, so one declined permission does not block retries for a long time.
@@ -197,6 +219,6 @@ Musclog can read the body and activity data that Health Connect (Android) or App
 
 ## Verification status
 
-- Source: inspected the shared permission list, the Android and iOS services, the ownership and export services, the onboarding screen and the Basic settings rows.
-- Tests: service tests for Health Connect and HealthKit fitness sync, nutrition mirroring, ownership and the daily steps throttle exist (see frontmatter). No automated test drives the Health screens.
+- Source: inspected the shared permission list, the Android and iOS services, the ownership and export services, the onboarding screen, the Basic settings rows and the health readings sync/permission modules.
+- Tests: service tests for Health Connect and HealthKit fitness sync, nutrition mirroring, ownership, the daily steps throttle and the health readings sync, permissions and stubs exist (see frontmatter). No automated test drives the Health screens on a real platform.
 - Runtime: not exercised.

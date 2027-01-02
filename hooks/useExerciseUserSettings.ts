@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Units } from '@/constants/settings';
 import type ExerciseUserSettings from '@/database/models/ExerciseUserSettings';
 import {
+  countBothExerciseIdsOf,
   ExerciseUserSettingsService,
   weightUnitOverridesOf,
 } from '@/database/services/ExerciseUserSettingsService';
@@ -15,17 +16,19 @@ import {
   type WeightUnitOverride,
 } from '@/utils/unitConversion';
 
-const SETTINGS_COLUMNS = ['weight_unit', 'note', 'rep_ceiling', 'updated_at'];
+const SETTINGS_COLUMNS = ['weight_unit', 'note', 'rep_ceiling', 'count_both', 'updated_at'];
 
 export interface ExerciseSettingsView {
   weightUnit: WeightUnitOverride | undefined;
   note: string | undefined;
   repCeiling: BodyweightRepCeiling | undefined;
+  countBoth: boolean;
 }
 
 export interface UseExerciseUserSettingsResult {
   get: (exerciseId: string | undefined) => ExerciseSettingsView;
   weightUnitByExerciseId: ReadonlyMap<string, WeightUnitOverride>;
+  countBothExerciseIds: ReadonlySet<string>;
   unitsFor: (exerciseId: string | undefined) => Units;
   isLoading: boolean;
 }
@@ -34,6 +37,7 @@ const NO_SETTINGS: ExerciseSettingsView = {
   weightUnit: undefined,
   note: undefined,
   repCeiling: undefined,
+  countBoth: false,
 };
 
 export function useExerciseUserSettings(): UseExerciseUserSettingsResult {
@@ -61,6 +65,7 @@ export function useExerciseUserSettings(): UseExerciseUserSettingsResult {
   }, []);
 
   const weightUnitByExerciseId = useMemo(() => weightUnitOverridesOf(rows), [rows]);
+  const countBothExerciseIds = useMemo(() => countBothExerciseIdsOf(rows), [rows]);
 
   const unitsFor = useCallback(
     (exerciseId: string | undefined) =>
@@ -80,6 +85,7 @@ export function useExerciseUserSettings(): UseExerciseUserSettingsResult {
         weightUnit,
         note: row.note ?? undefined,
         repCeiling: storedRepCeiling(row.repCeiling),
+        countBoth: row.countBoth === true,
       });
     }
 
@@ -87,8 +93,9 @@ export function useExerciseUserSettings(): UseExerciseUserSettingsResult {
       get: (exerciseId: string | undefined) =>
         (exerciseId ? byExercise.get(exerciseId) : undefined) ?? NO_SETTINGS,
       weightUnitByExerciseId,
+      countBothExerciseIds,
       unitsFor,
       isLoading,
     };
-  }, [rows, weightUnitByExerciseId, unitsFor, isLoading]);
+  }, [rows, weightUnitByExerciseId, countBothExerciseIds, unitsFor, isLoading]);
 }

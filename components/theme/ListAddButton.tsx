@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react-native';
+import { type LucideIcon, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 
@@ -18,20 +18,22 @@ type ListAddButtonProps = {
   disabled?: boolean;
   testID?: string;
   accessibilityLabel?: string;
+  icon?: LucideIcon;
 };
 
 export function ListAddButton(props: ListAddButtonProps) {
   const theme = useTheme();
+  const Icon = props.icon ?? Plus;
 
   if (isPlated(theme.skin)) {
-    return <PlatedListAddButton {...props} />;
+    return <PlatedListAddButton {...props} icon={Icon} />;
   }
 
   if (isRelief(theme.skin)) {
-    return <ReliefButton {...props} icon={Plus} variant="secondary" width="full" />;
+    return <ReliefButton {...props} icon={Icon} variant="secondary" width="full" />;
   }
 
-  return <FlatListAddButton {...props} />;
+  return <FlatListAddButton {...props} icon={Icon} />;
 }
 
 function PlatedListAddButton({
@@ -40,6 +42,7 @@ function PlatedListAddButton({
   disabled = false,
   testID,
   accessibilityLabel,
+  icon: Icon = Plus,
 }: ListAddButtonProps) {
   const theme = useTheme();
   const skin = usePlatedSkin();
@@ -77,10 +80,10 @@ function PlatedListAddButton({
         }}
       >
         {disabled ? (
-          <Plus size={metrics.iconSize} color={ink} />
+          <Icon size={metrics.iconSize} color={ink} />
         ) : (
           <Sticker tone="primary" size={theme.iconSize.lg} tilt={-6}>
-            {(plusInk) => <Plus size={theme.iconSize.sm} color={plusInk} strokeWidth={3.5} />}
+            {(iconInk) => <Icon size={theme.iconSize.sm} color={iconInk} strokeWidth={3.5} />}
           </Sticker>
         )}
         <Text
@@ -101,6 +104,7 @@ function FlatListAddButton({
   disabled = false,
   testID,
   accessibilityLabel,
+  icon: Icon = Plus,
 }: ListAddButtonProps) {
   const theme = useTheme();
   const metrics = getButtonMetrics(theme).md;
@@ -130,7 +134,7 @@ function FlatListAddButton({
         backgroundColor: pressed ? theme.colors.background.ink5 : 'transparent',
       }}
     >
-      <Plus size={metrics.iconSize} color={ink} />
+      <Icon size={metrics.iconSize} color={ink} />
       <Text
         maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
         className="shrink text-center"

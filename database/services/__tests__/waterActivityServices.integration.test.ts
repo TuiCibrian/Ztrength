@@ -1,4 +1,7 @@
 jest.mock('@/widgets/resetWidgets', () => ({ resetWidgets: jest.fn(async () => {}) }));
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
+}));
 import '@/database/services/__tests__/cycleTestSetup';
 
 import { Q } from '@nozbe/watermelondb';

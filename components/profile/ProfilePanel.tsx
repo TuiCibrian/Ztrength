@@ -1,4 +1,4 @@
-import { CalendarDays, ChartColumn, Dumbbell, Ruler } from 'lucide-react-native';
+import { CalendarDays, ChartColumn, Dumbbell, HeartPulse, Ruler } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ type ProfilePanelProps = {
   onExercises: () => void;
   onMeasurements: () => void;
   onCalendar: () => void;
+  onHealth: () => void;
 };
 
 export function ProfilePanel({
@@ -16,6 +17,7 @@ export function ProfilePanel({
   onExercises,
   onMeasurements,
   onCalendar,
+  onHealth,
 }: ProfilePanelProps) {
   const { t } = useTranslation();
   const buttons = [
@@ -33,6 +35,7 @@ export function ProfilePanel({
       onPress: onMeasurements,
     },
     { id: 'calendar', icon: CalendarDays, label: t('profileHome.calendar'), onPress: onCalendar },
+    { id: 'health', icon: HeartPulse, label: t('profileHome.health'), onPress: onHealth },
   ];
 
   return (

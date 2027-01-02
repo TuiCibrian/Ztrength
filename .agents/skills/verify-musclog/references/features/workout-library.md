@@ -1,11 +1,11 @@
 ---
 id: workout-library
 title: Workout library
-summary: Browse, create, edit, archive and schedule saved workouts and plans with typed sets, and start one from the Workouts tab.
+summary: Browse, create, edit, archive and schedule saved workouts and plans with typed sets, see routines in folders, and start one from the Workouts tab.
 area: workouts
 platforms: [android, ios, web]
 status: shipped
-keywords: [workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json, tracking type, set types, save as routine]
+keywords: [workouts, templates, routine, plan, weekly plan, rotating plan, schedule, browse templates, chatgpt, claude, export, json, tracking type, set types, save as routine, folders]
 gates: [isAiConfigured]
 routes:
   - /app/workout/workouts
@@ -15,6 +15,13 @@ sources:
   - components/modals/WorkoutOptionsModal.tsx
   - app/app/(tabs)/workout/workouts.tsx
   - components/workout/WorkoutLibraryContent.tsx
+  - components/workout/RoutineFolderList.tsx
+  - components/workout/RoutineFolderNameModal.tsx
+  - hooks/useRoutineFolders.ts
+  - hooks/useCollapsedRoutineFolders.ts
+  - utils/routineFolders.ts
+  - utils/routineFolderCollapse.ts
+  - database/services/RoutineFolderService.ts
   - components/workout/WorkoutTodayCard.tsx
   - components/workout/useWorkoutTodayActions.ts
   - components/workout/WorkoutTodayModals.tsx
@@ -57,6 +64,15 @@ tests:
   - database/services/__tests__/WorkoutPlanService.test.ts
   - utils/__tests__/workoutPlanGrouping.test.ts
   - components/workout/__tests__/WorkoutLibraryContent.archive.dom.test.tsx
+  - components/workout/__tests__/RoutineFoldersLibrary.dom.test.tsx
+  - components/workout/__tests__/RoutineFolderNameModal.dom.test.tsx
+  - components/workout/__tests__/WorkoutsScreenModals.test.ts
+  - components/__tests__/WorkoutDetailsMenu.dom.test.tsx
+  - utils/__tests__/routineFolders.test.ts
+  - utils/__tests__/routineFolderCollapse.test.ts
+  - hooks/__tests__/useRoutineFolders.test.ts
+  - hooks/__tests__/useCollapsedRoutineFolders.test.ts
+  - database/services/__tests__/RoutineFolderLayoutService.test.ts
   - database/services/__tests__/WorkoutTemplateService.test.ts
   - hooks/__tests__/useWorkoutPlans.test.ts
   - hooks/__tests__/useWorkoutTemplates.test.ts
@@ -79,8 +95,8 @@ tests:
   - components/cards/__tests__/WorkoutCard.test.ts
   - database/repositories/__tests__/WorkoutTodayRepository.test.ts
   - utils/__tests__/workoutAI.test.ts
-testIds: [workout-today, routine-add-exercise, routine-menu-reorder, routine-menu-superset, routine-menu-rule, routine-menu-notes, routine-menu-remove, set-type-normal, set-type-warmup, set-type-drop_set, set-type-failure, set-type-remove]
-tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules]
+testIds: [workout-today, routine-add-exercise, routine-menu-reorder, routine-menu-superset, routine-menu-rule, routine-menu-notes, routine-menu-remove, set-type-normal, set-type-warmup, set-type-drop_set, set-type-failure, set-type-remove, routine-folders, folders-new-folder, folder-name-save]
+tables: [workout_templates, workout_template_exercises, workout_template_sets, workout_plans, workout_plan_templates, schedules, routine_folders]
 related: [workout-session, workout-history, exercise-library, ai-coach, sharing-and-transfer, navigation]
 runtime: [web]
 ---
@@ -106,6 +122,7 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - `filter-tabs`: All, Strength, Cardio, Flexibility, Archived (`workouts.filters.*`).
 - `search`: free-text search of workout names ("Search workouts...").
 - `plans`: plan sections above the library, "Workout plans", with "Unplanned" and "Unscheduled" groups; a flat layout is used when plans are not shown.
+- `folders`: active routines grouped in remembered collapsible folders with "No folder", new/rename/delete-with-undo and drag, keyboard or "Move to folder" ordering; search and type filters cover every folder; without folders the plan/flat library is unchanged. Folder routines are grouped rows in one card with inset hairlines; an open empty folder says "Drag a routine here"; "New folder" uses the folder icon and asks the name in a bottom sheet. A folder is not a program: plans, schedules, Today and starting are unchanged. When any folder exists, the active list always shows folder cards with active programs as compact cards (and menu) under them; a routine passes its program only when exactly one active program holds it. The routine menu (`WorkoutDetailsMenu`) starts with Start.
 - `create-from-scratch`: "Create from empty template" opens the workout form, with Exercises directly under the name and description.
 - `routine-editor`: one card per exercise with a set table of only the fields its tracking type uses (weight and reps, +kg, −kg, reps only, time `m:ss`/`h:mm:ss`, distance) with per-type validation; each row has a set type (Normal, Warm-up, Drop set, To failure; tapping the set number opens the same `SetTypeSheet` with "Effort and note" and "Remove set"); old targets without time/distance show an empty time; "Add set" (copies the last), rest, notes, progression rule, and from the ⋮ menu "Reorder exercises", "Superset with next" / "Remove from superset" and "Remove exercise". "Add exercise" picks several at once, each starting with one set.
 - `save-as-routine`: `CreateWorkoutModal`/`useWorkoutForm` accept `sourceWorkoutLogId` to prefill the routine editor from a workout's performed sets (name, notes, rests, superset groups); nothing saves until Saved.
@@ -130,7 +147,8 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Home's start-workout action (`start_workout` in `app/app/(tabs)/index.tsx`) navigates to the same screen.
 - Back leaves to Home (tab behavior). The screen header menu holds "Create workout" (opens `CreateWorkoutOptionsModal`), "Workout plans" items (create and edit or delete a plan), "Cardio", "Workout history" and goals.
 - `CreateWorkoutOptionsModal` offers "Start free training", "Generate with AI" (cloud AI only), "Create from empty template", "Browse templates" and "Build with ChatGPT or Claude".
-- Card menu (`WorkoutDetailsMenu`): Preview, Edit, Duplicate, "Add to plan", Share (opens `WorkoutShareSheet`), Archive (on active workouts) / Unarchive (on archived workouts), and Delete. Archive and Unarchive are also card actions (`onArchive` / `onUnarchive`).
+- Card menu (`WorkoutDetailsMenu`): Start, Preview, Edit, Duplicate, "Add to plan", "Move to folder" (pick a folder or "No folder"), Share (opens `WorkoutShareSheet`), Archive (on active workouts) / Unarchive (on archived workouts), and Delete. Archive and Unarchive are also card actions (`onArchive` / `onUnarchive`).
+- Folders: folder cards with "No folder", "New folder" button and menu item; folder menu has "Edit folder" and "Delete folder"; rename/create is a bottom sheet ("Create" or "Save"); a failed save shows "Failed to save folder". Visible names: "New folder", "No folder", "Move to folder", "Edit folder", "Delete folder", "Drag a routine here", "Create".
 - A free workout's summary or history menu has "Save as routine", which opens the routine editor prefilled; saving happens only on "Save".
 - Plan menu (the menu button on a plan section): "Edit workout plan", "Share plan", "Archive plan", and "Delete plan". Archived plans appear in the Archived filter; their menu offers "Restore plan" instead of Edit or Archive.
 - Visible names: "My workouts", "Workout plans", "Create workout", "Browse templates", "Generate with AI", "Create from empty template", "Build with ChatGPT or Claude", "Filter workouts", "Add to plan", "Archive", "Unarchive".
@@ -154,11 +172,12 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 13. Build or convert with an assistant. "Create workout" → "Build with ChatGPT or Claude" → "Open ChatGPT" (instructions copied and prefilled) → tap the assistant's link, or "Paste JSON" → review → "Create plan". Nothing is saved before "Create plan". Exercises you created are matched by name; unknown ones are listed and left out.
 14. Export. Card menu → "Share" → "Copy as JSON" → "JSON copied". Pasting it into "Paste JSON" on the assistant screen shows the same workout in the review. Plan menu → "Share plan" does the same for a whole plan; typed routines keep their tracking type and per-set time/distance targets.
 15. Save as routine. On a free workout's finish summary or history menu → "Save as routine" → the routine editor opens prefilled with its name and performed sets → save. Closing without saving creates nothing.
+16. Folders. "New folder" → name → "Create": the folder card appears. Drag a routine by its handle (or long-press) into a folder or between routines, or use its menu → "Move to folder" → folder or "No folder"; ArrowUp/ArrowDown and accessibility move actions do the same. Search or a type filter shows matches from every folder with a folder tag and hides empty folders. Rename or delete a folder from its menu; deletion offers Undo, restoring the folder and its still-unfiled routines. With folders present, active programs appear as compact cards under the folders (their menu still edits, archives or deletes the plan), and a routine in exactly one active program keeps that program when started or previewed.
 
 ## Programmatic interaction
 
 - Route: `/app/workout/workouts`. On web the exported page is `dist/app/workout/workouts.html`; seed data first (the verification helpers under `.agents/skills/verify-musclog/`).
-- `testID`s: `workout-today` (the Today card); in the editor `routine-add-exercise`, the set type sheet `set-type-normal`, `set-type-warmup`, `set-type-drop_set`, `set-type-failure`, `set-type-remove`, the menu items `routine-menu-*`, plus per-row ids such as `routine-weight-<key>-<i>`, `routine-reps-<key>-<i>`, `routine-duration-<key>-<i>` and `routine-distance-<key>-<i>`. Otherwise locate controls by visible text from `lang/locales/en-us/workouts.json`.
+- `testID`s: `workout-today` (the Today card); in the editor `routine-add-exercise`, the set type sheet `set-type-normal`, `set-type-warmup`, `set-type-drop_set`, `set-type-failure`, `set-type-remove`, the menu items `routine-menu-*`, plus per-row ids such as `routine-weight-<key>-<i>`, `routine-reps-<key>-<i>`, `routine-duration-<key>-<i>` and `routine-distance-<key>-<i>`. Folders: `routine-folders`, `folder-card-<id>`, `folder-no-folder`, `folder-toggle-<id>`, `folder-menu-<id>`, `folder-routine-<id>`, `routine-handle-<id>`, `folders-new-folder`, `folder-name-save`; compact plan cards use `plan-card-<planId>`. Otherwise locate controls by visible text from `lang/locales/en-us/workouts.json`.
 - Preview deep link: `previewTemplateId` query parameter (see the route above).
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `app/app/test/progression-flow.tsx` drives a workout through a seeded progression flow.
 - Fixtures: `/app/test/modals` has "Open Assistant Files Sheet" and "Open Workout Share Sheet".
@@ -177,12 +196,14 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Export: the clipboard or file holds `"schema": "musclog-workout-plan"`; importing it again creates the same workouts, sets and reps, the tracking types and per-set time/distance targets of typed routines, and the weekdays when the file could express them.
 - Typed routines: saving time/distance targets stores `target_duration_s`/`target_distance_m` in `workout_template_sets`; routine load/save round-trips them, preview shows them and refreshes while open, and old v8 documents/routines still load (old targets show an empty time).
 - Save as routine: a free workout's prefill carries its name, notes, rests, superset groups and performed sets (skipped sets left out); nothing is saved until Save.
+- Folders: a folder is one live `routine_folders` row; moving a routine writes `workout_templates.folder_id` and `folder_order` only. Open/closed state is remembered per device (`routine_folder_collapsed_v1`, default open; unknown/deleted ids ignored). Delete clears those fields on live routines; Undo restores the folder and only routines still unfiled, with no later folder order and unmodified since delete. Search matches every folder including collapsed ones; type filters hide empty folders. Drag works inside a folder, between folders, to No folder (collapsed target opens on drop) and reorders folders on the header; keyboard and accessibility moves mirror it. Folders never change plans, schedules, Today, preview or starting; folder-less and archived lists keep plan sections, and folder rows pass a plan id only when one active program holds the routine.
 - Automated coverage: `WorkoutPlanService` and `WorkoutTemplateService` tests cover membership, save rules and routine update/prefill; `useWorkoutPlans`, `useWorkoutTemplates` and `useWorkoutTemplateDetails` cover the hooks; the plan contract is covered by `aiWorkoutPlan.test.ts` and `ExternalWorkoutPlanModal.dom.test.tsx` the source-aware review; `templateShare.test.ts`, `typedRoutineShare.test.ts` and `WorkoutExportService.test.ts` cover export/losses/typed targets, `publicResources.test.ts` the three public files. No automated test drives the screen end to end.
 
 ## Implementation references
 
 - Screen: `app/app/(tabs)/workout/workouts.tsx` (orchestrator only).
-- Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`, `components/workout/useWorkoutTodayActions.ts`, `components/workout/WorkoutTodayModals.tsx` (shared with the full Today card on Home under `workout` focus).
+- Library rendering: `components/workout/WorkoutLibraryContent.tsx`, `components/workout/RoutineFolderList.tsx`, `components/workout/RoutineFolderNameModal.tsx`, `components/workout/WorkoutPlanSection.tsx`, `components/workout/WorkoutTodayCard.tsx`, `components/workout/useWorkoutTodayActions.ts`, `components/workout/WorkoutTodayModals.tsx` (shared with the full Today card on Home under `workout` focus).
+- Folders: `database/services/RoutineFolderService.ts`, `utils/routineFolders.ts`, `utils/routineFolderCollapse.ts`, `hooks/useRoutineFolders.ts`, `hooks/useCollapsedRoutineFolders.ts`.
 - Routine editor: `components/workout/routine/` (`RoutineExercisesSection`, `RoutineExerciseCard`, `RoutineNotesSheet`), `components/workout/session/SetTypeSheet.tsx`, `hooks/useWorkoutForm.ts`, `utils/routineSets.ts`, `utils/routineExercises.ts`, `utils/trackingFormat.ts`; sets are saved per row in `workout_template_sets`.
 - Plan assignment (shared with `CreateWorkoutModal`): `components/workout/usePlanAssignment.tsx`.
 - Data: `database/services/WorkoutTemplateService.ts` (`createPlanWithTemplates`, `createWorkoutsFromJsonTemplate`, `getWorkoutRoutinePrefill`), `database/services/WorkoutPlanService.ts` (`savePlan` changes the plan and memberships; `setArchived` toggles archive state), `utils/routineDiff.ts`.
@@ -197,17 +218,18 @@ The Workouts tab is where a person keeps their saved workouts (templates) and gr
 - Intended: a routine keeps each set's own reps, weight, time/distance targets and type; a missing value on save names the exercise ("A value is missing in {{name}}. Check its sets."). Old routine targets without time/distance show an empty time and are never converted from reps.
 - Intended: a null tracking type keeps v8 shape in export/import (weight/reps only); imported typed routines apply their explicit `trackingType` only to a matching own exercise, never to bundled exercises or old sets; weights remain excluded and reported in losses.
 - Intended: a plan is the only membership store. A workout can be in several plans. Templates carry no `plan_id`.
-- Intended: `savePlan` replaces the whole membership in one write, so changing schedule type without clearing weekdays is impossible.
+- Intended: with any routine folder the active list always shows folder cards, active programs as compact cards under them; a routine passes its program only when exactly one active program holds it (several pass none). Plans, schedules, Today and starting are unchanged; archived and folder-less lists keep plan sections. Delete folder Undo restores only assignments still unfiled, with no later order and unmodified since delete. The drop line marks the gap among remaining rows when dragging down inside a folder. Folder sheets and the move picker are nested modals.
+- Intended: `savePlan` replaces membership in one write, so a schedule type change cannot leave weekdays.
 - Intended: deleting a plan keeps its workouts; deleting a workout removes it from its plans.
-- Intended: accepting "Delete workout plan?" gives one warning haptic, from the dialog itself; deleting a workout from its card menu has no dialog, offers Undo and gives the same warning haptic once the delete went through.
+- Intended: accepting "Delete workout plan?" gives one warning haptic from the dialog; deleting a workout from its card menu has no dialog, offers Undo and gives the same haptic once deleted.
 - Intended: a workout in an active weekly plan takes its weekdays from the plan. Archived plan memberships do not own scheduling or hide the workout from the standalone library.
 - Intended: a changed workout edit (`CreateWorkoutModal`) asks "Discard your changes?" ("Keep editing" / "Discard") against the template as loaded; saving never asks. A new workout keeps a draft on close. A fresh form offers "Resume draft" or "Discard" for up to seven days, and saving clears it; a titled one keeps none and asks.
 - Intended: "Generate with AI" never saves before the review's "Save plan".
-- Intended: the external plan from ChatGPT or Claude is not filtered by the restricted-exercise list (it is checked at session start instead).
+- Intended: the external plan from ChatGPT or Claude is not filtered by restricted exercises (checked at session start).
 - Intended: the instructions link to the exercise list and plan format on musclog.app instead of carrying them, so those files must be deployed before an app that links to them is released.
 - Intended: the JSON export has no loads or warm-up sets, and a weekly schedule travels only when the import can rebuild it exactly; typed exercises also carry `trackingType` and per-set `setTargets` (`reps`, `durationS`, `distanceM`), and the text message names their targets.
 - Intended: an exercise listed twice in one workout is exported once and counted as left out.
-- Intended: program workouts are named by day, not by their program title.
+- Intended: program workouts are named by day, not program title.
 
 ## Verification status
 

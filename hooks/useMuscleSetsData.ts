@@ -17,6 +17,8 @@ const TABLES = [
   'exercise_muscles',
   'muscles',
   'user_metrics',
+  'exercise_user_settings',
+  'exercise_goals',
 ] as const;
 
 const EMPTY_DATA: TrainingStatsDataset = { workouts: [], bodyWeightKg: 0 };

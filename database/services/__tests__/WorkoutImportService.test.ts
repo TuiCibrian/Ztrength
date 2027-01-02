@@ -18,6 +18,7 @@ import { WorkoutProgressionService } from '@/database/services/WorkoutProgressio
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutImportService } from '@/database/services/WorkoutImportService';
 import { validateExportDump } from '@/database/schemaToZod';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { type ExerciseResolution, sessionStartedAt } from '@/utils/workoutImport/commitPlan';
 import { calculateExerciseVolume } from '@/utils/workoutCalculator';
@@ -50,6 +51,10 @@ jest.mock('@/database/preMigrationBackup', () => ({
 
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: jest.fn(async () => 80) },
+}));
+
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
 }));
 
 jest.mock('@/database/services/workoutEnergyProfile', () => ({
@@ -666,6 +671,19 @@ describe('WorkoutImportService set notes', () => {
 });
 
 describe('WorkoutImportService undo and listing', () => {
+  it('replans notifications after importing and after undoing the import', async () => {
+    jest.mocked(replanTrainingNotifications).mockClear();
+    const summary = await commit(
+      [session('replan', [block('Barbell Squat', [set()])])],
+      [['Barbell Squat', existing(squatId)]]
+    );
+    expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
+
+    jest.mocked(replanTrainingNotifications).mockClear();
+    await WorkoutImportService.undoBatch(summary.batchId);
+    expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
+  });
+
   it('undoes an import larger than one batch', async () => {
     const sets = Array.from({ length: 10 }, () => set());
     const sessions = Array.from({ length: 60 }, (_, index) =>

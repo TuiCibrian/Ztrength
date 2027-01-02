@@ -43,6 +43,8 @@ type SetItem = {
   durationText?: string;
   distanceText?: string;
   legacyTracking?: boolean;
+  setType?: string;
+  setNote?: string;
 };
 
 const WEIGHT_STEP = 1;
@@ -377,11 +379,17 @@ export default function EditPastWorkoutDataModal({
   const handleAdd = () => {
     setSets((s) => {
       const previousSet = s[s.length - 1];
-      const next: SetItem = previousSet
+      const copied = previousSet ? { ...previousSet } : null;
+      if (copied) {
+        delete copied.setType;
+        delete copied.setNote;
+      }
+
+      const next: SetItem = copied
         ? {
-            ...previousSet,
+            ...copied,
             id: String(Date.now()),
-            ...(isLegacy(previousSet) ? { legacyTracking: true } : {}),
+            ...(previousSet && isLegacy(previousSet) ? { legacyTracking: true } : {}),
           }
         : {
             id: String(Date.now()),

@@ -153,6 +153,7 @@ const REGISTERED_SETTINGS = [
   'energyUnit',
   'labelEnergyUnit',
   'sensorAutoConnect',
+  'weekStart',
   'readHealthBodyMetrics',
   'writeHealthBodyMetrics',
   'readHealthNutrition',

@@ -55,5 +55,43 @@
         "fullBody": "Hele lichaam"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Een training uit het verleden vastleggen",
+    "whatDidYouDo": "Wat heb je gedaan?",
+    "withRoutine": "Met een routine",
+    "withRoutineHint": "Begin met een van je routines",
+    "repeatWorkout": "Nog een training herhalen",
+    "repeatWorkoutHint": "Met dezelfde gewichten",
+    "fromScratch": "Vanaf nul",
+    "fromScratchHint": "Voeg zelf oefeningen toe",
+    "when": "Wanneer",
+    "started": "Gestart",
+    "duration": "Duur",
+    "continue": "Doorgaan",
+    "pickRoutine": "Kies een routine",
+    "pickWorkout": "Kies een training",
+    "noRoutines": "Je hebt nog geen routines.",
+    "noRoutinesDescription": "Maak eerst een routine of begin vanaf nul.",
+    "noWorkouts": "Nog geen afgeronde trainingen.",
+    "noWorkoutsDescription": "Leg een training vanaf nul vast.",
+    "loadError": "Kon dit niet laden. Probeer het opnieuw.",
+    "note": "De klok of rusttijden starten niet. Records en grafieken worden met deze datum opnieuw berekend.",
+    "futureError": "Dat tijdstip ligt in de toekomst. Kies een tijdstip dat al voorbij is.",
+    "overlapsActive": "Dat tijdstip valt samen met de training die bezig is. Kies een ander tijdstip.",
+    "overlapWarning": "Dit tijdstip valt samen met een andere training.",
+    "invalidDuration": "Vul een duur groter dan nul in.",
+    "exercises": "Oefeningen",
+    "addExercise": "Oefening toevoegen",
+    "noExercises": "Nog geen oefeningen.",
+    "noExercisesDescription": "Voeg een oefening toe om de sets in te vullen.",
+    "noSets": "Geen sets",
+    "noSetsError": "Voeg minstens één set toe voordat je opslaat.",
+    "invalidSetsError": "Controleer de sets: elke set heeft zijn waarden nodig.",
+    "save": "Training opslaan",
+    "saved": "Training opgeslagen",
+    "saveFailed": "Kon de training niet opslaan. Probeer het opnieuw.",
+    "changeWhen": "Tijd wijzigen",
+    "volumeValue": "Volume: {{value}}"
   }
 }

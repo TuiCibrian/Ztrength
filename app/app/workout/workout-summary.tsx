@@ -24,6 +24,7 @@ import { useUnreadChat } from '@/context/UnreadChatContext';
 import type { WorkoutCompletedPayload } from '@/database/models/ChatMessage';
 import { ChatService } from '@/database/services/ChatService';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
@@ -149,7 +150,10 @@ export default function WorkoutSummaryScreen() {
         const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
         const workoutLog = details.workoutLog;
         const sets = details.sets ?? [];
-        const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume();
+        const [bodyWeightKg, countBothExerciseIds] = await Promise.all([
+          UserMetricService.getUserBodyWeightKgForVolume(),
+          ExerciseUserSettingsService.getCountBothExerciseIds(),
+        ]);
 
         let completedWorkout = workoutLog;
         let personalRecordsData: Awaited<
@@ -225,7 +229,7 @@ export default function WorkoutSummaryScreen() {
 
         const weightUnitKey = getWeightUnitI18nKey(units);
         const weightUnit = t(weightUnitKey);
-        const volumeKg = shownVolumeKg(sets, { bodyWeightKg });
+        const volumeKg = shownVolumeKg(sets, { bodyWeightKg, countBothExerciseIds });
         const formattedVolume =
           volumeKg > 0
             ? formatDisplayVolumeKg(i18n.resolvedLanguage ?? i18n.language, units, volumeKg)

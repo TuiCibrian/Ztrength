@@ -117,6 +117,24 @@
       "noticesHint": "Pokaż powiadomienie nad listą, gdy seria bije twoją historię. Puchary na seriach zostają niezależnie od tego.",
       "sound": "Dźwięk rekordu",
       "soundHint": "Odtwórz dźwięk przy powiadomieniu o rekordzie, osobno od dźwięku timera przerwy."
+    },
+    "week": {
+      "title": "Tydzień",
+      "startsOn": "Zaczyna się w",
+      "monday": "Poniedziałek",
+      "saturday": "Sobota",
+      "sunday": "Niedziela"
+    },
+    "weeklyGoal": {
+      "title": "Cel tygodniowy",
+      "sessionsPerWeek": "Treningi w tygodniu",
+      "sessionsHint": "Używane do serii",
+      "notice": "Ostrzegaj, gdy może się nie udać",
+      "noticeHint": "Ostatniego możliwego dnia",
+      "note": "Liczenie obu hantli wybiera się dla każdego ćwiczenia. Po zmianie wykresy są przeliczane, ale twoje serie pozostają nietknięte.",
+      "loadFailed": "Nie udało się wczytać celu tygodniowego.",
+      "saveFailed": "Nie udało się zapisać celu tygodniowego. Spróbuj ponownie.",
+      "remove": "Usuń cel tygodniowy"
     }
   }
 }

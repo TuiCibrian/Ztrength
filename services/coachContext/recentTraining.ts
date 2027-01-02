@@ -1,4 +1,5 @@
 import type { Units } from '@/constants/settings';
+import { ExerciseUserSettingsService } from '@/database/services/ExerciseUserSettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { historyReach } from '@/services/coachContext/sharedHistory';
@@ -9,8 +10,9 @@ import {
   type RecentWorkoutExercise,
 } from '@/utils/coachContext/formatRecentTraining';
 import type { Retriever } from '@/utils/coachContext/types';
-import { compareTrackingSets, liveVolumeKg } from '@/utils/exerciseTracking';
+import { compareTrackingSets } from '@/utils/exerciseTracking';
 import { coachRules } from '@/utils/rules/coach';
+import { shownVolumeKg, type ShownVolumeSet } from '@/utils/trainingStats/volume';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnit } from '@/utils/units';
 import { workoutDurationMs } from '@/utils/workoutDuration';
@@ -21,7 +23,8 @@ const MS_PER_MINUTE = 60 * 1000;
 async function readWorkout(
   workoutLogId: string,
   units: Units,
-  bodyWeightKg: number
+  bodyWeightKg: number,
+  countBothExerciseIds: ReadonlySet<string>
 ): Promise<RecentWorkout | null> {
   const details = await WorkoutService.getWorkoutWithDetails(workoutLogId);
   const { workoutLog, sets, exercises, logExercises } = details;
@@ -31,26 +34,21 @@ async function readWorkout(
     logExercises.map((logExercise) => [logExercise.id, exerciseById.get(logExercise.exerciseId)])
   );
   const working = sets.filter(isWorkingSet);
-
-  const volumeKg = working.reduce((sum, set) => {
+  const volumeSets: ShownVolumeSet[] = working.map((set) => {
     const exercise = exerciseByLogExercise.get(set.logExerciseId);
-    return (
-      sum +
-      liveVolumeKg(
-        {
-          equipmentType: set.equipmentType ?? exercise?.equipmentType,
-          trackingType: set.trackingType ?? exercise?.trackingType ?? null,
-        },
-        {
-          weight: set.weight,
-          reps: set.reps,
-          durationS: set.durationS,
-          distanceM: set.distanceM,
-        },
-        { bodyWeightKg }
-      )
-    );
-  }, 0);
+    return {
+      exerciseId: set.exerciseId ?? exercise?.id ?? '',
+      equipmentType: set.equipmentType ?? exercise?.equipmentType ?? null,
+      trackingType: set.trackingType ?? exercise?.trackingType ?? null,
+      weight: set.weight,
+      reps: set.reps,
+      durationS: set.durationS,
+      distanceM: set.distanceM,
+      setType: set.setType,
+      completionStatus: set.completionStatus,
+    };
+  });
+  const volumeKg = shownVolumeKg(volumeSets, { bodyWeightKg, countBothExerciseIds });
   const exerciseLines: RecentWorkoutExercise[] = logExercises.map((logExercise) => {
     const own = working.filter((set) => set.logExerciseId === logExercise.id);
     const exercise = exercises.find((item) => item.id === logExercise.exerciseId);
@@ -106,12 +104,15 @@ export const retrieveRecentTraining: Retriever = async (request) => {
   }
 
   const ordered = [...inReach].sort((a, b) => b.startedAt - a.startedAt);
-  const bodyWeightKg = await UserMetricService.getUserBodyWeightKgForVolume().catch(() => 0);
+  const [bodyWeightKg, countBothExerciseIds] = await Promise.all([
+    UserMetricService.getUserBodyWeightKgForVolume().catch(() => 0),
+    ExerciseUserSettingsService.getCountBothExerciseIds().catch(() => new Set<string>()),
+  ]);
   const workouts = await Promise.all(
     ordered.map((log) =>
       attempt(
         'recentTraining.workout',
-        () => readWorkout(log.id, request.units, bodyWeightKg),
+        () => readWorkout(log.id, request.units, bodyWeightKg, countBothExerciseIds),
         null
       )
     )

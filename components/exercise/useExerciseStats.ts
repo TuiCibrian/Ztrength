@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { TrainingStatsRepository } from '@/database/repositories/TrainingStatsRepository';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
+import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { type ExerciseStats, exerciseStats } from '@/utils/trainingStats/exercise';
 import type { StatsExercise } from '@/utils/trainingStats/types';
@@ -26,6 +27,8 @@ export type ExerciseStatsLoadState =
 
 export function useExerciseStats(exercise: ExerciseStatsSource | null, enabled: boolean) {
   const [reloadKey, setReloadKey] = useState(0);
+  const { countBothExerciseIds } = useExerciseUserSettings();
+  const countBothKey = [...(countBothExerciseIds ?? [])].sort().join('|');
   const exerciseId = exercise?.id ?? null;
   const exerciseKey = exercise
     ? [
@@ -37,7 +40,7 @@ export function useExerciseStats(exercise: ExerciseStatsSource | null, enabled: 
     : null;
   const [state, setState] = useKeyedState<ExerciseStatsLoadState>(
     () => (enabled && exerciseId ? { status: 'loading' } : { status: 'idle' }),
-    [enabled, exerciseId, exerciseKey, reloadKey]
+    [enabled, exerciseId, exerciseKey, reloadKey, countBothKey]
   );
 
   useEffect(() => {
@@ -66,7 +69,10 @@ export function useExerciseStats(exercise: ExerciseStatsSource | null, enabled: 
         const stats = exerciseStats({
           exercise: dataset.exercise ?? fallback,
           workouts: dataset.workouts,
-          context: { bodyWeightKg: dataset.bodyWeightKg },
+          context: {
+            bodyWeightKg: dataset.bodyWeightKg,
+            countBothExerciseIds: dataset.countBothExerciseIds,
+          },
         });
         const workoutNames: Record<string, string> = {};
         for (const workout of dataset.workouts) {
@@ -87,7 +93,7 @@ export function useExerciseStats(exercise: ExerciseStatsSource | null, enabled: 
     return () => {
       cancelled = true;
     };
-  }, [enabled, exercise, exerciseId, exerciseKey, reloadKey, setState]);
+  }, [enabled, exercise, exerciseId, exerciseKey, reloadKey, setState, countBothKey]);
 
   const retry = useCallback(() => setReloadKey((key) => key + 1), []);
 

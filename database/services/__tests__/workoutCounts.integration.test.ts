@@ -2,13 +2,14 @@ import './weeklyProgressionMocks';
 
 import { database } from '@/database/database-instance';
 import { WorkoutService } from '@/database/services/WorkoutService';
-import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
 
 import { useWeeklyProgressionDatabase } from './weeklyProgressionHarness';
 
 useWeeklyProgressionDatabase();
 
 const HOUR = 60 * 60 * 1000;
+const at = (year: number, month: number, day: number, hour = 12, minute = 0) =>
+  new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
 
 async function addLog(options: {
   id: string;
@@ -26,7 +27,7 @@ async function addLog(options: {
         started_at: options.startedAt,
         completed_at:
           options.completedAt === undefined ? options.startedAt + HOUR : options.completedAt,
-        timezone: '+00:00',
+        timezone: null,
         type: options.type === undefined ? 'strength' : options.type,
         activity: options.activity === undefined ? null : options.activity,
         deleted_at: options.deletedAt ?? null,
@@ -39,80 +40,79 @@ async function addLog(options: {
   });
 }
 
-describe('completed workout counts are strength only', () => {
-  it('counts only finished, live strength workouts all-time and in the rolling week', async () => {
-    const range = getRollingWeeklyWorkoutRange(new Date());
-    const inWeek = range.startDate + 12 * HOUR;
-    const beforeWeek = range.startDate - 24 * HOUR;
+const TODAY = at(2026, 12, 28, 8, 0);
 
-    await addLog({ id: 'old-strength', startedAt: beforeWeek });
-    await addLog({ id: 'week-strength', startedAt: inWeek });
+describe('completed workout counts are strength only', () => {
+  it('counts finished, live strength workouts of this local week by their start day', async () => {
+    await addLog({ id: 'old-strength', startedAt: at(2026, 12, 27, 10) });
+    await addLog({ id: 'week-strength', startedAt: at(2026, 12, 28, 7) });
     await addLog({
       id: 'week-cardio',
-      startedAt: inWeek + HOUR,
+      startedAt: at(2026, 12, 28, 8),
       type: 'cardio',
       activity: 'walk',
     });
     await addLog({
       id: 'week-legacy-cardio',
-      startedAt: inWeek + 2 * HOUR,
+      startedAt: at(2026, 12, 28, 9),
       type: null,
       activity: 'padel',
     });
     await addLog({
       id: 'week-legacy-strength',
-      startedAt: inWeek + 3 * HOUR,
+      startedAt: at(2026, 12, 28, 10),
       type: null,
       activity: null,
     });
-    await addLog({ id: 'incomplete', startedAt: inWeek + 4 * HOUR, completedAt: null });
+    await addLog({ id: 'incomplete', startedAt: at(2026, 12, 28, 11), completedAt: null });
     await addLog({
       id: 'deleted',
-      startedAt: inWeek + 5 * HOUR,
-      deletedAt: inWeek + 6 * HOUR,
+      startedAt: at(2026, 12, 28, 12),
+      deletedAt: at(2026, 12, 28, 13),
     });
 
     expect(await WorkoutService.getCompletedWorkoutCount()).toBe(3);
-    expect(await WorkoutService.getRollingWeeklyCompletedWorkoutCount()).toBe(2);
-    expect(
-      await WorkoutService.getCompletedWorkoutCount({
-        startDate: range.startDate,
-        endDate: range.endDate,
-      })
-    ).toBe(2);
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 1)).toBe(2);
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 0)).toBe(3);
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 6)).toBe(3);
+  });
+
+  it('keeps a workout across midnight in the week of its local start day', async () => {
+    await addLog({
+      id: 'across-midnight',
+      startedAt: at(2026, 12, 27, 23, 30),
+      completedAt: at(2026, 12, 28, 0, 30),
+    });
+    await addLog({ id: 'monday-morning', startedAt: at(2026, 12, 28, 7) });
+
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 1)).toBe(1);
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 0)).toBe(2);
   });
 
   it('gives no weekly sessions for a cardio-only week and keeps earlier strength in the all-time count', async () => {
-    const range = getRollingWeeklyWorkoutRange(new Date());
-    const inWeek = range.startDate + 12 * HOUR;
-    const beforeWeek = range.startDate - 24 * HOUR;
-
-    await addLog({ id: 'old-strength', startedAt: beforeWeek });
+    await addLog({ id: 'old-strength', startedAt: at(2026, 12, 20, 12) });
     await addLog({
       id: 'week-cardio',
-      startedAt: inWeek,
+      startedAt: at(2026, 12, 28, 12),
       type: 'cardio',
       activity: 'walk',
     });
     await addLog({
       id: 'week-legacy-cardio',
-      startedAt: inWeek + HOUR,
+      startedAt: at(2026, 12, 29, 12),
       type: null,
       activity: 'run',
     });
 
-    expect(await WorkoutService.getRollingWeeklyCompletedWorkoutCount()).toBe(0);
+    expect(await WorkoutService.getWeeklyStrengthWorkoutCount(TODAY, 1)).toBe(0);
     expect(await WorkoutService.getCompletedWorkoutCount()).toBe(1);
   });
 
   it('keeps cardio in the generic workout history so it stays openable', async () => {
-    const range = getRollingWeeklyWorkoutRange(new Date());
-    const inWeek = range.startDate + 12 * HOUR;
-
-    await addLog({ id: 'week-strength', startedAt: inWeek });
+    await addLog({ id: 'week-strength', startedAt: at(2026, 12, 28, 12) });
     await addLog({
       id: 'week-cardio',
-      startedAt: inWeek + HOUR,
+      startedAt: at(2026, 12, 29, 12),
       type: 'cardio',
       activity: 'walk',
     });

@@ -338,7 +338,13 @@
         "retry": "Try again"
       },
       "storageSubtitle": "See what Ztrength keeps on this device and free up space",
-      "backupReminder": "Your data exists only on this device. If you lose the device or uninstall Ztrength, it is gone. Export a backup now and then."
+      "backupReminder": "Your data exists only on this device. If you lose the device or uninstall Ztrength, it is gone. Export a backup now and then.",
+      "manageRoutineFoldersData": "Manage routine folders",
+      "manageRoutineFoldersDataSubtitle": "View, edit, or delete your routine folders",
+      "manageRestDaysData": "Manage rest days",
+      "manageRestDaysDataSubtitle": "View, edit, or delete your rest days",
+      "manageHealthReadingsData": "Manage health readings",
+      "manageHealthReadingsDataSubtitle": "View, edit, or delete your health readings"
     },
     "chatMessages": {
       "title": "Chat messages",

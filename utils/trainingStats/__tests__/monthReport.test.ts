@@ -42,6 +42,13 @@ describe('monthReport', () => {
     expect(grid.find((cell) => cell.inMonth && cell.day === at(2026, 12, 2, 0, 0))).toMatchObject({
       trained: false,
     });
+
+    const saturdayGrid = monthTrainingGrid({
+      workouts: [w],
+      month: at(2026, 12, 15),
+      weekStartsOn: 6,
+    });
+    expect(saturdayGrid[0].date.getDay()).toBe(6);
   });
 
   it('totals the month, compares with the previous month, lists trained days and records with earlier marks', () => {
@@ -261,6 +268,30 @@ describe('monthReport', () => {
       month: at(2026, 12, 15),
       today: at(2026, 12, 9, 0, 0),
       weekStartsOn: 1,
+    });
+
+    expect(report.weekStreak).toBe(2);
+  });
+
+  it('counts only weeks that reach the consistency goal in the month report', () => {
+    const make = (id: string, dayOfMonth: number) =>
+      workout({
+        id,
+        startedAt: at(2026, 12, dayOfMonth, 10),
+        exercises: [block(bench, [{ weight: 80, reps: 8 }])],
+      });
+    const report = monthReport({
+      workouts: [make('a', 29), make('b', 30), make('c', 22), make('d', 23), make('e', 15)],
+      month: at(2026, 12, 5),
+      today: at(2026, 12, 31),
+      weekStartsOn: 1,
+      consistencyGoals: [
+        {
+          targetSessionsPerWeek: 2,
+          createdAt: at(2026, 11, 1, 10),
+          effectiveUntil: null,
+        },
+      ],
     });
 
     expect(report.weekStreak).toBe(2);

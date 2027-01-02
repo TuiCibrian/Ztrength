@@ -2,8 +2,6 @@ import {
   activeWorkoutClock,
   calendarWeekBounds,
   DEFAULT_NOTIFICATION_PREFERENCES,
-  goalAtRiskFireDate,
-  goalAtRiskRemaining,
   isInQuietHours,
   isSuppressed,
   type NotificationPreferences,
@@ -11,6 +9,8 @@ import {
   planNutritionOverview,
   planWaterReminders,
   planWorkoutReminders,
+  weeklyGoalNoticeDate,
+  weeklyGoalRemaining,
 } from '@/utils/notificationPolicy';
 
 const prefs = (patch: Partial<NotificationPreferences> = {}): NotificationPreferences => ({
@@ -139,28 +139,47 @@ describe('planWorkoutReminders', () => {
   });
 });
 
-describe('weekly goal at risk', () => {
-  it('measures the calendar week Monday to Sunday', () => {
-    const week = calendarWeekBounds(NOW);
-    expect(week.start).toEqual(new Date(2026, 9, 12));
-    expect(week.end).toEqual(new Date(2026, 9, 19));
-    expect(week.daysLeft).toBe(5);
+describe('weekly goal notice', () => {
+  it('measures the week from Monday, Saturday or Sunday', () => {
+    const monday = calendarWeekBounds(NOW, 1);
+    expect(monday.start).toEqual(new Date(2026, 9, 12));
+    expect(monday.end).toEqual(new Date(2026, 9, 19));
+    expect(monday.daysLeft).toBe(5);
+
+    const saturday = calendarWeekBounds(NOW, 6);
+    expect(saturday.start).toEqual(new Date(2026, 9, 10));
+    expect(saturday.end).toEqual(new Date(2026, 9, 17));
+    expect(saturday.daysLeft).toBe(3);
+
+    const sunday = calendarWeekBounds(NOW, 0);
+    expect(sunday.start).toEqual(new Date(2026, 9, 11));
+    expect(sunday.end).toEqual(new Date(2026, 9, 18));
+    expect(sunday.daysLeft).toBe(4);
   });
 
-  it('nudges only when the remaining sessions barely fit the days left', () => {
-    expect(goalAtRiskRemaining({ goalPerWeek: 4, doneThisWeek: 0, daysLeft: 5 })).toBe(4);
-    expect(goalAtRiskRemaining({ goalPerWeek: 3, doneThisWeek: 0, daysLeft: 7 })).toBeNull();
-    expect(goalAtRiskRemaining({ goalPerWeek: 3, doneThisWeek: 3, daysLeft: 2 })).toBeNull();
-    expect(goalAtRiskRemaining({ goalPerWeek: null, doneThisWeek: 0, daysLeft: 1 })).toBeNull();
+  it('keeps only the sessions still missing from the goal', () => {
+    expect(weeklyGoalRemaining(4, 0)).toBe(4);
+    expect(weeklyGoalRemaining(3, 1)).toBe(2);
+    expect(weeklyGoalRemaining(3, 3)).toBeNull();
+    expect(weeklyGoalRemaining(3, 4)).toBeNull();
+    expect(weeklyGoalRemaining(null, 0)).toBeNull();
+    expect(weeklyGoalRemaining(0, 0)).toBeNull();
   });
 
-  it('fires at 18:00 today, else tomorrow, and never past the end of the week', () => {
+  it('fires at 18:00 on the last day the goal can still be met', () => {
     const weekEnd = new Date(2026, 9, 19);
-    expect(goalAtRiskFireDate(NOW, weekEnd)).toEqual(new Date(2026, 9, 14, 18));
-    expect(goalAtRiskFireDate(new Date(2026, 9, 14, 19), weekEnd)).toEqual(
-      new Date(2026, 9, 15, 18)
+    expect(weeklyGoalNoticeDate(NOW, weekEnd, 3)).toEqual(new Date(2026, 9, 16, 18));
+    expect(weeklyGoalNoticeDate(new Date(2026, 9, 16, 10), weekEnd, 3)).toEqual(
+      new Date(2026, 9, 16, 18)
     );
-    expect(goalAtRiskFireDate(new Date(2026, 9, 18, 19), weekEnd)).toBeNull();
+    expect(weeklyGoalNoticeDate(new Date(2026, 9, 16, 19), weekEnd, 3)).toBeNull();
+    expect(weeklyGoalNoticeDate(NOW, weekEnd, 4)).toEqual(new Date(2026, 9, 15, 18));
+    expect(weeklyGoalNoticeDate(new Date(2026, 9, 17, 10), weekEnd, 2)).toEqual(
+      new Date(2026, 9, 17, 18)
+    );
+    expect(weeklyGoalNoticeDate(new Date(2026, 9, 18, 10), weekEnd, 2)).toBeNull();
+    expect(weeklyGoalNoticeDate(NOW, weekEnd, 7)).toBeNull();
+    expect(weeklyGoalNoticeDate(NOW, weekEnd, 0)).toBeNull();
   });
 });
 

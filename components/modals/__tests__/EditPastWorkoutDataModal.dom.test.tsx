@@ -367,6 +367,37 @@ describe('EditPastWorkoutDataModal typed sets', () => {
     expect(screen.getByTestId('past-set-s1-duration').getAttribute('data-invalid')).toBe('true');
   });
 
+  it('does not copy hidden set type or note to an added set', async () => {
+    const onSave = jest.fn().mockResolvedValue(undefined);
+    render(
+      <EditPastWorkoutDataModal
+        visible
+        onClose={jest.fn()}
+        onSave={onSave}
+        workoutId="w1"
+        exerciseId="fx-bench"
+        initialSets={[
+          {
+            ...initialSets[0],
+            setType: 'warmup',
+            setNote: 'Pause at chest',
+          },
+        ]}
+        units="metric"
+      />
+    );
+
+    fireEvent.click(screen.getByText('workoutDetail.addSet'));
+    fireEvent.click(screen.getByText('common.saveChanges'));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0][0];
+    expect(saved).toHaveLength(2);
+    expect(saved[0]).toMatchObject({ setType: 'warmup', setNote: 'Pause at chest' });
+    expect(saved[1].setType).toBeUndefined();
+    expect(saved[1].setNote).toBeUndefined();
+  });
+
   it('shows and edits a legacy set as v8 weight and reps', async () => {
     const onSave = jest.fn().mockResolvedValue(undefined);
     render(

@@ -2,6 +2,7 @@ import { Q } from '@nozbe/watermelondb';
 
 import { database } from '@/database/database-instance';
 import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 
 jest.mock('@nozbe/watermelondb', () => ({
   Q: {
@@ -38,6 +39,10 @@ jest.mock('@/database/services/UserMetricService', () => ({
 }));
 jest.mock('@/database/services/UserService', () => ({
   UserService: { getCurrentUser: jest.fn() },
+}));
+
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
 }));
 
 import { UserMetricService } from '@/database/services/UserMetricService';
@@ -131,6 +136,42 @@ describe('ExerciseGoalService', () => {
       expect(Q.where).toHaveBeenCalledWith('goal_type', '1rm');
       expect(query.mock.calls[0]).toHaveLength(5);
     });
+
+    it('returns every consistency goal period for the streak, skipping blank targets', async () => {
+      const { query } = withCollection({
+        fetchResults: [
+          [
+            stubGoal({
+              goalType: 'consistency',
+              targetSessionsPerWeek: 3,
+              createdAt: 1_000,
+              effectiveUntil: 2_000,
+            }),
+            stubGoal({
+              goalType: 'consistency',
+              targetSessionsPerWeek: null,
+              createdAt: 1_500,
+              effectiveUntil: null,
+            }),
+            stubGoal({
+              goalType: 'consistency',
+              targetSessionsPerWeek: 5,
+              createdAt: 2_000,
+              effectiveUntil: null,
+            }),
+          ],
+        ],
+      });
+
+      await expect(ExerciseGoalService.getConsistencyGoals()).resolves.toEqual([
+        { targetSessionsPerWeek: 3, createdAt: 1_000, effectiveUntil: 2_000 },
+        { targetSessionsPerWeek: 5, createdAt: 2_000, effectiveUntil: null },
+      ]);
+      expect(Q.where).toHaveBeenCalledWith('goal_type', 'consistency');
+      expect(Q.where).toHaveBeenCalledWith('deleted_at', IS_NULL);
+      expect(Q.sortBy).toHaveBeenCalledWith('created_at', 'asc');
+      expect(query.mock.calls[0]).toHaveLength(3);
+    });
   });
 
   describe('getGoalHistory', () => {
@@ -196,6 +237,7 @@ describe('ExerciseGoalService', () => {
       expect(result).toBe(created);
       expect((created as any).effectiveUntil).toBeNull();
       expect((created as any).targetWeight).toBe(120);
+      expect(replanTrainingNotifications).not.toHaveBeenCalled();
     });
 
     it('supersedes every active consistency goal, not just the newest one', async () => {
@@ -205,6 +247,7 @@ describe('ExerciseGoalService', () => {
       await ExerciseGoalService.saveGoal({ goalType: 'consistency', targetSessionsPerWeek: 4 });
 
       expect(stale.map((g) => typeof g.effectiveUntil)).toEqual(['number', 'number']);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
 
     it('does not look for a goal to supersede when a 1RM goal has no exercise', async () => {
@@ -327,6 +370,16 @@ describe('ExerciseGoalService', () => {
   });
 
   describe('updateGoal', () => {
+    it('replans notifications after updating a consistency goal', async () => {
+      const goal = stubGoal({ goalType: 'consistency', targetSessionsPerWeek: 3 });
+      withCollection({ find: jest.fn().mockResolvedValue(goal) });
+
+      await ExerciseGoalService.updateGoal('goal-1', { targetSessionsPerWeek: 2 });
+
+      expect(goal.targetSessionsPerWeek).toBe(2);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
+    });
+
     it('reads the goal inside the write so the deleted-check and the update are atomic', async () => {
       const goal = stubGoal();
       const find = jest.fn().mockResolvedValue(goal);
@@ -416,6 +469,7 @@ describe('ExerciseGoalService', () => {
       expect(Q.where).toHaveBeenCalledWith('created_at', { kind: 'lt', value: 5_000 });
       expect(Q.where).toHaveBeenCalledWith('effective_until', IS_NOT_NULL);
       expect(mockDatabase.write).toHaveBeenCalledTimes(1);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
 
     it('restricts the 1RM restore to the same exercise', async () => {
@@ -430,6 +484,7 @@ describe('ExerciseGoalService', () => {
       const lastClauses = query.mock.calls[query.mock.calls.length - 1];
       expect(lastClauses).toContainEqual({ field: 'exercise_id', condition: 'ex-7' });
       expect(lastClauses).toContainEqual({ field: 'goal_type', condition: '1rm' });
+      expect(replanTrainingNotifications).not.toHaveBeenCalled();
     });
 
     it('does not resurrect anything when the deleted goal was already superseded', async () => {

@@ -1,4 +1,5 @@
-import { Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Plus, Search, SlidersHorizontal, Trophy } from 'lucide-react-native';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, SectionList, Text, View } from 'react-native';
@@ -40,19 +41,21 @@ type SearchAndFilterHeaderProps = {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onFilterPress: () => void;
+  onAddPastWorkout?: () => void;
 };
 
 function SearchAndFilterHeader({
   searchQuery,
   onSearchChange,
   onFilterPress,
+  onAddPastWorkout,
 }: SearchAndFilterHeaderProps) {
   const theme = useTheme();
   const { t } = useTranslation();
 
   return (
     <View
-      className="px-4 pb-4 pt-4"
+      className="gap-3 px-4 pb-4 pt-4"
       style={{
         backgroundColor: theme.colors.background.primary,
       }}
@@ -81,6 +84,17 @@ function SearchAndFilterHeader({
           <SlidersHorizontal size={theme.iconSize.sm} color={theme.colors.text.primary} />
         </SkinPressable>
       </View>
+      {onAddPastWorkout ? (
+        <Button
+          label={t('pastWorkout.addPastWorkout')}
+          icon={Plus}
+          variant="secondary"
+          size="sm"
+          width="full"
+          onPress={onAddPastWorkout}
+          testID="past-workout-add"
+        />
+      ) : null}
     </View>
   );
 }
@@ -392,6 +406,7 @@ function PastWorkoutsHistoryModal({
 }: WorkoutHistoryModalProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const [isFilterMenuVisible, setIsFilterMenuVisible] = useSubModalVisibility(visible);
   const [selectedWorkoutId, setSelectedWorkoutId] = useSubModalState<string | null>(visible, null);
   const [createWorkoutName, setCreateWorkoutName] = useSubModalState<string | null>(visible, null);
@@ -468,6 +483,11 @@ function PastWorkoutsHistoryModal({
     }
   }, [hasMore, searchQuery, isLoadingMore, loadMoreWorkouts]);
 
+  const openPastWorkout = useCallback(() => {
+    onClose();
+    router.push('/app/workout/past-workout');
+  }, [onClose, router]);
+
   return (
     <FullScreenModal
       visible={visible}
@@ -480,6 +500,7 @@ function PastWorkoutsHistoryModal({
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onFilterPress={() => setIsFilterMenuVisible(true)}
+          onAddPastWorkout={templateId ? undefined : openPastWorkout}
         />
 
         <LoadableContent

@@ -108,6 +108,22 @@ export function buildWaterWidgetSnapshot({
   };
 }
 
+export function rolloverWaterWidgetSnapshot(
+  snapshot: WaterWidgetSnapshot,
+  date: Date
+): WaterWidgetSnapshot {
+  if (snapshot.state !== 'ready') {
+    return snapshot;
+  }
+
+  const todayKey = formatLocalCalendarDayIso(date);
+  if (snapshot.dayKey === todayKey) {
+    return snapshot;
+  }
+
+  return { ...snapshot, drunkMl: 0, dayKey: todayKey };
+}
+
 export function expiredWaterWidgetSnapshot(snapshot: WaterWidgetSnapshot): WaterWidgetSnapshot {
   if (snapshot.state !== 'ready') {
     return snapshot;

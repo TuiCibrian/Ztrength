@@ -15,14 +15,22 @@ import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
 import type { WorkoutTemplateWithMetadata } from '@/hooks/useWorkoutTemplates';
 import {
+  type RoutineFolderAssignment,
+  type RoutineFolderInfo,
+  type RoutineFolderTemplate,
+} from '@/utils/routineFolders';
+import {
   filterWorkoutPlans,
   groupTemplatesByPlan,
   type PlanMembershipSummary,
   type WorkoutPlanSummary,
 } from '@/utils/workoutPlanGrouping';
 
+import { RoutineFolderList } from './RoutineFolderList';
 import { WorkoutLibrarySkeleton } from './WorkoutLibrarySkeleton';
 import { WorkoutPlanSection } from './WorkoutPlanSection';
+
+type FolderWorkoutTemplate = WorkoutTemplateWithMetadata & RoutineFolderTemplate;
 
 interface WorkoutLibraryContentProps {
   activeFilter: string;
@@ -33,16 +41,26 @@ interface WorkoutLibraryContentProps {
   plans: WorkoutPlanSummary[];
   searchQuery: string;
   templates: WorkoutTemplateWithMetadata[];
+  folders?: readonly RoutineFolderInfo[];
+  folderAssignments?: readonly RoutineFolderAssignment[];
+  collapsedFolderIds?: readonly string[];
   onArchiveWorkout: (templateId: string) => Promise<void>;
   onUnarchiveWorkout: (templateId: string) => Promise<void>;
   onClearSearch: () => void;
   onCreateWorkout: () => void;
+  onToggleFolder?: (folderId: string) => void;
+  onCreateFolder?: () => void;
+  onOpenFolderMenu?: (folderId: string) => void;
+  onMoveRoutine?: (templateId: string, targetFolderId: string | null, targetIndex: number) => void;
+  onMoveFolder?: (folderId: string, targetIndex: number) => void;
   onOpenPlanMenu: (planId: string) => void;
   onOpenWorkoutMenu: (templateId: string, workoutName: string, planId?: string) => void;
   onStartWorkout: (templateId: string, planId?: string) => Promise<void>;
   onPreviewWorkout: (templateId: string, planId?: string) => void;
   onToggleAccordion: (id: string) => void;
 }
+
+const NOOP = () => {};
 
 export function WorkoutLibraryContent({
   activeFilter,
@@ -53,10 +71,18 @@ export function WorkoutLibraryContent({
   plans,
   searchQuery,
   templates,
+  folders = [],
+  folderAssignments = [],
+  collapsedFolderIds = [],
   onArchiveWorkout,
   onUnarchiveWorkout,
   onClearSearch,
   onCreateWorkout,
+  onToggleFolder = NOOP,
+  onCreateFolder = NOOP,
+  onOpenFolderMenu = NOOP,
+  onMoveRoutine = NOOP,
+  onMoveFolder = NOOP,
   onOpenPlanMenu,
   onOpenWorkoutMenu,
   onStartWorkout,
@@ -68,24 +94,74 @@ export function WorkoutLibraryContent({
   const displayFont = useDisplayFont();
   const hasSearchQuery = Boolean(searchQuery.trim());
   const isArchived = activeFilter === 'archived';
+  const activePlans = useMemo(() => filterWorkoutPlans(plans, 'active'), [plans]);
+  const hasFolders = !isArchived && folders.length > 0;
   const visiblePlans = useMemo(
     () =>
       filterWorkoutPlans(plans, isArchived ? 'archived' : 'active', isArchived ? searchQuery : ''),
     [isArchived, plans, searchQuery]
   );
-  const showPlanSections = !isArchived && visiblePlans.length > 0;
+  const showPlanSections = !isArchived && !hasFolders && visiblePlans.length > 0;
+  const folderPlanIdByTemplate = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!hasFolders) {
+      return map;
+    }
+
+    const activePlanIds = new Set(activePlans.map((plan) => plan.id));
+    const shared = new Set<string>();
+    for (const { planId, templateId } of memberships) {
+      if (!activePlanIds.has(planId)) {
+        continue;
+      }
+
+      if (map.has(templateId) && map.get(templateId) !== planId) {
+        shared.add(templateId);
+      }
+
+      map.set(templateId, planId);
+    }
+
+    shared.forEach((templateId) => map.delete(templateId));
+    return map;
+  }, [activePlans, hasFolders, memberships]);
+  const folderTemplates = useMemo<FolderWorkoutTemplate[]>(() => {
+    if (!hasFolders) {
+      return [...templates];
+    }
+
+    const assignmentById = new Map(
+      folderAssignments.map((assignment) => [assignment.templateId, assignment])
+    );
+    return templates.map((template) => {
+      const assignment = assignmentById.get(template.id);
+      return {
+        ...template,
+        folderId: assignment?.folderId,
+        folderOrder: assignment?.folderOrder,
+      };
+    });
+  }, [folderAssignments, hasFolders, templates]);
 
   const { sections, unplanned } = useMemo(
     () =>
       groupTemplatesByPlan(
         showPlanSections ? visiblePlans : [],
         memberships,
-        templates.filter(
+        folderTemplates.filter(
           (template) => activeFilter === 'all' || isArchived || template.type === activeFilter
         ),
         searchQuery
       ),
-    [activeFilter, isArchived, memberships, searchQuery, showPlanSections, templates, visiblePlans]
+    [
+      activeFilter,
+      folderTemplates,
+      isArchived,
+      memberships,
+      searchQuery,
+      showPlanSections,
+      visiblePlans,
+    ]
   );
 
   const searchResults = useMemo(
@@ -97,12 +173,87 @@ export function WorkoutLibraryContent({
     ],
     [sections, unplanned]
   );
+  const folderNames = useMemo(
+    () => new Map(folders.map((folder) => [folder.id, folder.name])),
+    [folders]
+  );
+  const folderLabel = (template: { folderId?: string }) =>
+    template.folderId && folderNames.has(template.folderId)
+      ? (folderNames.get(template.folderId) as string)
+      : t('workouts.folders.noFolder');
   const archivedPlans = isArchived ? visiblePlans : [];
   const resultCount = searchResults.length + archivedPlans.length;
   const createWorkoutButton =
     templates.length > 0 ? (
       <ListAddButton label={t('workouts.createTemplate.title')} onPress={onCreateWorkout} />
     ) : null;
+  const renderPlanCard = (plan: WorkoutPlanSummary) => (
+    <GenericCard key={plan.id} variant="flat">
+      <View className="flex-row items-center gap-3 p-4" testID={`plan-card-${plan.id}`}>
+        <View className="min-w-0 flex-1">
+          <Text
+            className="text-base font-semibold text-text-primary"
+            style={displayFont}
+            numberOfLines={1}
+          >
+            {plan.name}
+          </Text>
+          <Text className="mt-1 text-xs text-text-secondary" numberOfLines={1}>
+            {t('common.joinDot', {
+              first: t('workouts.plans.title'),
+              second: t(`workouts.plans.cycleType.${plan.cycleType}`),
+            })}
+          </Text>
+        </View>
+        <MenuButton
+          accessibilityLabel={t('common.a11y.moreOptions')}
+          onPress={() => onOpenPlanMenu(plan.id)}
+          size="sm"
+        />
+      </View>
+    </GenericCard>
+  );
+  const renderFolderList = () => {
+    const visibleTemplateIds = new Set(
+      folderTemplates
+        .filter(
+          (template) => activeFilter === 'all' || isArchived || template.type === activeFilter
+        )
+        .map((template) => template.id)
+    );
+    const folderPlanIdFor = (templateId: string) => folderPlanIdByTemplate.get(templateId);
+    return (
+      <RoutineFolderList
+        folders={folders}
+        templates={folderTemplates}
+        visibleTemplateIds={visibleTemplateIds}
+        showEmptyFolders={activeFilter === 'all'}
+        allowFolderDrag={activeFilter === 'all'}
+        collapsedFolderIds={collapsedFolderIds}
+        onToggleFolder={onToggleFolder}
+        onOpenFolderMenu={onOpenFolderMenu}
+        onPreviewWorkout={(templateId) => {
+          const planId = folderPlanIdFor(templateId);
+          if (planId) {
+            onPreviewWorkout(templateId, planId);
+          } else {
+            onPreviewWorkout(templateId);
+          }
+        }}
+        onOpenWorkoutMenu={(templateId, workoutName) => {
+          const planId = folderPlanIdFor(templateId);
+          if (planId) {
+            onOpenWorkoutMenu(templateId, workoutName, planId);
+          } else {
+            onOpenWorkoutMenu(templateId, workoutName);
+          }
+        }}
+        onMoveRoutine={onMoveRoutine}
+        onMoveFolder={onMoveFolder}
+        onCreateFolder={onCreateFolder}
+      />
+    );
+  };
 
   if (error) {
     return (
@@ -121,6 +272,24 @@ export function WorkoutLibraryContent({
   }
 
   if (resultCount === 0) {
+    if (hasFolders && activeFilter === 'all' && !hasSearchQuery) {
+      return (
+        <>
+          {renderFolderList()}
+          <EmptyStateCard
+            icon={Dumbbell}
+            bare
+            title={t('emptyStates.workouts.title')}
+            description={t('emptyStates.workouts.description')}
+            buttonLabel={t('emptyStates.workouts.buttonLabel')}
+            buttonVariant="gradientCta"
+            onButtonPress={onCreateWorkout}
+          />
+          {createWorkoutButton}
+        </>
+      );
+    }
+
     return (
       <>
         {hasSearchQuery ? (
@@ -147,42 +316,35 @@ export function WorkoutLibraryContent({
     );
   }
 
+  if (hasFolders && !hasSearchQuery) {
+    return (
+      <>
+        {renderFolderList()}
+        {activePlans.length > 0 ? (
+          <View style={{ gap: theme.spacing.gap.base }}>{activePlans.map(renderPlanCard)}</View>
+        ) : null}
+        {createWorkoutButton}
+      </>
+    );
+  }
+
   if (!showPlanSections || hasSearchQuery) {
     return (
       <>
         <AnimatedContent style={{ gap: theme.spacing.gap.base }}>
-          {archivedPlans.map((plan) => (
-            <GenericCard key={plan.id} variant="flat">
-              <View className="flex-row items-center gap-3 p-4" testID={`archived-plan-${plan.id}`}>
-                <View className="min-w-0 flex-1">
-                  <Text
-                    className="text-base font-semibold text-text-primary"
-                    style={displayFont}
-                    numberOfLines={1}
-                  >
-                    {plan.name}
-                  </Text>
-                  <Text className="mt-1 text-xs text-text-secondary" numberOfLines={1}>
-                    {t('common.joinDot', {
-                      first: t('workouts.plans.title'),
-                      second: t(`workouts.plans.cycleType.${plan.cycleType}`),
-                    })}
-                  </Text>
-                </View>
-                <MenuButton
-                  accessibilityLabel={t('common.a11y.moreOptions')}
-                  onPress={() => onOpenPlanMenu(plan.id)}
-                  size="sm"
-                />
-              </View>
-            </GenericCard>
-          ))}
+          {archivedPlans.map(renderPlanCard)}
           {searchResults.map(({ template, plan }) => {
+            const planId = plan?.id ?? folderPlanIdByTemplate.get(template.id);
             return (
               <View key={`${plan?.id ?? 'unplanned'}:${template.id}`} className="gap-2">
                 {hasSearchQuery && showPlanSections ? (
                   <Text className="self-start rounded-tag bg-accent-primary/10 px-2 py-1 text-xs font-medium text-text-accent">
                     {plan?.name ?? t('workouts.plans.unplanned')}
+                  </Text>
+                ) : null}
+                {hasSearchQuery && hasFolders ? (
+                  <Text className="self-start rounded-tag bg-accent-primary/10 px-2 py-1 text-xs font-medium text-text-accent">
+                    {folderLabel(template)}
                   </Text>
                 ) : null}
                 <WorkoutCard
@@ -193,15 +355,15 @@ export function WorkoutLibraryContent({
                   duration={template.duration}
                   icon={template.icon}
                   variant="standard"
-                  onStart={() => onStartWorkout(template.id, plan?.id)}
-                  onPress={() => onPreviewWorkout(template.id, plan?.id)}
+                  onStart={() => onStartWorkout(template.id, planId)}
+                  onPress={() => onPreviewWorkout(template.id, planId)}
                   onArchive={
                     activeFilter === 'archived' ? undefined : () => onArchiveWorkout(template.id)
                   }
                   onUnarchive={
                     activeFilter === 'archived' ? () => onUnarchiveWorkout(template.id) : undefined
                   }
-                  onMore={() => onOpenWorkoutMenu(template.id, template.name, plan?.id)}
+                  onMore={() => onOpenWorkoutMenu(template.id, template.name, planId)}
                 />
               </View>
             );

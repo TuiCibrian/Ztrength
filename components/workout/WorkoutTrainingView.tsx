@@ -174,7 +174,7 @@ export function WorkoutTrainingView({
   } = useSettings();
   const { gym } = useActiveGym();
   const { user } = useUser();
-  const { unitsFor, get } = useExerciseUserSettings();
+  const { unitsFor, get, countBothExerciseIds } = useExerciseUserSettings();
   const [menuBlockId, setMenuBlockId] = useState<string | null>(null);
   const [restBlockId, setRestBlockId] = useState<string | null>(null);
   const [typeSetId, setTypeSetId] = useState<string | null>(null);
@@ -198,6 +198,7 @@ export function WorkoutTrainingView({
     sets,
     exercises,
     bodyWeightKg,
+    countBothExerciseIds,
     noticesEnabled: recordNotices,
     soundEnabled: recordSound,
   });
@@ -417,7 +418,10 @@ export function WorkoutTrainingView({
     }
   }, [inline, allResolved, currentBlockId, selectedLogExerciseId]);
 
-  const { workingSets, volumeKg } = sessionTotals(sets, { bodyWeightKg });
+  const { workingSets, volumeKg } = sessionTotals(sets, {
+    bodyWeightKg,
+    countBothExerciseIds,
+  });
   let summaryText: string | null = null;
   if (allResolved && workingSets > 0) {
     summaryText =

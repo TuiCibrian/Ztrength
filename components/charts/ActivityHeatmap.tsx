@@ -29,6 +29,7 @@ import {
   type ActivityHeatmapLevel,
   buildActivityHeatmap,
 } from '@/utils/activityHeatmap';
+import type { WeekStart } from '@/utils/trainingProfile';
 
 import { chartSkinStyle } from './chartConstants';
 
@@ -56,7 +57,7 @@ export type ActivityHeatmapProps = {
   subtitle?: string;
   endDate?: Date;
   weeks?: number;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: WeekStart;
   maxValue?: number;
   accentColor?: string;
   describeDay?: (info: ActivityHeatmapDayInfo) => string;

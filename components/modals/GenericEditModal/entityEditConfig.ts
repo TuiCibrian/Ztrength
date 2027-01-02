@@ -3,19 +3,24 @@ import type { Model } from '@nozbe/watermelondb';
 import type { DataLogModalVariant } from '@/components/modals/DataLogModal';
 import type { Units } from '@/constants/settings';
 import type { EquipmentType, ExerciseSource, MealType, MechanicType } from '@/database/models';
+import type HealthReading from '@/database/models/HealthReading';
 import type UserMetric from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
 import { CustomActivityService } from '@/database/services/CustomActivityService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
+import { HealthReadingService } from '@/database/services/HealthReadingService';
 import { MealService } from '@/database/services/MealService';
 import { NutritionCheckinService } from '@/database/services/NutritionCheckinService';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
+import { RestDayService } from '@/database/services/RestDayService';
+import { RoutineFolderService } from '@/database/services/RoutineFolderService';
 import { UserMetricService } from '@/database/services/UserMetricService';
 import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { HEALTH_READING_KINDS, type HealthReadingKind } from '@/database/v13Schema';
 import { ACTIVITY_DRAWINGS, ACTIVITY_EFFORTS, type ActivityEffort } from '@/utils/activityEnergy';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
@@ -556,7 +561,108 @@ export function getEditFields(
           })),
         },
       ];
+
+    case 'routineFolder':
+      return [
+        {
+          type: 'text',
+          key: 'name',
+          label: 'common.name',
+          placeholder: 'common.name',
+          required: true,
+        },
+        {
+          type: 'number',
+          key: 'orderIndex',
+          label: 'workouts.manageFolderData.orderLabel',
+          min: 0,
+          step: 1,
+          required: true,
+        },
+      ];
+
+    case 'restDay':
+      return [
+        {
+          type: 'date',
+          key: 'date',
+          label: 'workouts.manageRestDayData.dateLabel',
+          required: true,
+        },
+        TIMEZONE_FIELD,
+      ];
+
+    case 'healthReading':
+      return [
+        {
+          type: 'select',
+          key: 'kind',
+          label: 'bodyMetrics.manageHealthReadingData.fields.kind',
+          required: true,
+          options: HEALTH_READING_KINDS.map((kind) => ({
+            value: kind,
+            label: `bodyMetrics.manageHealthReadingData.kinds.${kind}`,
+          })),
+        },
+        {
+          type: 'date',
+          key: 'measuredAt',
+          label: 'bodyMetrics.manageHealthReadingData.fields.measuredAt',
+          required: true,
+        },
+        TIMEZONE_FIELD,
+        {
+          type: 'number',
+          key: 'systolic',
+          label: 'bodyMetrics.manageHealthReadingData.fields.systolic',
+          min: 0,
+          step: 1,
+        },
+        {
+          type: 'number',
+          key: 'diastolic',
+          label: 'bodyMetrics.manageHealthReadingData.fields.diastolic',
+          min: 0,
+          step: 1,
+        },
+        {
+          type: 'number',
+          key: 'value',
+          label: 'bodyMetrics.manageHealthReadingData.fields.value',
+          min: 0,
+          step: 1,
+        },
+        {
+          type: 'text',
+          key: 'context',
+          label: 'bodyMetrics.manageHealthReadingData.fields.context',
+          placeholder: 'bodyMetrics.manageHealthReadingData.fields.context',
+        },
+        {
+          type: 'text',
+          key: 'note',
+          label: 'bodyMetrics.manageHealthReadingData.fields.note',
+          placeholder: 'bodyMetrics.manageHealthReadingData.fields.note',
+          multiline: true,
+        },
+      ];
   }
+}
+
+function numberOrUndefined(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function numberOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function textOrUndefined(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function textOrNull(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 export async function getInitialValues(
@@ -665,6 +771,32 @@ export async function getInitialValues(
         drawing: recordAny.drawing ?? ACTIVITY_DRAWINGS[0] ?? 'run',
         intensity: recordAny.intensity ?? 'normal',
       };
+
+    case 'routineFolder':
+      return {
+        name: recordAny.name ?? '',
+        orderIndex: recordAny.orderIndex ?? 0,
+      };
+
+    case 'restDay':
+      return {
+        date: recordAny.date ?? Date.now(),
+        timezone: recordAny.timezone ?? getCurrentTimezone(),
+      };
+
+    case 'healthReading': {
+      const plain = await (record as HealthReading).getDecrypted();
+      return {
+        kind: recordAny.kind ?? 'blood_pressure',
+        measuredAt: recordAny.measuredAt ?? Date.now(),
+        timezone: recordAny.timezone ?? getCurrentTimezone(),
+        systolic: plain.systolic,
+        diastolic: plain.diastolic,
+        value: plain.value,
+        context: plain.context ?? '',
+        note: plain.note ?? '',
+      };
+    }
   }
 }
 
@@ -827,6 +959,33 @@ export async function saveRecord(
         intensity: values.intensity as ActivityEffort | undefined,
       });
       break;
+
+    case 'routineFolder':
+      await RoutineFolderService.update(recordId, {
+        name: values.name as string | undefined,
+        orderIndex: numberOrUndefined(values.orderIndex),
+      });
+      break;
+
+    case 'restDay':
+      await RestDayService.edit(recordId, {
+        date: values.date === undefined ? undefined : (values.date as number),
+        timezone: coerceTimezoneInput(values.timezone),
+      });
+      break;
+
+    case 'healthReading':
+      await HealthReadingService.update(recordId, {
+        kind: values.kind as HealthReadingKind,
+        measuredAt: values.measuredAt as number | undefined,
+        timezone: coerceTimezoneInput(values.timezone),
+        systolic: numberOrNull(values.systolic),
+        diastolic: numberOrNull(values.diastolic),
+        value: numberOrNull(values.value),
+        context: textOrNull(values.context),
+        note: textOrNull(values.note),
+      });
+      break;
   }
 }
 
@@ -952,6 +1111,24 @@ export function getCreateInitialValues(
     case 'customActivity':
       return { name: '', drawing: ACTIVITY_DRAWINGS[0] ?? 'run', intensity: 'normal' };
 
+    case 'routineFolder':
+      return { name: '', orderIndex: 0 };
+
+    case 'restDay':
+      return { date: Date.now(), timezone: getCurrentTimezone() };
+
+    case 'healthReading':
+      return {
+        kind: 'blood_pressure',
+        measuredAt: Date.now(),
+        timezone: getCurrentTimezone(),
+        systolic: undefined,
+        diastolic: undefined,
+        value: undefined,
+        context: '',
+        note: '',
+      };
+
     default:
       return {};
   }
@@ -1058,6 +1235,39 @@ export async function createRecord(
         name: String(values.name ?? ''),
         drawing: String(values.drawing ?? ''),
         intensity: values.intensity as ActivityEffort,
+      });
+      break;
+
+    case 'routineFolder':
+      await RoutineFolderService.create({
+        name: String(values.name ?? ''),
+        orderIndex: numberOrUndefined(values.orderIndex),
+      });
+      break;
+
+    case 'restDay': {
+      const row = await RestDayService.markRestDay(
+        values.date === undefined ? Date.now() : (values.date as number)
+      );
+      const timezone = coerceTimezoneInput(values.timezone);
+      if (timezone && timezone !== row.timezone) {
+        await RestDayService.edit(row.id, { timezone });
+      }
+
+      break;
+    }
+
+    case 'healthReading':
+      await HealthReadingService.save({
+        kind: values.kind as HealthReadingKind,
+        measuredAt: values.measuredAt === undefined ? Date.now() : (values.measuredAt as number),
+        timezone: coerceTimezoneInput(values.timezone),
+        source: 'manual',
+        systolic: numberOrUndefined(values.systolic),
+        diastolic: numberOrUndefined(values.diastolic),
+        value: numberOrUndefined(values.value),
+        context: textOrUndefined(values.context),
+        note: textOrUndefined(values.note),
       });
       break;
 

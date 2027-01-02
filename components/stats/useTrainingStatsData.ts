@@ -15,6 +15,8 @@ const TABLES = [
   'exercise_muscles',
   'muscles',
   'user_metrics',
+  'exercise_user_settings',
+  'exercise_goals',
 ];
 
 const RELOAD_DEBOUNCE_MS = 400;

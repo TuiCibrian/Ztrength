@@ -8,6 +8,7 @@ import { isPlated } from '@/utils/skin';
 
 type ListGroupProps = {
   title?: string;
+  heading?: string;
   footer?: string;
   children: ReactNode;
   testID?: string;
@@ -19,16 +20,28 @@ export const ListGroupContext = createContext<{ flush: boolean; index: number }>
   index: 0,
 });
 
-export function ListGroup({ title, footer, children, testID, flush = false }: ListGroupProps) {
+export function ListGroup({
+  title,
+  heading,
+  footer,
+  children,
+  testID,
+  flush = false,
+}: ListGroupProps) {
   const theme = useTheme();
   const rows = Children.toArray(children).filter((child) => isValidElement(child));
   const plated = isPlated(theme.skin) && !flush;
+  const headingNode = heading ? (
+    <View className="px-4 pb-1 pt-4">
+      <Text className="text-base font-semibold text-text-primary">{heading}</Text>
+    </View>
+  ) : null;
 
   return (
     <View testID={testID}>
       {title ? <SectionLabel className="mb-2 px-1">{title}</SectionLabel> : null}
       {plated ? (
-        <PlatedList>
+        <PlatedList header={headingNode}>
           {rows.map((row, index) => (
             <ListGroupContext.Provider
               key={isValidElement(row) && row.key != null ? row.key : index}
@@ -44,6 +57,7 @@ export function ListGroup({ title, footer, children, testID, flush = false }: Li
             flush ? undefined : 'overflow-hidden rounded-card border border-border-light bg-bg-tint'
           }
         >
+          {headingNode}
           {rows.map((row, index) => (
             <Fragment key={isValidElement(row) && row.key != null ? row.key : index}>
               {index > 0 ? (

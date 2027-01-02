@@ -19,6 +19,18 @@
     {
       "name": "Water",
       "initialLayout": "widgets/WaterWidget.android.tsx"
+    },
+    {
+      "name": "WorkoutToday",
+      "initialLayout": "widgets/WorkoutTodayWidget.android.tsx"
+    },
+    {
+      "name": "WeeklyWorkouts",
+      "initialLayout": "widgets/WeeklyWorkoutsWidget.android.tsx"
+    },
+    {
+      "name": "LatestRoutines",
+      "initialLayout": "widgets/LatestRoutinesWidget.android.tsx"
     }
   ]
 }

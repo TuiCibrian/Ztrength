@@ -256,7 +256,9 @@
         "failed": "Bu kaydedilemedi. Lütfen tekrar dene.",
         "repCeilingLabel": "Tekrar tavanı (ek ağırlık yok)",
         "repCeilingOption": "{{reps}} tekrar",
-        "repCeilingHint": "Ztrength her seansta bu sayıya kadar bir tekrar ekler. Bundan sonra yelekle ya da kemerle, daha zor bir varyasyonla ya da daha yavaş bir tempoyla ilerle."
+        "repCeilingHint": "Ztrength her seansta bu sayıya kadar bir tekrar ekler. Bundan sonra yelekle ya da kemerle, daha zor bir varyasyonla ya da daha yavaş bir tempoyla ilerle.",
+        "countBothLabel": "İki dambılı da say",
+        "countBothExample": "{{weight}} {{unit}} × {{reps}} {{total}} {{unit}} eder"
       }
     },
     "manageExerciseData": {

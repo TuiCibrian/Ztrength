@@ -2,6 +2,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Archive,
   ArchiveRestore,
+  Folder,
+  FolderPlus,
   Footprints,
   History,
   Layers3,
@@ -12,7 +14,7 @@ import {
   Target,
   Trash2,
 } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -38,6 +40,7 @@ import { HeaderMenuButton } from '@/components/theme/HeaderMenuButton';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { TextInput } from '@/components/theme/TextInput';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
+import { RoutineFolderNameModal } from '@/components/workout/RoutineFolderNameModal';
 import { usePlanAssignment } from '@/components/workout/usePlanAssignment';
 import { useWorkoutTodayActions } from '@/components/workout/useWorkoutTodayActions';
 import { WorkoutLibraryContent } from '@/components/workout/WorkoutLibraryContent';
@@ -47,11 +50,14 @@ import { WorkoutTodayModals } from '@/components/workout/WorkoutTodayModals';
 import { WorkoutDetailsMenu } from '@/components/WorkoutDetailsMenu';
 import { GENERATE_MY_WORKOUTS } from '@/constants/chat';
 import { useSnackbar } from '@/context/SnackbarContext';
+import { RoutineFolderService } from '@/database/services/RoutineFolderService';
 import { WorkoutPlanService } from '@/database/services/WorkoutPlanService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { useCollapsedRoutineFolders } from '@/hooks/useCollapsedRoutineFolders';
 import { useConfettiTrigger } from '@/hooks/useConfettiTrigger';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useIncomingOpenLink } from '@/hooks/useOpenLinkHandler';
+import { useRoutineFolders } from '@/hooks/useRoutineFolders';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useWorkoutPlans } from '@/hooks/useWorkoutPlans';
@@ -61,6 +67,7 @@ import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { confirmHaptic, warningHaptic } from '@/utils/feedbackHaptics';
 import { flushLoadingPaint } from '@/utils/flushLoadingPaint';
 import { handleError } from '@/utils/handleError';
+import { computeFolderMove, computeRoutineMove } from '@/utils/routineFolders';
 import { runWithUndo } from '@/utils/undoSnackbar';
 import { parseWorkoutReminderParams } from '@/utils/workoutReminderExplainer';
 
@@ -145,8 +152,28 @@ export default function WorkoutsScreen() {
   const [isDeletePlanConfirmationVisible, setIsDeletePlanConfirmationVisible] = useState(false);
   const [isDeletingPlan, setIsDeletingPlan] = useState(false);
   const [shareTarget, setShareTarget] = useState<WorkoutShareTarget | null>(null);
+  const [folderModal, setFolderModal] = useState<
+    | { mode: 'create'; origin: 'list' | 'screenMenu' }
+    | { mode: 'rename'; folderId: string; origin: 'folderMenu' }
+    | null
+  >(null);
+  const [folderMenuId, setFolderMenuId] = useState<string | null>(null);
+  const [moveFolderTarget, setMoveFolderTarget] = useState<{
+    templateId: string;
+    name: string;
+  } | null>(null);
 
   const { showSnackbar } = useSnackbar();
+  const { folders, assignments, isLoading: isLoadingFolders } = useRoutineFolders();
+  const { collapsedIds, toggleFolder, setFolderCollapsed } = useCollapsedRoutineFolders();
+  const folderById = useMemo(
+    () => new Map(folders.map((folder) => [folder.id, folder])),
+    [folders]
+  );
+  const assignmentByTemplateId = useMemo(
+    () => new Map(assignments.map((assignment) => [assignment.templateId, assignment])),
+    [assignments]
+  );
 
   const handleArchiveWorkout = useCallback(
     async (templateId: string) => {
@@ -202,9 +229,130 @@ export default function WorkoutsScreen() {
     scope: activeFilter === 'archived' ? 'archived' : 'active',
   });
   const { plans, memberships, isLoading: isLoadingPlans } = useWorkoutPlans();
-  const isLoadingScreen = isLoading || isLoadingPlans;
+  const isLoadingScreen = isLoading || isLoadingPlans || isLoadingFolders;
+  const routineFolderEntries = useMemo(
+    () =>
+      templates.map((template) => {
+        const assignment = assignmentByTemplateId.get(template.id);
+        return {
+          id: template.id,
+          folderId: assignment?.folderId,
+          folderOrder: assignment?.folderOrder,
+        };
+      }),
+    [assignmentByTemplateId, templates]
+  );
   const selectedPlan = plans.find((plan) => plan.id === selectedPlanId);
   const isSelectedPlanArchived = !!selectedPlan?.isArchived;
+  const folderMenuFolder = folderMenuId ? folderById.get(folderMenuId) : undefined;
+  const moveFolderCurrentId = (() => {
+    if (!moveFolderTarget) {
+      return undefined;
+    }
+
+    const folderId = assignmentByTemplateId.get(moveFolderTarget.templateId)?.folderId;
+    return folderId && folderById.has(folderId) ? folderId : null;
+  })();
+
+  const closeFolderModal = useCallback(() => {
+    setFolderModal(null);
+    setFolderMenuId(null);
+    setIsScreenMenuVisible(false);
+  }, []);
+
+  const handleSaveFolder = useCallback(
+    async (name: string): Promise<boolean> => {
+      if (!folderModal) {
+        return false;
+      }
+
+      try {
+        if (folderModal.mode === 'rename') {
+          await RoutineFolderService.update(folderModal.folderId, { name });
+        } else {
+          await RoutineFolderService.create({ name });
+        }
+
+        return true;
+      } catch (error) {
+        handleError(error, 'workouts.saveFolder', {
+          snackbarMessage: t('workouts.folders.saveFolderError'),
+        });
+        return false;
+      }
+    },
+    [folderModal, t]
+  );
+
+  const handleDeleteFolder = useCallback(
+    async (folderId: string) => {
+      try {
+        const snapshot = await RoutineFolderService.getFolderSnapshot(folderId);
+        if (!snapshot) {
+          return;
+        }
+
+        const deleted = await runWithUndo({
+          run: () => RoutineFolderService.deleteFolder(folderId),
+          errorMessage: t('workouts.folders.deleteFolderError'),
+          errorContext: 'workouts.deleteFolder',
+          message: t('workouts.folders.folderDeleted'),
+          undo: () => RoutineFolderService.restoreFolder(snapshot),
+          undoContext: 'workouts.restoreFolder',
+        });
+        if (deleted) {
+          warningHaptic();
+        }
+      } catch (error) {
+        handleError(error, 'workouts.deleteFolder', {
+          snackbarMessage: t('workouts.folders.deleteFolderError'),
+        });
+      }
+    },
+    [t]
+  );
+
+  const handleMoveRoutine = useCallback(
+    async (templateId: string, targetFolderId: string | null, targetIndex: number) => {
+      try {
+        const updates = computeRoutineMove(
+          folders,
+          routineFolderEntries,
+          templateId,
+          targetFolderId,
+          targetIndex
+        );
+        if (updates.length === 0) {
+          return;
+        }
+
+        await RoutineFolderService.saveFolderLayout(updates);
+        if (targetFolderId) {
+          setFolderCollapsed(targetFolderId, false);
+        }
+      } catch (error) {
+        handleError(error, 'workouts.moveRoutine', {
+          snackbarMessage: t('workouts.folders.saveFolderError'),
+        });
+      }
+    },
+    [folders, routineFolderEntries, setFolderCollapsed, t]
+  );
+
+  const handleMoveFolder = useCallback(
+    async (folderId: string, targetIndex: number) => {
+      try {
+        await RoutineFolderService.saveFolderOrder(
+          computeFolderMove(folders, folderId, targetIndex)
+        );
+      } catch (error) {
+        handleError(error, 'workouts.moveFolder', {
+          snackbarMessage: t('workouts.folders.saveFolderError'),
+        });
+      }
+    },
+    [folders, t]
+  );
 
   const changePlanArchive = (planId: string, archived: boolean) => {
     const setArchived = async (value: boolean) => {
@@ -270,6 +418,18 @@ export default function WorkoutsScreen() {
     templateId: selectedWorkoutId || undefined,
   });
 
+  const renderFolderNameModal = () => (
+    <RoutineFolderNameModal
+      visible={folderModal !== null}
+      mode={folderModal?.mode ?? 'create'}
+      initialName={
+        folderModal?.mode === 'rename' ? (folderById.get(folderModal.folderId)?.name ?? '') : ''
+      }
+      onClose={closeFolderModal}
+      onSave={handleSaveFolder}
+    />
+  );
+
   return (
     <MasterLayout>
       <ScreenHeader
@@ -324,10 +484,22 @@ export default function WorkoutsScreen() {
                 plans={plans}
                 searchQuery={searchQuery}
                 templates={templates}
+                folders={folders}
+                folderAssignments={assignments}
+                collapsedFolderIds={collapsedIds}
                 onArchiveWorkout={handleArchiveWorkout}
                 onUnarchiveWorkout={handleUnarchiveWorkout}
                 onClearSearch={() => setSearchQuery('')}
                 onCreateWorkout={() => setIsCreateOptionsVisible(true)}
+                onToggleFolder={toggleFolder}
+                onCreateFolder={() => setFolderModal({ mode: 'create', origin: 'list' })}
+                onOpenFolderMenu={setFolderMenuId}
+                onMoveRoutine={(templateId, targetFolderId, targetIndex) => {
+                  void handleMoveRoutine(templateId, targetFolderId, targetIndex);
+                }}
+                onMoveFolder={(folderId, targetIndex) => {
+                  void handleMoveFolder(folderId, targetIndex);
+                }}
                 onOpenPlanMenu={(planId) => {
                   setSelectedPlanId(planId);
                   setIsPlanMenuVisible(true);
@@ -346,6 +518,12 @@ export default function WorkoutsScreen() {
           visible={isMenuVisible}
           onClose={() => setIsMenuVisible(false)}
           workoutName={selectedWorkoutName}
+          onStart={() => {
+            setIsMenuVisible(false);
+            if (selectedWorkoutId) {
+              void todayActions.handleStartWorkout(selectedWorkoutId, menuPlanId);
+            }
+          }}
           onEdit={() => {
             if (selectedWorkoutId) {
               setEditingTemplateId(selectedWorkoutId);
@@ -422,6 +600,61 @@ export default function WorkoutsScreen() {
                 .map((membership) => membership.planId)
             );
           }}
+          onMoveToFolder={
+            folders.length > 0
+              ? () => {
+                  if (selectedWorkoutId) {
+                    setMoveFolderTarget({
+                      templateId: selectedWorkoutId,
+                      name: selectedWorkoutName,
+                    });
+                  }
+                }
+              : undefined
+          }
+          nestedModals={
+            moveFolderTarget ? (
+              <BottomPopUpMenu
+                visible
+                onClose={() => {
+                  setMoveFolderTarget(null);
+                  setIsMenuVisible(false);
+                }}
+                title={t('workouts.folders.moveToFolder')}
+                subtitle={moveFolderTarget.name}
+                items={[
+                  {
+                    icon: Folder,
+                    iconColor: theme.colors.text.primary,
+                    title: t('workouts.folders.noFolder'),
+                    selected: moveFolderCurrentId === null,
+                    testID: 'move-folder-none',
+                    onPress: () => {
+                      void handleMoveRoutine(
+                        moveFolderTarget.templateId,
+                        null,
+                        Number.MAX_SAFE_INTEGER
+                      );
+                    },
+                  },
+                  ...folders.map((folder) => ({
+                    icon: Folder,
+                    iconColor: theme.colors.text.primary,
+                    title: folder.name,
+                    selected: moveFolderCurrentId === folder.id,
+                    testID: `move-folder-${folder.id}`,
+                    onPress: () => {
+                      void handleMoveRoutine(
+                        moveFolderTarget.templateId,
+                        folder.id,
+                        Number.MAX_SAFE_INTEGER
+                      );
+                    },
+                  })),
+                ]}
+              />
+            ) : undefined
+          }
         />
         <CreateWorkoutOptionsModal
           visible={isCreateOptionsVisible}
@@ -449,6 +682,7 @@ export default function WorkoutsScreen() {
           }}
         />
         {isCreateWorkoutModalVisible ? (
+          // eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, the create options sheet is closed first
           <CreateWorkoutModal
             visible={true}
             onClose={() => {
@@ -458,6 +692,7 @@ export default function WorkoutsScreen() {
             templateId={editingTemplateId}
           />
         ) : null}
+        {/* eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, the create options sheet is closed first */}
         <ExternalWorkoutPlanModal
           visible={isExternalPlanVisible}
           onClose={() => {
@@ -466,10 +701,12 @@ export default function WorkoutsScreen() {
           }}
           incoming={incomingPlan}
         />
+        {/* eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, the create options sheet is closed first */}
         <GenerateWorkoutWithAiModal
           visible={isGenerateWithAiModalVisible}
           onClose={() => setIsGenerateWithAiModalVisible(false)}
         />
+        {/* eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, the create options sheet is closed first */}
         <BrowseTemplatesModal
           visible={isBrowseTemplatesVisible}
           onClose={() => setIsBrowseTemplatesVisible(false)}
@@ -530,6 +767,7 @@ export default function WorkoutsScreen() {
           />
         </BrowseTemplatesModal>
 
+        {/* eslint-disable-next-line local/no-sibling-modals -- plan menu closes before the plan editor opens */}
         <BottomPopUpMenu
           visible={isPlanMenuVisible}
           onClose={() => setIsPlanMenuVisible(false)}
@@ -599,6 +837,7 @@ export default function WorkoutsScreen() {
           ]}
         />
 
+        {/* eslint-disable-next-line local/no-sibling-modals -- screen menu closes before its follow-up sheet opens; new folder is nested */}
         <BottomPopUpMenu
           visible={isScreenMenuVisible}
           onClose={() => setIsScreenMenuVisible(false)}
@@ -621,6 +860,17 @@ export default function WorkoutsScreen() {
               description: t('workouts.createTemplate.description'),
               onPress: () => {
                 setIsCreateOptionsVisible(true);
+              },
+            },
+            {
+              icon: FolderPlus,
+              iconColor: theme.colors.accent.primary,
+              title: t('workouts.manageFolderData.createFolder'),
+              description: t('workouts.folders.newFolderDescription'),
+              testID: 'workouts-new-folder',
+              keepOpenOnPress: true,
+              onPress: () => {
+                setFolderModal({ mode: 'create', origin: 'screenMenu' });
               },
             },
             {
@@ -651,21 +901,63 @@ export default function WorkoutsScreen() {
               },
             },
           ]}
+          nestedModals={folderModal?.origin === 'screenMenu' ? renderFolderNameModal() : undefined}
+        />
+
+        {/* eslint-disable-next-line local/no-sibling-modals -- folder menu closes before its delete undo or nested rename sheet */}
+        <BottomPopUpMenu
+          visible={!!folderMenuFolder}
+          onClose={() => setFolderMenuId(null)}
+          title={folderMenuFolder?.name ?? ''}
+          subtitle={t('workouts.manageFolderData.folderOptions')}
+          items={
+            folderMenuFolder
+              ? [
+                  {
+                    icon: Pencil,
+                    iconColor: theme.colors.text.primary,
+                    title: t('workouts.manageFolderData.editFolder'),
+                    description: t('workouts.folders.renameDescription'),
+                    testID: 'folder-menu-rename',
+                    keepOpenOnPress: true,
+                    onPress: () => {
+                      setFolderModal({
+                        mode: 'rename',
+                        folderId: folderMenuFolder.id,
+                        origin: 'folderMenu',
+                      });
+                    },
+                  },
+                  {
+                    icon: Trash2,
+                    iconColor: theme.colors.status.error,
+                    title: t('workouts.manageFolderData.deleteFolder'),
+                    description: t('workouts.manageFolderData.deleteFolderDesc'),
+                    titleColor: theme.colors.status.error,
+                    testID: 'folder-menu-delete',
+                    onPress: () => {
+                      setFolderMenuId(null);
+                      void handleDeleteFolder(folderMenuFolder.id);
+                    },
+                  },
+                ]
+              : []
+          }
+          nestedModals={folderModal?.origin === 'folderMenu' ? renderFolderNameModal() : undefined}
         />
 
         {/*
         The plan picker, the plan editor and the delete-plan confirmation are screen-level siblings
-        of the menus that open them, not `children` of those menus: every menu item closes its menu
-        before running its handler, and a hidden `Modal` renders no children — so a follow-up modal
-        parked inside one is unmounted the moment it is meant to appear. Sibling placement is safe
-        here for the reason docs/FIXES.md allows it: only one of these is ever
-        visible at a time, so no dismissed modal is left holding the iOS presenter.
+        of the menus that open them: every menu item closes its menu before running its handler,
+        and only one of these is ever visible at a time. The folder and move-to-folder sheets open
+        from their menus and stay nested inside them.
       */}
         {planAssignment.modals}
         {shareTarget ? (
           <WorkoutShareSheet target={shareTarget} onClose={() => setShareTarget(null)} />
         ) : null}
         {isPlanEditorVisible ? (
+          // eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, its menu closes first
           <CreateEditPlanModal
             visible={true}
             planId={editingPlanId}
@@ -675,6 +967,7 @@ export default function WorkoutsScreen() {
             }}
           />
         ) : null}
+        {/* eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, its menu closes first */}
         <ConfirmationModal
           visible={isDeletePlanConfirmationVisible}
           onClose={() => setIsDeletePlanConfirmationVisible(false)}
@@ -705,6 +998,7 @@ export default function WorkoutsScreen() {
         />
 
         {isLogCardioVisible ? (
+          // eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, its menu closes first
           <LogCardioModal
             visible={isLogCardioVisible}
             onClose={() => setIsLogCardioVisible(false)}
@@ -712,17 +1006,30 @@ export default function WorkoutsScreen() {
         ) : null}
 
         {isWorkoutHistoryVisible ? (
+          // eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, its menu closes first
           <PastWorkoutsHistoryModal
             visible={true}
             onClose={() => setIsWorkoutHistoryVisible(false)}
           />
         ) : null}
 
+        {/* eslint-disable-next-line local/no-sibling-modals -- independent screen sheet, its menu closes first */}
         <GoalsManagementModal
           visible={isGoalsManagementModalVisible}
           onClose={() => setIsGoalsManagementModalVisible(false)}
           tab="fitness"
         />
+
+        {folderModal?.origin === 'list' ? (
+          // eslint-disable-next-line local/no-sibling-modals -- opened from the list with no other sheet up
+          <RoutineFolderNameModal
+            visible={true}
+            mode="create"
+            initialName=""
+            onClose={closeFolderModal}
+            onSave={handleSaveFolder}
+          />
+        ) : null}
 
         <WorkoutTodayModals actions={todayActions} />
 

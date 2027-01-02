@@ -50,6 +50,7 @@ import { widgetEvents } from '@/utils/widgetEvents';
 import { isPerformedWorkoutSet, isWarmupSet } from '@/utils/workoutSetCompletion';
 
 import { ExerciseGoalService } from './ExerciseGoalService';
+import { ExerciseUserSettingsService } from './ExerciseUserSettingsService';
 import { NutritionGoalService } from './NutritionGoalService';
 import { NutritionService } from './NutritionService';
 import {
@@ -273,14 +274,17 @@ export class WeeklyReviewService {
     const workingSets = details
       .flatMap((detail) => detail.sets)
       .filter((set) => isPerformedWorkoutSet(set) && !isWarmupSet(set));
-    const [records, bodyWeightKg] = await Promise.all([
+    const [records, bodyWeightKg, countBothExerciseIds] = await Promise.all([
       Promise.all(workouts.map((workout) => WorkoutAnalytics.detectPersonalRecords(workout))).then(
         (rows) => rows.flat()
       ),
       details.length > 0 ? UserMetricService.getUserBodyWeightKgForVolume() : Promise.resolve(0),
+      details.length > 0
+        ? ExerciseUserSettingsService.getCountBothExerciseIds()
+        : Promise.resolve<ReadonlySet<string>>(new Set()),
     ]);
     const shownVolume = details.reduce(
-      (sum, detail) => sum + shownVolumeKg(detail.sets, { bodyWeightKg }),
+      (sum, detail) => sum + shownVolumeKg(detail.sets, { bodyWeightKg, countBothExerciseIds }),
       0
     );
     const hasTrainedBefore = activity.everWorkout;

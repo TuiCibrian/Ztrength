@@ -41,6 +41,11 @@ jest.mock('@/database/services/UserMetricService', () => ({
     getUserBodyWeightKgForVolume: jest.fn(),
   },
 }));
+jest.mock('@/database/services/ExerciseUserSettingsService', () => ({
+  ExerciseUserSettingsService: {
+    getCountBothExerciseIds: jest.fn(async () => new Set<string>()),
+  },
+}));
 
 const svc = ProgressService as unknown as {
   calculateMacroMuscleHistory: (

@@ -140,6 +140,38 @@
       "notTaken": "Alınmadı",
       "note": "Not",
       "notePlaceholder": "Not ekle..."
+    },
+    "manageHealthReadingData": {
+      "title": "Sağlık ölçümlerini yönet",
+      "searchPlaceholder": "Sağlık ölçümü ara...",
+      "noReadings": "Henüz sağlık ölçümü yok",
+      "noReadingsDesc": "Burada görmek için tansiyon, glukoz veya dinlenme nabzı ölçümleri ekle",
+      "endOfHistory": "Sağlık ölçümleri geçmişi sonu",
+      "readingOptions": "Ölçüm seçenekleri",
+      "createReading": "Ölçüm ekle",
+      "editReading": "Ölçümü düzenle",
+      "editReadingDesc": "Değerleri, saati veya notları değiştir",
+      "deleteReading": "Ölçümü sil",
+      "deleteReadingDesc": "Bu sağlık ölçümünü kaldır",
+      "kinds": {
+        "blood_pressure": "Tansiyon",
+        "glucose": "Glukoz",
+        "resting_pulse": "Dinlenme nabzı"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Tür",
+        "measuredAt": "Tarih ve saat",
+        "systolic": "Sistolik",
+        "diastolic": "Diyastolik",
+        "value": "Değer",
+        "context": "Bağlam",
+        "note": "Not"
+      }
     }
   }
 }

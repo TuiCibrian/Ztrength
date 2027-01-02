@@ -26,6 +26,9 @@ jest.mock('react-i18next', () => ({
 jest.mock('@/database/services/UserMetricService', () => ({
   UserMetricService: { getUserBodyWeightKgForVolume: () => Promise.resolve(80) },
 }));
+jest.mock('@/hooks/useExerciseUserSettings', () => ({
+  useExerciseUserSettings: () => ({ countBothExerciseIds: new Set() }),
+}));
 jest.mock('@/components/modals/FullScreenModal', () => ({
   FullScreenModal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));

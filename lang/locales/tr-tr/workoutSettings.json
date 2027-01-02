@@ -117,6 +117,24 @@
       "noticesHint": "Bir set geçmişini geçtiğinde listenin üstünde bildirim göster. Setteki kupalar her durumda kalır.",
       "sound": "Rekor sesi",
       "soundHint": "Rekor bildirimiyle bir ses çal, dinlenme zamanlayıcısı sesinden ayrı."
+    },
+    "week": {
+      "title": "Hafta",
+      "startsOn": "Başlangıç",
+      "monday": "Pazartesi",
+      "saturday": "Cumartesi",
+      "sunday": "Pazar"
+    },
+    "weeklyGoal": {
+      "title": "Haftalık hedef",
+      "sessionsPerWeek": "Haftada antrenman",
+      "sessionsHint": "Serin için kullanılır",
+      "notice": "Kaçırma riski varsa uyar",
+      "noticeHint": "Mümkün olan son gün",
+      "note": "İki dambılı da sayma her egzersiz için seçilir. Değiştirince grafikler yeniden hesaplanır, ancak setleriniz değişmez.",
+      "loadFailed": "Haftalık hedef yüklenemedi.",
+      "saveFailed": "Haftalık hedef kaydedilemedi. Tekrar dene.",
+      "remove": "Haftalık hedefi kaldır"
     }
   }
 }

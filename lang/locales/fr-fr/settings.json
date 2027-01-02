@@ -338,7 +338,13 @@
         "retry": "Réessayer"
       },
       "storageSubtitle": "Vois ce que Ztrength garde sur cet appareil et libère de la place",
-      "backupReminder": "Tes données n'existent que sur cet appareil. Si tu perds l'appareil ou désinstalles Ztrength, elles sont perdues. Exporte une sauvegarde de temps en temps."
+      "backupReminder": "Tes données n'existent que sur cet appareil. Si tu perds l'appareil ou désinstalles Ztrength, elles sont perdues. Exporte une sauvegarde de temps en temps.",
+      "manageRoutineFoldersData": "Gérer les dossiers de routines",
+      "manageRoutineFoldersDataSubtitle": "Afficher, modifier ou supprimer vos dossiers de routines",
+      "manageRestDaysData": "Gérer les jours de repos",
+      "manageRestDaysDataSubtitle": "Afficher, modifier ou supprimer vos jours de repos",
+      "manageHealthReadingsData": "Gérer les mesures de santé",
+      "manageHealthReadingsDataSubtitle": "Afficher, modifier ou supprimer vos mesures de santé"
     },
     "chatMessages": {
       "title": "Messages du coach",

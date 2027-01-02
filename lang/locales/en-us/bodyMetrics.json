@@ -140,6 +140,38 @@
       "notTaken": "Not taken",
       "note": "Note",
       "notePlaceholder": "Add a note..."
+    },
+    "manageHealthReadingData": {
+      "title": "Manage health readings",
+      "searchPlaceholder": "Search health readings...",
+      "noReadings": "No health readings yet",
+      "noReadingsDesc": "Add blood pressure, glucose or resting pulse readings to see them here",
+      "endOfHistory": "End of health readings",
+      "readingOptions": "Reading options",
+      "createReading": "Add reading",
+      "editReading": "Edit reading",
+      "editReadingDesc": "Change values, time or notes",
+      "deleteReading": "Delete reading",
+      "deleteReadingDesc": "Remove this health reading",
+      "kinds": {
+        "blood_pressure": "Blood pressure",
+        "glucose": "Glucose",
+        "resting_pulse": "Resting pulse"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Type",
+        "measuredAt": "Date and time",
+        "systolic": "Systolic",
+        "diastolic": "Diastolic",
+        "value": "Value",
+        "context": "Context",
+        "note": "Note"
+      }
     }
   }
 }

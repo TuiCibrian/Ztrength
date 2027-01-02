@@ -23,6 +23,7 @@ sources:
 tests:
   - database/services/__tests__/ExerciseGoalService.test.ts
   - hooks/__tests__/useExerciseGoals.test.ts
+  - hooks/__tests__/useExerciseGoalProgress.weekly.test.ts
   - utils/__tests__/exerciseGoalProjection.test.ts
 tables: [exercise_goals]
 related: [fresh-start, nutrition-goals, progress-analytics, weekly-review, workout-library, home, food-diary]
@@ -49,7 +50,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - `nutrition-goals-tab`: Goals management → "Nutrition & body" tab. Lists nutrition goals; creating one opens the method choice.
 - `fitness-goals-tab`: Goals management → "Fitness & exercise" tab. Lists current and historical exercise goals.
 - `lift-goal` (1RM): target weight for one exercise. Shows estimated current 1RM and a projected date; a performed working single counts at or above the target using effective load and ignoring time/distance sets.
-- `consistency-goal`: target sessions per week, counting only finished, live strength workouts (cardio logs do not count). `ExerciseGoalService.getActiveConsistencyGoal` returns the single active one.
+- `consistency-goal`: target sessions per week, counting only finished, live strength workouts (cardio logs do not count). Consistency-goal progress counts finished strength workouts of the current week by local start day using the saved week start; `ExerciseGoalService.getActiveConsistencyGoal` returns the single active one and `getConsistencyGoals` returns the goal history used by streaks and widgets.
 - `goal-projection`: pure projection in `utils/exerciseGoalProjection.ts` (weighted slope, realistic weekly rate cap, conservative target date). Status copy: ready to achieve, stalling, declining, insufficient data, no history.
 - `goal-detail`: `ExerciseGoalDetailModal` shows one goal's progress and history.
 - Stored but not offered in the creation picker: `steps_per_day`, `distance_per_session`, `pace`, `duration` exist in the model and in `exerciseGoals.goalTypes` copy; the picker offers only "Lift goal" and "Consistency".
@@ -103,6 +104,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - Intended: a lift goal's projection uses the realistic weekly rate cap; it does not promise a date.
 - Observed: the model and copy list steps, distance, pace and duration goals, but the creation picker offers only lift and consistency. Not confirmed whether the other types are planned or retired.
 - Intended: a new lift goal for an exercise supersedes that exercise's active lift goal, and a new consistency goal supersedes the active one (`effective_until` is set on the old row), so there is one active goal of each kind per exercise or overall.
+- Intended: consistency progress, the Home weekly card, the weekly streak, the goal-at-risk notice, the calendar and the workout widgets all count finished strength workouts by local start day in the chosen week start using the goal in force for that week (`countStrengthWorkoutsInWeek`, `goalSessionsForWeek`); weekly goal edits create/supersede consistency rows and replan notifications.
 
 ## Verification status
 

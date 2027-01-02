@@ -97,7 +97,7 @@ export function WorkoutSessionHistoryModal({
   const theme = useTheme();
   const { t } = useTranslation();
   const { units: accountUnits } = useSettings();
-  const { unitsFor } = useExerciseUserSettings();
+  const { unitsFor, countBothExerciseIds } = useExerciseUserSettings();
   const { locale, formatInteger, formatNumber } = useFormatAppNumber();
   const { shareText } = useNativeShareText();
   const units = accountUnits;
@@ -357,6 +357,7 @@ export function WorkoutSessionHistoryModal({
           const exerciseId = (set as EnrichedWorkoutTemplateSet).exerciseId ?? '';
           const exercise = exerciseById.get(exerciseId);
           return {
+            exerciseId,
             weight: set.targetWeight ?? 0,
             reps: set.targetReps ?? 0,
             durationS: set.targetDurationS ?? null,
@@ -367,7 +368,7 @@ export function WorkoutSessionHistoryModal({
             trackingType: parseExerciseTrackingType(exercise?.trackingType),
           };
         }),
-        { bodyWeightKg }
+        { bodyWeightKg, countBothExerciseIds }
       );
     }
 
@@ -375,6 +376,7 @@ export function WorkoutSessionHistoryModal({
       sets.map((set) => {
         const exercise = exerciseById.get(set.exerciseId);
         return {
+          exerciseId: set.exerciseId,
           weight: set.weight,
           reps: set.reps,
           durationS: set.durationS,
@@ -386,9 +388,9 @@ export function WorkoutSessionHistoryModal({
           trackingType: set.trackingType ?? parseExerciseTrackingType(exercise?.trackingType),
         };
       }),
-      { bodyWeightKg }
+      { bodyWeightKg, countBothExerciseIds }
     );
-  }, [isPreview, templateSets, sets, exercises, bodyWeightKg]);
+  }, [isPreview, templateSets, sets, exercises, bodyWeightKg, countBothExerciseIds]);
 
   const totalVolumeDisplay = useMemo(
     () => formatDisplayVolumeKg(locale, units, totalVolume),

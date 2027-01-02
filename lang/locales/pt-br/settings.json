@@ -338,7 +338,13 @@
         "retry": "Tentar de novo"
       },
       "storageSubtitle": "Veja o que o Ztrength guarda neste aparelho e libere espaço",
-      "backupReminder": "Seus dados existem apenas neste celular. Se você perder o celular ou desinstalar o Ztrength, eles são perdidos. Exporte um backup de vez em quando."
+      "backupReminder": "Seus dados existem apenas neste celular. Se você perder o celular ou desinstalar o Ztrength, eles são perdidos. Exporte um backup de vez em quando.",
+      "manageRoutineFoldersData": "Gerenciar pastas de rotinas",
+      "manageRoutineFoldersDataSubtitle": "Veja, edite ou exclua suas pastas de rotinas",
+      "manageRestDaysData": "Gerenciar dias de descanso",
+      "manageRestDaysDataSubtitle": "Veja, edite ou exclua seus dias de descanso",
+      "manageHealthReadingsData": "Gerenciar medições de saúde",
+      "manageHealthReadingsDataSubtitle": "Veja, edite ou exclua suas medições de saúde"
     },
     "chatMessages": {
       "title": "Mensagens do Chat",

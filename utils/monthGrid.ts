@@ -9,12 +9,14 @@ import {
   startOfWeek,
 } from 'date-fns';
 
+import type { WeekStart } from '@/utils/trainingProfile';
+
 export interface MonthGridDay {
   date: Date;
   inMonth: boolean;
 }
 
-export function monthGridDays(month: Date, weekStartsOn: 0 | 1 = 0): MonthGridDay[] {
+export function monthGridDays(month: Date, weekStartsOn: WeekStart = 0): MonthGridDay[] {
   const first = startOfMonth(month);
   const last = endOfMonth(month);
 
@@ -24,7 +26,7 @@ export function monthGridDays(month: Date, weekStartsOn: 0 | 1 = 0): MonthGridDa
   }).map((date) => ({ date, inMonth: date >= first && date <= last }));
 }
 
-export function weekdayDates(reference: Date, weekStartsOn: 0 | 1 = 0): Date[] {
+export function weekdayDates(reference: Date, weekStartsOn: WeekStart = 0): Date[] {
   const start = startOfWeek(reference, { weekStartsOn });
 
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));

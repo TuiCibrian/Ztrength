@@ -117,6 +117,24 @@
       "noticesHint": "Mostre um aviso acima da lista quando uma série supera seu histórico. Os troféus nas séries continuam de qualquer forma.",
       "sound": "Som de recorde",
       "soundHint": "Toca um som com o aviso de recorde, separado do som do cronômetro de descanso."
+    },
+    "week": {
+      "title": "Semana",
+      "startsOn": "Começa no",
+      "monday": "Segunda",
+      "saturday": "Sábado",
+      "sunday": "Domingo"
+    },
+    "weeklyGoal": {
+      "title": "Meta semanal",
+      "sessionsPerWeek": "Treinos por semana",
+      "sessionsHint": "Usada para a sequência",
+      "notice": "Avisar se estiver a faltar",
+      "noticeHint": "No último dia possível",
+      "note": "Contar os dois halteres é escolhido por exercício. Ao mudar, os gráficos são recalculados, mas suas séries não são alteradas.",
+      "loadFailed": "Não foi possível carregar sua meta semanal.",
+      "saveFailed": "Não foi possível salvar sua meta semanal. Tente novamente.",
+      "remove": "Remover meta semanal"
     }
   }
 }

@@ -1,5 +1,9 @@
 import './weeklyProgressionMocks';
 
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
+}));
+
 import { database } from '@/database/database-instance';
 import WeeklyReview from '@/database/models/WeeklyReview';
 import { ComebackProgressService } from '@/database/services/ComebackProgressService';

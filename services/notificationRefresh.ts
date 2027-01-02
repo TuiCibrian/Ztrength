@@ -56,7 +56,7 @@ async function loadTrackingFocus(): Promise<TrackingFocus> {
   }
 }
 
-export async function refreshAllNotifications(): Promise<void> {
+async function runNotificationRefresh(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
   }
@@ -79,4 +79,26 @@ export async function refreshAllNotifications(): Promise<void> {
     WaterNotificationService.scheduleWaterReminders({ backOff }).catch(() => undefined),
     FastingNotificationService.scheduleTarget({ backOff }).catch(() => undefined),
   ]);
+}
+
+let refreshInFlight: Promise<void> | null = null;
+let refreshQueued = false;
+
+export function refreshAllNotifications(): Promise<void> {
+  if (refreshInFlight) {
+    refreshQueued = true;
+    return refreshInFlight;
+  }
+
+  refreshInFlight = (async () => {
+    try {
+      do {
+        refreshQueued = false;
+        await runNotificationRefresh();
+      } while (refreshQueued);
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
 }

@@ -5,12 +5,20 @@ import ActivityHeatmapWidget from '../ActivityHeatmapWidget';
 import { INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
 import CycleWidget from '../CycleWidget';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
+import LatestRoutinesWidget from '../LatestRoutinesWidget';
 import NutritionWidget from '../NutritionWidget';
 import { resetWidgets } from '../resetWidgets';
 import SmartCameraWidget from '../SmartCameraWidget';
 import WaterWidget from '../WaterWidget';
 import { clearWaterWidgetQueue } from '../waterWidgetQueue';
 import { INITIAL_WATER_SNAPSHOT } from '../waterWidgetSnapshot';
+import WeeklyWorkoutsWidget from '../WeeklyWorkoutsWidget';
+import {
+  INITIAL_LATEST_ROUTINES_SNAPSHOT,
+  INITIAL_WEEKLY_WORKOUTS_SNAPSHOT,
+  INITIAL_WORKOUT_TODAY_SNAPSHOT,
+} from '../workoutWidgetsSnapshot';
+import WorkoutTodayWidget from '../WorkoutTodayWidget';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from '../widgetSnapshot';
 
 jest.mock('expo-widgets', () => ({ widgetsDirectory: 'file:///widgets' }));
@@ -34,6 +42,18 @@ jest.mock('../WaterWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+jest.mock('../WorkoutTodayWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
+jest.mock('../WeeklyWorkoutsWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
+jest.mock('../LatestRoutinesWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
 jest.mock('../waterWidgetQueue', () => ({ clearWaterWidgetQueue: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
@@ -50,6 +70,13 @@ it('invalidates pending refreshes before clearing every persisted widget snapsho
   expect(ActivityHeatmapWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_ACTIVITY_SNAPSHOT);
   expect(clearWaterWidgetQueue).toHaveBeenCalledTimes(1);
   expect(WaterWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_WATER_SNAPSHOT);
+  expect(WorkoutTodayWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_WORKOUT_TODAY_SNAPSHOT);
+  expect(WeeklyWorkoutsWidget.updateSnapshot).toHaveBeenCalledWith(
+    INITIAL_WEEKLY_WORKOUTS_SNAPSHOT
+  );
+  expect(LatestRoutinesWidget.updateSnapshot).toHaveBeenCalledWith(
+    INITIAL_LATEST_ROUTINES_SNAPSHOT
+  );
   expect(reset.mock.invocationCallOrder[0]).toBeLessThan(
     (NutritionWidget.updateSnapshot as jest.Mock).mock.invocationCallOrder[0]
   );

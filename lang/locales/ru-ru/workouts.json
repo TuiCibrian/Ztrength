@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} упражнения не удалось включить.",
       "ownExercises": "Созданные вами упражнения указаны по названию.",
       "nothingToExport": "Нет упражнений для JSON-файла."
+    },
+    "manageFolderData": {
+      "title": "Управление папками тренировок",
+      "searchPlaceholder": "Поиск папок...",
+      "noFolders": "Папок тренировок пока нет",
+      "noFoldersDesc": "Создайте папки тренировок, чтобы увидеть их здесь",
+      "endOfHistory": "Конец истории папок",
+      "folderOptions": "Действия с папкой",
+      "createFolder": "Новая папка",
+      "editFolder": "Изменить папку",
+      "editFolderDesc": "Изменить название и порядок папки",
+      "deleteFolder": "Удалить папку",
+      "deleteFolderDesc": "Тренировки в ней останутся и перейдут в Без папки",
+      "orderLabel": "Порядок",
+      "orderFormat": "Порядок {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Управление днями отдыха",
+      "searchPlaceholder": "Поиск дней отдыха...",
+      "noDays": "Дней отдыха пока нет",
+      "noDaysDesc": "Отметьте дни отдыха в календаре, чтобы увидеть их здесь",
+      "endOfHistory": "Конец истории дней отдыха",
+      "dayOptions": "Действия с днём отдыха",
+      "createRestDay": "Добавить день отдыха",
+      "editRestDay": "Изменить день отдыха",
+      "editRestDayDesc": "Изменить дату и часовой пояс",
+      "deleteRestDay": "Удалить день отдыха",
+      "deleteRestDayDesc": "Этот день больше не будет отмечен как отдых",
+      "dateLabel": "День",
+      "subtitle": "День отдыха"
+    },
+    "folders": {
+      "create": "Создать",
+      "nameRequired": "Введите название папки",
+      "noFolder": "Без папки",
+      "newFolderDescription": "Группируйте тренировки по папкам",
+      "renameDescription": "Изменить название папки",
+      "moveToFolder": "Переместить в папку",
+      "moveToFolderDescription": "Выберите папку для этой тренировки",
+      "folderDeleted": "Папка удалена",
+      "deleteFolderError": "Не удалось удалить папку",
+      "saveFolderError": "Не удалось сохранить папку",
+      "emptyFolder": "Перетащите сюда тренировку"
     }
   }
 }

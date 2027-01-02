@@ -20,7 +20,7 @@ import { ProgressIndicator } from '@/components/theme/ProgressIndicator';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { useAppLock } from '@/context/AppLockContext';
 import { ChartTooltipProvider } from '@/context/ChartTooltipContext';
-import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useConsistencyGoalHistory } from '@/hooks/useConsistencyGoals';
 import { useDisplayName } from '@/hooks/useDisplayName';
 import { useKeyedState } from '@/hooks/useKeyedState';
 import { useLocalToday } from '@/hooks/useLocalToday';
@@ -29,6 +29,7 @@ import { useSupporterRecord } from '@/hooks/useSupporter';
 import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTrainingWorkouts } from '@/hooks/useTrainingProfile';
 import { useUser } from '@/hooks/useUser';
+import { useWeekStart } from '@/hooks/useWeekStart';
 import { countInMonth, weekStreak } from '@/utils/trainingProfile';
 import { isStrengthWorkout } from '@/utils/trainingStats/day';
 
@@ -44,8 +45,9 @@ export default function ProfileScreen() {
   const { needsSetup, finishSetup } = useNeedsSetup();
   const displayName = useDisplayName(user?.fullName);
   const today = useLocalToday();
-  const weekStartsOn = useDateFnsLocale().options?.weekStartsOn ?? 1;
+  const weekStartsOn = useWeekStart();
   const { data: workouts } = useTrainingWorkouts(!workoutLocked);
+  const { data: consistencyGoals } = useConsistencyGoalHistory(!workoutLocked);
   const strengthWorkouts = workouts.filter(isStrengthWorkout);
   const [panel, setPanel] = useState<'edit' | 'exercises' | null>(null);
 
@@ -115,7 +117,9 @@ export default function ProfileScreen() {
                   : {
                       total: strengthWorkouts.length,
                       thisMonth: countInMonth(strengthWorkouts, today),
-                      streak: weekStreak(strengthWorkouts, today, weekStartsOn),
+                      streak: weekStreak(strengthWorkouts, today, weekStartsOn, {
+                        consistencyGoals,
+                      }),
                     }
               }
             />
@@ -141,6 +145,7 @@ export default function ProfileScreen() {
               onExercises={() => setPanel('exercises')}
               onMeasurements={openMeasurements}
               onCalendar={() => router.navigate('/app/workout/calendar' as never)}
+              onHealth={() => router.navigate('/app/health' as never)}
             />
 
             {progressLocked ? null : <WeightPredictionCard />}

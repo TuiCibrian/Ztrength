@@ -6,6 +6,7 @@ import React from 'react';
 
 import ProfileScreen from '@/app/app/(tabs)/profile';
 import { useAppLock } from '@/context/AppLockContext';
+import { useConsistencyGoalHistory } from '@/hooks/useConsistencyGoals';
 import { useNeedsSetup } from '@/hooks/useNeedsSetup';
 import { useTrainingFeed, useTrainingWorkouts } from '@/hooks/useTrainingProfile';
 import { useUserMetrics } from '@/hooks/useUserMetrics';
@@ -64,6 +65,9 @@ jest.mock('@/context/ChartTooltipContext', () => ({
 jest.mock('@/hooks/useTrainingProfile', () => ({
   useTrainingWorkouts: jest.fn(),
   useTrainingFeed: jest.fn(),
+}));
+jest.mock('@/hooks/useConsistencyGoals', () => ({
+  useConsistencyGoalHistory: jest.fn(),
 }));
 jest.mock('@/components/MasterLayout', () => ({
   MasterLayout: ({ children }: any) => <div>{children}</div>,
@@ -155,6 +159,12 @@ beforeEach(() => {
     data: { items: [{ log: { id: 'w1' }, exercises: [] }], hasMore: true },
     isLoading: false,
   } as never);
+  jest.mocked(useConsistencyGoalHistory).mockReturnValue({
+    data: [],
+    isLoading: false,
+    failed: false,
+    retry: jest.fn(),
+  } as never);
 });
 
 it('shows totals, the week streak and missing body values as a dash', () => {
@@ -191,6 +201,30 @@ it('leaves cardio activities out of the profile totals, month and streak', () =>
   expect(screen.getByTestId('profile-stat-profileHome.thisMonth').textContent).toContain('1');
   expect(screen.getByTestId('profile-stat-profileHome.streak').textContent).toContain(
     'profileHome.weeksShort:1'
+  );
+});
+
+it('counts only weeks that meet the weekly goal in the profile streak', () => {
+  jest.mocked(useTrainingWorkouts).mockReturnValue({
+    data: [at(29), at(30), at(22), at(23), at(15)],
+    isLoading: false,
+  } as never);
+  jest.mocked(useConsistencyGoalHistory).mockReturnValue({
+    data: [
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: new Date(2026, 11, 1).getTime(),
+        effectiveUntil: null,
+      },
+    ],
+    isLoading: false,
+    failed: false,
+    retry: jest.fn(),
+  } as never);
+  render(<ProfileScreen />);
+
+  expect(screen.getByTestId('profile-stat-profileHome.streak').textContent).toContain(
+    'profileHome.weeksShort:2'
   );
 });
 

@@ -25,20 +25,25 @@ jest.mock('@/database', () => ({
 }));
 
 jest.mock('@/database/services/ExerciseGoalService', () => ({
-  ExerciseGoalService: { getActiveConsistencyGoal: jest.fn() },
+  ExerciseGoalService: { getConsistencyGoals: jest.fn() },
 }));
 
 jest.mock('@/database/services/WorkoutService', () => ({
-  WorkoutService: { getRollingWeeklyCompletedWorkoutCount: jest.fn() },
+  WorkoutService: { getWeeklyStrengthWorkoutCount: jest.fn() },
+}));
+
+jest.mock('@/hooks/useWeekStart', () => ({
+  useWeekStart: () => mockWeekStartsOn,
 }));
 
 jest.mock('@/utils/handleError', () => ({
   handleError: jest.fn(),
 }));
 
+let mockWeekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 1;
 const { Q } = jest.requireMock('@nozbe/watermelondb');
-const mockGetCount = WorkoutService.getRollingWeeklyCompletedWorkoutCount as jest.Mock;
-const mockGetGoal = ExerciseGoalService.getActiveConsistencyGoal as jest.Mock;
+const mockGetCount = WorkoutService.getWeeklyStrengthWorkoutCount as jest.Mock;
+const mockGetGoals = ExerciseGoalService.getConsistencyGoals as jest.Mock;
 const mockHandleError = handleError as jest.Mock;
 
 function mockTables() {
@@ -85,15 +90,22 @@ describe('useWeeklyWorkoutProgress', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
+    mockWeekStartsOn = 1;
     mockGetCount.mockResolvedValue(3);
-    mockGetGoal.mockResolvedValue({ targetSessionsPerWeek: 4 });
+    mockGetGoals.mockResolvedValue([
+      {
+        targetSessionsPerWeek: 4,
+        createdAt: new Date(2026, 0, 1).getTime(),
+        effectiveUntil: null,
+      },
+    ]);
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('loads the rolling weekly count and the active consistency goal for the given day', async () => {
+  it('loads this week of local start days and the goal in force for the week', async () => {
     mockTables();
 
     const { result } = renderHook(() => useWeeklyWorkoutProgress({ date: DATE }));
@@ -102,11 +114,35 @@ describe('useWeeklyWorkoutProgress', () => {
     expect(result.current.workoutsThisWeek).toBe(3);
     expect(result.current.weeklyGoal).toBe(4);
     expect((mockGetCount.mock.calls[0][0] as Date).getTime()).toBe(localDayStartMs(DATE));
+    expect(mockGetCount.mock.calls[0][1]).toBe(1);
+  });
+
+  it('uses the saved week start and the goal that was in force this week', async () => {
+    mockTables();
+    mockWeekStartsOn = 0;
+    mockGetGoals.mockResolvedValue([
+      {
+        targetSessionsPerWeek: 5,
+        createdAt: new Date(2026, 5, 1, 10).getTime(),
+        effectiveUntil: new Date(2026, 5, 15, 10).getTime(),
+      },
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: new Date(2026, 5, 15, 10).getTime(),
+        effectiveUntil: null,
+      },
+    ]);
+
+    const { result } = renderHook(() => useWeeklyWorkoutProgress({ date: DATE }));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(mockGetCount.mock.calls[0][1]).toBe(0);
+    expect(result.current.weeklyGoal).toBe(2);
   });
 
   it('reports a null weekly goal when no consistency goal is active', async () => {
     mockTables();
-    mockGetGoal.mockResolvedValue(null);
+    mockGetGoals.mockResolvedValue([]);
 
     const { result } = renderHook(() => useWeeklyWorkoutProgress({ date: DATE }));
 

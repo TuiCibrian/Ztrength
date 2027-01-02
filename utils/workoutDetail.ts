@@ -138,7 +138,8 @@ async function calculateVolumeTrend(
   t: TFunction,
   locale: Locale,
   currentVolumeKg: number,
-  bodyWeightKg: number
+  bodyWeightKg: number,
+  countBothExerciseIds?: ReadonlySet<string>
 ): Promise<VolumeTrend> {
   if (!currentWorkoutLog.templateId || currentVolumeKg <= 0) {
     return EMPTY_VOLUME_TREND;
@@ -160,7 +161,11 @@ async function calculateVolumeTrend(
     allLogs.unshift(currentWorkoutLog);
   }
 
-  const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(allLogs, bodyWeightKg);
+  const volumeByLog = await TrainingStatsRepository.fetchShownVolumesForLogs(
+    allLogs,
+    bodyWeightKg,
+    countBothExerciseIds
+  );
 
   return buildVolumeTrend(
     allLogs
@@ -194,7 +199,8 @@ export async function transformWorkoutToDetailData(
   theme: Theme,
   appNumberLocale: string,
   orderedExerciseIds?: string[],
-  unitsForExercise?: (exerciseId: string) => Units
+  unitsForExercise?: (exerciseId: string) => Units,
+  countBothExerciseIds?: ReadonlySet<string>
 ): Promise<WorkoutDetailData> {
   const exerciseMap = new Map<string, Exercise>();
   exercises.forEach((ex) => exerciseMap.set(ex.id, ex));
@@ -235,10 +241,30 @@ export async function transformWorkoutToDetailData(
         exercise?.equipmentType,
         bodyWeightKg
       );
+      const shownSetVol = shownVolumeKg(
+        [
+          {
+            id: set.id,
+            exerciseId: exercise?.id,
+            weight: set.weight ?? null,
+            reps: set.reps ?? null,
+            durationS: set.durationS ?? null,
+            distanceM: set.distanceM ?? null,
+            repsInReserve: set.repsInReserve ?? null,
+            setType: set.setType ?? 'normal',
+            completionStatus: set.completionStatus ?? 'performed',
+            equipmentType: exercise?.equipmentType ?? null,
+            trackingType: parseExerciseTrackingType(exercise?.trackingType),
+          },
+        ],
+        { bodyWeightKg, countBothExerciseIds }
+      );
       if (
         (pr.type === 'weight' && set.weight === pr.newRecord.weight) ||
         (pr.type === 'reps' && set.reps === pr.newRecord.reps) ||
-        (pr.type === 'volume' && Math.abs(setVol - pr.newRecord.volume) < 0.01)
+        (pr.type === 'volume' &&
+          (Math.abs(shownSetVol - pr.newRecord.volume) < 0.01 ||
+            Math.abs(setVol - pr.newRecord.volume) < 0.01))
       ) {
         prSetIds.add(set.id);
       }
@@ -343,8 +369,15 @@ export async function transformWorkoutToDetailData(
       : 0;
 
   const workoutDate = new Date(workoutLog.startedAt || workoutLog.completedAt || Date.now());
-  const volume = shownVolumeKg(sets, { bodyWeightKg });
-  const volumeTrend = await calculateVolumeTrend(workoutLog, t, locale, volume, bodyWeightKg);
+  const volume = shownVolumeKg(sets, { bodyWeightKg, countBothExerciseIds });
+  const volumeTrend = await calculateVolumeTrend(
+    workoutLog,
+    t,
+    locale,
+    volume,
+    bodyWeightKg,
+    countBothExerciseIds
+  );
 
   return {
     name: workoutLog.workoutName ?? '',

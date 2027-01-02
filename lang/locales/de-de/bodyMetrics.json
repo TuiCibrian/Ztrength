@@ -140,6 +140,38 @@
       "notTaken": "Nicht genommen",
       "note": "Notiz",
       "notePlaceholder": "Notiz hinzufügen..."
+    },
+    "manageHealthReadingData": {
+      "title": "Gesundheitswerte verwalten",
+      "searchPlaceholder": "Gesundheitswerte suchen...",
+      "noReadings": "Noch keine Gesundheitswerte",
+      "noReadingsDesc": "Füge Blutdruck-, Glukose- oder Ruhepulsmessungen hinzu, um sie hier zu sehen",
+      "endOfHistory": "Ende des Gesundheitsverlaufs",
+      "readingOptions": "Optionen der Messung",
+      "createReading": "Messung hinzufügen",
+      "editReading": "Messung bearbeiten",
+      "editReadingDesc": "Werte, Zeit oder Notizen ändern",
+      "deleteReading": "Messung löschen",
+      "deleteReadingDesc": "Diese Gesundheitsmessung entfernen",
+      "kinds": {
+        "blood_pressure": "Blutdruck",
+        "glucose": "Glukose",
+        "resting_pulse": "Ruhepuls"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Art",
+        "measuredAt": "Datum und Uhrzeit",
+        "systolic": "Systolisch",
+        "diastolic": "Diastolisch",
+        "value": "Wert",
+        "context": "Kontext",
+        "note": "Notiz"
+      }
     }
   }
 }

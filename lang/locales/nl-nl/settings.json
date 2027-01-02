@@ -338,7 +338,13 @@
         "retry": "Opnieuw proberen"
       },
       "storageSubtitle": "Bekijk wat Ztrength op dit apparaat bewaart en maak ruimte vrij",
-      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Ztrength verwijdert, zijn ze weg. Exporteer af en toe een back-up."
+      "backupReminder": "Je gegevens bestaan alleen op dit apparaat. Als je het apparaat verliest of Ztrength verwijdert, zijn ze weg. Exporteer af en toe een back-up.",
+      "manageRoutineFoldersData": "Routinefolders beheren",
+      "manageRoutineFoldersDataSubtitle": "Bekijk, bewerk of verwijder je routinefolders",
+      "manageRestDaysData": "Rustdagen beheren",
+      "manageRestDaysDataSubtitle": "Bekijk, bewerk of verwijder je rustdagen",
+      "manageHealthReadingsData": "Gezondheidsmetingen beheren",
+      "manageHealthReadingsDataSubtitle": "Bekijk, bewerk of verwijder je gezondheidsmetingen"
     },
     "chatMessages": {
       "title": "Chatberichten",

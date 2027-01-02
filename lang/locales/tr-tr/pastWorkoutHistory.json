@@ -55,5 +55,43 @@
         "fullBody": "Tüm vücut"
       }
     }
+  },
+  "pastWorkout": {
+    "addPastWorkout": "Geçmiş antrenman ekle",
+    "whatDidYouDo": "Ne yaptın?",
+    "withRoutine": "Bir rutinle",
+    "withRoutineHint": "Rutinlerinden biriyle başla",
+    "repeatWorkout": "Başka antrenmanı tekrarla",
+    "repeatWorkoutHint": "Aynı ağırlıklarla",
+    "fromScratch": "Sıfırdan",
+    "fromScratchHint": "Egzersizleri kendin ekle",
+    "when": "Ne zaman",
+    "started": "Başlangıç",
+    "duration": "Süre",
+    "continue": "Devam",
+    "pickRoutine": "Rutin seç",
+    "pickWorkout": "Antrenman seç",
+    "noRoutines": "Henüz rutinin yok.",
+    "noRoutinesDescription": "Önce bir rutin oluştur ya da sıfırdan başla.",
+    "noWorkouts": "Henüz tamamlanmış antrenman yok.",
+    "noWorkoutsDescription": "Sıfırdan bir antrenman ekle.",
+    "loadError": "Yüklenemedi. Lütfen tekrar dene.",
+    "note": "Sayaç ve dinlenmeler başlamaz. Rekorlar ve grafikler bu tarihe göre yeniden hesaplanır.",
+    "futureError": "Bu saat gelecekte. Geçmiş bir saat seç.",
+    "overlapsActive": "Bu saat devam eden antrenmanla çakışıyor. Başka bir saat seç.",
+    "overlapWarning": "Bu saat başka bir antrenmanla çakışıyor.",
+    "invalidDuration": "Sıfırdan büyük bir süre gir.",
+    "exercises": "Egzersizler",
+    "addExercise": "Egzersiz ekle",
+    "noExercises": "Henüz egzersiz yok.",
+    "noExercisesDescription": "Setlerini girmek için bir egzersiz ekle.",
+    "noSets": "Set yok",
+    "noSetsError": "Kaydetmeden önce en az bir set ekle.",
+    "invalidSetsError": "Setleri kontrol et: her birinin değerleri gerekli.",
+    "save": "Antrenmanı kaydet",
+    "saved": "Antrenman kaydedildi",
+    "saveFailed": "Antrenman kaydedilemedi. Lütfen tekrar dene.",
+    "changeWhen": "Saati değiştir",
+    "volumeValue": "Hacim: {{value}}"
   }
 }

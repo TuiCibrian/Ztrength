@@ -38,5 +38,79 @@
       "refresh": "Controlla di nuovo",
       "noPending": "Sei in pari."
     }
+  },
+  "health": {
+    "title": "Salute",
+    "add": "Aggiungi lettura",
+    "addTitle": "Aggiungi lettura",
+    "editTitle": "Modifica lettura",
+    "average": "media {{value}}",
+    "emptyKind": "Ancora nessuna lettura",
+    "loadError": "Impossibile caricare le letture",
+    "disclaimer": "Ztrength salva i numeri e non li interpreta. Consulta il tuo medico.",
+    "units": {
+      "pressure": "mmHg",
+      "pulse": "bpm",
+      "glucoseMgdl": "mg/dl",
+      "glucoseMmol": "mmol/l"
+    },
+    "kinds": {
+      "blood_pressure": "Pressione",
+      "glucose": "Glicemia",
+      "resting_pulse": "Polso a riposo"
+    },
+    "moments": {
+      "label": "Momento",
+      "fasting": "A digiuno",
+      "before_eating": "Prima di mangiare",
+      "after_eating": "Dopo mangiato",
+      "other": "Altro"
+    },
+    "when": {
+      "today": "oggi {{time}}",
+      "yesterday": "ieri {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "oggi",
+      "dayYesterday": "ieri"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "Dall'orologio, {{day}}",
+    "chart": {
+      "a11y": "Grafico di {{kind}}"
+    },
+    "form": {
+      "kind": "Cosa hai misurato?",
+      "systolic": "Sistolica",
+      "diastolic": "Diastolica",
+      "glucose": "Glicemia",
+      "pulse": "Polso a riposo",
+      "date": "Data",
+      "time": "Ora",
+      "note": "Nota",
+      "notePlaceholder": "Facoltativo",
+      "missingNumber": "Inserisci un numero.",
+      "typoTitle": "Controlla i numeri",
+      "typoMessage": "Qualcosa sembra un errore di battitura. Puoi comunque salvarlo.",
+      "review": "Controlla",
+      "saveAnyway": "Salva comunque",
+      "saveError": "Impossibile salvare la lettura"
+    },
+    "history": {
+      "menuTitle": "Opzioni della lettura",
+      "edit": "Modifica lettura",
+      "editDescription": "Cambia valori, ora o nota",
+      "delete": "Elimina lettura",
+      "deleteDescription": "Elimina questa lettura",
+      "deleted": "Lettura eliminata",
+      "deleteError": "Impossibile eliminare la lettura"
+    },
+    "settings": {
+      "open": "Impostazioni salute",
+      "title": "Impostazioni salute",
+      "glucoseUnit": "Unità della glicemia",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Disattivato finché non attivi ogni tipo. Il permesso viene chiesto solo allora."
+    }
   }
 }

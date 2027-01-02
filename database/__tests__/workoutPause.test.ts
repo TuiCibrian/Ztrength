@@ -21,6 +21,9 @@ jest.mock('@/database/services/MuscleService', () => ({
 jest.mock('@/services/healthConnectWorkout', () => ({
   writeWorkoutToHealthConnect: jest.fn(async () => undefined),
 }));
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
+}));
 jest.mock('@/database/adapter', () => {
   const Loki = jest.requireActual('@nozbe/watermelondb/adapters/lokijs').default;
 

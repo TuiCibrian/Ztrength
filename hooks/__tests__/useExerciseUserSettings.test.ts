@@ -8,7 +8,12 @@ import { useExerciseUserSettings } from '@/hooks/useExerciseUserSettings';
 
 let mockAccountUnits: 'metric' | 'imperial' = 'metric';
 let mockGymUnit: 'kg' | 'lbs' | undefined;
-let mockRows: { exerciseId: string; weightUnit?: string; note?: string }[] = [];
+let mockRows: {
+  exerciseId: string;
+  weightUnit?: string;
+  note?: string;
+  countBoth?: boolean;
+}[] = [];
 
 jest.mock('@/hooks/useSettings', () => ({
   useSettings: () => ({ units: mockAccountUnits }),
@@ -68,5 +73,19 @@ describe('useExerciseUserSettings().unitsFor', () => {
     mockAccountUnits = 'imperial';
 
     expect((await render()).unitsFor('bench')).toBe('imperial');
+  });
+
+  it('exposes the exercises that count both dumbbells', async () => {
+    mockRows = [
+      { exerciseId: 'db-press', countBoth: true },
+      { exerciseId: 'kb-press', countBoth: true },
+      { exerciseId: 'other' },
+    ];
+
+    const { countBothExerciseIds, get } = await render();
+
+    expect([...countBothExerciseIds].sort()).toEqual(['db-press', 'kb-press']);
+    expect(get('db-press').countBoth).toBe(true);
+    expect(get('other').countBoth).toBe(false);
   });
 });

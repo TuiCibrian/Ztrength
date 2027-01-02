@@ -29,9 +29,9 @@ const NEW_MEAL_COLUMNS = ['total_minutes', 'difficulty'];
 
 describe('schema 54 migration', () => {
   it('is the current schema version and adds only optional columns and new tables', () => {
-    expect(CURRENT_DATABASE_VERSION).toBe(54);
-    expect(schema.version).toBe(54);
-    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(54);
+    expect(CURRENT_DATABASE_VERSION).toBe(55);
+    expect(schema.version).toBe(55);
+    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(55);
     expect(migrationV54.toVersion).toBe(54);
 
     const addedColumns = migrationV54.steps.flatMap((step) =>

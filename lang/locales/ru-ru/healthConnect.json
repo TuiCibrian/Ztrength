@@ -38,5 +38,79 @@
       "refresh": "Проверить снова",
       "noPending": "Всё проверено."
     }
+  },
+  "health": {
+    "title": "Здоровье",
+    "add": "Добавить запись",
+    "addTitle": "Добавить запись",
+    "editTitle": "Изменить запись",
+    "average": "среднее {{value}}",
+    "emptyKind": "Записей пока нет",
+    "loadError": "Не удалось загрузить записи",
+    "disclaimer": "Ztrength хранит числа и не интерпретирует их. Обратитесь к врачу.",
+    "units": {
+      "pressure": "мм рт. ст.",
+      "pulse": "уд/мин",
+      "glucoseMgdl": "мг/дл",
+      "glucoseMmol": "ммоль/л"
+    },
+    "kinds": {
+      "blood_pressure": "Артериальное давление",
+      "glucose": "Глюкоза",
+      "resting_pulse": "Пульс в покое"
+    },
+    "moments": {
+      "label": "Момент",
+      "fasting": "Натощак",
+      "before_eating": "До еды",
+      "after_eating": "После еды",
+      "other": "Другое"
+    },
+    "when": {
+      "today": "сегодня {{time}}",
+      "yesterday": "вчера {{time}}",
+      "date": "{{date}}, {{time}}",
+      "dayToday": "сегодня",
+      "dayYesterday": "вчера"
+    },
+    "pressureMeta": "{{unit}}, {{when}}",
+    "withMoment": "{{moment}}, {{when}}",
+    "pulseFromWatch": "С часов, {{day}}",
+    "chart": {
+      "a11y": "График: {{kind}}"
+    },
+    "form": {
+      "kind": "Что вы измерили?",
+      "systolic": "Систолическое",
+      "diastolic": "Диастолическое",
+      "glucose": "Глюкоза",
+      "pulse": "Пульс в покое",
+      "date": "Дата",
+      "time": "Время",
+      "note": "Заметка",
+      "notePlaceholder": "Необязательно",
+      "missingNumber": "Введите число.",
+      "typoTitle": "Проверьте числа",
+      "typoMessage": "Похоже на опечатку. Вы всё равно можете сохранить.",
+      "review": "Проверить",
+      "saveAnyway": "Сохранить всё равно",
+      "saveError": "Не удалось сохранить запись"
+    },
+    "history": {
+      "menuTitle": "Действия с записью",
+      "edit": "Изменить запись",
+      "editDescription": "Изменить значения, время или заметку",
+      "delete": "Удалить запись",
+      "deleteDescription": "Удалить эту запись",
+      "deleted": "Запись удалена",
+      "deleteError": "Не удалось удалить запись"
+    },
+    "settings": {
+      "open": "Настройки здоровья",
+      "title": "Настройки здоровья",
+      "glucoseUnit": "Единицы глюкозы",
+      "healthConnect": "Health Connect",
+      "healthConnectHint": "Выключено, пока вы не включите каждый вид. Разрешение запрашивается только тогда."
+    }
   }
 }

@@ -8,6 +8,7 @@ import type { Units } from '@/constants/settings';
 import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { weekdayDates, weekdayInitial, weekRows } from '@/utils/monthGrid';
+import type { WeekStart } from '@/utils/trainingProfile';
 import type { MonthReport, MonthTrainingDay } from '@/utils/trainingStats/monthReport';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -24,7 +25,7 @@ type MonthReportShareCardProps = {
   month: number;
   monthLabel: string;
   grid: readonly MonthTrainingDay[];
-  weekStartsOn: 0 | 1;
+  weekStartsOn: WeekStart;
   locale: Locale;
   units: Units;
   inProgress: boolean;

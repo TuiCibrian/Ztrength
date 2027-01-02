@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nutrition_display_name">Voedingsvoortgang</string>
+  <string name="nutrition_description">Toont de dagelijkse voedingsvoortgang</string>
+  <string name="smart_camera_display_name">Slimme camera</string>
+  <string name="smart_camera_description">Opent de slimme camera</string>
+  <string name="activity_heatmap_display_name">Activiteitenheatmap</string>
+  <string name="activity_heatmap_description">Toont je laatste 30 dagen trainingen en maaltijden</string>
+  <string name="cycle_display_name">Cyclus</string>
+  <string name="cycle_description">Toont je cyclusdag. Standaard privé.</string>
+  <string name="water_display_name">Water</string>
+  <string name="water_description">Toont je dagelijkse water en voegt een glas toe zonder de app te openen</string>
+  <string name="workout_today_display_name">Training van vandaag</string>
+  <string name="workout_today_description">Toont de training van vandaag en start deze</string>
+  <string name="weekly_workouts_display_name">Trainingen per week</string>
+  <string name="weekly_workouts_description">Toont wekelijkse trainingen en je reeks</string>
+  <string name="latest_routines_display_name">Laatste routines</string>
+  <string name="latest_routines_description">Toont je laatste routines</string>
+</resources>

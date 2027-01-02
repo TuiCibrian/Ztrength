@@ -29,6 +29,18 @@ export const READ_HEALTH_ACTIVITIES_SETTING_TYPE = 'read_health_activities';
 export const HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE =
   'health_activities_ask_before_adding';
 
+export const GLUCOSE_UNIT_SETTING_TYPE = 'glucose_unit';
+export const READ_HEALTH_BLOOD_PRESSURE_SETTING_TYPE = 'read_health_blood_pressure';
+export const READ_HEALTH_GLUCOSE_SETTING_TYPE = 'read_health_glucose';
+export const READ_HEALTH_RESTING_PULSE_SETTING_TYPE = 'read_health_resting_pulse';
+
+export const GLUCOSE_UNITS = ['mgdl', 'mmoll'] as const;
+export type GlucoseUnit = (typeof GLUCOSE_UNITS)[number];
+
+export function parseGlucoseUnit(raw: string | null | undefined): GlucoseUnit {
+  return GLUCOSE_UNITS.find((unit) => unit === raw) ?? 'mgdl';
+}
+
 export type HealthSyncScope =
   | 'readHealthBodyMetrics'
   | 'writeHealthBodyMetrics'
@@ -155,6 +167,7 @@ export const FASTING_LAST_PLAN_SETTING_TYPE = 'fasting_last_plan';
 export const FASTING_WEEKLY_DAYS_SETTING_TYPE = 'fasting_weekly_days';
 export const FASTING_NOTIFY_AT_TARGET_SETTING_TYPE = 'fasting_notify_at_target';
 export const FASTING_FOOD_PROMPT_FAST_ID_SETTING_TYPE = 'fasting_food_prompt_fast_id';
+export const WEEK_START_SETTING_TYPE = 'week_start';
 export const WEEKEND_CALORIE_EXTRA_SETTING_TYPE = 'weekend_calorie_extra';
 export const WEEKEND_CALORIE_ENABLED_FROM_SETTING_TYPE = 'weekend_calorie_enabled_from';
 export const TRAINING_CARB_DAYS_SETTING_TYPE = 'training_carb_days';

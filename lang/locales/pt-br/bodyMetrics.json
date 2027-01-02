@@ -140,6 +140,38 @@
       "notTaken": "Não tomado",
       "note": "Observação",
       "notePlaceholder": "Adicione uma observação..."
+    },
+    "manageHealthReadingData": {
+      "title": "Gerenciar medições de saúde",
+      "searchPlaceholder": "Buscar medições de saúde...",
+      "noReadings": "Nenhuma medição de saúde ainda",
+      "noReadingsDesc": "Adicione medições de pressão, glicose ou pulso em repouso para vê-las aqui",
+      "endOfHistory": "Fim do histórico de medições",
+      "readingOptions": "Opções da medição",
+      "createReading": "Adicionar medição",
+      "editReading": "Editar medição",
+      "editReadingDesc": "Alterar valores, hora ou notas",
+      "deleteReading": "Excluir medição",
+      "deleteReadingDesc": "Remover esta medição de saúde",
+      "kinds": {
+        "blood_pressure": "Pressão arterial",
+        "glucose": "Glicose",
+        "resting_pulse": "Pulso em repouso"
+      },
+      "units": {
+        "blood_pressure": "mmHg",
+        "glucose": "mg/dl",
+        "resting_pulse": "bpm"
+      },
+      "fields": {
+        "kind": "Tipo",
+        "measuredAt": "Data e hora",
+        "systolic": "Sistólica",
+        "diastolic": "Diastólica",
+        "value": "Valor",
+        "context": "Contexto",
+        "note": "Nota"
+      }
     }
   }
 }

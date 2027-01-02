@@ -23,6 +23,7 @@ import FoodFoodPortion from './models/FoodFoodPortion';
 import FoodPortion from './models/FoodPortion';
 import Gym from './models/Gym';
 import HealthActivityDecision from './models/HealthActivityDecision';
+import HealthReading from './models/HealthReading';
 import Meal from './models/Meal';
 import MealFood from './models/MealFood';
 import MealFoodPortion from './models/MealFoodPortion';
@@ -39,6 +40,8 @@ import NutritionLog from './models/NutritionLog';
 import NutritionTargetPeriod from './models/NutritionTargetPeriod';
 import PeriodLog from './models/PeriodLog';
 import ProgressPhoto from './models/ProgressPhoto';
+import RestDay from './models/RestDay';
+import RoutineFolder from './models/RoutineFolder';
 import SavedForLaterGroup from './models/SavedForLaterGroup';
 import SavedForLaterItem from './models/SavedForLaterItem';
 import ScaleReading from './models/ScaleReading';
@@ -85,6 +88,9 @@ export const database = new Database({
     CycleContext,
     CustomActivity,
     HealthActivityDecision,
+    HealthReading,
+    RestDay,
+    RoutineFolder,
     Setting,
     WaterContainer,
     WaterLog,

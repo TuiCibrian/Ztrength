@@ -12,6 +12,7 @@ export default class ExerciseUserSettings extends Model {
   @field('weight_unit') weightUnit?: string;
   @field('note') note?: string;
   @field('rep_ceiling') repCeiling?: number;
+  @field('count_both') countBoth?: boolean;
   @field('created_at') declare createdAt: number;
   @field('updated_at') declare updatedAt: number;
   @field('deleted_at') deletedAt?: number;

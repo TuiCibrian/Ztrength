@@ -256,7 +256,9 @@
         "failed": "Nie udało się zapisać. Spróbuj ponownie.",
         "repCeilingLabel": "Górny limit powtórzeń (bez dodatkowego ciężaru)",
         "repCeilingOption": "{{reps}} powt.",
-        "repCeilingHint": "Ztrength dodaje jedno powtórzenie na sesję, aż do tej liczby. Dalszy postęp to kamizelka lub pas z obciążeniem, trudniejszy wariant albo wolniejsze tempo."
+        "repCeilingHint": "Ztrength dodaje jedno powtórzenie na sesję, aż do tej liczby. Dalszy postęp to kamizelka lub pas z obciążeniem, trudniejszy wariant albo wolniejsze tempo.",
+        "countBothLabel": "Licz obie hantle",
+        "countBothExample": "{{weight}} {{unit}} × {{reps}} daje {{total}} {{unit}}"
       }
     },
     "manageExerciseData": {

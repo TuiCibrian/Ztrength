@@ -19,6 +19,7 @@ type UseSessionRecordsParams = {
   sets: readonly EnrichedWorkoutLogSet[];
   exercises: readonly Exercise[];
   bodyWeightKg: number;
+  countBothExerciseIds?: ReadonlySet<string>;
   noticesEnabled: boolean;
   soundEnabled: boolean;
 };
@@ -44,6 +45,7 @@ export function useSessionRecords({
   sets,
   exercises,
   bodyWeightKg,
+  countBothExerciseIds,
   noticesEnabled,
   soundEnabled,
 }: UseSessionRecordsParams) {
@@ -138,7 +140,10 @@ export function useSessionRecords({
         },
         historySets: history,
         currentSets: exerciseSets.map(toRecordSetInput),
-        context: { bodyWeightKg },
+        context: {
+          bodyWeightKg,
+          countBoth: countBothExerciseIds?.has(exerciseId) === true,
+        },
       });
       for (const [setId, record] of derived) {
         records.set(setId, record);
@@ -146,7 +151,7 @@ export function useSessionRecords({
     }
 
     return records;
-  }, [workoutLogId, exercises, sets, historyByExercise, bodyWeightKg]);
+  }, [workoutLogId, exercises, sets, historyByExercise, bodyWeightKg, countBothExerciseIds]);
 
   const evaluateCompletedSet = useCallback(
     (setId: string, values: Partial<RecordSetValues>): SetRecord | null => {
@@ -183,12 +188,15 @@ export function useSessionRecords({
         },
         historySets: history,
         currentSets,
-        context: { bodyWeightKg },
+        context: {
+          bodyWeightKg,
+          countBoth: countBothExerciseIds?.has(target.exerciseId) === true,
+        },
       });
 
       return derived.get(setId) ?? null;
     },
-    [sets, exercises, historyByExercise, bodyWeightKg]
+    [sets, exercises, historyByExercise, bodyWeightKg, countBothExerciseIds]
   );
 
   const showNotice = useCallback(

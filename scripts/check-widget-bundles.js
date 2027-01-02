@@ -26,9 +26,12 @@ try {
     assert.deepEqual(Object.keys(registry).sort(), [
       'ActivityHeatmap',
       'Cycle',
+      'LatestRoutines',
       'Nutrition',
       'SmartCamera',
       'Water',
+      'WeeklyWorkouts',
+      'WorkoutToday',
     ]);
     const context = vm.createContext({ console });
     vm.runInContext(fs.readFileSync(runtimePath, 'utf8'), context);
@@ -67,7 +70,61 @@ try {
         dropLabel: 'Water',
         refreshMessage: 'Open Ztrength to refresh',
       };
-      const populated = {
+      const workoutToday = {
+        ...widget.initialProps,
+        state: 'ready',
+        title: 'Today',
+        workoutName: 'Push A',
+        templateId: 'template-1',
+        planId: 'plan-1',
+        startLabel: 'Start',
+        emptyLabel: 'Nothing planned today',
+        privateLabel: 'Tap to open',
+        refreshMessage: 'Open Ztrength to refresh',
+        dayChangedMessage: 'New day. Open Ztrength to update.',
+        dayKey: '2026-10-17',
+        url: 'com.ztrength.app://?action=start-workout&templateId=template-1&planId=plan-1',
+      };
+      const weeklyWorkouts = {
+        ...widget.initialProps,
+        state: 'ready',
+        title: 'Workouts per week',
+        streakLabel: '5 weeks',
+        weeks: Array.from({ length: 8 }, (_, index) => ({
+          weekStart: 1700000000000 + index * 604800000,
+          count: index === 1 ? 2 : 3,
+          fraction: index === 1 ? 0.6 : 0.9,
+        })),
+        privateLabel: 'Tap to open',
+        refreshMessage: 'Open Ztrength to refresh',
+        dayChangedMessage: 'New day. Open Ztrength to update.',
+        dayKey: '2026-10-17',
+        url: widget.initialProps.url,
+      };
+      const latestRoutines = {
+        ...widget.initialProps,
+        state: 'ready',
+        title: 'Latest routines',
+        routines: [
+          { templateId: 'template-1', name: 'Pull A' },
+          { templateId: 'template-2', name: 'Leg A' },
+        ],
+        emptyLabel: 'No routines yet',
+        privateLabel: 'Tap to open',
+        refreshMessage: 'Open Ztrength to refresh',
+        url: widget.initialProps.url,
+      };
+
+      let workoutProps = null;
+      if (name === 'WorkoutToday') {
+        workoutProps = workoutToday;
+      } else if (name === 'WeeklyWorkouts') {
+        workoutProps = weeklyWorkouts;
+      } else if (name === 'LatestRoutines') {
+        workoutProps = latestRoutines;
+      }
+
+      const populated = workoutProps ?? {
         ...widget.initialProps,
         message: '',
         calories: '987',
@@ -103,6 +160,9 @@ try {
         Cycle: '12',
         ActivityHeatmap: '#abcdef',
         Water: '1.5 l',
+        WorkoutToday: 'Push A',
+        WeeklyWorkouts: '5 weeks',
+        LatestRoutines: 'Pull A',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
       if (name === 'Nutrition') {
@@ -147,6 +207,8 @@ try {
       assert.equal(styled.type, initial.type);
       if (platform === 'android') {
         assert.equal(styled.props.target, initial.props.target);
+      } else if (workoutProps) {
+        assert.equal(styled.props.destination, workoutProps.url);
       } else {
         assert.equal(styled.props.destination, initial.props.destination);
       }
@@ -291,6 +353,120 @@ try {
         );
         assert.ok(styledMedium.includes('42 g'));
         assert.ok(!styledMedium.includes(retro.outline));
+      }
+
+      if (name === 'WorkoutToday') {
+        const staleJson = JSON.stringify(render(widget.initialProps));
+        assert.ok(staleJson.includes(widget.initialProps.refreshMessage));
+        assert.ok(!staleJson.includes('Push A'));
+        assert.ok(!staleJson.includes('template-1'));
+
+        const empty = render({
+          ...workoutToday,
+          state: 'empty',
+          title: 'Today',
+          workoutName: '',
+          templateId: '',
+          planId: '',
+          url: widget.initialProps.url,
+        });
+        const emptyJson = JSON.stringify(empty);
+        assert.ok(emptyJson.includes('Nothing planned today'));
+        assert.ok(!emptyJson.includes('Push A'));
+        if (platform === 'android') {
+          assert.ok(!emptyJson.includes('__expo_widgets_target_1'));
+        } else {
+          assert.equal(empty.props.destination, widget.initialProps.url);
+        }
+
+        const privateJson = JSON.stringify(
+          render({
+            ...workoutToday,
+            state: 'private',
+            title: 'Ztrength',
+            workoutName: '',
+            templateId: '',
+            planId: '',
+            startLabel: '',
+            dayKey: '',
+            url: widget.initialProps.url,
+          })
+        );
+        assert.ok(privateJson.includes('Tap to open'));
+        assert.ok(!privateJson.includes('Push A'));
+        assert.ok(!privateJson.includes('Start'));
+
+        if (platform === 'android') {
+          assert.ok(rendered.includes('"target":"__expo_widgets_target_1"'));
+        }
+
+        assert.ok(rendered.includes('Start'));
+        assert.ok(rendered.includes('Today'));
+      }
+
+      if (name === 'WeeklyWorkouts') {
+        const staleJson = JSON.stringify(render(widget.initialProps));
+        assert.ok(staleJson.includes(widget.initialProps.refreshMessage));
+        assert.ok(!staleJson.includes('5 weeks'));
+        assert.ok(rendered.includes('Workouts per week'));
+        const expired = render({
+          ...weeklyWorkouts,
+          state: 'expired',
+          streakLabel: '',
+          weeks: [],
+          dayKey: '',
+        });
+        const expiredJson = JSON.stringify(expired);
+        assert.ok(expiredJson.includes(weeklyWorkouts.dayChangedMessage));
+        assert.ok(!expiredJson.includes('5 weeks'));
+        const privateJson = JSON.stringify(
+          render({
+            ...weeklyWorkouts,
+            state: 'private',
+            title: 'Ztrength',
+            streakLabel: '',
+            weeks: [],
+            dayKey: '',
+          })
+        );
+        assert.ok(privateJson.includes('Tap to open'));
+        assert.ok(!privateJson.includes('5 weeks'));
+      }
+
+      if (name === 'LatestRoutines') {
+        const staleJson = JSON.stringify(render(widget.initialProps));
+        assert.ok(staleJson.includes(widget.initialProps.refreshMessage));
+        assert.ok(!staleJson.includes('Pull A'));
+        assert.ok(rendered.includes('Pull A'));
+        assert.ok(rendered.includes('Leg A'));
+        if (platform === 'android') {
+          assert.ok(rendered.includes('"target":"__expo_widgets_target_1"'));
+          assert.ok(rendered.includes('"target":"__expo_widgets_target_2"'));
+        }
+
+        const emptyJson = JSON.stringify(
+          render({
+            ...latestRoutines,
+            state: 'empty',
+            routines: [],
+          })
+        );
+        assert.ok(emptyJson.includes('No routines yet'));
+        assert.ok(!emptyJson.includes('Pull A'));
+        if (platform === 'android') {
+          assert.ok(!emptyJson.includes('__expo_widgets_target_1'));
+        }
+
+        const privateJson = JSON.stringify(
+          render({
+            ...latestRoutines,
+            state: 'private',
+            title: 'Ztrength',
+            routines: [],
+          })
+        );
+        assert.ok(privateJson.includes('Tap to open'));
+        assert.ok(!privateJson.includes('Pull A'));
       }
 
       console.log(

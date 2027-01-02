@@ -2,9 +2,42 @@
   "widgets": {
     "refresh": "Откройте Ztrength для обновления",
     "smartCamera": "Умная камера",
+    "tapToOpen": "Нажмите, чтобы открыть",
+    "dayChanged": "Новый день. Откройте Ztrength для обновления.",
     "cycle": {
       "day": "День",
       "privateCaption": "Нажмите, чтобы открыть"
+    },
+    "workouts": {
+      "today": {
+        "title": "Сегодня",
+        "empty": "На сегодня планов нет"
+      },
+      "week": {
+        "title": "Тренировки за неделю"
+      },
+      "routines": {
+        "title": "Последние рутины",
+        "empty": "Рутин пока нет"
+      }
+    },
+    "picker": {
+      "nutritionName": "Прогресс питания",
+      "nutritionDescription": "Показывает дневной прогресс питания",
+      "smartCameraName": "Умная камера",
+      "smartCameraDescription": "Открывает умную камеру",
+      "activityHeatmapName": "Карта активности",
+      "activityHeatmapDescription": "Показывает последние 30 дней тренировок и приёмов пищи",
+      "cycleName": "Цикл",
+      "cycleDescription": "Показывает день цикла. По умолчанию скрыто.",
+      "waterName": "Вода",
+      "waterDescription": "Показывает дневную воду и добавляет стакан, не открывая приложение",
+      "todayName": "Тренировка на сегодня",
+      "todayDescription": "Показывает тренировку на сегодня и запускает её",
+      "weeklyWorkoutsName": "Тренировки за неделю",
+      "weeklyWorkoutsDescription": "Показывает недельные тренировки и вашу серию",
+      "latestRoutinesName": "Последние рутины",
+      "latestRoutinesDescription": "Показывает ваши последние рутины"
     }
   }
 }

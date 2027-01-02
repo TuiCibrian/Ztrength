@@ -12,6 +12,7 @@ import {
   nutritionLogSnapshotToExportFields,
   readSavedForLaterGroupNote,
 } from './encryptionHelpers';
+import { decryptHealthReadingExportRow } from './healthReadingCrypto';
 import { embedPersonalPhotos } from './personalPhotoBackup';
 
 export type ExportDump = {
@@ -122,6 +123,11 @@ export async function dumpRowsToJson(
           }
         })
       );
+      continue;
+    }
+
+    if (tableName === 'health_readings') {
+      dbData.health_readings = await Promise.all(rows.map(decryptHealthReadingExportRow));
       continue;
     }
 

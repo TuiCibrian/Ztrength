@@ -19,6 +19,18 @@
     {
       "name": "Water",
       "initialLayout": "widgets/WaterWidget.tsx"
+    },
+    {
+      "name": "WorkoutToday",
+      "initialLayout": "widgets/WorkoutTodayWidget.tsx"
+    },
+    {
+      "name": "WeeklyWorkouts",
+      "initialLayout": "widgets/WeeklyWorkoutsWidget.tsx"
+    },
+    {
+      "name": "LatestRoutines",
+      "initialLayout": "widgets/LatestRoutinesWidget.tsx"
     }
   ]
 }

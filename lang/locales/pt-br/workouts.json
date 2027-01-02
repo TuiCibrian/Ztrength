@@ -333,6 +333,49 @@
       "skipped_other": "{{count}} exercícios não puderam ser incluídos.",
       "ownExercises": "Os exercícios que você criou aparecem pelo nome.",
       "nothingToExport": "Não há exercícios para colocar em um arquivo JSON."
+    },
+    "manageFolderData": {
+      "title": "Gerenciar pastas de rotinas",
+      "searchPlaceholder": "Buscar pastas...",
+      "noFolders": "Nenhuma pasta de rotina ainda",
+      "noFoldersDesc": "Crie pastas de rotinas para vê-las aqui",
+      "endOfHistory": "Fim do histórico de pastas",
+      "folderOptions": "Opções da pasta",
+      "createFolder": "Nova pasta",
+      "editFolder": "Editar pasta",
+      "editFolderDesc": "Alterar nome e ordem da pasta",
+      "deleteFolder": "Excluir pasta",
+      "deleteFolderDesc": "As rotinas dela permanecem e vão para Sem pasta",
+      "orderLabel": "Ordem",
+      "orderFormat": "Ordem {{order}}"
+    },
+    "manageRestDayData": {
+      "title": "Gerenciar dias de descanso",
+      "searchPlaceholder": "Buscar dias de descanso...",
+      "noDays": "Nenhum dia de descanso ainda",
+      "noDaysDesc": "Marque dias de descanso no calendário para vê-los aqui",
+      "endOfHistory": "Fim do histórico de dias de descanso",
+      "dayOptions": "Opções do dia de descanso",
+      "createRestDay": "Adicionar dia de descanso",
+      "editRestDay": "Editar dia de descanso",
+      "editRestDayDesc": "Alterar data e fuso horário",
+      "deleteRestDay": "Excluir dia de descanso",
+      "deleteRestDayDesc": "Este dia não será mais marcado como descanso",
+      "dateLabel": "Dia",
+      "subtitle": "Dia de descanso"
+    },
+    "folders": {
+      "create": "Criar",
+      "nameRequired": "Digite um nome para a pasta",
+      "noFolder": "Sem pasta",
+      "newFolderDescription": "Agrupe rotinas em pastas",
+      "renameDescription": "Alterar o nome da pasta",
+      "moveToFolder": "Mover para pasta",
+      "moveToFolderDescription": "Escolha em que pasta fica esta rotina",
+      "folderDeleted": "Pasta excluída",
+      "deleteFolderError": "Não foi possível excluir a pasta",
+      "saveFolderError": "Não foi possível salvar a pasta",
+      "emptyFolder": "Arraste uma rotina para cá"
     }
   }
 }

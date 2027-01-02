@@ -1,4 +1,5 @@
 import {
+  countBothVolumeMultiplier,
   estimated1RMKg,
   type ExerciseTrackingType,
   liveVolumeKg,
@@ -47,6 +48,7 @@ export type RecordExercise = {
 
 export type RecordContext = {
   bodyWeightKg?: number | null;
+  countBoth?: boolean;
 };
 
 export type SetRecord = {
@@ -172,7 +174,9 @@ function metricsForSet(
       return { type: null, metrics: [] };
     }
 
-    const volume = liveVolumeKg(exercise, values, context);
+    const volume =
+      liveVolumeKg(exercise, values, context) *
+      countBothVolumeMultiplier(exercise, context.countBoth);
 
     return {
       type: null,
@@ -204,7 +208,9 @@ function metricsForSet(
     });
     metrics.push({
       kind: 'volume',
-      score: liveVolumeKg(exercise, values, context),
+      score:
+        liveVolumeKg(exercise, values, context) *
+        countBothVolumeMultiplier(exercise, context.countBoth),
       typed: rawWeight(set),
     });
   }
@@ -396,7 +402,9 @@ export function detectLegacyExerciseRecords({
 
   const historical = historicalSets.filter(legacyRecordable);
   const bodyWeightKg = context.bodyWeightKg ?? 0;
-  const volFor = (set: RecordSetValues) => liveVolumeKg(exercise, trackingValues(set), context);
+  const volFor = (set: RecordSetValues) =>
+    liveVolumeKg(exercise, trackingValues(set), context) *
+    countBothVolumeMultiplier(exercise, context.countBoth);
   const weightFor = (set: RecordSetValues) => recordWeightKg(exercise, set, { bodyWeightKg });
 
   const bestSet = maxBy(current, volFor);
@@ -490,7 +498,10 @@ function recordVolume(
   exercise: RecordExercise,
   context: RecordContext
 ): number {
-  return liveVolumeKg(exercise, trackingValues(set), context);
+  return (
+    liveVolumeKg(exercise, trackingValues(set), context) *
+    countBothVolumeMultiplier(exercise, context.countBoth)
+  );
 }
 
 export function toPersonalRecord({

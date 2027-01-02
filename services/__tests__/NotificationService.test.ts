@@ -5,6 +5,8 @@ import { Platform } from 'react-native';
 import { database } from '@/database';
 import { CycleRepository, readCycleConfig } from '@/database/repositories/CycleRepository';
 import { CycleDayLogService } from '@/database/services/CycleDayLogService';
+import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
+import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutPlanRepository } from '@/database/repositories/WorkoutPlanRepository';
 import { SettingsService } from '@/database/services/SettingsService';
 import { CycleNotificationService } from '@/services/CycleNotificationService';
@@ -75,6 +77,16 @@ jest.mock('@/database/services/SettingsService', () => ({
     getNotificationsMenstrualCycle: jest.fn(),
     get: jest.fn(),
     getNotificationPreferences: jest.fn(),
+    getWeekStart: jest.fn(),
+  },
+}));
+jest.mock('@/database/services/ExerciseGoalService', () => ({
+  ExerciseGoalService: { getActiveConsistencyGoal: jest.fn(), getConsistencyGoals: jest.fn() },
+}));
+jest.mock('@/database/services/WorkoutService', () => ({
+  WorkoutService: {
+    getCompletedWorkoutCount: jest.fn(),
+    getWeeklyStrengthWorkoutCount: jest.fn(),
   },
 }));
 
@@ -205,6 +217,121 @@ describe('NotificationService.scheduleWorkoutReminders', () => {
     expect(mockGetResolvedSchedules).toHaveBeenCalledTimes(1);
     expect(mockDatabase.get).toHaveBeenCalledWith('workout_templates');
     expect(mockDatabase.get).not.toHaveBeenCalledWith('schedules');
+  });
+});
+
+describe('weekly goal notice', () => {
+  const mockGoal = ExerciseGoalService.getActiveConsistencyGoal as jest.Mock;
+  const mockGoals = ExerciseGoalService.getConsistencyGoals as jest.Mock;
+  const mockDone = WorkoutService.getWeeklyStrengthWorkoutCount as jest.Mock;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers().setSystemTime(new Date(2026, 9, 14, 10, 0, 0));
+    mockSettingsService.getNotifications.mockResolvedValue(true);
+    mockSettingsService.getNotificationPreferences.mockResolvedValue({
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      goalAtRisk: true,
+    });
+    mockSettingsService.getWeekStart.mockResolvedValue(1);
+    mockGoal.mockResolvedValue({ targetSessionsPerWeek: 3 });
+    mockGoals.mockResolvedValue([]);
+    mockDone.mockResolvedValue(0);
+    mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([]);
+    mockNotifications.scheduleNotificationAsync.mockResolvedValue('scheduled');
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('schedules one notice at 18:00 on the last day the goal can still be met', async () => {
+    await NotificationService.scheduleGoalAtRiskReminder();
+
+    expect(mockNotifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    const request = mockNotifications.scheduleNotificationAsync.mock.calls[0][0];
+    expect(request.content.data).toEqual({ type: 'goal-at-risk' });
+    expect(request.trigger).toMatchObject({
+      type: 'date',
+      date: new Date(2026, 9, 16, 18),
+    });
+    expect(mockDone).toHaveBeenCalledWith(new Date(2026, 9, 14, 10), 1);
+  });
+
+  it('uses the saved week start for the goal week', async () => {
+    mockSettingsService.getWeekStart.mockResolvedValue(6);
+
+    await NotificationService.scheduleGoalAtRiskReminder();
+
+    const request = mockNotifications.scheduleNotificationAsync.mock.calls[0][0];
+    expect(request.trigger).toMatchObject({
+      type: 'date',
+      date: new Date(2026, 9, 14, 18),
+    });
+    expect(mockDone).toHaveBeenCalledWith(new Date(2026, 9, 14, 10), 6);
+  });
+
+  it('replans after a workout by moving the last day according to what is left', async () => {
+    await NotificationService.scheduleGoalAtRiskReminder();
+    mockNotifications.scheduleNotificationAsync.mockClear();
+    mockDone.mockResolvedValue(1);
+
+    await NotificationService.scheduleGoalAtRiskReminder();
+
+    const request = mockNotifications.scheduleNotificationAsync.mock.calls[0][0];
+    expect(request.trigger).toMatchObject({
+      type: 'date',
+      date: new Date(2026, 9, 17, 18),
+    });
+  });
+
+  it('uses the goal of the week being played from the stored goal periods', async () => {
+    mockGoals.mockResolvedValue([
+      {
+        targetSessionsPerWeek: 5,
+        createdAt: new Date(2026, 9, 1, 10).getTime(),
+        effectiveUntil: new Date(2026, 9, 12, 9).getTime(),
+      },
+      {
+        targetSessionsPerWeek: 2,
+        createdAt: new Date(2026, 9, 12, 9).getTime(),
+        effectiveUntil: null,
+      },
+    ]);
+    mockDone.mockResolvedValue(1);
+
+    await NotificationService.scheduleGoalAtRiskReminder();
+
+    const request = mockNotifications.scheduleNotificationAsync.mock.calls[0][0];
+    expect(request.trigger).toMatchObject({
+      type: 'date',
+      date: new Date(2026, 9, 18, 18),
+    });
+  });
+
+  it('cancels the previous notice and schedules nothing when the goal is met or notices are off', async () => {
+    mockDone.mockResolvedValue(3);
+    mockNotifications.getAllScheduledNotificationsAsync.mockResolvedValue([
+      { identifier: 'goal', content: { data: { type: 'goal-at-risk' } } },
+    ] as any);
+
+    await NotificationService.scheduleGoalAtRiskReminder();
+    expect(mockNotifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('goal');
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+
+    mockDone.mockResolvedValue(0);
+    mockSettingsService.getNotificationPreferences.mockResolvedValue({
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      goalAtRisk: false,
+    });
+    await NotificationService.scheduleGoalAtRiskReminder();
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+
+    mockSettingsService.getNotificationPreferences.mockResolvedValue({
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+      goalAtRisk: true,
+      accountability: 'flexible',
+    });
+    await NotificationService.scheduleGoalAtRiskReminder();
+    expect(mockNotifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 });
 

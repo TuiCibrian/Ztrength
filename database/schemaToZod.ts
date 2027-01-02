@@ -6,6 +6,7 @@ import { CARDIO_CALORIES_SOURCES } from '@/utils/cardioEnergy';
 import { WORKOUT_SET_COMPLETION_STATUSES } from '@/utils/workoutSetCompletion';
 
 import { schema as watermelonSchema } from './schema';
+import { HEALTH_READING_KINDS, HEALTH_READING_SOURCES } from './v13Schema';
 
 const typeMapping: Record<string, () => z.ZodTypeAny> = {
   string: () => z.string(),
@@ -42,6 +43,7 @@ const ENCRYPTED_NUMBER_FIELDS: Record<string, string[]> = {
     'logged_fat',
     'logged_fiber',
   ],
+  health_readings: ['systolic', 'diastolic', 'value'],
 };
 
 function columnToZodType(
@@ -67,6 +69,14 @@ function columnToZodType(
 
   if (tableName === 'meals' && column.name === 'difficulty') {
     return z.enum(['easy', 'medium', 'hard']).optional().nullable();
+  }
+
+  if (tableName === 'health_readings' && column.name === 'kind') {
+    return z.enum(HEALTH_READING_KINDS);
+  }
+
+  if (tableName === 'health_readings' && column.name === 'source') {
+    return z.enum(HEALTH_READING_SOURCES);
   }
 
   const encryptedFields = ENCRYPTED_NUMBER_FIELDS[tableName] || [];

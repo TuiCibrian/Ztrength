@@ -3,8 +3,12 @@ import { SHARE_KINDS } from '@/utils/share/shareKinds';
 
 const NEVER_SHARED = new Set(['deleted_at']);
 
+const FOLDERS_ONLY_EXIST_ON_THE_SENDING_PHONE = ['folder_id', 'folder_order'];
+
 const DELIBERATELY_UNSHARED: Record<string, Record<string, string[]>> = {
   nutritionDay: { nutrition_logs: ['external_id'] },
+  workout: { workout_templates: FOLDERS_ONLY_EXIST_ON_THE_SENDING_PHONE },
+  workoutPlan: { workout_templates: FOLDERS_ONLY_EXIST_ON_THE_SENDING_PHONE },
 };
 
 describe('share kind column allowlists', () => {

@@ -7,6 +7,7 @@ import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import { WorkoutProgressionService } from '@/database/services/WorkoutProgressionService';
 import { ActiveWorkoutExistsError, WorkoutService } from '@/database/services/WorkoutService';
 import { writeWorkoutToHealthConnect } from '@/services/healthConnectWorkout';
+import { replanTrainingNotifications } from '@/services/notificationReplan';
 import {
   clearActiveWorkoutLogId,
   getActiveWorkoutLogId,
@@ -94,6 +95,10 @@ jest.mock('../UserMetricService', () => ({
 
 jest.mock('@/services/healthConnectWorkout', () => ({
   writeWorkoutToHealthConnect: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('@/services/notificationReplan', () => ({
+  replanTrainingNotifications: jest.fn(),
 }));
 
 jest.mock('../UserService', () => ({
@@ -709,6 +714,7 @@ describe('WorkoutService', () => {
       const result = await WorkoutService.completeWorkout('workout-1');
 
       expect(workoutLog.completeWorkout).toHaveBeenCalled();
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
       expect(mockWorkoutAnalytics.detectPersonalRecords).toHaveBeenCalledWith(completedWorkout);
       expect(result.workoutLog).toBe(completedWorkout);
       expect(result.personalRecords).toEqual(personalRecords);
@@ -1159,6 +1165,7 @@ describe('WorkoutService', () => {
       expect(result).toEqual({ workoutLogId: 'workout-1', totalVolume: 1250 });
       expect(workoutLog.update).toHaveBeenCalledTimes(1);
       expect(updatedVolume).toBe(1250);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
 
     it('re-estimates caloriesBurned when updating sets of a completed workout', async () => {
@@ -1339,6 +1346,7 @@ describe('WorkoutService', () => {
 
       expect(draft.startedAt).toBe(3000);
       expect(draft.completedAt).toBe(3000);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1404,6 +1412,7 @@ describe('WorkoutService', () => {
       expect(exercisesCollection.query).toHaveBeenCalledTimes(1);
       expect(setsCollection.query).toHaveBeenCalledTimes(1);
       expect(exercisesCollection.find).not.toHaveBeenCalled();
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1867,6 +1876,30 @@ describe('WorkoutService', () => {
     });
   });
 
+  describe('updateWorkoutLogFeedback', () => {
+    it('saves the feedback and replans notifications', async () => {
+      const workoutLog = createMockWorkoutLog({
+        updateFeedback: jest.fn().mockResolvedValue(undefined),
+      });
+      mockDatabase.get.mockReturnValue(
+        collection({ find: jest.fn().mockResolvedValue(workoutLog) }) as never
+      );
+
+      await WorkoutService.updateWorkoutLogFeedback('workout-1', {
+        exhaustionLevel: 8,
+        workoutScore: 7,
+        notes: 'Good session',
+      });
+
+      expect(workoutLog.updateFeedback).toHaveBeenCalledWith({
+        exhaustionLevel: 8,
+        workoutScore: 7,
+        notes: 'Good session',
+      });
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('deleteWorkoutLog', () => {
     it('soft-deletes the log and its exercises and sets through the open writer', async () => {
       const workoutLog = createMockWorkoutLog({ markAsDeleted: jest.fn() });
@@ -1888,6 +1921,7 @@ describe('WorkoutService', () => {
       expect(logExercise.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(set.markAsDeleted).toHaveBeenCalledTimes(1);
       expect(mockCallWriter).toHaveBeenCalledTimes(3);
+      expect(replanTrainingNotifications).toHaveBeenCalledTimes(1);
     });
   });
 

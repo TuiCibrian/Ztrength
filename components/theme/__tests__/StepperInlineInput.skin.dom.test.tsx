@@ -43,4 +43,25 @@ describe('StepperInlineInput skin', () => {
     expect(onDecrement).toHaveBeenCalledTimes(1);
     expect(onIncrement).toHaveBeenCalledTimes(1);
   });
+
+  it('renders as a plain row when embedded in a card', () => {
+    mockedTheme.mockReturnValue(depth);
+    const onIncrement = jest.fn();
+    const { getByText, getAllByRole } = render(
+      <StepperInlineInput
+        embedded
+        label="Duration"
+        subtitle="1 h 5 min"
+        value={65}
+        onIncrement={onIncrement}
+        onDecrement={jest.fn()}
+      />
+    );
+
+    expect(getByText('Duration')).toBeTruthy();
+    expect(getByText('1 h 5 min')).toBeTruthy();
+    const buttons = getAllByRole('button');
+    fireEvent.click(buttons[buttons.length - 1]);
+    expect(onIncrement).toHaveBeenCalledTimes(1);
+  });
 });

@@ -6,13 +6,14 @@ import { Pressable, Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { weekdayDates, weekdayInitial, weekRows } from '@/utils/monthGrid';
+import type { WeekStart } from '@/utils/trainingProfile';
 import type { MonthTrainingDay } from '@/utils/trainingStats/monthReport';
 
 type MonthReportCalendarCardProps = {
   grid: readonly MonthTrainingDay[];
   month: number;
   locale: Locale;
-  weekStartsOn: 0 | 1;
+  weekStartsOn: WeekStart;
   workoutCountByDay: ReadonlyMap<number, number>;
   onPressDay: (day: number) => void;
 };

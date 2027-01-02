@@ -21,9 +21,12 @@ import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
 import { useFoodMass } from '@/hooks/useFoodMass';
 import type { FoodPortionDisplayItem } from '@/hooks/useFoodPortionDataLogs';
 import type { FoodLibraryDisplayItem } from '@/hooks/useFoodsDataLogs';
+import type { HealthReadingDataDisplayItem } from '@/hooks/useHealthReadingDataLogs';
 import type { MealDataDisplayItem } from '@/hooks/useMealDataLogs';
 import type { NutritionCheckinDisplayItem } from '@/hooks/useNutritionCheckinDataLogs';
 import type { NutritionGoalDisplayItem } from '@/hooks/useNutritionGoalDataLogs';
+import type { RestDayDataDisplayItem } from '@/hooks/useRestDayDataLogs';
+import type { RoutineFolderDataDisplayItem } from '@/hooks/useRoutineFolderDataLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
@@ -76,6 +79,9 @@ export type DataLogItems = {
   chatMessage: ChatMessageDataDisplayItem;
   waterLog: WaterLogDataDisplayItem;
   customActivity: CustomActivityDataDisplayItem;
+  routineFolder: RoutineFolderDataDisplayItem;
+  restDay: RestDayDataDisplayItem;
+  healthReading: HealthReadingDataDisplayItem;
 };
 
 export type DataLogModalVariant = keyof DataLogItems;
@@ -102,6 +108,12 @@ export function getEmptyStateIconName(
       return 'water-drop';
     case 'customActivity':
       return 'directions-run';
+    case 'routineFolder':
+      return 'folder';
+    case 'restDay':
+      return 'event-busy';
+    case 'healthReading':
+      return 'favorite';
     case 'meal':
     case 'food':
     case 'nutrition_log':
@@ -131,6 +143,12 @@ function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string
       return t('goalsManagement.createCheckin');
     case 'customActivity':
       return t('workout.activity.manageData.createActivity');
+    case 'routineFolder':
+      return t('workouts.manageFolderData.createFolder');
+    case 'restDay':
+      return t('workouts.manageRestDayData.createRestDay');
+    case 'healthReading':
+      return t('bodyMetrics.manageHealthReadingData.createReading');
     case 'waterLog':
     case 'workoutLog':
     case 'nutrition_log':
@@ -520,6 +538,9 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
       case 'nutritionCheckin':
       case 'chatMessage':
       case 'customActivity':
+      case 'routineFolder':
+      case 'restDay':
+      case 'healthReading':
         return (
           <GenericEditModal
             visible

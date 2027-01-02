@@ -2,6 +2,13 @@ import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activ
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import { buildWaterWidgetSnapshot, INITIAL_WATER_SNAPSHOT } from '../waterWidgetSnapshot';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from '../widgetSnapshot';
+import {
+  buildWorkoutWidgetSnapshots,
+  INITIAL_LATEST_ROUTINES_SNAPSHOT,
+  INITIAL_WEEKLY_WORKOUTS_SNAPSHOT,
+  INITIAL_WORKOUT_TODAY_SNAPSHOT,
+  type WorkoutWidgetInputs,
+} from '../workoutWidgetsSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
 
@@ -85,9 +92,42 @@ const layouts = {
   Cycle: () => loadLayout('../CycleWidget.android'),
   ActivityHeatmap: () => loadLayout('../ActivityHeatmapWidget.android'),
   Water: () => loadLayout('../WaterWidget.android'),
+  WorkoutToday: () => loadLayout('../WorkoutTodayWidget.android'),
+  WeeklyWorkouts: () => loadLayout('../WeeklyWorkoutsWidget.android'),
+  LatestRoutines: () => loadLayout('../LatestRoutinesWidget.android'),
 } as const;
 
 const palette = INITIAL_NUTRITION_SNAPSHOT.palette;
+const workoutTranslate = (key: string, options?: Record<string, unknown>) =>
+  options ? `${key} ${String(options.count)}` : key;
+const workoutDate = new Date(2026, 9, 17, 12);
+const workoutInputs = (overrides: Partial<WorkoutWidgetInputs> = {}): WorkoutWidgetInputs => ({
+  lockScopes: [],
+  today: { templateId: 't1', planId: 'p1', name: 'Push A' },
+  forecast: [],
+  week: {
+    entries: [
+      { id: 'w1', day: workoutDate.getTime(), durationMinutes: 30, volumeKg: 0 },
+      { id: 'w2', day: workoutDate.getTime() - 14 * 86400000, durationMinutes: 30, volumeKg: 0 },
+    ],
+    consistencyGoals: [{ targetSessionsPerWeek: 3, createdAt: 0 }],
+  },
+  routines: [
+    { templateId: 't1', name: 'Pull A' },
+    { templateId: 't2', name: 'Leg A' },
+  ],
+  ...overrides,
+});
+const workoutSnapshots = (overrides: Partial<WorkoutWidgetInputs> = {}) =>
+  buildWorkoutWidgetSnapshots({
+    date: workoutDate,
+    inputs: workoutInputs(overrides),
+    palette,
+    weekStartsOn: 1,
+    translate: workoutTranslate,
+  });
+const lockedWorkoutSnapshots = workoutSnapshots({ lockScopes: ['workout'] });
+const emptyWorkoutSnapshots = workoutSnapshots({ today: null, routines: [] });
 const nutrition = {
   ...INITIAL_NUTRITION_SNAPSHOT,
   calories: '1,300',
@@ -129,6 +169,17 @@ const cases: [string, keyof typeof layouts, object][] = [
   ['activity heatmap without data', 'ActivityHeatmap', INITIAL_ACTIVITY_SNAPSHOT],
   ['water with data', 'Water', water],
   ['water without data', 'Water', INITIAL_WATER_SNAPSHOT],
+  ['workout today ready', 'WorkoutToday', workoutSnapshots().today],
+  ['workout today empty', 'WorkoutToday', emptyWorkoutSnapshots.today],
+  ['workout today private', 'WorkoutToday', lockedWorkoutSnapshots.today],
+  ['workout today initial', 'WorkoutToday', INITIAL_WORKOUT_TODAY_SNAPSHOT],
+  ['weekly workouts ready', 'WeeklyWorkouts', workoutSnapshots().week],
+  ['weekly workouts private', 'WeeklyWorkouts', lockedWorkoutSnapshots.week],
+  ['weekly workouts initial', 'WeeklyWorkouts', INITIAL_WEEKLY_WORKOUTS_SNAPSHOT],
+  ['latest routines ready', 'LatestRoutines', workoutSnapshots().routines],
+  ['latest routines empty', 'LatestRoutines', emptyWorkoutSnapshots.routines],
+  ['latest routines private', 'LatestRoutines', lockedWorkoutSnapshots.routines],
+  ['latest routines initial', 'LatestRoutines', INITIAL_LATEST_ROUTINES_SNAPSHOT],
   [
     'cycle with a day count',
     'Cycle',
