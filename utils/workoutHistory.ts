@@ -12,6 +12,7 @@ import WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { WorkoutAnalytics } from '@/database/services/WorkoutAnalytics';
 import i18n from '@/lang/lang';
 import { type Theme } from '@/theme';
+import { activityIcon, isCardioWorkout } from '@/utils/activityCatalogue';
 
 import {
   formatLocalCalendarMonthKey,
@@ -96,12 +97,13 @@ export function formatVolume(volumeKg: number, t: Translate, units: Units, local
 export function getWorkoutIcon(
   theme: Theme,
   workoutName: string,
-  workoutType?: string | null
+  workoutType?: string | null,
+  activity?: string | null
 ): IconData {
   const nameLower = workoutName.toLowerCase();
-  if (getWorkoutTypeFromName(workoutName, workoutType) === 'cardio') {
+  if (getWorkoutTypeFromName(workoutName, workoutType) === 'cardio' || activity) {
     return {
-      icon: Activity,
+      icon: activity ? activityIcon(activity) : Activity,
       iconBgColor: theme.colors.accent.primary,
       iconBgOpacity: theme.colors.accent.primary10,
     };
@@ -276,14 +278,20 @@ export async function processWorkouts(
         }
       }
 
-      const prs = await WorkoutAnalytics.detectPersonalRecords(workout);
+      const cardio = isCardioWorkout(workout);
+      const prs = cardio ? [] : await WorkoutAnalytics.detectPersonalRecords(workout);
       const prCount = prs.length > 0 ? prs.length : null;
 
       const dateTimestamp = workout.startedAt || workout.completedAt || Date.now();
       const workoutDate = new Date(dateTimestamp);
       const dateStr = format(workoutDate, 'PPp', { locale });
 
-      const iconData = getWorkoutIcon(theme, workout.workoutName ?? '', workout.type);
+      const iconData = getWorkoutIcon(
+        theme,
+        workout.workoutName ?? '',
+        workout.type,
+        workout.activity
+      );
 
       const stats: { label: string; value: string }[] = [
         {
@@ -292,21 +300,23 @@ export async function processWorkouts(
         },
       ];
 
-      const hasCardioDistance = isCardioActivity(workout.activity) && (workout.distanceM ?? 0) > 0;
+      const hasCardioDistance = cardio && (workout.distanceM ?? 0) > 0;
       if (hasCardioDistance) {
         stats.push({
           label: t('pastWorkoutHistory.stats.distance'),
           value: formatDistance(appLocale, workout.distanceM ?? 0, units),
         });
-        const elapsedSeconds =
-          workout.startedAt && workout.completedAt ? workoutDurationMs(workout) / 1000 : 0;
-        const pace = formatPace(appLocale, workout.distanceM ?? 0, elapsedSeconds, units);
-        if (pace) {
-          stats.push({ label: t('pastWorkoutHistory.stats.pace'), value: pace });
+        if (isCardioActivity(workout.activity) && !workout.effort) {
+          const elapsedSeconds =
+            workout.startedAt && workout.completedAt ? workoutDurationMs(workout) / 1000 : 0;
+          const pace = formatPace(appLocale, workout.distanceM ?? 0, elapsedSeconds, units);
+          if (pace) {
+            stats.push({ label: t('pastWorkoutHistory.stats.pace'), value: pace });
+          }
         }
       }
 
-      const volumeKg = shownVolumes.get(workout.id) ?? 0;
+      const volumeKg = cardio ? 0 : (shownVolumes.get(workout.id) ?? 0);
       if (volumeKg > 0) {
         stats.push({
           label: t('pastWorkoutHistory.stats.volume'),

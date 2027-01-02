@@ -1,4 +1,4 @@
-import { workoutDay } from '@/utils/trainingStats/day';
+import { isStrengthWorkout, workoutDay } from '@/utils/trainingStats/day';
 import {
   periodRange,
   periodWeeks,
@@ -16,7 +16,7 @@ import {
   weeklyAverageLevel,
 } from '@/utils/trainingStats/weeklyAverage';
 
-import { at, block, exercise, workout } from './fixtures';
+import { at, block, exercise, walk, workout } from './fixtures';
 
 const bench = exercise('bench');
 const TODAY = at(2026, 12, 31, 0, 0);
@@ -116,6 +116,62 @@ describe('periodRange', () => {
     expect(
       workoutsInWindow([before, firstWorkout, lastWorkout], range.current).map((w) => w.id)
     ).toEqual(['first', 'last']);
+  });
+});
+
+describe('a week with only walks', () => {
+  it('keeps walks out of strength totals, duration and weekly sets', () => {
+    const walks = [
+      walk('walk-mon', at(2026, 12, 28, 9)),
+      walk('walk-wed', at(2026, 12, 30, 18)),
+      walk('walk-fri', at(2026, 12, 25, 8)),
+    ];
+
+    expect(isStrengthWorkout(walks[0])).toBe(false);
+    expect(workoutsInWindow(walks, periodRange('30d', TODAY).current)).toEqual([]);
+    expect(summarizeTotals(walks)).toEqual({
+      workouts: 0,
+      durationMs: 0,
+      averageDurationMs: null,
+      volumeKg: 0,
+      sets: 0,
+    });
+    expect(periodWeeklyAverage({ workouts: walks, period: '30d', today: TODAY })).toMatchObject({
+      sets: 0,
+      value: 0,
+      level: 'none',
+    });
+  });
+});
+
+describe('isStrengthWorkout semantics', () => {
+  const finishedAt = at(2026, 12, 28, 9);
+
+  it('accepts only finished strength workouts, including legacy rows without type or activity', () => {
+    expect(isStrengthWorkout({ completedAt: finishedAt, type: null, activity: null })).toBe(true);
+    expect(isStrengthWorkout({ completedAt: finishedAt, type: 'strength', activity: null })).toBe(
+      true
+    );
+    expect(isStrengthWorkout({ completedAt: finishedAt })).toBe(true);
+  });
+
+  it('rejects cardio, legacy cardio with only activity, unfinished and malformed rows', () => {
+    expect(isStrengthWorkout({ completedAt: finishedAt, type: 'cardio', activity: 'walk' })).toBe(
+      false
+    );
+    expect(isStrengthWorkout({ completedAt: finishedAt, type: 'cardio', activity: null })).toBe(
+      false
+    );
+    expect(isStrengthWorkout({ completedAt: finishedAt, type: null, activity: 'walk' })).toBe(
+      false
+    );
+    expect(
+      isStrengthWorkout({ completedAt: finishedAt, type: 'strength', activity: 'padel' })
+    ).toBe(false);
+    expect(isStrengthWorkout({ completedAt: null, type: 'strength', activity: null })).toBe(false);
+    expect(isStrengthWorkout({ completedAt: Number.NaN, type: 'strength', activity: null })).toBe(
+      false
+    );
   });
 });
 

@@ -9,7 +9,7 @@ import {
   type ProgressionRule,
 } from '@/utils/progressionRuleSchema';
 import { sameLoad } from '@/utils/sameLoad';
-import { isStartAdjustment } from '@/utils/setAdjustment';
+import { parseStartAdjustment, type SetAdjustment } from '@/utils/setAdjustment';
 import { parseSetPrescription, type SetPrescription } from '@/utils/setPrescription';
 import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import {
@@ -93,6 +93,27 @@ export function sessionTotals(
   };
 }
 
+export function noticeRow(block: Pick<SessionBlock, 'rows'>): SessionSetRowModel | undefined {
+  return block.rows.find(({ set }) => !isWarmupSet(set)) ?? block.rows[0];
+}
+
+export function blockNoticeAdjustment(
+  block: Pick<SessionBlock, 'rows'>
+): SetAdjustment | undefined {
+  const row = noticeRow(block);
+  if (!row) {
+    return undefined;
+  }
+
+  const prescription = row.prescription ?? parseSetPrescription(row.set.prescriptionJson);
+  return (
+    prescription?.intraAdjustment ??
+    prescription?.explanation ??
+    parseStartAdjustment(row.set.adjustmentJson) ??
+    undefined
+  );
+}
+
 export function blockRest(block: Pick<SessionBlock, 'rows' | 'focus'>): {
   restTimeAfter: number | undefined;
   editable: boolean;
@@ -109,8 +130,10 @@ export function guidanceStateFor(
   block: Pick<SessionBlock, 'rule' | 'rows' | 'focus'>,
   equipment: { equipmentType?: string; gym: GymSnapshot | null }
 ): GuidanceState {
-  if (equipment.gym && isBarLoadedEquipment(equipment.equipmentType) && block.focus.weight > 0) {
-    const load = platesPerSide(block.focus.weight, equipment.gym);
+  const loadRow = noticeRow(block);
+  const loadWeight = loadRow?.set.weight ?? block.focus.weight;
+  if (equipment.gym && isBarLoadedEquipment(equipment.equipmentType) && loadWeight > 0) {
+    const load = platesPerSide(loadWeight, equipment.gym);
     if (load.belowBar || load.remainderKg > 0.05) {
       return 'attention';
     }
@@ -151,17 +174,15 @@ export function workTimerRestSuppressed(
 
 export function canRevertStartAdjustment(block: SessionBlock): boolean {
   return block.rows.some(({ set, prescription }) => {
-    if (prescription?.droppedSetIds?.length) {
+    const parsed = prescription ?? parseSetPrescription(set.prescriptionJson);
+    if (parsed?.droppedSetIds?.length) {
       return true;
     }
 
-    if (!isPlannedWorkoutSet(set)) {
-      return false;
+    if (parseStartAdjustment(set.adjustmentJson)) {
+      return true;
     }
 
-    return (
-      prescription?.planRepsInReserve != null ||
-      (!!set.adjustment && isStartAdjustment(set.adjustment))
-    );
+    return parsed?.planRepsInReserve != null;
   });
 }

@@ -24,5 +24,58 @@
     "finishSetupNote": "Añade tus datos para obtener objetivos diarios.",
     "today": "Hoy",
     "weeklyAvg": "Promedio Semanal"
+  },
+  "activityTarget": {
+    "titleToday": "Tu objetivo de hoy",
+    "titleDay": "Tu objetivo",
+    "unavailableTitle": "No disponible",
+    "unavailableDescription": "Este ajuste no está disponible con alimentación intuitiva o sin un objetivo.",
+    "rows": {
+      "idleTitle": "Día sin actividad",
+      "idleHint": "Sin entrenar ni andar, según tu meta",
+      "workoutHint": "{{minutes}} min, calculado con tus series",
+      "workoutHintNoDuration": "Calculado con tus series",
+      "sportHint": "{{minutes}} min, según tu esfuerzo",
+      "sportHintNoDuration": "Según tu esfuerzo",
+      "stepsTitle": "{{steps}} pasos",
+      "stepsHint": "Sin contar los del entreno",
+      "totalToday": "Objetivo de hoy",
+      "totalDay": "Objetivo del día",
+      "limitMinimumTitle": "Mínimo de calorías",
+      "limitMinimumHint": "Tu objetivo no baja de aquí",
+      "limitCarbsTitle": "Carbohidratos en cero",
+      "limitCarbsHint": "El ajuste no puede quitarte más carbohidratos"
+    },
+    "whereGoes": {
+      "title": "A dónde van las +{{energy}}",
+      "carbs": "Carbohidratos",
+      "protein": "Proteína",
+      "fats": "Grasas",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "igual, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Ajustar con mi actividad",
+      "offHint": "Apagado: siempre tu media, {{energy}}",
+      "steps": "Contar los pasos",
+      "tip": "El «día sin actividad» ya descuenta tu actividad media, así no se cuenta dos veces."
+    },
+    "limitNote": {
+      "minimumCalories": "Se ha aplicado el mínimo de calorías.",
+      "zeroCarbs": "Los carbohidratos no pueden bajar de cero."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "por tu actividad de hoy",
+      "activitySuffixDay": "por tu actividad",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "por tus pasos",
+      "noActivity": "Sin actividad hoy",
+      "noActivityDay": "Sin actividad",
+      "invite": "Ajusta tu objetivo con tu actividad",
+      "dismiss": "Ocultar esta invitación"
+    },
+    "errorTitle": "No se pudo cargar tu objetivo",
+    "errorDescription": "Inténtalo de nuevo."
   }
 }

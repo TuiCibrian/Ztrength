@@ -9,6 +9,7 @@ import {
   Coffee,
   Database,
   Download,
+  Droplets,
   Dumbbell,
   FileUp,
   Flag,
@@ -53,6 +54,7 @@ import { CenteredModal } from './CenteredModal';
 import { ConfirmationModal } from './ConfirmationModal';
 import {
   ChatMessageDataModal,
+  CustomActivityDataModal,
   ExerciseDataModal,
   FoodDataModal,
   FoodPortionDataModal,
@@ -61,6 +63,7 @@ import {
   NutritionGoalDataModal,
   NutritionLogModal,
   UserMetricDataModal,
+  WaterLogDataModal,
   WorkoutLogDataModal,
   WorkoutTemplateDataModal,
 } from './dataLogModals';
@@ -292,6 +295,8 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
   const [showNutritionGoalsModal, setShowNutritionGoalsModal] = useState(false);
   const [showNutritionCheckinsModal, setShowNutritionCheckinsModal] = useState(false);
   const [showChatMessagesModal, setShowChatMessagesModal] = useState(false);
+  const [showWaterLogsModal, setShowWaterLogsModal] = useState(false);
+  const [showCustomActivitiesModal, setShowCustomActivitiesModal] = useState(false);
   const [showBleWorkoutDataModal, setShowBleWorkoutDataModal] = useState(false);
 
   const settingsChevron = (
@@ -482,6 +487,20 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
                 title={t('settings.advancedSettings.manageMetricsData')}
                 subtitle={t('settings.advancedSettings.manageMetricsDataSubtitle')}
                 onPress={() => setShowMetricsModal(true)}
+                rightIcon={settingsChevron}
+              />
+              <SettingsCard
+                icon={<Droplets size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+                title={t('settings.advancedSettings.manageWaterData')}
+                subtitle={t('settings.advancedSettings.manageWaterDataSubtitle')}
+                onPress={() => setShowWaterLogsModal(true)}
+                rightIcon={settingsChevron}
+              />
+              <SettingsCard
+                icon={<Activity size={theme.iconSize.xl} color={theme.colors.accent.primary} />}
+                title={t('settings.advancedSettings.manageActivitiesData')}
+                subtitle={t('settings.advancedSettings.manageActivitiesDataSubtitle')}
+                onPress={() => setShowCustomActivitiesModal(true)}
                 rightIcon={settingsChevron}
               />
               <SettingsCard
@@ -771,6 +790,14 @@ export function DataSettingsModal({ visible, onClose }: AdvancedDataModalProps) 
       <ChatMessageDataModal
         visible={showChatMessagesModal}
         onClose={() => setShowChatMessagesModal(false)}
+      />
+      <WaterLogDataModal
+        visible={showWaterLogsModal}
+        onClose={() => setShowWaterLogsModal(false)}
+      />
+      <CustomActivityDataModal
+        visible={showCustomActivitiesModal}
+        onClose={() => setShowCustomActivitiesModal(false)}
       />
 
       <StorageUsageModal visible={storageVisible} onClose={() => setStorageVisible(false)} />

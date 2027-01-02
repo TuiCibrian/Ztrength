@@ -761,3 +761,75 @@ describe('buildYearInReview: weight change', () => {
     expect(result.weightChangeKg).toBeNull();
   });
 });
+
+describe('buildYearInReview: cardio is not strength training', () => {
+  const cardio = (day: string) =>
+    workout({
+      startedAt: at(`${day}T09:00:00+00:00`),
+      timezone: '+00:00',
+      isCardio: true,
+      sets: [set()],
+    });
+
+  it('leaves a cardio-only year empty', () => {
+    const result = buildYearInReview({
+      ...emptyInput(2026),
+      workouts: [
+        cardio('2026-02-01'),
+        cardio('2026-02-08'),
+        cardio('2026-02-15'),
+        cardio('2026-02-22'),
+        cardio('2026-03-01'),
+      ],
+    });
+
+    expect(result.sessions).toBeNull();
+    expect(result.activeDays).toBeNull();
+    expect(result.workoutDays).toEqual([]);
+    expect(result.longestWeeklyStreak).toBeNull();
+    expect(result.totalVolumeKg).toBeNull();
+    expect(result.trainingSeconds).toBeNull();
+    expect(result.topExercises).toEqual([]);
+    expect(result.busiestMonth).toBeNull();
+    expect(result.favouriteTrainingTime).toBeNull();
+    expect(result.trainingTimeCounts).toBeNull();
+    expect(result.hasContent).toBe(false);
+  });
+
+  it('keeps cardio out of a mixed year while strength sessions still count', () => {
+    const result = buildYearInReview({
+      ...emptyInput(2026),
+      workouts: [
+        workout({
+          startedAt: at('2026-02-01T09:00:00+00:00'),
+          timezone: '+00:00',
+          sets: [set()],
+        }),
+        workout({
+          startedAt: at('2026-02-08T09:00:00+00:00'),
+          timezone: '+00:00',
+          sets: [set()],
+        }),
+        cardio('2026-02-15'),
+        cardio('2026-03-01'),
+        cardio('2026-03-02'),
+        cardio('2026-03-03'),
+      ],
+    });
+
+    expect(result.sessions).toBe(2);
+    expect(result.workoutDays).toEqual([
+      { day: '2026-02-01', value: 1 },
+      { day: '2026-02-08', value: 1 },
+    ]);
+    expect(result.activeDays).toBe(2);
+    expect(result.longestWeeklyStreak).toBe(2);
+    expect(result.trainingSeconds).toBe(2 * 60 * 60);
+    expect(result.totalVolumeKg).toBe(2 * 100 * 5);
+    expect(result.topExercises).toEqual([{ exerciseId: 'bench', name: 'Bench Press', sets: 2 }]);
+    expect(result.busiestMonth).toEqual({ month: 1, sessions: 2 });
+    expect(result.trainingTimeCounts).toBeNull();
+    expect(result.favouriteTrainingTime).toBeNull();
+    expect(result.hasContent).toBe(true);
+  });
+});

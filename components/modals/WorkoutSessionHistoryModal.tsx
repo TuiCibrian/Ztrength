@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { IconButton } from '@/components/theme/IconButton';
+import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { PlatedSessionHero } from '@/components/workout/PlatedSessionHero';
 import { WorkoutRecommendationList } from '@/components/workout/WorkoutRecommendationList';
 import { ExerciseData, ExerciseItem } from '@/components/WorkoutHistoryExerciseItem';
@@ -28,6 +29,8 @@ import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTemplateHasSessions } from '@/hooks/useTemplateHasSessions';
 import { useTheme } from '@/hooks/useTheme';
 import type { EnrichedWorkoutTemplateSet } from '@/hooks/useWorkoutTemplateDetails';
+import { isCardioWorkout } from '@/utils/activityCatalogue';
+import { formatDistance, formatPace } from '@/utils/cardioFormat';
 import {
   parseExerciseTrackingType,
   resolvedTrackingType,
@@ -41,6 +44,7 @@ import { showSnackbar } from '@/utils/snackbarService';
 import { formatTrackingDistance, formatTrackingDurationClock } from '@/utils/trackingFormat';
 import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { getWeightUnitI18nKey } from '@/utils/units';
+import { formatWorkoutDuration } from '@/utils/workout';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import {
   isNumberedWorkoutSet,
@@ -145,6 +149,18 @@ export function WorkoutSessionHistoryModal({
 
     return workoutLog?.workoutName || 'Workout';
   }, [isPreview, workoutTemplate, workoutLog]);
+  const isCardio = Boolean(!isPreview && workoutLog && isCardioWorkout(workoutLog));
+  const cardioActivity = workoutLog?.activity ?? '';
+  const cardioDistanceM =
+    workoutLog?.distanceM && workoutLog.distanceM > 0 ? workoutLog.distanceM : null;
+  const cardioDurationS =
+    !isPreview && workoutLog?.startedAt && workoutLog?.completedAt
+      ? workoutDurationMs(workoutLog) / 1000
+      : 0;
+  const cardioDuration = formatWorkoutDuration(Math.round(cardioDurationS / 60));
+  const cardioTime = cardioDuration.suffix
+    ? `${cardioDuration.value} ${cardioDuration.suffix}`
+    : cardioDuration.value;
 
   const exerciseDataList = useMemo(() => {
     if (isPreview) {
@@ -432,13 +448,24 @@ export function WorkoutSessionHistoryModal({
     shareMessageLines.push(`${t('workoutHistory.duration')}: ${shareDuration}`);
   }
 
-  shareMessageLines.push(`${t('workoutDetail.volume')}: ${totalVolumeDisplay} ${t(weightUnitKey)}`);
-
-  if (!isPreview) {
-    shareMessageLines.push(`${t('workoutHistory.setsDone')}: ${formatInteger(completedSetsCount)}`);
+  if (isCardio) {
+    if (cardioDistanceM) {
+      shareMessageLines.push(
+        `${t('cardio.distance')}: ${formatDistance(locale, cardioDistanceM, units)}`
+      );
+    }
+  } else {
+    shareMessageLines.push(
+      `${t('workoutDetail.volume')}: ${totalVolumeDisplay} ${t(weightUnitKey)}`
+    );
+    if (!isPreview) {
+      shareMessageLines.push(
+        `${t('workoutHistory.setsDone')}: ${formatInteger(completedSetsCount)}`
+      );
+    }
   }
 
-  if (exerciseDataList.length > 0) {
+  if (!isCardio && exerciseDataList.length > 0) {
     shareMessageLines.push(
       t('workoutDetail.exercisesCount', { count: formatInteger(exerciseDataList.length) })
     );
@@ -494,7 +521,7 @@ export function WorkoutSessionHistoryModal({
     return parts.join(' · ');
   };
 
-  if (exerciseDataList.length > 0) {
+  if (!isCardio && exerciseDataList.length > 0) {
     shareMessageLines.push('');
     exerciseDataList.forEach((exercise) => {
       shareMessageLines.push(
@@ -582,7 +609,9 @@ export function WorkoutSessionHistoryModal({
   }, [isPreview, onStartQuickComeback, onStartTimeBudget, onStartWorkout, t]);
 
   let exercisesList: ReactNode;
-  if (isPreview && recommendations === null) {
+  if (isCardio) {
+    exercisesList = null;
+  } else if (isPreview && recommendations === null) {
     exercisesList = null;
   } else if (isPreview && recommendations && recommendations.length > 0) {
     exercisesList = <WorkoutRecommendationList recommendations={recommendations} />;
@@ -616,6 +645,99 @@ export function WorkoutSessionHistoryModal({
     ? null
     : `${formatInteger(completedSetsCount)} ${t('workoutHistory.setsDone')}`;
 
+  let sessionHero: ReactNode;
+  if (isCardio) {
+    sessionHero = (
+      <View className="gap-4">
+        <View className="min-w-0">
+          <Text
+            className="mb-0.5 block text-sm font-semibold"
+            style={{ color: theme.colors.accent.primary }}
+          >
+            {eyebrow}
+          </Text>
+          <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
+        </View>
+        <CardioSummaryCard
+          activity={cardioActivity}
+          name={workoutName}
+          time={cardioTime}
+          distance={cardioDistanceM ? formatDistance(locale, cardioDistanceM, units) : null}
+          pace={
+            cardioDistanceM &&
+            !workoutLog?.effort &&
+            (cardioActivity === 'walk' || cardioActivity === 'run')
+              ? formatPace(locale, cardioDistanceM, cardioDurationS, units)
+              : null
+          }
+        />
+      </View>
+    );
+  } else if (plated) {
+    sessionHero = (
+      <PlatedSessionHero
+        eyebrow={eyebrow}
+        title={workoutName}
+        description={previewDescription}
+        timer={showsTimer ? { value: timerValue, label: t('workoutHistory.duration') } : null}
+        volume={volumeLabel}
+        setsDone={setsDoneLabel}
+      />
+    );
+  } else {
+    sessionHero = (
+      <View className="gap-2">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="min-w-0 flex-1">
+            <Text
+              className="mb-0.5 block text-sm font-semibold"
+              style={{ color: theme.colors.accent.primary }}
+            >
+              {eyebrow}
+            </Text>
+            <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
+            {previewDescription ? (
+              <Text className="mt-1 text-sm text-text-secondary">{previewDescription}</Text>
+            ) : null}
+          </View>
+          {showsTimer ? (
+            <View className="shrink-0 items-end">
+              <Text className="font-mono text-3xl font-bold tabular-nums text-text-primary">
+                {timerValue}
+              </Text>
+              <Text className="text-sm font-medium text-text-secondary">
+                {t('workoutHistory.duration')}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
+          <SkinBox
+            nested
+            className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
+            style={{ backgroundColor: theme.colors.status.info20 }}
+          >
+            <Weight size={theme.iconSize.md} color={theme.colors.status.info} />
+            <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>
+              {volumeLabel}
+            </Text>
+          </SkinBox>
+          {setsDoneLabel ? (
+            <SkinBox
+              nested
+              className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
+              style={{ backgroundColor: theme.colors.background.ink5 }}
+            >
+              <Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />
+              <Text className="text-sm font-semibold text-text-secondary">{setsDoneLabel}</Text>
+            </SkinBox>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <FullScreenModal
       visible={visible}
@@ -635,66 +757,7 @@ export function WorkoutSessionHistoryModal({
       footer={footerContent}
     >
       <View className="gap-6 px-4 pb-8 pt-4">
-        {plated ? (
-          <PlatedSessionHero
-            eyebrow={eyebrow}
-            title={workoutName}
-            description={previewDescription}
-            timer={showsTimer ? { value: timerValue, label: t('workoutHistory.duration') } : null}
-            volume={volumeLabel}
-            setsDone={setsDoneLabel}
-          />
-        ) : (
-          <View className="gap-2">
-            <View className="flex-row items-center justify-between gap-3">
-              <View className="min-w-0 flex-1">
-                <Text
-                  className="mb-0.5 block text-sm font-semibold"
-                  style={{ color: theme.colors.accent.primary }}
-                >
-                  {eyebrow}
-                </Text>
-                <Text className="text-xl font-semibold text-text-primary">{workoutName}</Text>
-                {previewDescription ? (
-                  <Text className="mt-1 text-sm text-text-secondary">{previewDescription}</Text>
-                ) : null}
-              </View>
-              {showsTimer ? (
-                <View className="shrink-0 items-end">
-                  <Text className="font-mono text-3xl font-bold tabular-nums text-text-primary">
-                    {timerValue}
-                  </Text>
-                  <Text className="text-sm font-medium text-text-secondary">
-                    {t('workoutHistory.duration')}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-
-            <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-2">
-              <SkinBox
-                nested
-                className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
-                style={{ backgroundColor: theme.colors.status.info20 }}
-              >
-                <Weight size={theme.iconSize.md} color={theme.colors.status.info} />
-                <Text className="text-sm font-semibold" style={{ color: theme.colors.status.info }}>
-                  {volumeLabel}
-                </Text>
-              </SkinBox>
-              {setsDoneLabel ? (
-                <SkinBox
-                  nested
-                  className="flex-row items-center gap-1.5 rounded-control px-3 py-1.5"
-                  style={{ backgroundColor: theme.colors.background.ink5 }}
-                >
-                  <Dumbbell size={theme.iconSize.md} color={theme.colors.text.secondary} />
-                  <Text className="text-sm font-semibold text-text-secondary">{setsDoneLabel}</Text>
-                </SkinBox>
-              ) : null}
-            </View>
-          </View>
-        )}
+        {sessionHero}
 
         {isPreview && workoutTemplate && hasPastSessions ? (
           <Button
@@ -707,11 +770,11 @@ export function WorkoutSessionHistoryModal({
           />
         ) : null}
 
-        {plated ? null : (
+        {plated || isCardio ? null : (
           <View className="h-px" style={{ backgroundColor: theme.colors.border.light }} />
         )}
 
-        <View className="flex-col gap-3">{exercisesList}</View>
+        {isCardio ? null : <View className="flex-col gap-3">{exercisesList}</View>}
         <View className="h-8" />
       </View>
 

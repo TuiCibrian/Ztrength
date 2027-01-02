@@ -2,7 +2,7 @@ import { MUSCLE_TO_SLUGS, type MuscleSlug } from '@/utils/muscleGroupMapping';
 import { SECONDARY_SET_WEIGHT } from '@/utils/muscleLoad';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-import { isFinishedWorkout } from './day';
+import { isStrengthWorkout } from './day';
 import {
   firstFinishedWorkoutDay,
   periodRange,
@@ -95,7 +95,7 @@ export function muscleGroupSets(workouts: readonly StatsWorkout[]): Record<Muscl
   const totals = emptyMuscleGroupSets();
 
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 
@@ -163,7 +163,7 @@ export function muscleSlugSets(workouts: readonly StatsWorkout[]): Record<Muscle
   const totals = emptyMuscleSlugSets();
 
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 

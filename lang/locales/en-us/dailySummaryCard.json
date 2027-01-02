@@ -24,5 +24,58 @@
     "finishSetupNote": "Add your details to get daily targets.",
     "today": "Today",
     "weeklyAvg": "Weekly average"
+  },
+  "activityTarget": {
+    "titleToday": "Your target today",
+    "titleDay": "Your target",
+    "unavailableTitle": "Not available",
+    "unavailableDescription": "This setting is not available with intuitive eating or without a goal.",
+    "rows": {
+      "idleTitle": "Day without activity",
+      "idleHint": "No workouts or walking, based on your goal",
+      "workoutHint": "{{minutes}} min, calculated from your sets",
+      "workoutHintNoDuration": "Calculated from your sets",
+      "sportHint": "{{minutes}} min, based on your effort",
+      "sportHintNoDuration": "Based on your effort",
+      "stepsTitle": "{{steps}} steps",
+      "stepsHint": "Excluding those from your workout",
+      "totalToday": "Today's target",
+      "totalDay": "Day's target",
+      "limitMinimumTitle": "Calorie minimum",
+      "limitMinimumHint": "Your target does not go below this",
+      "limitCarbsTitle": "Carbs at zero",
+      "limitCarbsHint": "The adjustment cannot take away more carbs"
+    },
+    "whereGoes": {
+      "title": "Where the +{{energy}} go",
+      "carbs": "Carbohydrates",
+      "protein": "Protein",
+      "fats": "Fats",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "same, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Adjust with my activity",
+      "offHint": "Off: always your average, {{energy}}",
+      "steps": "Count steps",
+      "tip": "The “day without activity” already subtracts your average activity, so it is not counted twice."
+    },
+    "limitNote": {
+      "minimumCalories": "The calorie minimum has been applied.",
+      "zeroCarbs": "Carbohydrates cannot go below zero."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "from today's activity",
+      "activitySuffixDay": "from your activity",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "from your steps",
+      "noActivity": "No activity today",
+      "noActivityDay": "No activity",
+      "invite": "Adjust your target with your activity",
+      "dismiss": "Hide this invitation"
+    },
+    "errorTitle": "Could not load your target",
+    "errorDescription": "Try again."
   }
 }

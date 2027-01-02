@@ -6,7 +6,6 @@ import { Text, View } from 'react-native';
 import { GenericCard } from '@/components/cards/GenericCard';
 import { HomeMoodPrompt } from '@/components/cards/HomeMoodPrompt';
 import { HomeSupplementPrompt } from '@/components/cards/HomeSupplementPrompt';
-import { HomeWaterPrompt } from '@/components/cards/HomeWaterPrompt';
 import { ComebackCard } from '@/components/comeback/ComebackCard';
 import { FreshStartCard } from '@/components/freshStart/FreshStartCard';
 import { AppUpdateBanner } from '@/components/home/AppUpdateBanner';
@@ -89,23 +88,13 @@ function FullHomeWorkoutToday({
   );
 }
 
-function HomePrompts({ food, tdee }: { food: boolean; tdee: number | null }) {
+function HomePrompts() {
   const [isMoodVisible, setIsMoodVisible] = useState(false);
-  const [isWaterVisible, setIsWaterVisible] = useState(false);
 
   return (
     <View className="mx-4">
       <HomeMoodPrompt onVisibilityChange={setIsMoodVisible} />
-      {food ? (
-        <HomeWaterPrompt
-          tdee={tdee}
-          blockedByHigherPriorityPrompt={isMoodVisible}
-          onVisibilityChange={setIsWaterVisible}
-        />
-      ) : null}
-      <HomeSupplementPrompt
-        blockedByHigherPriorityPrompt={isMoodVisible || (food && isWaterVisible)}
-      />
+      <HomeSupplementPrompt blockedByHigherPriorityPrompt={isMoodVisible} />
     </View>
   );
 }
@@ -291,7 +280,7 @@ export function HomeBody({
 
       {restartSlot === 'freshStart' ? <FreshStartCard freshStart={freshStart} /> : null}
 
-      <HomePrompts food={view.showFood} tdee={currentTdee} />
+      <HomePrompts />
 
       <HomeActionsRow selected={homeActions} onActionPress={(key) => homeActionHandlers[key]()} />
       <View className="mx-4 mb-4">

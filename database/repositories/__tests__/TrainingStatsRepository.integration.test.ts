@@ -184,6 +184,8 @@ type MinimalLogSpec = {
   timezone?: string;
   completedAt?: number | null;
   deleted?: boolean;
+  type?: string;
+  activity?: string | null;
 };
 
 async function addMinimalLogs(specs: readonly MinimalLogSpec[]) {
@@ -204,7 +206,8 @@ async function addMinimalLogs(specs: readonly MinimalLogSpec[]) {
             calories_burned: 0,
             exhaustion_level: 0,
             workout_score: 0,
-            type: 'strength',
+            type: spec.type ?? 'strength',
+            activity: spec.activity ?? null,
             deleted_at: spec.deleted ? spec.startedAt : null,
             created_at: spec.startedAt,
             updated_at: spec.startedAt,
@@ -513,6 +516,19 @@ describe('month report date question', () => {
         endExclusive: december.start,
       })
     ).toBe(false);
+  });
+
+  it('does not count a cardio log as a finished strength workout', async () => {
+    await addMinimalLogs([
+      {
+        startedAt: new Date(2025, 11, 15, 12).getTime(),
+        completedAt: new Date(2025, 11, 15, 12, 30).getTime(),
+        type: 'cardio',
+        activity: 'walk',
+      },
+    ]);
+
+    expect(await TrainingProfileRepository.hasFinishedWorkoutInWindow(december)).toBe(false);
   });
 
   it('answers the month question for 1,000 workouts reading only workout logs', async () => {

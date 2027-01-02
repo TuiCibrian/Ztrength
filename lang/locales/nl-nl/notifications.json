@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Wanneer je er klaar voor bent",
         "body": "Geen haast. Als je rustig wilt terugkomen, is er een zachte manier om te beginnen."
+      },
+      "waterReminder": {
+        "title": "Tijd om te drinken",
+        "body": "Je loopt vandaag achter op je waterdoel."
       }
     },
     "actions": {

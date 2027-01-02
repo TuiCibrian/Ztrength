@@ -24,5 +24,58 @@
     "finishSetupNote": "Günlük hedefler için bilgilerini ekle.",
     "today": "Bugün",
     "weeklyAvg": "Haftalık ortalama"
+  },
+  "activityTarget": {
+    "titleToday": "Bugünkü hedefin",
+    "titleDay": "Hedefin",
+    "unavailableTitle": "Kullanılamıyor",
+    "unavailableDescription": "Bu ayar sezgisel beslenmede veya hedef olmadan kullanılamaz.",
+    "rows": {
+      "idleTitle": "Aktivitesiz gün",
+      "idleHint": "Antrenman ve yürüyüş olmadan, hedefine göre",
+      "workoutHint": "{{minutes}} dk, setlerinden hesaplandı",
+      "workoutHintNoDuration": "Setlerinden hesaplandı",
+      "sportHint": "{{minutes}} dk, eforuna göre",
+      "sportHintNoDuration": "Eforuna göre",
+      "stepsTitle": "{{steps}} adım",
+      "stepsHint": "Antrenmandaki adımlar hariç",
+      "totalToday": "Bugünkü hedef",
+      "totalDay": "Günün hedefi",
+      "limitMinimumTitle": "Kalori alt sınırı",
+      "limitMinimumHint": "Hedefin bunun altına inmez",
+      "limitCarbsTitle": "Karbonhidrat sıfırda",
+      "limitCarbsHint": "Ayar daha fazla karbonhidrat alamaz"
+    },
+    "whereGoes": {
+      "title": "+{{energy}} nereye gidiyor",
+      "carbs": "Karbonhidratlar",
+      "protein": "Protein",
+      "fats": "Yağlar",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "aynı, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Aktivitelerime göre ayarla",
+      "offHint": "Kapalı: her zaman ortalaman, {{energy}}",
+      "steps": "Adımları say",
+      "tip": "“Aktivitesiz gün” ortalama aktiviteni zaten düşer, böylece iki kez sayılmaz."
+    },
+    "limitNote": {
+      "minimumCalories": "Kalori alt sınırı uygulandı.",
+      "zeroCarbs": "Karbonhidratlar sıfırın altına inemez."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "bugünkü aktiviten için",
+      "activitySuffixDay": "aktiviten için",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "adımların için",
+      "noActivity": "Bugün aktivite yok",
+      "noActivityDay": "Aktivite yok",
+      "invite": "Hedefini aktivitene göre ayarla",
+      "dismiss": "Bu daveti gizle"
+    },
+    "errorTitle": "Hedefin yüklenemedi",
+    "errorDescription": "Tekrar dene."
   }
 }

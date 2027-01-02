@@ -80,6 +80,7 @@ import CreateWorkoutModal from './CreateWorkoutModal';
 import EditPastWorkoutDataModal from './EditPastWorkoutDataModal';
 import EditWorkoutMetadataModal from './EditWorkoutMetadataModal';
 import { FullScreenModal } from './FullScreenModal';
+import { LogCardioModal } from './LogCardioModal';
 import { PastWorkoutBottomMenu } from './PastWorkoutBottomMenu';
 import { type ExerciseSetRef, WorkoutMusclesModal } from './WorkoutMusclesModal';
 import { WorkoutSessionHistoryModal } from './WorkoutSessionHistoryModal';
@@ -752,6 +753,7 @@ export default function PastWorkoutDetailModal({
   );
   const [isEditModalVisible, setIsEditModalVisible] = useSubModalVisibility(visible);
   const [isEditMetadataVisible, setIsEditMetadataVisible] = useSubModalVisibility(visible);
+  const [isEditActivityVisible, setIsEditActivityVisible] = useSubModalVisibility(visible);
   const [isPreviewModalVisible, setIsPreviewModalVisible] = useSubModalVisibility(visible);
   const [isConfirmDeleteVisible, setIsConfirmDeleteVisible] = useSubModalVisibility(visible);
   const [isCreateRoutineVisible, setIsCreateRoutineVisible] = useSubModalVisibility(visible);
@@ -847,11 +849,34 @@ export default function PastWorkoutDetailModal({
     }
 
     try {
-      const message = t('workoutDetail.shareMessage', {
-        volume: formatDisplayVolumeKg(locale, units, workout.volume),
-        unit: t(weightUnitKey),
-        calories: formatEnergyWithUnit(workout.calories),
-      });
+      const duration = formatWorkoutDuration(
+        Math.round(workout.cardio ? workout.cardio.durationS / 60 : workout.totalTime)
+      );
+      const durationText = duration.suffix
+        ? `${duration.value} ${duration.suffix}`
+        : duration.value;
+      const distance = workout.cardio?.distanceM
+        ? formatDistance(locale, workout.cardio.distanceM, units)
+        : null;
+      let message: string;
+      if (!workout.cardio) {
+        message = t('workoutDetail.shareMessage', {
+          volume: formatDisplayVolumeKg(locale, units, workout.volume),
+          unit: t(weightUnitKey),
+          calories: formatEnergyWithUnit(workout.calories),
+        });
+      } else if (distance) {
+        message = t('cardio.shareMessageWithDistance', {
+          activity: workout.name,
+          duration: durationText,
+          distance,
+        });
+      } else {
+        message = t('cardio.shareMessage', {
+          activity: workout.name,
+          duration: durationText,
+        });
+      }
 
       await shareText(message);
     } catch (err) {
@@ -1019,23 +1044,39 @@ export default function PastWorkoutDetailModal({
           </SkinBox>
         ) : null}
 
-        <WorkoutSummaryCard
-          totalTime={workout.totalTime}
-          volume={workout.volume}
-          calories={workout.calories}
-          units={units}
-          weightUnitKey={weightUnitKey}
-          onEditTime={() => setIsEditMetadataVisible(true)}
-          onEdit={() => setIsEditMetadataVisible(true)}
-        />
-
         {workout.cardio ? (
           <CardioSummaryCard
             activity={workout.cardio.activity}
-            distance={formatDistance(locale, workout.cardio.distanceM, units)}
-            pace={formatPace(locale, workout.cardio.distanceM, workout.cardio.durationS, units)}
+            name={workout.name}
+            time={(() => {
+              const duration = formatWorkoutDuration(Math.round(workout.cardio.durationS / 60));
+              return duration.suffix ? `${duration.value} ${duration.suffix}` : duration.value;
+            })()}
+            distance={
+              workout.cardio.distanceM
+                ? formatDistance(locale, workout.cardio.distanceM, units)
+                : null
+            }
+            pace={
+              workout.cardio.distanceM &&
+              !workout.effort &&
+              (workout.cardio.activity === 'walk' || workout.cardio.activity === 'run')
+                ? formatPace(locale, workout.cardio.distanceM, workout.cardio.durationS, units)
+                : null
+            }
+            energy={workout.calories > 0 ? formatEnergyWithUnit(workout.calories) : null}
           />
-        ) : null}
+        ) : (
+          <WorkoutSummaryCard
+            totalTime={workout.totalTime}
+            volume={workout.volume}
+            calories={workout.calories}
+            units={units}
+            weightUnitKey={weightUnitKey}
+            onEditTime={() => setIsEditMetadataVisible(true)}
+            onEdit={() => setIsEditMetadataVisible(true)}
+          />
+        )}
 
         {workout.notes ? (
           <SkinBox
@@ -1063,7 +1104,7 @@ export default function PastWorkoutDetailModal({
           />
         ) : null}
 
-        {workout.volumeTrend.data.length > 0 ? (
+        {!workout.cardio && workout.volumeTrend.data.length > 0 ? (
           <VolumeTrendCard
             trend={workout.volumeTrend}
             onInteractionStart={() =>
@@ -1073,7 +1114,7 @@ export default function PastWorkoutDetailModal({
           />
         ) : null}
 
-        {allWorkoutMuscles.length > 0 ? (
+        {!workout.cardio && allWorkoutMuscles.length > 0 ? (
           <MusclesWorkedSection
             muscleGroups={allWorkoutMuscles}
             captureRef={musclesCaptureRef}
@@ -1082,19 +1123,21 @@ export default function PastWorkoutDetailModal({
           />
         ) : null}
 
-        <ExercisesSection
-          exercises={workout.exercises}
-          units={units}
-          onEdit={(exerciseId?: string) => {
-            if (!exerciseId || isSavingSets) {
-              return;
-            }
+        {workout.cardio ? null : (
+          <ExercisesSection
+            exercises={workout.exercises}
+            units={units}
+            onEdit={(exerciseId?: string) => {
+              if (!exerciseId || isSavingSets) {
+                return;
+              }
 
-            setEditingExerciseId(exerciseId);
-            setIsEditModalVisible(true);
-          }}
-          onInfo={setInfoExerciseId}
-        />
+              setEditingExerciseId(exerciseId);
+              setIsEditModalVisible(true);
+            }}
+            onInfo={setInfoExerciseId}
+          />
+        )}
       </View>
 
       {/* Sub-modals are rendered inside FullScreenModal so iOS presents them from
@@ -1106,10 +1149,16 @@ export default function PastWorkoutDetailModal({
         workoutName={workout.name}
         onEdit={() => {
           setIsMenuVisible(false);
-          setIsEditMetadataVisible(true);
+          if (workout.cardio) {
+            setIsEditActivityVisible(true);
+          } else {
+            setIsEditMetadataVisible(true);
+          }
         }}
         onSaveAsRoutine={
-          !templateId && workoutId ? () => setIsCreateRoutineVisible(true) : undefined
+          !templateId && workoutId && !workout.cardio
+            ? () => setIsCreateRoutineVisible(true)
+            : undefined
         }
         onShare={handleShare}
         onDelete={
@@ -1151,7 +1200,34 @@ export default function PastWorkoutDetailModal({
         />
       </NestedModalScope>
 
-      {workoutId && workout ? (
+      {workoutId && workout.cardio && isEditActivityVisible ? (
+        <LogCardioModal
+          visible={isEditActivityVisible}
+          onClose={() => setIsEditActivityVisible(false)}
+          editLog={{
+            workoutId,
+            activity: workout.cardio.activity,
+            workoutName: workout.name,
+            durationS: workout.cardio.durationS,
+            startedAt: workout.startedAt ?? workout.date.getTime(),
+            distanceM: workout.cardio.distanceM,
+            effort: workout.effort ?? null,
+            caloriesBurned: workout.calories > 0 ? workout.calories : null,
+            caloriesSource: workout.caloriesSource ?? null,
+            caloriesEstimateWeightKg: workout.caloriesEstimateWeightKg ?? null,
+            treadmill: logExercises.some((row) =>
+              (row.exerciseId ?? '').toLowerCase().includes('treadmill')
+            ),
+          }}
+          onLogged={() => {
+            setIsEditActivityVisible(false);
+            reload();
+            onSetsSaved?.();
+          }}
+        />
+      ) : null}
+
+      {workoutId && workout && !workout.cardio ? (
         <EditWorkoutMetadataModal
           visible={isEditMetadataVisible}
           onClose={() => setIsEditMetadataVisible(false)}

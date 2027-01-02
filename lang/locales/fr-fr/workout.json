@@ -89,6 +89,56 @@
       "plyometric": "Pliométrie",
       "mobility": "Mobilité",
       "other": "Autre"
+    },
+    "activity": {
+      "effort": {
+        "easy": "Facile",
+        "normal": "Normal",
+        "hard": "Difficile"
+      },
+      "sports": {
+        "walk": "Marche",
+        "run": "Course",
+        "cycling": "Cyclisme",
+        "swimming": "Natation",
+        "football": "Football",
+        "padel": "Padel",
+        "tennis": "Tennis",
+        "hiking": "Randonnée",
+        "basketball": "Basket-ball",
+        "volleyball": "Volleyball",
+        "badminton": "Badminton",
+        "table_tennis": "Tennis de table",
+        "rowing": "Aviron",
+        "elliptical": "Vélo elliptique",
+        "dancing": "Danse",
+        "yoga": "Yoga",
+        "pilates": "Pilates",
+        "climbing": "Escalade",
+        "martial_arts": "Arts martiaux",
+        "boxing": "Boxe",
+        "skiing": "Ski",
+        "snowboarding": "Snowboard",
+        "skating": "Patinage",
+        "golf": "Golf",
+        "handball": "Handball"
+      },
+      "manageData": {
+        "title": "Gérer les données d'activités",
+        "searchPlaceholder": "Rechercher des activités personnalisées...",
+        "noActivities": "Aucune activité personnalisée pour l'instant",
+        "noActivitiesDesc": "Créez vos propres activités pour les voir ici",
+        "endOfHistory": "Fin de l'historique d'activités",
+        "activityOptions": "Options de l'activité",
+        "createActivity": "Créer une activité",
+        "editActivity": "Modifier l'activité",
+        "editActivityDesc": "Changer le nom, le dessin ou l’intensité",
+        "deleteActivity": "Supprimer l'activité",
+        "deleteActivityDesc": "Retirer cette activité personnalisée",
+        "nameLabel": "Nom",
+        "drawingLabel": "Dessin",
+        "intensityLabel": "Intensité"
+      }
     }
   }
 }

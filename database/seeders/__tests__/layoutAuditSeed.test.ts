@@ -3,6 +3,8 @@
  */
 const mockTables: Record<string, unknown[]> = {};
 
+jest.mock('expo-widgets', () => ({ widgetsDirectory: null }));
+
 jest.mock('@/database/database-instance', () => ({
   database: {
     get: jest.fn((table: string) => ({

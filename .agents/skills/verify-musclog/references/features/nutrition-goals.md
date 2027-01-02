@@ -6,9 +6,15 @@ area: food
 platforms: [android, ios, web]
 status: shipped
 keywords: [calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal]
-routes: [/app/nutrition/food]
+routes: [/app/nutrition/food, /app/nutrition/activity-target]
 sources:
   - components/modals/NutritionGoalsModal.tsx
+  - components/nutrition/ActivityTargetLine.tsx
+  - components/nutrition/ActivityTargetScreen.tsx
+  - app/app/nutrition/activity-target.tsx
+  - hooks/useActivityTargetScreen.ts
+  - hooks/nutritionGoalObservers.ts
+  - utils/activityTarget.ts
   - components/NutritionGoalsBody.tsx
   - components/nutrition/CalorieTargetCard.tsx
   - components/nutritionGoalsMacroDraft.ts
@@ -36,14 +42,22 @@ tests:
   - components/modals/__tests__/NutritionGoalsTabContent.loadMore.dom.test.tsx
   - components/__tests__/nutritionGoalsMacroDraft.test.ts
   - components/nutrition/__tests__/TrainingDayCarbsCard.dom.test.tsx
+  - components/nutrition/__tests__/ActivityTargetLine.dom.test.tsx
+  - components/nutrition/__tests__/ActivityTargetScreen.dom.test.tsx
+  - components/nutrition/__tests__/activityTargetCopy.test.ts
+  - components/nutrition/__tests__/foodDayBody.test.ts
+  - database/services/__tests__/NutritionTargetService.activity.test.ts
   - database/services/__tests__/NutritionTargetService.trainingDays.test.ts
+  - hooks/__tests__/useActivityTargetScreen.test.ts
+  - hooks/__tests__/useNutritionGoalForDate.activity.test.ts
+  - utils/__tests__/activityTarget.test.ts
   - utils/__tests__/trainingDayCarbs.test.ts
   - utils/__tests__/nutritionCalculator.test.ts
   - utils/__tests__/nutritionSafety.test.ts
   - utils/__tests__/dynamicNutritionTarget.test.ts
   - utils/__tests__/historicalNutritionParams.test.ts
 tables: [nutrition_goals, nutrition_checkins, user_metrics, fasted_days, nutrition_target_periods]
-settings: [disable_minimum_calories, intuitive_eating_mode, enable_fasted_day, use_bf_for_calculations, training_carb_days]
+settings: [disable_minimum_calories, intuitive_eating_mode, enable_fasted_day, use_bf_for_calculations, training_carb_days, activity_target, activity_target_steps, activity_target_invite_dismissed]
 related: [weekly-review, food-diary, body-metrics, goals, comeback-mode, profile, progress-analytics]
 runtime: []
 ---
@@ -52,7 +66,7 @@ runtime: []
 
 ## Overview
 
-A nutrition goal is your daily calorie target and its protein, carbs, fat and fiber split, plus an optional target weight, body fat, BMI or FFMI and a target date. Musclog calculates a starting target from your profile, or, in dynamic mode, moves it as your weight trend and logged food change. The goal drives the calorie bar on the diary and the summary card. Check-ins record your progress against the goal over time.
+A nutrition goal is your daily calorie target and its protein, carbs, fat and fiber split, plus an optional target weight, body fat, BMI or FFMI and a target date. Musclog calculates a starting target from your profile, or, in dynamic mode, moves it as your weight trend and logged food change. The goal drives the calorie bar on the diary and the summary card. Check-ins record your progress against the goal over time. An opt-in activity target (off by default) adjusts the day-facing target by today's net activity.
 
 ## Availability
 
@@ -74,14 +88,15 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - `check-ins`: nutrition check-ins listed under "Nutrition check-ins" in Goals management ("Check-ins are created when you set up a nutrition goal").
 - `no-body-data`: without a profile, weight and height, "New goal" offers only manual entry and says why, and Daily mode says what is missing instead of a retry. A goal with no calories cannot be saved.
 - `safety`: warnings for a target below the minimum, a cut while underweight, or an underweight target goal.
-- `training-days`: weekdays you pick get more carbs and the other days a little less, with the same weekly total (`training_carb_days`, none picked by default).
+- `training-days`: weekdays you pick get more carbs and the other days a little less, with the same weekly total (`training_carb_days`, none picked by default). When Activity target is on it replaces this fixed shift.
+- `activity-target`: off by default (`activity_target`). While off, a dismissable invitation line under the daily summary (`activity_target_invite_dismissed`) opens the screen; while on, the line reports today's activity or steps (or the no-activity state) and opens the screen. The target is average target − 28-day average activity (profile estimate until 14 recorded days) + today's net activity (finished workouts, sports and stored steps, with estimated steps from sports removed); the whole difference goes to net carbs while protein, fat and fiber stay, floored at the calorie minimum unless disabled and at zero carbs, with notes when a limit applies. Rows and totals add up exactly in kcal and kJ in the chosen energy unit. The screen has two switches (`activity_target`, `activity_target_steps`) and explains where the extra energy goes. It is unavailable with intuitive eating or without a goal. Only finished logs and stored steps count. App-estimated cardio energy is netted from stored estimate facts and explicit `calories_source`/`calories_estimate_weight_kg` provenance; legacy, manual and watch values stay supplied. Editing a cardio log with unchanged duration, effort and distance preserves the estimate and its net value; a person-entered calorie becomes an override. Observers refresh on workout, steps, weight, profile, intuitive-eating and settings changes. "Today" appears only on today's local date; other dates use neutral wording, and a future day with no activity draws no no-activity row.
 - `intuitive-tracking`: hides numbers on the summary card while you still log food.
 
 ## User navigation
 
 - Settings → Profile (or the goal card) → "Set nutrition & body goals" (new goal) or "Edit goal" (`nutritionGoals.editTitle`).
 - Goals management (`GoalsManagementModal`) from the food screen, Home, Workouts and Weekly Review. Its tabs are "Nutrition & body" and "Fitness & exercise". The nutrition tab shows "Current goals", "Goals history" (with "Load more" while older goals remain), "New goal" and the check-in list.
-- From the day summary card, the empty state button "Set goals" (`dailySummaryCard.setGoals`) opens the goal form.
+- From the day summary card, the empty state button "Set goals" (`dailySummaryCard.setGoals`) opens the goal form. The activity line inside the summary card opens `/app/nutrition/activity-target?date=…`; the screen's switches are inline, and its title is "Your target today" on today's local date and "Your target" on other dates.
 - Goal form buttons: "Save goals" for a new goal, "Update goal" when editing; "Adjust goals manually" switches to manual fields.
 - Leave with the Close button or the header back action.
 
@@ -99,11 +114,12 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 8. Intuitive tracking. Settings → Basic → "Intuitive tracking mode" on → the summary card shows "000" and hidden macros instead of numbers.
 9. More carbs on training days. Goals management → Nutrition & body → "More carbs on training days" under the current goal → tap the weekdays you train. The card shows the calories and carbs of a training day and a rest day; the diary target follows the day and a line under the summary card says which kind of day it is. Unpick every day to turn it off.
 10. Error. If a save fails, the form shows "Error saving goals" in a snackbar and keeps your input.
+11. Activity target. Tap the line under the daily summary → "Your target today" (or "Your target" on another local date) shows the activity and step rows, the where-goes card, the two switches and the tip. Turn "Adjust with my activity" on: the diary target changes by today's net activity and the training-day carb shift stops applying for that day. Turn it off again or dismiss the invitation; the dismissal stays hidden. With intuitive eating on or no goal the feature is unavailable, and on a future day with no activity no empty row is drawn.
 
 ## Programmatic interaction
 
-- Route: `/app/nutrition/food` (goal form and goals management open as modals from it). Seed data first on a fresh profile (see the test data notes in the verification skill).
-- No `testID` attributes in these components. Locate by visible text: "Set nutrition & body goals", "Save goals", "Update goal", "Adjust goals manually", "Goals management", "Current goals", "Goals history", "Nutrition check-ins".
+- Route: `/app/nutrition/food` (goal form and goals management open as modals from it); `/app/nutrition/activity-target` with an optional `date` parameter opens the activity target screen. Seed data first on a fresh profile (see the test data notes in the verification skill).
+- No `testID` attributes in the goal form components; the activity line has `activity-target-invite` and `activity-target-line`. Locate by visible text: "Set nutrition & body goals", "Save goals", "Update goal", "Adjust goals manually", "Goals management", "Current goals", "Goals history", "Nutrition check-ins", "Your target today", "Your target", "Adjust with my activity", "Count steps".
 - Existing automation: `components/__tests__/NutritionGoalsBody.dom.test.tsx` renders the form; no end-to-end test drives it.
 
 ## Verification
@@ -114,6 +130,7 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - The summary card's calorie target equals the saved goal calories (or the calculated daily value in daily and dynamic modes).
 - Disabling the minimum floor changes the warning text for a low target; the floor value itself is not stored.
 - Intuitive tracking changes only the display; the diary rows are unchanged.
+- Activity target: with `activity_target` on the day's resolved target equals average target − 28-day average activity + today's net activity, the difference goes to net carbs, and rows sum to the total in kcal and kJ; with intuitive eating on or no goal the feature is unavailable; app-estimated cardio energy is netted from its stored estimate weight while manual, watch and legacy values stay as supplied; a log edit with unchanged facts preserves provenance. The line and title use today wording only on today's local date and hide the empty row on future days (`activityTargetCopy.test.ts`, `ActivityTarget*.dom.test.tsx`, `activityTarget.test.ts`, `NutritionTargetService.activity.test.ts`, `useActivityTargetScreen.test.ts`, `useNutritionGoalForDate.activity.test.ts`).
 - Tests: `NutritionGoalService.test.ts`, `NutritionCheckinService.test.ts`, `NutritionGoalsBody.dom.test.tsx`, `nutritionCalculator.test.ts`, `nutritionSafety.test.ts`, `dynamicNutritionTarget.test.ts`, `historicalNutritionParams.test.ts`. The tests pin the formulas and writers, not the modal flow.
 
 ## Implementation references
@@ -123,11 +140,13 @@ A nutrition goal is your daily calorie target and its protein, carbs, fat and fi
 - Calculation: `utils/nutritionCalculator.ts` (`getMinCalories`, the formula), `utils/nutritionSafety.ts` (`goalSafetyWarnings`), `utils/dynamicNutritionTarget.ts`.
 - Empirical TDEE: `hooks/useEmpiricalTDEE.ts`, `utils/historicalNutritionParams.ts`. The formula plan Home, Progress and the goal sheets read is `hooks/useDefaultNutritionGoals.ts`, which reloads when the latest weight, height or body fat changes and reports `needsBodyData` while there is no weight and height.
 - Fasted-day coverage: `database/nutritionDayCoverage.ts`.
+- Activity target: `utils/activityTarget.ts` (pure 28-day average, net contributions, rows), `components/nutrition/ActivityTargetLine.tsx`, `ActivityTargetScreen.tsx`, `hooks/useActivityTargetScreen.ts`, `hooks/nutritionGoalObservers.ts`, `app/app/nutrition/activity-target.tsx`; provenance and cardio edit preservation in [cardio](cardio.md).
 
 ## Gotchas
 
 - Intended: fiber is a separate additive macro in goals; total calories are protein × 4 + carbs × 4 + fat × 9 + fiber × 2. Goal carbs are net carbs.
-- Intended: only day-facing readers (diary, Home, widget, coach, meal plans and meal prep) use `NutritionTargetService.resolveForDay`. The goal card, goal edits and the Weekly Review use the base target from `resolve`. A rest day never goes below the calorie minimum, and a changed choice also changes the targets shown on past days.
+- Intended: only day-facing readers (diary, Home, widget, coach, meal plans and meal prep) use `NutritionTargetService.resolveForDay`. The goal card, goal edits, Weekly Review and measured expenditure use the base target from `resolve`. A rest day never goes below the calorie minimum, and a changed choice also changes the targets shown on past days. When Activity target is on it replaces the training-day carb shift in `resolveForDay`, and `resolve` stays unchanged.
+- Intended: activity target observers watch workout logs, stored `daily_steps`, weight `user_metrics`, profile fields used by estimates/minimums, intuitive eating and settings, so a profile/weight/intuitive change re-resolves the line and screen. A future day with zero activity has no no-activity row, and non-today dates use neutral wording.
 - Intended: goal edits go through `NutritionGoalService.updateGoal`, which closes or replaces periods and updates the goal in one batch. Do not write the goal row and periods separately.
 - Intended: the empirical TDEE uses the 30 days ending today, or a past window with a visible note when recent data is too thin. It never spans a gap in food logs.
 - Intended: with fasting days enabled, a fasted day counts as 0 kcal in averages; an unflagged empty day is skipped.

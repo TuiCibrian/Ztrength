@@ -9,6 +9,7 @@ import {
   type NotificationPreferences,
   parseNotificationPreferences,
   planNutritionOverview,
+  planWaterReminders,
   planWorkoutReminders,
 } from '@/utils/notificationPolicy';
 
@@ -173,6 +174,56 @@ describe('planNutritionOverview', () => {
     );
     expect(paused[0]).toEqual(new Date(2026, 9, 16, 21));
     expect(paused).toHaveLength(5);
+  });
+});
+
+describe('planWaterReminders', () => {
+  const now = new Date(2026, 9, 14, 10, 0, 0);
+  const base = {
+    now,
+    goalMl: 3000,
+    drunkMl: 250,
+    startHour: 9,
+    endHour: 21,
+    everyHours: 2,
+    prefs: prefs(),
+  };
+
+  it('plans the remaining slots only while behind the goal', () => {
+    expect(planWaterReminders(base).map((date) => date.getHours())).toEqual([
+      11, 13, 15, 17, 19, 21,
+    ]);
+
+    const caughtUp = planWaterReminders({ ...base, drunkMl: 1200 });
+    expect(caughtUp.map((date) => date.getHours())).toEqual([15, 17, 19, 21]);
+  });
+
+  it('plans nothing once the goal is reached or without a goal', () => {
+    expect(planWaterReminders({ ...base, drunkMl: 3000 })).toEqual([]);
+    expect(planWaterReminders({ ...base, goalMl: 0 })).toEqual([]);
+    expect(planWaterReminders({ ...base, startHour: 21, endHour: 9 })).toEqual([]);
+  });
+
+  it('skips slots already past, quiet hours and a pause', () => {
+    expect(
+      planWaterReminders({ ...base, now: new Date(2026, 9, 14, 12, 0, 0) }).map((date) =>
+        date.getHours()
+      )
+    ).toEqual([13, 15, 17, 19, 21]);
+
+    expect(
+      planWaterReminders({
+        ...base,
+        prefs: prefs({ quietHoursEnabled: true, quietStart: '12:00', quietEnd: '18:00' }),
+      }).map((date) => date.getHours())
+    ).toEqual([11, 19, 21]);
+
+    expect(
+      planWaterReminders({
+        ...base,
+        prefs: prefs({ pausedUntil: new Date(2026, 9, 14, 22, 0, 0).getTime() }),
+      })
+    ).toEqual([]);
   });
 });
 

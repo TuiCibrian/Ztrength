@@ -258,6 +258,40 @@ describe('NutritionNotificationService', () => {
       expected.setHours(8, 0, 0, 0);
       expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
     });
+
+    it('treats a past cardio-only log as no training history', async () => {
+      installTables({
+        workout_logs: [
+          {
+            id: 'c-1',
+            completedAt: period.start + 3600_000,
+            type: 'cardio',
+            activity: 'walk',
+          },
+          {
+            id: 'c-2',
+            completedAt: period.start - 24 * 3600_000,
+            type: null,
+            activity: 'walk',
+          },
+        ],
+        weekly_reviews: [
+          {
+            id: 'rev-1',
+            periodEnd: period.end,
+            nutritionGoalId: 'goal-1',
+            trainingReviewedAt: null,
+            nutritionReviewedAt: now.getTime() - 1000,
+          },
+        ],
+      });
+
+      await NutritionNotificationService.scheduleWeeklyReviewNotification();
+
+      const expected = new Date(period.next);
+      expected.setHours(8, 0, 0, 0);
+      expect(scheduledWeeklyReviewDate().getTime()).toBe(expected.getTime());
+    });
   });
 
   describe('scheduleCheckinNotifications', () => {

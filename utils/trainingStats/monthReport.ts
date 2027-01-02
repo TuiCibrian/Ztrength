@@ -5,7 +5,7 @@ import type { TrackingContext } from '@/utils/exerciseTracking';
 import { monthGridDays } from '@/utils/monthGrid';
 import { type TrainingEntry, type WeekStart, weekStreak } from '@/utils/trainingProfile';
 
-import { isFinishedWorkout, localDayOf, workoutDay } from './day';
+import { isStrengthWorkout, localDayOf, workoutDay } from './day';
 import { workoutsInWindow } from './periods';
 import { collectExerciseRecords, type ExerciseRecord } from './records';
 import {
@@ -53,7 +53,7 @@ export function isMonthInProgress(month: number, today: number): boolean {
 export function monthsWithWorkouts(workouts: readonly StatsWorkout[]): number[] {
   const months = new Set<number>();
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 
@@ -123,7 +123,7 @@ function monthRecords({
 }): ExerciseRecord[] {
   const dayByStartedAt = new Map<number, number>();
   for (const workout of workouts) {
-    if (isFinishedWorkout(workout) && !dayByStartedAt.has(workout.startedAt)) {
+    if (isStrengthWorkout(workout) && !dayByStartedAt.has(workout.startedAt)) {
       dayByStartedAt.set(workout.startedAt, workoutDay(workout));
     }
   }
@@ -209,7 +209,7 @@ export function monthReport({
   const lastDay = subDays(new Date(window.endExclusive), 1).getTime();
   const referenceDay = currentMonthStart === window.start ? todayDay : lastDay;
   const entries: TrainingEntry[] = workouts
-    .filter((workout) => isFinishedWorkout(workout) && workoutDay(workout) <= referenceDay)
+    .filter((workout) => isStrengthWorkout(workout) && workoutDay(workout) <= referenceDay)
     .map((workout) => ({
       id: workout.id,
       day: workoutDay(workout),

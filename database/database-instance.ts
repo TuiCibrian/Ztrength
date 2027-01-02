@@ -4,6 +4,7 @@ import adapter from './adapter';
 import AiCustomPrompt from './models/AiCustomPrompt';
 import BleDevice from './models/BleDevice';
 import ChatMessage from './models/ChatMessage';
+import CustomActivity from './models/CustomActivity';
 import CycleContext from './models/CycleContext';
 import CycleDayLog from './models/CycleDayLog';
 import CyclePeriod from './models/CyclePeriod';
@@ -20,6 +21,7 @@ import FoodAlias from './models/FoodAlias';
 import FoodFoodPortion from './models/FoodFoodPortion';
 import FoodPortion from './models/FoodPortion';
 import Gym from './models/Gym';
+import HealthActivityDecision from './models/HealthActivityDecision';
 import Meal from './models/Meal';
 import MealFood from './models/MealFood';
 import MealFoodPortion from './models/MealFoodPortion';
@@ -44,6 +46,8 @@ import Supplement from './models/Supplement';
 import User from './models/User';
 import UserMetric from './models/UserMetric';
 import UserMetricsNote from './models/UserMetricsNote';
+import WaterContainer from './models/WaterContainer';
+import WaterLog from './models/WaterLog';
 import WeeklyReview from './models/WeeklyReview';
 import WorkoutLog from './models/WorkoutLog';
 import WorkoutLogExercise from './models/WorkoutLogExercise';
@@ -76,7 +80,11 @@ export const database = new Database({
     CyclePeriod,
     CycleDayLog,
     CycleContext,
+    CustomActivity,
+    HealthActivityDecision,
     Setting,
+    WaterContainer,
+    WaterLog,
     WorkoutTemplate,
     WorkoutPlan,
     WorkoutPlanTemplate,

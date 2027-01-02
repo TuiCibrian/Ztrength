@@ -1,6 +1,7 @@
 package com.ztrength.app
 import expo.modules.splashscreen.SplashScreenManager
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 
@@ -21,6 +22,14 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
+  }
+
+  // @musclog main-activity-new-intent
+  override fun onNewIntent(intent: Intent) {
+    if (reactDelegate?.currentReactContext == null) {
+      setIntent(intent)
+    }
+    super.onNewIntent(intent)
   }
 
   /**

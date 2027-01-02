@@ -20,6 +20,7 @@ let mockTheme = resolveTheme('kinetic-depth');
 let mockSettings = {
   isLoading: false,
   appLockScopes: [] as string[],
+  units: 'metric' as const,
 };
 
 jest.mock('react-native', () => ({
@@ -51,10 +52,34 @@ jest.mock('@/utils/handleError', () => ({
 const mockActivitySnapshot = jest.fn();
 const mockActivityTimeline = jest.fn();
 const mockActivityDays = jest.fn();
+const mockWaterSnapshot = jest.fn();
+const mockWaterTimeline = jest.fn();
+const mockWaterInputs = jest.fn();
+const mockDrainWater = jest.fn();
+const mockScheduleWater = jest.fn();
 
 jest.mock('@/widgets/activityWidgetData', () => ({
   loadActivityWidgetDays: () => mockActivityDays(),
   subscribeToActivityChanges: () => jest.fn(),
+}));
+jest.mock('@/widgets/waterWidgetData', () => ({
+  loadWaterWidgetInputs: () => mockWaterInputs(),
+  subscribeToWaterChanges: () => jest.fn(),
+}));
+jest.mock('@/widgets/waterWidgetQueue', () => ({
+  drainWaterWidgetQueue: (...args: unknown[]) => mockDrainWater(...args),
+}));
+jest.mock('@/services/WaterNotificationService', () => ({
+  WaterNotificationService: {
+    scheduleWaterReminders: (...args: unknown[]) => mockScheduleWater(...args),
+  },
+}));
+jest.mock('@/widgets/WaterWidget', () => ({
+  __esModule: true,
+  default: {
+    updateSnapshot: (...args: unknown[]) => mockWaterSnapshot(...args),
+    updateTimeline: (...args: unknown[]) => mockWaterTimeline(...args),
+  },
 }));
 jest.mock('@/widgets/ActivityHeatmapWidget', () => ({
   __esModule: true,
@@ -87,10 +112,13 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
 }));
 beforeEach(() => {
   jest.clearAllMocks();
-  mockSettings = { isLoading: false, appLockScopes: [] };
+  mockSettings = { isLoading: false, appLockScopes: [], units: 'metric' };
   mockTheme = resolveTheme('kinetic-depth');
   mockReadCycleInputs.mockResolvedValue({ lockScopes: [], elapsedDay: 12 });
   mockActivityDays.mockResolvedValue({ workouts: [], nutrition: [] });
+  mockWaterInputs.mockResolvedValue({ drunkMl: 1750, goalMl: 3000, glassMl: 250 });
+  mockDrainWater.mockResolvedValue(0);
+  mockScheduleWater.mockResolvedValue(undefined);
   jest.mocked(NutritionService.getDailyNutrients).mockResolvedValue({
     calories: 100,
     protein: 10,
@@ -154,15 +182,15 @@ it('keeps the other widgets publishing when the activity read fails', async () =
 });
 
 it.each(['android', 'ios'])(
-  'refreshes all four widgets when switching Plated style or palette on %s',
+  'refreshes all five widgets when switching Plated style or palette on %s',
   async (platform) => {
     const { Platform } = jest.requireMock('react-native');
     Platform.OS = platform;
     const view = render(createElement(WidgetSync));
     const dailyCalls =
       platform === 'ios'
-        ? [mockNutritionTimeline, mockCycleTimeline, mockActivityTimeline]
-        : [mockNutritionSnapshot, mockCycleSnapshot, mockActivitySnapshot];
+        ? [mockNutritionTimeline, mockCycleTimeline, mockActivityTimeline, mockWaterTimeline]
+        : [mockNutritionSnapshot, mockCycleSnapshot, mockActivitySnapshot, mockWaterSnapshot];
 
     const looks: [ThemeId, boolean][] = [
       ['kinetic-retro', true],

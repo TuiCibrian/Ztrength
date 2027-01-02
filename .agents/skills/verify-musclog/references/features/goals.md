@@ -49,7 +49,7 @@ A goal is a target the person sets for themselves and watches progress against. 
 - `nutrition-goals-tab`: Goals management → "Nutrition & body" tab. Lists nutrition goals; creating one opens the method choice.
 - `fitness-goals-tab`: Goals management → "Fitness & exercise" tab. Lists current and historical exercise goals.
 - `lift-goal` (1RM): target weight for one exercise. Shows estimated current 1RM and a projected date; a performed working single counts at or above the target using effective load and ignoring time/distance sets.
-- `consistency-goal`: target sessions per week. `ExerciseGoalService.getActiveConsistencyGoal` returns the single active one.
+- `consistency-goal`: target sessions per week, counting only finished, live strength workouts (cardio logs do not count). `ExerciseGoalService.getActiveConsistencyGoal` returns the single active one.
 - `goal-projection`: pure projection in `utils/exerciseGoalProjection.ts` (weighted slope, realistic weekly rate cap, conservative target date). Status copy: ready to achieve, stalling, declining, insufficient data, no history.
 - `goal-detail`: `ExerciseGoalDetailModal` shows one goal's progress and history.
 - Stored but not offered in the creation picker: `steps_per_day`, `distance_per_session`, `pace`, `duration` exist in the model and in `exerciseGoals.goalTypes` copy; the picker offers only "Lift goal" and "Consistency".

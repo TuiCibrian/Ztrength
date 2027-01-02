@@ -26,6 +26,7 @@ import type { TrainingStatsDataset } from '@/database/repositories/TrainingStats
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { mainExercisesInPeriod } from '@/utils/trainingStats/mainExercises';
 import { MUSCLE_GROUPS, muscleGroupStats } from '@/utils/trainingStats/muscles';
 import { STATS_PERIODS, type StatsPeriod } from '@/utils/trainingStats/periods';
@@ -59,6 +60,7 @@ function StatisticsBody({
   const [period, setPeriod] = useState<StatsPeriod>('30d');
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
   const workouts = dataset.workouts;
+  const hasStrengthWorkouts = workouts.some(isStrengthWorkout);
   const context = useMemo(() => ({ bodyWeightKg: dataset.bodyWeightKg }), [dataset.bodyWeightKg]);
   const comparison = useMemo(
     () => comparePeriodTotals({ workouts, period, today, context }),
@@ -118,7 +120,7 @@ function StatisticsBody({
     );
   }
 
-  if (workouts.length === 0) {
+  if (!hasStrengthWorkouts) {
     return (
       <View className="flex-1 px-4 pt-6" testID="stats-empty">
         <EmptyStateCard
@@ -207,7 +209,7 @@ export default function WorkoutStatisticsScreen() {
   const locked = isLocked('workout');
   const { data, isLoading, failed, retry } = useTrainingStats(!locked);
   const [shareOpen, setShareOpen] = useState(false);
-  const canShare = !locked && !isLoading && !failed && data.workouts.length > 0;
+  const canShare = !locked && !isLoading && !failed && data.workouts.some(isStrengthWorkout);
 
   return (
     <MasterLayout>

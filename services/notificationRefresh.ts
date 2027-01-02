@@ -14,6 +14,7 @@ import { CycleNotificationService } from '@/services/CycleNotificationService';
 import { FreshStartNotificationService } from '@/services/FreshStartNotificationService';
 import { NotificationService } from '@/services/NotificationService';
 import { NutritionNotificationService } from '@/services/NutritionNotificationService';
+import { WaterNotificationService } from '@/services/WaterNotificationService';
 import { YearReviewNotificationService } from '@/services/YearReviewNotificationService';
 import { settleGraduatedComeback } from '@/utils/comeback/adaptiveComeback';
 import {
@@ -74,5 +75,6 @@ export async function refreshAllNotifications(): Promise<void> {
     ComebackNotificationService.scheduleWelcomeBack(comeback),
     YearReviewNotificationService.scheduleYearReview({ backOff }).catch(() => undefined),
     FreshStartNotificationService.scheduleFreshStartReminders().catch(() => undefined),
+    WaterNotificationService.scheduleWaterReminders({ backOff }).catch(() => undefined),
   ]);
 }

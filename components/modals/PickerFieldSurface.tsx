@@ -60,7 +60,7 @@ export function PickerFieldSurface({
   );
 
   return (
-    <Surface className={`${surfaceClasses} flex-row items-center`}>
+    <Surface className={`${surfaceClasses} grow flex-row items-center`}>
       <Pressable
         accessibilityRole="button"
         className={`min-w-0 flex-1 flex-row items-center ${clear ? padding.start : padding.all}`}

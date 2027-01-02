@@ -6,6 +6,7 @@ import {
 import { serializeSetPrescription } from '@/utils/setPrescription';
 
 import {
+  blockNoticeAdjustment,
   blockRest,
   buildSessionBlocks,
   canRevertStartAdjustment,
@@ -156,6 +157,58 @@ describe('sessionTotals', () => {
         }),
       ])
     ).toEqual({ workingSets: 1, volumeKg: 200 });
+  });
+});
+
+describe('blockNoticeAdjustment', () => {
+  const adjustment = JSON.stringify({
+    cause: 'repeat',
+    field: 'weight',
+    from: 80,
+    to: 90,
+    plan: { weightKg: 80, reps: 10 },
+    last: { weightKg: 90, reps: 10, averageRepsInReserve: 2 },
+    now: { weightKg: 90, reps: 10 },
+  });
+
+  it('shows the start adjustment from the first working set even while the warm-up is still planned', () => {
+    const [block] = buildSessionBlocks([
+      set({ id: 'w', setOrder: 1, setType: 'warmup', weight: 40, reps: 10 }),
+      set({ id: 's1', setOrder: 2, weight: 90, reps: 10, adjustmentJson: adjustment }),
+      set({ id: 's2', setOrder: 3, weight: 90, reps: 10 }),
+    ]);
+
+    expect(block.focus.id).toBe('w');
+    expect(blockNoticeAdjustment(block)).toMatchObject({ cause: 'repeat', to: 90 });
+  });
+
+  it('keeps the same notice after the warm-up and the working sets are completed or reopened', () => {
+    const rows = [
+      set({ id: 'w', setOrder: 1, setType: 'warmup', weight: 40, reps: 10 }),
+      set({ id: 's1', setOrder: 2, weight: 90, reps: 10, adjustmentJson: adjustment }),
+      set({ id: 's2', setOrder: 3, weight: 90, reps: 10 }),
+    ];
+    const [planned] = buildSessionBlocks(rows);
+    const [warmed] = buildSessionBlocks([
+      { ...rows[0], completionStatus: 'performed' },
+      rows[1],
+      rows[2],
+    ]);
+    const [done] = buildSessionBlocks([
+      { ...rows[0], completionStatus: 'performed' },
+      { ...rows[1], completionStatus: 'performed' },
+      { ...rows[2], completionStatus: 'performed' },
+    ]);
+    const [reopened] = buildSessionBlocks([
+      { ...rows[0], completionStatus: 'performed' },
+      { ...rows[1], completionStatus: 'planned' },
+      rows[2],
+    ]);
+
+    for (const block of [planned, warmed, done, reopened]) {
+      expect(blockNoticeAdjustment(block)).toMatchObject({ cause: 'repeat', to: 90 });
+      expect(canRevertStartAdjustment(block)).toBe(true);
+    }
   });
 });
 

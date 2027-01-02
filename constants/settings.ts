@@ -25,6 +25,9 @@ export const WRITE_HEALTH_BODY_METRICS_SETTING_TYPE = 'write_health_body_metrics
 export const READ_HEALTH_NUTRITION_SETTING_TYPE = 'read_health_nutrition';
 export const WRITE_HEALTH_NUTRITION_SETTING_TYPE = 'write_health_nutrition';
 export const WRITE_HEALTH_WORKOUTS_SETTING_TYPE = 'write_health_workouts';
+export const READ_HEALTH_ACTIVITIES_SETTING_TYPE = 'read_health_activities';
+export const HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE =
+  'health_activities_ask_before_adding';
 
 export type HealthSyncScope =
   | 'readHealthBodyMetrics'
@@ -126,6 +129,14 @@ export const SHOW_HOME_STEPS_SETTING_TYPE = 'show_home_steps';
 export const LAST_HOME_WATER_PROMPT_ANSWERED_DAY_SETTING_TYPE =
   'last_home_water_prompt_answered_day';
 
+export const WATER_GOAL_AUTOMATIC_SETTING_TYPE = 'water_goal_automatic';
+export const WATER_WORKOUT_BONUS_SETTING_TYPE = 'water_workout_bonus';
+export const WATER_MANUAL_GOAL_ML_SETTING_TYPE = 'water_manual_goal_ml';
+export const WATER_REMINDERS_ENABLED_SETTING_TYPE = 'water_reminders_enabled';
+export const WATER_REMINDER_START_HOUR_SETTING_TYPE = 'water_reminder_start_hour';
+export const WATER_REMINDER_END_HOUR_SETTING_TYPE = 'water_reminder_end_hour';
+export const WATER_REMINDER_EVERY_HOURS_SETTING_TYPE = 'water_reminder_every_hours';
+
 export const ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE = 'always_allow_food_editing';
 export const SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE = 'show_food_weight_units';
 
@@ -141,6 +152,9 @@ export const INTUITIVE_EATING_MODE_SETTING_TYPE = 'intuitive_eating_mode';
 
 export const ENABLE_FASTED_DAY_SETTING_TYPE = 'enable_fasted_day';
 export const TRAINING_CARB_DAYS_SETTING_TYPE = 'training_carb_days';
+export const ACTIVITY_TARGET_SETTING_TYPE = 'activity_target';
+export const ACTIVITY_TARGET_STEPS_SETTING_TYPE = 'activity_target_steps';
+export const ACTIVITY_TARGET_INVITE_DISMISSED_SETTING_TYPE = 'activity_target_invite_dismissed';
 
 export const CYCLE_SHOW_PREDICTIONS_SETTING_TYPE = 'cycle_show_predictions';
 export const CYCLE_SHOW_FERTILITY_SETTING_TYPE = 'cycle_show_fertility';

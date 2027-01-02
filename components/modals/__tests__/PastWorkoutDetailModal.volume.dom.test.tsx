@@ -91,6 +91,7 @@ jest.mock('@/components/modals/CreateWorkoutModal', () => ({
   default: () => null,
 }));
 jest.mock('@/components/modals/EditWorkoutMetadataModal', () => () => null);
+jest.mock('@/components/modals/LogCardioModal', () => ({ LogCardioModal: () => null }));
 jest.mock('@/components/modals/WorkoutSessionHistoryModal', () => ({
   WorkoutSessionHistoryModal: () => null,
 }));

@@ -7,6 +7,7 @@ import { GenericCard } from '@/components/cards/GenericCard';
 import { WorkoutSummaryStatsCard } from '@/components/cards/WorkoutSummaryStatsCard';
 import { Button } from '@/components/theme/Button';
 import { TextButton } from '@/components/theme/TextButton';
+import { CardioSummaryCard } from '@/components/workout/CardioSummaryCard';
 import { WorkoutSummaryHeader } from '@/components/WorkoutSummaryHeader';
 import { useAppSafeAreaInsets } from '@/hooks/useAppSafeAreaInsets';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
@@ -27,6 +28,12 @@ type WorkoutSummaryCelebrationProps = {
   personalRecords: number;
   caloriesBurned?: number;
   goalProgress?: GoalProgress[];
+  cardioSummary?: {
+    activity: string;
+    name: string;
+    time: string;
+    distance: string | null;
+  } | null;
 };
 
 function GoalProgressCard({ exerciseName, current, target, unit }: GoalProgress) {
@@ -75,6 +82,7 @@ export function WorkoutSummaryCelebration({
   personalRecords,
   caloriesBurned,
   goalProgress = [],
+  cardioSummary = null,
 }: WorkoutSummaryCelebrationProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -97,13 +105,22 @@ export function WorkoutSummaryCelebration({
           <WorkoutSummaryHeader />
         </View>
 
-        <WorkoutSummaryStatsCard
-          totalTime={totalTime}
-          volume={volume}
-          volumeUnit={volumeUnit}
-          personalRecords={personalRecords}
-          caloriesBurned={caloriesBurned}
-        />
+        {cardioSummary ? (
+          <CardioSummaryCard
+            activity={cardioSummary.activity}
+            name={cardioSummary.name}
+            time={cardioSummary.time}
+            distance={cardioSummary.distance}
+          />
+        ) : (
+          <WorkoutSummaryStatsCard
+            totalTime={totalTime}
+            volume={volume}
+            volumeUnit={volumeUnit}
+            personalRecords={personalRecords}
+            caloriesBurned={caloriesBurned}
+          />
+        )}
 
         {goalProgress.map((goal) => (
           <GoalProgressCard key={`${goal.exerciseName}-${goal.target}`} {...goal} />

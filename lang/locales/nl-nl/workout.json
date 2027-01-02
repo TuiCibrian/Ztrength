@@ -89,6 +89,56 @@
       "plyometric": "Plyometrisch",
       "mobility": "Mobiliteit",
       "other": "Overig"
+    },
+    "activity": {
+      "effort": {
+        "easy": "Licht",
+        "normal": "Normaal",
+        "hard": "Zwaar"
+      },
+      "sports": {
+        "walk": "Wandelen",
+        "run": "Hardlopen",
+        "cycling": "Fietsen",
+        "swimming": "Zwemmen",
+        "football": "Voetbal",
+        "padel": "Padel",
+        "tennis": "Tennis",
+        "hiking": "Hiken",
+        "basketball": "Basketbal",
+        "volleyball": "Volleybal",
+        "badminton": "Badminton",
+        "table_tennis": "Tafeltennis",
+        "rowing": "Roeien",
+        "elliptical": "Crosstrainer",
+        "dancing": "Dansen",
+        "yoga": "Yoga",
+        "pilates": "Pilates",
+        "climbing": "Klimmen",
+        "martial_arts": "Vechtsport",
+        "boxing": "Boksen",
+        "skiing": "Skiën",
+        "snowboarding": "Snowboarden",
+        "skating": "Schaatsen",
+        "golf": "Golf",
+        "handball": "Handbal"
+      },
+      "manageData": {
+        "title": "Activiteitsgegevens beheren",
+        "searchPlaceholder": "Eigen activiteiten zoeken...",
+        "noActivities": "Nog geen eigen activiteiten",
+        "noActivitiesDesc": "Maak je eigen activiteiten om ze hier te zien",
+        "endOfHistory": "Einde van de activiteitshistorie",
+        "activityOptions": "Opties voor activiteit",
+        "createActivity": "Activiteit maken",
+        "editActivity": "Activiteit bewerken",
+        "editActivityDesc": "Wijzig naam, tekening of intensiteit",
+        "deleteActivity": "Activiteit verwijderen",
+        "deleteActivityDesc": "Deze eigen activiteit verwijderen",
+        "nameLabel": "Naam",
+        "drawingLabel": "Tekening",
+        "intensityLabel": "Intensiteit"
+      }
     }
   }
 }

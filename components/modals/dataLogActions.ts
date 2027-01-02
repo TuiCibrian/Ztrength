@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import { ChatService } from '@/database/services/ChatService';
+import { CustomActivityService } from '@/database/services/CustomActivityService';
 import {
   exerciseDependencies,
   foodDependencies,
@@ -16,6 +17,7 @@ import { NutritionCheckinService } from '@/database/services/NutritionCheckinSer
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 
@@ -149,5 +151,11 @@ export const dataLogActions: Record<DataLogModalVariant, DataLogActions> = {
   },
   chatMessage: {
     remove: (id) => ChatService.deleteMessage(id),
+  },
+  waterLog: {
+    remove: (id) => WaterService.delete(id),
+  },
+  customActivity: {
+    remove: (id) => CustomActivityService.delete(id),
   },
 };

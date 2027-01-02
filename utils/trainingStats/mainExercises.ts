@@ -1,6 +1,6 @@
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-import { isFinishedWorkout } from './day';
+import { isStrengthWorkout } from './day';
 import { periodRange, type StatsPeriod, workoutsInWindow } from './periods';
 import type { StatsWorkout } from './types';
 
@@ -18,7 +18,7 @@ export function rankMainExercises(workouts: readonly StatsWorkout[]): MainExerci
   >();
 
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 

@@ -19,6 +19,7 @@ import { useNutritionLogs } from '@/hooks/useNutritionLogs';
 import { useSettings } from '@/hooks/useSettings';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { refreshDailyStepsIfStale } from '@/services/dailyStepsRefresh';
+import { refreshHealthActivitiesIfStale } from '@/services/healthActivitiesRefresh';
 import { localCalendarDayDate } from '@/utils/calendarDate';
 import { runEntryOnboardingRedirect } from '@/utils/entryOnboardingRedirect';
 import { inBackground } from '@/utils/inBackground';
@@ -114,6 +115,7 @@ export function useHomeShell() {
       }
 
       void refreshDailyStepsIfStale();
+      void refreshHealthActivitiesIfStale();
 
       // Drain pending widget action set by redirectSystemPath when Android
       // recreates the activity while the JS process is still alive (the
@@ -123,6 +125,14 @@ export function useHomeShell() {
 
     return () => appSub.remove();
   }, [drainWidgetAction]);
+
+  useEffect(() => {
+    if (isStaticExport) {
+      return;
+    }
+
+    void refreshHealthActivitiesIfStale();
+  }, []);
 
   useEffect(() => {
     if (!navigationState?.key) {

@@ -20,12 +20,16 @@ import type { GuidanceState } from '@/utils/progressionProjection';
 import { adjustedFields } from '@/utils/setAdjustment';
 import { isPlated } from '@/utils/skin';
 import { getWeightUnitI18nKey } from '@/utils/units';
-import { isPlannedWorkoutSet } from '@/utils/workoutSetCompletion';
 
 import { ExerciseThumbnail } from './ExerciseHeader';
 import { InlineExerciseNotes, type SessionNote } from './ExerciseNotes';
 import { InlineSetRow, SetTableHeader } from './InlineSetRow';
-import { canRevertStartAdjustment, GUIDANCE_STATE_KEYS, type SessionBlock } from './sessionModel';
+import {
+  blockNoticeAdjustment,
+  canRevertStartAdjustment,
+  GUIDANCE_STATE_KEYS,
+  type SessionBlock,
+} from './sessionModel';
 import type { SetDraftField } from './setDraft';
 
 function TargetNotice({
@@ -44,11 +48,11 @@ function TargetNotice({
   onRevert: () => void;
 }) {
   const { t } = useTranslation();
-  const message = useAdjustmentMessage(block.focus.adjustment, units);
-  const changed = adjustedFields(block.focus.adjustment);
+  const adjustment = blockNoticeAdjustment(block);
+  const message = useAdjustmentMessage(adjustment, units);
+  const changed = adjustedFields(adjustment);
   const canRevert = canRevertStartAdjustment(block);
-  const announces =
-    isPlannedWorkoutSet(block.focus) && (changed.weight || changed.reps || canRevert);
+  const announces = changed.weight || changed.reps || canRevert;
 
   if (state !== 'attention' && !announces) {
     return null;

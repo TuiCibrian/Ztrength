@@ -15,13 +15,20 @@ import {
 } from '@/utils/calendarDate';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import type { TrainingEntry } from '@/utils/trainingProfile';
-import { isFinishedWorkout, workoutDay } from '@/utils/trainingStats/day';
+import { isStrengthWorkout, workoutDay } from '@/utils/trainingStats/day';
 import { isDayInWindow } from '@/utils/trainingStats/periods';
 import { shownVolumeByWorkoutId } from '@/utils/trainingStats/volume';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-export type TrainingWorkout = TrainingEntry & { name: string; startedAt: number };
+export type TrainingWorkout = TrainingEntry & {
+  name: string;
+  startedAt: number;
+  completedAt: number | null;
+  type: string | null;
+  activity: string | null;
+  distanceM: number | null;
+};
 
 export type FinishedWorkoutWindow = { start: number; endExclusive: number };
 
@@ -42,6 +49,8 @@ type FinishedWorkoutDayRow = {
   started_at?: number | null;
   completed_at?: number | null;
   timezone?: string | null;
+  type?: string | null;
+  activity?: string | null;
 };
 
 function plainSet(set: WorkoutLogSet) {
@@ -93,7 +102,13 @@ export class TrainingProfileRepository {
         return false;
       }
 
-      if (!isFinishedWorkout({ completedAt: row.completed_at ?? null })) {
+      if (
+        !isStrengthWorkout({
+          completedAt: row.completed_at ?? null,
+          type: row.type ?? null,
+          activity: row.activity ?? null,
+        })
+      ) {
         return false;
       }
 
@@ -119,6 +134,10 @@ export class TrainingProfileRepository {
       id: log.id,
       name: log.workoutName ?? '',
       startedAt: log.startedAt,
+      completedAt: log.completedAt ?? null,
+      type: log.type ?? null,
+      activity: log.activity ?? null,
+      distanceM: log.distanceM ?? null,
       day: localDayStartMs(wallClockDateInTimezone(log.startedAt, log.timezone)),
       durationMinutes: Math.max(0, Math.round(workoutDurationMs(log) / 60000)),
       volumeKg: volumeByLog.get(log.id) ?? 0,

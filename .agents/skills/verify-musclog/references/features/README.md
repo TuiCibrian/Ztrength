@@ -29,10 +29,11 @@ The block between the markers is generated from page frontmatter by `npm run fea
 - [meals](meals.md): Saved meals you build from named sets of foods, logged to the diary in one tap, plus meal groups, save-for-later and AI-estimated meals. Also: meal, saved meal, my meals, combine, save for later, meal group, ai meal.
 - [nutrition-goals](nutrition-goals.md): Set daily calorie and macro targets (manual, daily or dynamic from your weight trend), with safety warnings, check-ins and optional intuitive tracking. Also: calorie goal, macros, tdee, targets, deficit, surplus, maintenance, check-in, minimum calories, dynamic goal.
 - [smart-camera](smart-camera.md): One camera sheet for barcodes, nutrition labels and AI meal photos, with up to five photos per meal and a gallery pick. Also: camera, barcode, scan, meal photo, ai photo, label scan, gallery.
+- [water](water.md): Track daily water in the food diary and on the water screen, with containers, goals, reminders and a home screen widget. Also: water, hydration, glasses, bottles, containers, water goal, water reminders, widget.
 
 ### Workouts and training
 
-- [cardio](cardio.md): Log a walk or run by distance and time without starting a workout, and see it in history. Also: walk, run, cardio, distance, pace, calories, treadmill.
+- [cardio](cardio.md): Log a walk, run, any of about 25 sports or your own activity by duration and time, and see it in history. Also: walk, run, cardio, sport, sports, custom activity, distance, pace, calories, effort, treadmill.
 - [exercise-library](exercise-library.md): Browse, search and open built-in and custom exercises, with tracking types, per-exercise units, notes, restrictions and rep ceilings. Also: exercises, catalogue, search, custom exercise, muscles, restrictions, tracking type, reps only, time, distance.
 - [gyms-and-plates](gyms-and-plates.md): Describe the equipment and plate sets of each gym, then use them for the plate calculator and weight steps. Also: gym, equipment, plates, bar weight, plate calculator, weight step.
 - [workout-history](workout-history.md): Browse, filter, open, edit and delete finished workouts with typed sets and set types, and import past training from Strong, Hevy or FitNotes CSV files. Also: past workouts, history, past session, import workouts, strong, hevy, fitnotes, csv, undo import, edit workout, typed sets, set types, save as routine.
@@ -66,15 +67,15 @@ The block between the markers is generated from page frontmatter by `npm run fea
 ### Devices, health and sharing
 
 - [devices-bluetooth](devices-bluetooth.md): Pair a WitMotion motion sensor that records how a set moves, and read smart scale weigh-ins over Bluetooth LE. (android + ios only; experimental) Also: bluetooth, sensor, witmotion, motion sensor, smart scale, ble, devices.
-- [health-integrations](health-integrations.md): Sync weight, body measurements, steps and nutrition between Musclog and Health Connect (Android) or HealthKit (iOS), with local logs kept as the authority. (android + ios only) Also: health connect, healthkit, apple health, steps, sync, permissions.
-- [widgets](widgets.md): Four Android and iOS home screen widgets show today's nutrition, a camera shortcut, a 30-day activity heatmap and the cycle day. (android + ios only) Also: widget, home screen, launcher, nutrition widget, cycle widget, heatmap, shortcut.
+- [health-integrations](health-integrations.md): Sync weight, body measurements, steps, nutrition and other apps' activities with Health Connect (Android) or HealthKit (iOS). (android + ios only) Also: health connect, healthkit, apple health, steps, sync, permissions.
+- [widgets](widgets.md): Five Android and iOS home screen widgets show today's nutrition, water, a camera shortcut, a 30-day activity heatmap and the cycle day. (android + ios only) Also: widget, home screen, launcher, nutrition widget, water widget, hydration, cycle widget, heatmap, shortcut.
 
 ### Settings, data and system
 
 - [app-lock](app-lock.md): Asks for fingerprint, face or device PIN before showing the whole app or chosen areas (cycle, workouts, nutrition, progress); native only. (android + ios only) Also: passcode, biometrics, fingerprint, face id, pin, privacy, lock, cycle privacy.
 - [appearance](appearance.md): Eleven colour themes plus System, plated and background toggles for any theme, language and units; theme changes can switch the launcher icon. Also: theme, dark mode, light mode, colours, palette, icon, language, units.
 - [data-management](data-management.md): Export and restore a full backup, manage local safety backups, import workout history, check storage and clear app data. Also: backup, export, restore, import, csv, strong, hevy, fitnotes, clear data, storage, encryption.
-- [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
+- [notifications](notifications.md): Local reminders for workouts, rest alerts, nutrition, water, weekly review, cycle and comeback, with quiet hours and a pause. (android + ios only) Also: reminder, alert, rest timer, quiet hours, pause, weekly review reminder.
 - [settings](settings.md): The Settings tab: one list that opens profile and units, appearance, notifications, app lock, workouts, tracking, AI, data and help. Also: settings, preferences, options, configuration, units, language, theme.
 - [sharing-and-transfer](sharing-and-transfer.md): Share a workout, meal or food day to another phone, send a meal or food as a link, send data with light (Optical Transfer), and open Musclog links. Also: share, send to phone, share link, optical transfer, qr, open link, musclog.app open, game boy.
 

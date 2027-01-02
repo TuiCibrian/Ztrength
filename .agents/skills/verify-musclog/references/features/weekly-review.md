@@ -59,8 +59,8 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 - Platforms: Android, iOS and web. The screen and its services have no platform siblings.
 - The training half needs no nutrition goal and works with intuitive eating on. The screen says so in the copy "Training is available without a nutrition goal."
 - Nutrition recommendations need enough evidence: food logged on at least `minFoodDays` (5) of the seven days and at least `minWeightEntries` (3) weigh-ins, from `data/rules/progression.json` (`weeklyReview`). Below that the targets are shown as "Estimate" and cannot be applied.
-- A training decision is not asked of a person who has never finished a workout; that half counts as done.
-- Tracking focus: `weeklyReviewHalves(focus, status)` in `utils/weeklyReviewEmptyState.ts` decides which halves count across `loadStatus`, `overview().ready`, and the reminder. The screen (`app/app/(tabs)/weekly-review.tsx`) hides the half outside the user's `tracking_focus` (`tracksWorkouts` / `tracksNutrition`). The weekly "had activity" check (`hasWeeklyActivity(activity, focus)`) follows the same focus: workouts count only when the focus tracks workouts, food only when it tracks nutrition, and weigh-ins always; the welcome uses that check too.
+- A training decision is not asked of a person who has never finished a strength workout (cardio logs do not count); that half counts as done.
+- Tracking focus: `weeklyReviewHalves(focus, status)` in `utils/weeklyReviewEmptyState.ts` decides which halves count across `loadStatus`, `overview().ready`, and the reminder. Only finished, live strength workouts count as training; cardio, incomplete and deleted logs are ignored for weekly activity, history, goal verdicts, recommendation and consistency suggestion. The screen (`app/app/(tabs)/weekly-review.tsx`) hides the half outside the user's `tracking_focus` (`tracksWorkouts` / `tracksNutrition`). The weekly "had activity" check (`hasWeeklyActivity(activity, focus)`) follows the same focus: workouts count only when the focus tracks workouts, food only when it tracks nutrition, and weigh-ins always; the welcome uses that check too.
 - The comeback check-in (`AdaptiveComebackReview`, testID `adaptive-comeback-review`) is shown for the latest closed comeback week on the current review period only, whatever the tracking focus.
 - The screen sits behind the app lock for the `workout` and `nutrition` scopes (`WEEKLY_REVIEW_LOCK_AREAS` in the screen).
 - Reminder: optional, off by default (`notifications_weekly_review`). The welcome sheet appears once, controlled by `weekly_review_welcome_seen`. The sheet lists only the halves the user tracks: with a workouts-only tracking focus the nutrition line is hidden, and with a nutrition-only focus the training line is hidden (`WeeklyReviewWelcome` props `showTraining` / `showNutrition`).
@@ -104,10 +104,10 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 
 ## Programmatic interaction
 
-- Route: `/app/weekly-review`. On web the exported page is `dist/app/weekly-review.html`. Seed demo data first; the review needs finished workouts and food logs to show anything.
+- Route: `/app/weekly-review`. On web the exported page is `dist/app/weekly-review.html`. Seed demo data first; the review needs finished strength workouts and food logs to show anything.
 - Stable test ids (literal in source): `weekly-review` (screen root), `review-training`, `review-training-goals`, `review-training-decided`, `adaptive-comeback-review`, `review-training-decision`, `review-nutrition`, `review-below-floor`, `review-large-change`, `review-first-date`, `weekly-review-welcome`, and `weekly-review-entry` on the Home, Workouts and Food entry points.
 - Visible names for buttons: "Keep progressing", "Repeat next week", "Start a lighter week", "Apply targets starting tomorrow", "Keep current targets", "Edit recommendation", "Got it".
-- Required state: a week with finished workouts or food logs. The review status depends on activity in the reviewed week, not on account age.
+- Required state: a week with finished strength workouts or food logs. The review status depends on activity in the reviewed week, not on account age.
 - Existing automation: `tests/layoutAudit/routes.ts` lists the route; `playwright.progression.config.ts` drives the development progression fixture, not this screen as a user path.
 
 ## Verification
@@ -130,6 +130,7 @@ The Weekly Review is a short recap of the last seven days, shown once a week. Th
 
 ## Gotchas
 
+- Intended: only finished, live strength workouts count as training; cardio logs are ignored by weekly activity, `everWorkout`, the recap, goal verdicts, recommendation and consistency suggestion.
 - Intended: the "Food logged" and "Weigh-ins" figures in the Weekly Review's stats show the reviewed week's real counts (for example 1/7) even before a recommendation exists, not 0/7.
 - Intended: the training recap volume is shown volume (`shownVolumeKg` over performed working sets with the latest body weight), not stored `total_volume`; the visible label is "Volume".
 - Intended: training decisions and nutrition apply are separate. A decision made in one half never changes the other.

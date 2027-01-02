@@ -158,6 +158,28 @@ describe('transformWorkoutToDetailData — header data', () => {
     expect(result.date.getTime()).toBe(STARTED_AT);
   });
 
+  it('exposes another sport as cardio with its duration and optional distance, without exercises or records', async () => {
+    const result = await transform(
+      workoutLog({
+        type: 'cardio',
+        activity: 'padel',
+        workoutName: 'Pádel',
+        completedAt: STARTED_AT + 90 * 60_000,
+        caloriesBurned: 620,
+        distanceM: null,
+      }),
+      [],
+      []
+    );
+
+    expect(result.cardio).toEqual({ activity: 'padel', distanceM: null, durationS: 5400 });
+    expect(result.type).toBe('cardio');
+    expect(result.activity).toBe('padel');
+    expect(result.volume).toBe(0);
+    expect(result.exercises).toEqual([]);
+    expect(detectPersonalRecords).not.toHaveBeenCalled();
+  });
+
   it('excludes paused time from the total duration', async () => {
     const result = await transform(workoutLog({ pausedMs: 15 * 60_000 }), [logSet()], [exercise()]);
 

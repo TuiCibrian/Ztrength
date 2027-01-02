@@ -51,7 +51,7 @@ runtime: []
 
 ## Overview
 
-Statistics is the Profile dashboard's "Statistics" screen: it answers how much a person trained in a chosen period and how that compares with the period before. It shows four totals, a muscle split radar, the main exercises of the period, a card linking every month with finished workouts, and a share image. Every number is derived from stored finished workouts through the pure module in `utils/trainingStats/`; the screen never counts sets or volume by itself.
+Statistics is the Profile dashboard's "Statistics" screen: it answers how much a person trained in a chosen period and how that compares with the period before. It shows four totals, a muscle split radar, the main exercises of the period, a card linking every month with finished workouts, and a share image. Every number is derived from stored finished workouts through the pure module in `utils/trainingStats/`; the screen never counts sets or volume by itself. Only finished strength workouts count; cardio logs (type cardio / activity) are excluded by `isStrengthWorkout`.
 
 ## Availability
 
@@ -115,6 +115,7 @@ Statistics is the Profile dashboard's "Statistics" screen: it answers how much a
 
 ## Gotchas
 
+- Intended: only finished strength workouts count; cardio logs (type `cardio` / `activity`) are excluded by `isStrengthWorkout` from totals, muscle split, main exercises, monthly report and sets per muscle.
 - Intended: every visible volume in the app uses `shownVolumeKg`/`liveVolumeKg` from performed working sets; stored `total_volume`, Health Connect payloads and non-visible AI stored-volume inputs keep their old values.
 - Intended: a day is the local day the workout started with the offset stored in the workout; period windows are half-open `[start, next day)` local calendar windows, not rolling hours.
 - Intended: the previous period is the equal-length window immediately before the current one, and All time has no comparison or previous radar shape.

@@ -50,6 +50,7 @@ const BASES = Object.freeze({
  *   statusWarning: string;
  *   statusAmber: string;
  *   statusInfo: string;
+ *   statusWater: string;
  *   statusIndigo: string;
  *   statusPurple: string;
  *   statusPink: string;

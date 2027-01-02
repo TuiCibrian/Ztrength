@@ -2,7 +2,7 @@ import type { TrackingContext } from '@/utils/exerciseTracking';
 import { workoutDurationMs } from '@/utils/workoutDuration';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 
-import { isFinishedWorkout } from './day';
+import { isStrengthWorkout } from './day';
 import {
   periodRange,
   type PeriodWindow,
@@ -39,7 +39,7 @@ export type StatsPeriodComparison = {
 export function countWorkingSets(workouts: readonly StatsWorkout[]): number {
   let total = 0;
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 
@@ -66,7 +66,7 @@ export function summarizeTotals(
   let sets = 0;
 
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 

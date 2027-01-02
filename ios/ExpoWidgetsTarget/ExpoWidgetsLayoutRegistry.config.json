@@ -15,6 +15,10 @@
     {
       "name": "Cycle",
       "initialLayout": "widgets/CycleWidget.tsx"
+    },
+    {
+      "name": "Water",
+      "initialLayout": "widgets/WaterWidget.tsx"
     }
   ]
 }

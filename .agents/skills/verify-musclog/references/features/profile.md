@@ -31,6 +31,7 @@ tests:
   - utils/__tests__/avatarCrop.test.ts
   - utils/__tests__/personalPhotos.test.ts
   - hooks/__tests__/useTrainingProfile.test.ts
+  - database/services/__tests__/workoutCounts.integration.test.ts
 testIds: [profile-finish-setup, profile-edit, profile-avatar, profile-body-strip, profile-training-chart, profile-chart-range, profile-locked, profile-feed, profile-feed-more, edit-profile-name, edit-profile-photo, edit-profile-save]
 tables: [users, workout_logs, workout_log_exercises, workout_log_sets, exercises, user_metrics]
 settings: [show_weight_prediction]
@@ -53,12 +54,12 @@ The Profile tab shows the person and their training: photo, name, workout counts
 
 ## Sub-features
 
-- `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal.
+- `identity`: photo, icon or initial, name, supporter badge, "Workouts", "This month", "Streak" (weeks in a row, "wk") and the goal. Profile totals, month and streak exclude cardio logs.
 - `body-strip`: Weight, Height, BMI and Body fat ("–" when missing); tap opens Measurements.
 - `training-chart`: "... this week", a range (3 months by week, 1 year or All by month) and Duration, Volume or Reps; volume is shown volume (weight x reps of performed working sets via `shownVolumeKg`, body weight included for bodyweight types, warm-ups excluded).
 - `dashboard`: "Statistics" (`/app/workout/statistics`), "Exercises" (library), "Measurements", "Calendar".
 - `cards`: weight prediction and the rest game highscore.
-- `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)); each card's volume is shown volume (`shownVolumeKg`) in the account unit.
+- `feed`: "Workouts", five at a time with "See more" (see [workout-history](workout-history.md)); each card's volume is shown volume (`shownVolumeKg`) in the account unit. Cardio activities show with an icon, duration and distance and no records or volume.
 - `edit-profile`: "Change photo" ("Take a photo", "Choose from gallery", "Use an icon", "Remove photo"); "Personal details" (Name, Date of birth, Sex, Dominant hand, Height); "Training" (Goal, Weight goal, Activity, Experience); "More" (menstrual cycle, "Update with AI", "App settings").
 
 ## User navigation
@@ -97,7 +98,9 @@ The Profile tab shows the person and their training: photo, name, workout counts
 ## Gotchas
 
 - Intended: the birthday is optional and never invented.
-- Intended: the streak counts weeks with a finished workout; an empty current week does not break it.
+- Intended: the streak, totals and month count finished strength workouts only; cardio logs are excluded. The profile feed still shows cardio activities with icon, duration and distance and no records or volume.
+- Intended: the streak counts weeks with a finished strength workout; an empty current week does not break it.
+- Intended: `TrainingProfileRepository.hasFinishedWorkoutInWindow` and `WorkoutService.getCompletedWorkoutCount` use `isStrengthWorkout`, so the calendar month count, weekly goal and streak exclude cardio.
 - Intended: the profile feed and training chart use shown volume from performed working sets, not stored `total_volume`; their hooks observe `workout_logs`, `workout_log_exercises`, `workout_log_sets`, `exercises` and `user_metrics`, so a body-weight or exercise change refreshes them while mounted.
 - Intended: soft-deleted exercises keep their name, tracking type, equipment and muscles in the feed and chart volume, matching Statistics and history.
 - Intended: the form has no weight or body fat field; those are measurements.

@@ -24,5 +24,58 @@
     "finishSetupNote": "Gib deine Daten an, um Tagesziele zu erhalten.",
     "today": "Heute",
     "weeklyAvg": "Wochendurchschnitt"
+  },
+  "activityTarget": {
+    "titleToday": "Dein heutiges Ziel",
+    "titleDay": "Dein Ziel",
+    "unavailableTitle": "Nicht verfügbar",
+    "unavailableDescription": "Diese Einstellung ist bei intuitivem Essen oder ohne Ziel nicht verfügbar.",
+    "rows": {
+      "idleTitle": "Tag ohne Aktivität",
+      "idleHint": "Ohne Training oder Gehen, laut deinem Ziel",
+      "workoutHint": "{{minutes}} Min., aus deinen Sätzen berechnet",
+      "workoutHintNoDuration": "Aus deinen Sätzen berechnet",
+      "sportHint": "{{minutes}} Min., nach deiner Anstrengung",
+      "sportHintNoDuration": "Nach deiner Anstrengung",
+      "stepsTitle": "{{steps}} Schritte",
+      "stepsHint": "Ohne die Schritte aus dem Training",
+      "totalToday": "Heutiges Ziel",
+      "totalDay": "Tagesziel",
+      "limitMinimumTitle": "Kalorienminimum",
+      "limitMinimumHint": "Dein Ziel fällt nicht darunter",
+      "limitCarbsTitle": "Kohlenhydrate bei null",
+      "limitCarbsHint": "Die Anpassung kann nicht mehr Kohlenhydrate abziehen"
+    },
+    "whereGoes": {
+      "title": "Wohin die +{{energy}} gehen",
+      "carbs": "Kohlenhydrate",
+      "protein": "Protein",
+      "fats": "Fett",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "gleich, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Mit meiner Aktivität anpassen",
+      "offHint": "Aus: immer dein Durchschnitt, {{energy}}",
+      "steps": "Schritte zählen",
+      "tip": "Der „Tag ohne Aktivität“ zieht bereits deine durchschnittliche Aktivität ab, damit sie nicht doppelt zählt."
+    },
+    "limitNote": {
+      "minimumCalories": "Das Kalorienminimum wurde angewendet.",
+      "zeroCarbs": "Kohlenhydrate können nicht unter null fallen."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "für deine heutige Aktivität",
+      "activitySuffixDay": "für deine Aktivität",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "für deine Schritte",
+      "noActivity": "Heute keine Aktivität",
+      "noActivityDay": "Keine Aktivität",
+      "invite": "Passe dein Ziel an deine Aktivität an",
+      "dismiss": "Diese Einladung ausblenden"
+    },
+    "errorTitle": "Dein Ziel konnte nicht geladen werden",
+    "errorDescription": "Versuche es erneut."
   }
 }

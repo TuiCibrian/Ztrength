@@ -3,6 +3,22 @@
 This file records non-obvious production fixes, their root causes, and the conditions under which a
 workaround can be removed. Keep the short guardrails in `AGENTS.md`; keep the incident history here.
 
+## Water widget icons were removed by release resource shrinking (2027-01-01)
+
+**Symptom:** on a real launcher in the release build the Water widget showed only "Image resource
+'water_widget_drop' was not found in the app's drawables".
+
+**Cause:** `enableShrinkResourcesInReleaseBuilds` drops resources only looked up by name from JS;
+`build/outputs/mapping/release/resources.txt` listed `drawable:water_widget_drop is not reachable`
+and the same for `water_widget_plus`.
+
+**Fix:** `plugins/withWaterWidget.js` writes `android/app/src/main/res/raw/water_widget_keep.xml`
+with `tools:keep` for both drawables, with an identical committed copy under `android/` pinned by
+`plugins/__tests__/withWaterWidget.test.ts`.
+
+**Check:** after a release build, `build/outputs/mapping/release/resources.txt` no longer lists
+either drawable as unreachable and both icons show on the launcher.
+
 ## Cycle dates shifted a day after the device timezone changed while the app was open (2026-12-22)
 
 **Symptom:** QA entered a period, a note and a mood on 29 March in Europe/Amsterdam, switched the

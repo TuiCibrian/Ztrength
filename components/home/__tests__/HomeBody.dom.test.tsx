@@ -78,23 +78,6 @@ jest.mock('@/components/cards/HomeSupplementPrompt', () => ({
     <div data-testid="supplement-prompt" data-blocked={String(blockedByHigherPriorityPrompt)} />
   ),
 }));
-jest.mock('@/components/cards/HomeWaterPrompt', () => {
-  const { useEffect } = jest.requireActual<typeof import('react')>('react');
-
-  return {
-    HomeWaterPrompt: ({
-      onVisibilityChange,
-    }: {
-      onVisibilityChange: (visible: boolean) => void;
-    }) => {
-      useEffect(() => {
-        onVisibilityChange(true);
-      }, [onVisibilityChange]);
-
-      return <div data-testid="water-prompt" />;
-    },
-  };
-});
 let mockRestartSlot: 'comeback' | 'freshStart' | null = null;
 jest.mock('@/hooks/useRestartSlot', () => ({
   useRestartSlot: () => ({
@@ -247,7 +230,6 @@ describe('HomeBody', () => {
       'daily-summary',
       'footer',
       'mood-prompt',
-      'water-prompt',
       'supplement-prompt',
       'actions-row',
       'weekly-review',
@@ -257,7 +239,13 @@ describe('HomeBody', () => {
     ]);
   });
 
-  it('leaves out the water prompt, food and the eaten figure for a workout focus', () => {
+  it('no longer offers the nightly water question on Home', () => {
+    const { queryByTestId } = render(<HomeBody {...props('both')} />);
+
+    expect(queryByTestId('water-prompt')).toBeNull();
+  });
+
+  it('leaves out food and the eaten figure for a workout focus', () => {
     const { container, getByTestId } = render(<HomeBody {...props('workout')} />);
 
     expect(ids(container)).toEqual([
@@ -297,10 +285,10 @@ describe('HomeBody', () => {
     expect(getByTestId('footer').getAttribute('data-consumed')).toBe('1500');
   });
 
-  it('stops blocking the supplement prompt when the focus change removes a visible water prompt', () => {
+  it('never blocks the supplement prompt because of a water prompt', () => {
     const { getByTestId, rerender } = render(<HomeBody {...props('both')} />);
 
-    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('true');
+    expect(getByTestId('supplement-prompt').getAttribute('data-blocked')).toBe('false');
 
     rerender(<HomeBody {...props('workout')} />);
 
@@ -315,13 +303,12 @@ describe('HomeBody', () => {
     expect(queryByTestId('footer')).toBeNull();
   });
 
-  it('hides nutrition summary, eaten calories, water prompt, and recent foods when nutrition is locked', () => {
+  it('hides nutrition summary, eaten calories, and recent foods when nutrition is locked', () => {
     mockLockedScopes = new Set(['nutrition']);
     const { container, getByTestId, queryByTestId } = render(<HomeBody {...props('both')} />);
 
     expect(queryByTestId('daily-summary')).toBeNull();
     expect(queryByTestId('recent-foods')).toBeNull();
-    expect(queryByTestId('water-prompt')).toBeNull();
     expect(getByTestId('footer').getAttribute('data-consumed')).toBe('null');
     expect(getByTestId('workout-today')).not.toBeNull();
     expect(getByTestId('recent-workouts')).not.toBeNull();

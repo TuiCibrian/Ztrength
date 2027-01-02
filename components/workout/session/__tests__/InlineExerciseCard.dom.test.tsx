@@ -132,6 +132,69 @@ describe('InlineExerciseCard typed planned set next to a legacy performed set', 
     expect(screen.queryByTestId('set-legacy-duration')).toBeNull();
   });
 
+  it('shows the start adjustment sentence from the first render, before the warm-up is ticked', () => {
+    const startAdjustment = JSON.stringify({
+      cause: 'repeat',
+      field: 'weight',
+      from: 80,
+      to: 90,
+      plan: { weightKg: 80, reps: 10 },
+      last: { weightKg: 90, reps: 10, averageRepsInReserve: 2 },
+      now: { weightKg: 90, reps: 10 },
+    });
+    const warmupBlock = buildSessionBlocks([
+      {
+        ...baseSet,
+        id: 'warmup',
+        setOrder: 1,
+        setType: 'warmup',
+        completionStatus: 'planned',
+        weight: 40,
+        reps: 10,
+        trackingType: 'weight_reps',
+      },
+      {
+        ...baseSet,
+        id: 'work',
+        setOrder: 2,
+        setType: 'normal',
+        completionStatus: 'planned',
+        weight: 90,
+        reps: 10,
+        adjustmentJson: startAdjustment,
+        trackingType: 'weight_reps',
+      },
+    ] as never)[0];
+
+    render(
+      <InlineExerciseCard
+        block={warmupBlock}
+        exercise={{ id: 'ex-bench', name: 'Bench Press', trackingType: 'weight_reps' } as never}
+        state="holding"
+        units="metric"
+        previousColumn="any"
+        drafts={{}}
+        valuesFor={() => ({ weight: '90', reps: '10' }) as never}
+        notes={[]}
+        restSeconds={60}
+        busy={false}
+        onWhy={jest.fn()}
+        onRevert={jest.fn()}
+        onMenu={jest.fn()}
+        onReorder={jest.fn()}
+        onNotes={jest.fn()}
+        onEdit={jest.fn()}
+        onComplete={jest.fn()}
+        onSetType={jest.fn()}
+        onAddSet={jest.fn()}
+      />
+    );
+
+    expect(screen.getByTestId('set-adjustment-notice').textContent).toBe(
+      'workoutSession.adjustment.startRepeatWeight'
+    );
+  });
+
   it('heads distance with the account unit and keeps the weight override separate', () => {
     const distanceBlock = buildSessionBlocks([
       {

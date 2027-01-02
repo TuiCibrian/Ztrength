@@ -1,3 +1,4 @@
+import { widgetsDirectory } from 'expo-widgets';
 import { ReactNode, useEffect, useState } from 'react';
 
 import { ErrorFallbackScreen } from '@/components/ErrorFallbackScreen';
@@ -10,6 +11,7 @@ import { reloadApp } from '@/utils/app';
 import { captureBootException } from '@/utils/bootErrorReporting';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { getSettingsMirror, hydrateSettingsMirror } from '@/utils/settingsMirror';
+import { drainWaterWidgetQueue } from '@/widgets/waterWidgetQueue';
 
 async function applyMirroredLanguage(): Promise<void> {
   const language = getSettingsMirror()?.language;
@@ -41,6 +43,11 @@ export function AppDbReadyGate({ children }: { children: ReactNode }) {
 
         if (await isOnboardingCompleted()) {
           await waitForDbReady();
+          try {
+            await drainWaterWidgetQueue(widgetsDirectory);
+          } catch (err) {
+            captureBootException(err, 'AppDbReadyGate.waterWidgetQueue');
+          }
         } else {
           await resolveInstallTheme();
         }

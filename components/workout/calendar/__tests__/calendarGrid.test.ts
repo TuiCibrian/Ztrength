@@ -46,4 +46,29 @@ describe('calendar grid', () => {
     expect(monthsSinceFirstWorkout(entries, TODAY)).toBe(3);
     expect(monthsSinceFirstWorkout([], TODAY)).toBe(1);
   });
+
+  it('keeps cardio activities in the day list but out of the month count', () => {
+    const withWalk = [
+      ...entries,
+      {
+        id: 'walk',
+        day: day(2026, 12, 5),
+        startedAt: day(2026, 12, 5) + 1,
+        completedAt: day(2026, 12, 5) + 1800_000,
+        type: 'cardio',
+        activity: 'walk',
+      },
+    ];
+    const [month] = buildCalendarMonths({
+      entries: withWalk,
+      today: TODAY,
+      weekStartsOn: 1,
+      months: 1,
+    });
+
+    expect(month.count).toBe(2);
+    expect(
+      month.cells.filter((cell) => cell !== null && cell.day === day(2026, 12, 5))[0]?.workoutIds
+    ).toEqual(['walk']);
+  });
 });

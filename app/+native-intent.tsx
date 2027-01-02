@@ -1,3 +1,4 @@
+import { WATER_ROUTE } from '@/constants/waterRoutes';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 import { OPEN_LINK_ROUTES, parseOpenLink } from '@/utils/openLink';
 import { setPendingOpenLink } from '@/utils/openLinkInbox';
@@ -15,7 +16,13 @@ import { setPendingOpenLink } from '@/utils/openLinkInbox';
 // - open links (`https://musclog.app/open#workout=...`, utils/openLink.ts): the payload is stashed
 //   for the screen that owns it and the initial route is that screen.
 
-const VALID_ACTIONS = ['open-camera', 'open-nutrition', 'open-cycle', 'open-home'] as const;
+const VALID_ACTIONS = [
+  'open-camera',
+  'open-nutrition',
+  'open-water',
+  'open-cycle',
+  'open-home',
+] as const;
 type ValidAction = (typeof VALID_ACTIONS)[number];
 
 function isValidAction(action: string | null): action is ValidAction {
@@ -60,6 +67,10 @@ export const redirectSystemPath = async ({ path, initial }: { path: string; init
 
       if (action === 'open-nutrition') {
         return '/app/nutrition/food';
+      }
+
+      if (action === 'open-water') {
+        return WATER_ROUTE;
       }
 
       if (action === 'open-cycle') {

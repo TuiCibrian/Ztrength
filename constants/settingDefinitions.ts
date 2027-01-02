@@ -9,6 +9,9 @@ import {
 import { DEFAULT_REST_SECONDS } from '@/constants/restTimer';
 import {
   ACTIVE_GYM_ID_SETTING_TYPE,
+  ACTIVITY_TARGET_INVITE_DISMISSED_SETTING_TYPE,
+  ACTIVITY_TARGET_SETTING_TYPE,
+  ACTIVITY_TARGET_STEPS_SETTING_TYPE,
   ADVANCED_DATA_MANAGEMENT_SETTING_TYPE,
   AI_CONSENT_RECORDS_SETTING_TYPE,
   AI_FALLBACK_SETTING_TYPE,
@@ -47,6 +50,7 @@ import {
   FRESH_START_STATE_SETTING_TYPE,
   GUEST_USERNAME_SETTING_TYPE,
   HAPTIC_FEEDBACK_SETTING_TYPE,
+  HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE,
   HOME_HEATMAP_LAYOUT_SETTING_TYPE,
   HOME_HEATMAPS_SETTING_TYPE,
   type HomeHeatmapLayout,
@@ -87,6 +91,7 @@ import {
   PREMIUM_CONSENT_VERSION_SETTING_TYPE,
   PREVIOUS_COLUMN_SETTING_TYPE,
   type PreviousColumn,
+  READ_HEALTH_ACTIVITIES_SETTING_TYPE,
   READ_HEALTH_BODY_METRICS_SETTING_TYPE,
   READ_HEALTH_DATA_SETTING_TYPE,
   READ_HEALTH_NUTRITION_SETTING_TYPE,
@@ -130,6 +135,13 @@ import {
   VOICE_AUTO_SEND_SECONDS_SETTING_TYPE,
   VOICE_COMMAND_TOOLS_SETTING_TYPE,
   type VoiceAutoSendSeconds,
+  WATER_GOAL_AUTOMATIC_SETTING_TYPE,
+  WATER_MANUAL_GOAL_ML_SETTING_TYPE,
+  WATER_REMINDER_END_HOUR_SETTING_TYPE,
+  WATER_REMINDER_EVERY_HOURS_SETTING_TYPE,
+  WATER_REMINDER_START_HOUR_SETTING_TYPE,
+  WATER_REMINDERS_ENABLED_SETTING_TYPE,
+  WATER_WORKOUT_BONUS_SETTING_TYPE,
   WEEKLY_REVIEW_WELCOME_SEEN_SETTING_TYPE,
   WORKOUT_AUTONOMY_SETTING_TYPE,
   WORKOUT_VIEW_SETTING_TYPE,
@@ -164,6 +176,8 @@ import {
   type SetupNudgeTrigger,
 } from '@/utils/setupNudge';
 import { parseTrainingCarbDays, serializeTrainingCarbDays } from '@/utils/trainingDayCarbs';
+import { clampManualWaterGoalMl } from '@/utils/water/goal';
+import { waterRules } from '@/utils/water/rules';
 
 export type SettingDefinition<T> = {
   type: string;
@@ -211,6 +225,51 @@ const choiceSetting = <T extends string>(
 const DEFAULT_REVIEW_WEEKDAY = 1;
 const isWeekday = (value: number) => Number.isInteger(value) && value >= 0 && value <= 6;
 
+const isWaterHour = (value: number) => Number.isInteger(value) && value >= 0 && value <= 23;
+
+const waterHourSetting = (type: string, defaultValue: number): SettingDefinition<number> => ({
+  type,
+  defaultValue,
+  parse: (raw) => {
+    if (raw.trim() === '') {
+      return defaultValue;
+    }
+
+    const value = Number(raw);
+    return isWaterHour(value) ? value : defaultValue;
+  },
+  serialize: (value) => {
+    if (!isWaterHour(value)) {
+      throw new Error('Invalid water reminder hour');
+    }
+
+    return String(value);
+  },
+});
+
+const waterEveryHoursSetting: SettingDefinition<number> = {
+  type: WATER_REMINDER_EVERY_HOURS_SETTING_TYPE,
+  defaultValue: waterRules.reminders.defaultEveryHours,
+  parse: (raw) => {
+    const { minEveryHours, maxEveryHours, defaultEveryHours } = waterRules.reminders;
+    const value = Number(raw);
+    return raw.trim() !== '' &&
+      Number.isInteger(value) &&
+      value >= minEveryHours &&
+      value <= maxEveryHours
+      ? value
+      : defaultEveryHours;
+  },
+  serialize: (value) => {
+    const { minEveryHours, maxEveryHours } = waterRules.reminders;
+    if (!Number.isInteger(value) || value < minEveryHours || value > maxEveryHours) {
+      throw new Error('Invalid water reminder frequency');
+    }
+
+    return String(value);
+  },
+};
+
 export type WorkoutView = 'inline' | 'guided';
 
 export const SETTINGS = {
@@ -222,6 +281,11 @@ export const SETTINGS = {
   readHealthNutrition: booleanSetting(READ_HEALTH_NUTRITION_SETTING_TYPE, true),
   writeHealthNutrition: booleanSetting(WRITE_HEALTH_NUTRITION_SETTING_TYPE, true),
   writeHealthWorkouts: booleanSetting(WRITE_HEALTH_WORKOUTS_SETTING_TYPE, true),
+  readHealthActivities: booleanSetting(READ_HEALTH_ACTIVITIES_SETTING_TYPE, false),
+  healthActivitiesAskBeforeAdding: booleanSetting(
+    HEALTH_ACTIVITIES_ASK_BEFORE_ADDING_SETTING_TYPE,
+    true
+  ),
   notificationsWorkoutReminders: booleanSetting(
     NOTIFICATIONS_WORKOUT_REMINDERS_SETTING_TYPE,
     false
@@ -240,6 +304,31 @@ export const SETTINGS = {
   showDailyMoodPrompt: booleanSetting(SHOW_DAILY_MOOD_PROMPT_SETTING_TYPE, true),
   showDailyWaterPrompt: booleanSetting(SHOW_DAILY_WATER_PROMPT_SETTING_TYPE, true),
   showDailySupplementPrompt: booleanSetting(SHOW_DAILY_SUPPLEMENT_PROMPT_SETTING_TYPE, true),
+  waterGoalAutomatic: booleanSetting(WATER_GOAL_AUTOMATIC_SETTING_TYPE, true),
+  waterWorkoutBonus: booleanSetting(WATER_WORKOUT_BONUS_SETTING_TYPE, true),
+  waterManualGoalMl: {
+    type: WATER_MANUAL_GOAL_ML_SETTING_TYPE,
+    defaultValue: null,
+    parse: (raw) => {
+      if (raw.trim() === '') {
+        return null;
+      }
+
+      const value = Number(raw);
+      return Number.isFinite(value) && value > 0 ? clampManualWaterGoalMl(value) : null;
+    },
+    serialize: (value) => (value === null ? '' : String(clampManualWaterGoalMl(value))),
+  } satisfies SettingDefinition<number | null>,
+  waterRemindersEnabled: booleanSetting(WATER_REMINDERS_ENABLED_SETTING_TYPE, false),
+  waterReminderStartHour: waterHourSetting(
+    WATER_REMINDER_START_HOUR_SETTING_TYPE,
+    waterRules.reminders.defaultStartHour
+  ),
+  waterReminderEndHour: waterHourSetting(
+    WATER_REMINDER_END_HOUR_SETTING_TYPE,
+    waterRules.reminders.defaultEndHour
+  ),
+  waterReminderEveryHours: waterEveryHoursSetting,
   alwaysAllowFoodEditing: booleanSetting(ALWAYS_ALLOW_FOOD_EDITING_SETTING_TYPE, false),
   showFoodWeightUnits: booleanSetting(SHOW_FOOD_WEIGHT_UNITS_SETTING_TYPE, false),
   showWeightPrediction: booleanSetting(SHOW_WEIGHT_PREDICTION_SETTING_TYPE, true),
@@ -254,6 +343,12 @@ export const SETTINGS = {
     parse: parseTrainingCarbDays,
     serialize: serializeTrainingCarbDays,
   } satisfies SettingDefinition<number[]>,
+  activityTarget: booleanSetting(ACTIVITY_TARGET_SETTING_TYPE, false),
+  activityTargetSteps: booleanSetting(ACTIVITY_TARGET_STEPS_SETTING_TYPE, true),
+  activityTargetInviteDismissed: booleanSetting(
+    ACTIVITY_TARGET_INVITE_DISMISSED_SETTING_TYPE,
+    false
+  ),
   includeFiberInCarbs: booleanSetting(INCLUDE_FIBER_IN_CARBS_SETTING_TYPE, true),
   advancedDataManagement: booleanSetting(ADVANCED_DATA_MANAGEMENT_SETTING_TYPE, false),
   bleGenerateChartPayload: booleanSetting(BLE_GENERATE_CHART_PAYLOAD_SETTING_TYPE, false),

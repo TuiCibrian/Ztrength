@@ -39,6 +39,16 @@ it.each([true, false])(
   }
 );
 
+it.each([true, false])(
+  'routes the water widget for initial=%s to the water screen, whose own lock gates it',
+  async (initial) => {
+    await expect(
+      redirectSystemPath({ path: 'com.ztrength.app://?action=open-water', initial })
+    ).resolves.toBe('/app/nutrition/water');
+    expect((global as any).__PENDING_WIDGET_ACTION).toBeUndefined();
+  }
+);
+
 it('defers a cold camera launch until the app navigator is mounted', async () => {
   await expect(redirectSystemPath({ path: '/?action=open-camera', initial: true })).resolves.toBe(
     '/app'
@@ -52,7 +62,7 @@ it('stashes a warm camera intent as well so Home consumes it if not yet mounted'
   expect((global as any).__PENDING_WIDGET_ACTION).toBe('open-camera');
 });
 
-it.each(['open-nutrition', 'open-camera', 'open-cycle', 'open-home'])(
+it.each(['open-nutrition', 'open-water', 'open-camera', 'open-cycle', 'open-home'])(
   'keeps %s inert before onboarding completes',
   async (action) => {
     (isOnboardingCompleted as jest.Mock).mockResolvedValue(false);

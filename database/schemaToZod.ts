@@ -2,6 +2,7 @@ import { type ColumnSchema, type TableSchema } from '@nozbe/watermelondb/Schema'
 import { z } from 'zod';
 
 import { EXPORT_PLATFORMS } from '@/constants/platform';
+import { CARDIO_CALORIES_SOURCES } from '@/utils/cardioEnergy';
 import { WORKOUT_SET_COMPLETION_STATUSES } from '@/utils/workoutSetCompletion';
 
 import { schema as watermelonSchema } from './schema';
@@ -58,6 +59,10 @@ function columnToZodType(
   if (tableName === 'workout_log_sets' && column.name === 'difficulty_level') {
     const difficultyLevel = z.number().finite().min(1).max(10);
     return column.isOptional ? difficultyLevel.optional().nullable() : difficultyLevel;
+  }
+
+  if (tableName === 'workout_logs' && column.name === 'calories_source') {
+    return z.enum(CARDIO_CALORIES_SOURCES).optional().nullable();
   }
 
   const encryptedFields = ENCRYPTED_NUMBER_FIELDS[tableName] || [];

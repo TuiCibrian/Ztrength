@@ -1,5 +1,6 @@
 import { buildActivityWidgetSnapshot, INITIAL_ACTIVITY_SNAPSHOT } from '../activityWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
+import { buildWaterWidgetSnapshot, INITIAL_WATER_SNAPSHOT } from '../waterWidgetSnapshot';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from '../widgetSnapshot';
 
 type Node = { name: string; props: Record<string, unknown>; children: Node[] };
@@ -83,6 +84,7 @@ const layouts = {
   SmartCamera: () => loadLayout('../SmartCameraWidget.android'),
   Cycle: () => loadLayout('../CycleWidget.android'),
   ActivityHeatmap: () => loadLayout('../ActivityHeatmapWidget.android'),
+  Water: () => loadLayout('../WaterWidget.android'),
 } as const;
 
 const palette = INITIAL_NUTRITION_SNAPSHOT.palette;
@@ -107,6 +109,16 @@ const activity = buildActivityWidgetSnapshot({
   palette,
   translate: (key) => key,
 });
+const water = buildWaterWidgetSnapshot({
+  date: new Date(2026, 9, 17),
+  drunkMl: 1750,
+  goalMl: 3000,
+  glassMl: 250,
+  units: 'metric',
+  palette,
+  locale: 'en-US',
+  translate: (key, options) => (options ? `${key} ${String(options.goal)}` : key),
+});
 const cases: [string, keyof typeof layouts, object][] = [
   ['nutrition with data', 'Nutrition', nutrition],
   ['nutrition without data', 'Nutrition', INITIAL_NUTRITION_SNAPSHOT],
@@ -115,6 +127,8 @@ const cases: [string, keyof typeof layouts, object][] = [
   ['cycle private', 'Cycle', INITIAL_CYCLE_SNAPSHOT],
   ['activity heatmap with data', 'ActivityHeatmap', activity],
   ['activity heatmap without data', 'ActivityHeatmap', INITIAL_ACTIVITY_SNAPSHOT],
+  ['water with data', 'Water', water],
+  ['water without data', 'Water', INITIAL_WATER_SNAPSHOT],
   [
     'cycle with a day count',
     'Cycle',

@@ -1,5 +1,5 @@
 import type { Translate } from '@/utils/translate';
-import { Activity, Dumbbell, Square } from 'lucide-react-native';
+import { Activity, Dumbbell, Footprints, Square } from 'lucide-react-native';
 
 import { database } from '@/database';
 import i18n from '@/lang/lang';
@@ -452,12 +452,46 @@ describe('processWorkouts', () => {
       theme
     );
 
-    expect(item.icon).toBe(Activity);
+    expect(item.icon).toBe(Footprints);
     expect(item.stats).toEqual([
       { label: 'pastWorkoutHistory.stats.duration', value: '50 common.min' },
       { label: 'pastWorkoutHistory.stats.distance', value: '5 km' },
       { label: 'pastWorkoutHistory.stats.pace', value: '10:00 /km' },
       { label: 'pastWorkoutHistory.stats.calories', value: '210 common.energyUnit.kcal' },
+    ]);
+  });
+
+  it('shows another sport with its icon, duration and optional distance, without volume, pace or records', async () => {
+    (WorkoutAnalytics.detectPersonalRecords as jest.Mock).mockResolvedValue([{}]);
+    const [item] = await processWorkouts(
+      [
+        workoutLog({
+          workoutName: 'Pádel',
+          type: 'cardio',
+          activity: 'padel',
+          distanceM: 0,
+          totalVolume: 999,
+          caloriesBurned: 620,
+          completedAt: STARTED_AT + 90 * 60_000,
+        }),
+      ],
+      ALL_WORKOUTS,
+      t,
+      'metric',
+      theme,
+      'kcal',
+      new Map([['wl-1', 999]])
+    );
+
+    expect(item.icon).not.toBe(Activity);
+    expect(item.prCount).toBeNull();
+    expect(WorkoutAnalytics.detectPersonalRecords).not.toHaveBeenCalled();
+    expect(item.stats).toEqual([
+      {
+        label: 'pastWorkoutHistory.stats.duration',
+        value: 'common.duration.hoursMinutes(hours=1,minutes=30)',
+      },
+      { label: 'pastWorkoutHistory.stats.calories', value: '620 common.energyUnit.kcal' },
     ]);
   });
 

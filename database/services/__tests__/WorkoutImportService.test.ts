@@ -415,6 +415,9 @@ describe('WorkoutImportService.commit', () => {
       activity: 'walk',
       distanceM: 3000,
       totalVolume: 0,
+      caloriesBurned: 162,
+      caloriesSource: 'app_estimate',
+      caloriesEstimateWeightKg: 80,
     });
     const exercises = await logExercisesOf(log.id);
     expect(exercises).toHaveLength(1);

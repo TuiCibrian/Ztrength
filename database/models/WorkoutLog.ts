@@ -2,6 +2,8 @@ import type { Relation } from '@nozbe/watermelondb';
 import { Model, Q, Query } from '@nozbe/watermelondb';
 import { children, field, relation, writer } from '@nozbe/watermelondb/decorators';
 
+import type { ActivityEffort } from '@/utils/activityEnergy';
+import type { CardioCaloriesSource } from '@/utils/cardioEnergy';
 import { normalizeNote } from '@/utils/noteText';
 import { writeSetEffort } from '@/utils/setEffort';
 import type { WorkoutSessionVariant } from '@/utils/shortSession';
@@ -47,6 +49,9 @@ export default class WorkoutLog extends Model {
   @field('notes') notes?: string;
   @field('distance_m') distanceM?: number;
   @field('activity') activity?: string;
+  @field('effort') effort?: ActivityEffort;
+  @field('calories_source') caloriesSource?: CardioCaloriesSource;
+  @field('calories_estimate_weight_kg') caloriesEstimateWeightKg?: number;
   @field('import_source') importSource?: string;
   @field('import_key') importKey?: string;
   @field('import_batch_id') importBatchId?: string;

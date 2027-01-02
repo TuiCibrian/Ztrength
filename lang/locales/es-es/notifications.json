@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Cuando quieras",
         "body": "Sin prisa. Si quieres volver poco a poco, hay una forma suave de empezar."
+      },
+      "waterReminder": {
+        "title": "Hora de beber agua",
+        "body": "Vas por detrás de tu objetivo de agua de hoy."
       }
     },
     "actions": {

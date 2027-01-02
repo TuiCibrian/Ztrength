@@ -24,5 +24,58 @@
     "finishSetupNote": "Добавьте свои данные, чтобы получить дневные цели.",
     "today": "Сегодня",
     "weeklyAvg": "Ср. за Неделю"
+  },
+  "activityTarget": {
+    "titleToday": "Ваша цель на сегодня",
+    "titleDay": "Ваша цель",
+    "unavailableTitle": "Недоступно",
+    "unavailableDescription": "Эта настройка недоступна при интуитивном питании или без цели.",
+    "rows": {
+      "idleTitle": "День без активности",
+      "idleHint": "Без тренировок и ходьбы, по вашей цели",
+      "workoutHint": "{{minutes}} мин, рассчитано по вашим подходам",
+      "workoutHintNoDuration": "Рассчитано по вашим подходам",
+      "sportHint": "{{minutes}} мин, по вашей нагрузке",
+      "sportHintNoDuration": "По вашей нагрузке",
+      "stepsTitle": "{{steps}} шагов",
+      "stepsHint": "Без шагов с тренировки",
+      "totalToday": "Цель на сегодня",
+      "totalDay": "Цель дня",
+      "limitMinimumTitle": "Минимум калорий",
+      "limitMinimumHint": "Ваша цель не опускается ниже",
+      "limitCarbsTitle": "Углеводы на нуле",
+      "limitCarbsHint": "Коррекция не может убрать больше углеводов"
+    },
+    "whereGoes": {
+      "title": "Куда идут +{{energy}}",
+      "carbs": "Углеводы",
+      "protein": "Белок",
+      "fats": "Жиры",
+      "carbValue": "+ {{grams}} г",
+      "sameValue": "без изменений, {{grams}} г"
+    },
+    "settings": {
+      "adjust": "Подстраивать под мою активность",
+      "offHint": "Выключено: всегда ваша средняя, {{energy}}",
+      "steps": "Учитывать шаги",
+      "tip": "«День без активности» уже вычитает вашу среднюю активность, поэтому она не считается дважды."
+    },
+    "limitNote": {
+      "minimumCalories": "Применён минимум калорий.",
+      "zeroCarbs": "Углеводы не могут опуститься ниже нуля."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "за вашу активность сегодня",
+      "activitySuffixDay": "за вашу активность",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "за ваши шаги",
+      "noActivity": "Сегодня нет активности",
+      "noActivityDay": "Нет активности",
+      "invite": "Настройте цель под вашу активность",
+      "dismiss": "Скрыть это приглашение"
+    },
+    "errorTitle": "Не удалось загрузить цель",
+    "errorDescription": "Попробуйте ещё раз."
   }
 }

@@ -39,6 +39,10 @@ export async function verifyDatabaseTables(): Promise<{
     'cycle_day_logs',
     'cycle_contexts',
     'chat_messages',
+    'water_containers',
+    'water_logs',
+    'custom_activities',
+    'health_activity_decisions',
   ];
 
   const missingTables: string[] = [];

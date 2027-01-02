@@ -1,17 +1,21 @@
-import { Dumbbell } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Dumbbell, Watch } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { GenericCard } from '@/components/cards/GenericCard';
+import { SettingsCard } from '@/components/cards/SettingsCard';
 import { SkinBox } from '@/components/skin/SkinBox';
 import { Button } from '@/components/theme/Button';
 import { ListAddButton } from '@/components/theme/ListAddButton';
+import { ListGroup } from '@/components/theme/ListGroup';
 import { SegmentedControl } from '@/components/theme/SegmentedControl';
 import { StepperInput } from '@/components/theme/StepperInput';
 import { TextButton } from '@/components/theme/TextButton';
 import { ToggleInput } from '@/components/theme/ToggleInput';
 import { RESTRICTION_KIND_LABEL_KEYS } from '@/components/workout/restrictionLabelKeys';
+import { HEALTH_ACTIVITIES_ROUTE } from '@/constants/healthActivitiesRoute';
 import {
   DEFAULT_REST_SECONDS,
   MAX_REST_SECONDS,
@@ -122,6 +126,7 @@ function RestrictionRow({ row }: { row: ExerciseRestriction }) {
 export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const {
     units,
     workoutAutonomy,
@@ -425,6 +430,20 @@ export function WorkoutSettingsModal({ visible, onClose }: WorkoutSettingsModalP
               ))}
             </View>
           )}
+        </View>
+
+        <View className="gap-4" testID="health-activities-settings">
+          <ListGroup>
+            <SettingsCard
+              title={t('healthConnect.activities.title')}
+              subtitle={t('healthConnect.activities.settingsSubtitle')}
+              onPress={() => {
+                onClose();
+                router.push(HEALTH_ACTIVITIES_ROUTE);
+              }}
+              icon={<Watch size={theme.iconSize.xl} color={theme.colors.text.primary} />}
+            />
+          </ListGroup>
         </View>
       </View>
 

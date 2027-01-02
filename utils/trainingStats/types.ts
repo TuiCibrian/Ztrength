@@ -44,5 +44,7 @@ export type StatsWorkout = {
   completedAt?: number | null;
   pausedMs?: number | null;
   timezone?: string | null;
+  type?: string | null;
+  activity?: string | null;
   exercises: readonly StatsWorkoutExercise[];
 };

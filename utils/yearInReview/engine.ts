@@ -111,7 +111,7 @@ type YearSession = {
 function sessionsInYear(workouts: readonly YearWorkoutInput[], year: number): YearSession[] {
   const sessions: YearSession[] = [];
   for (const workout of workouts) {
-    if (workout.completedAt === null) {
+    if (workout.completedAt === null || workout.isCardio) {
       continue;
     }
 

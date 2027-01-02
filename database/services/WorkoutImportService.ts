@@ -11,7 +11,11 @@ import type WorkoutLogSet from '@/database/models/WorkoutLogSet';
 import { createPreRestoreBackup } from '@/database/preMigrationBackup';
 import { prepareSoftDelete } from '@/database/prepareSoftDelete';
 import { chunked, fetchByIds, MAX_BATCH_OPERATIONS } from '@/database/queryByIds';
-import { type CardioActivity, estimateCardioKcal } from '@/utils/cardioEnergy';
+import {
+  type CardioActivity,
+  type CardioCaloriesSource,
+  estimateCardioKcal,
+} from '@/utils/cardioEnergy';
 import { appExerciseId } from '@/utils/exerciseImage';
 import { normalizeNote } from '@/utils/noteText';
 import { repsInReserveFromRpe, writeSetEffort } from '@/utils/setEffort';
@@ -100,6 +104,8 @@ interface ImportedLogFields {
   durationSeconds: number | null;
   totalVolume: number;
   kcal: number;
+  caloriesSource?: CardioCaloriesSource;
+  caloriesEstimateWeightKg?: number;
   notes: string | null;
   cardio?: { activity: CardioActivity; distanceM: number };
 }
@@ -113,6 +119,8 @@ function prepareImportedLog(ctx: CommitContext, fields: ImportedLogFields): Work
     record.timezone = getTimezoneAt(fields.startedAt);
     record.totalVolume = fields.totalVolume;
     record.caloriesBurned = fields.kcal > 0 ? fields.kcal : undefined;
+    record.caloriesSource = fields.caloriesSource;
+    record.caloriesEstimateWeightKg = fields.caloriesEstimateWeightKg;
     record.notes = normalizeNote(fields.notes);
     record.importSource = ctx.source;
     record.importKey = fields.importKey;
@@ -278,6 +286,8 @@ function prepareCardioLogs(
       durationSeconds: durationS,
       totalVolume: 0,
       kcal,
+      caloriesSource: 'app_estimate',
+      caloriesEstimateWeightKg: ctx.bodyWeightKg > 0 ? ctx.bodyWeightKg : undefined,
       notes: cardio.notes,
       cardio: { activity: cardio.activity, distanceM: cardio.distanceM },
     });

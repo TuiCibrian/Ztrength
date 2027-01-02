@@ -1,3 +1,4 @@
+/* eslint-disable import/no-named-as-default, local/no-sibling-modals */
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowRight,
@@ -51,6 +52,7 @@ import {
   ShareOpticalSendModal,
   type ShareSendTarget,
 } from '@/components/modals/ShareOpticalSendModal';
+import { ActivityTargetLine } from '@/components/nutrition/ActivityTargetLine';
 import { AddFoodSheetModals } from '@/components/nutrition/AddFoodSheetModals';
 import { BulkFoodActions } from '@/components/nutrition/BulkFoodActions';
 import { CopyDayPromptCard } from '@/components/nutrition/CopyDayPromptCard';
@@ -61,6 +63,7 @@ import type {
   DiaryActionTarget,
 } from '@/components/nutrition/diaryActions';
 import { FastingDayCard } from '@/components/nutrition/FastingDayCard';
+import { foodDayBody } from '@/components/nutrition/foodDayBody';
 import {
   cardKeysOfMeal,
   diaryGroupKey,
@@ -88,6 +91,7 @@ import { SetupNudgeCard } from '@/components/onboarding/SetupNudgeCard';
 import { EmptyStateCard } from '@/components/theme/EmptyStateCard';
 import { ScreenHeader } from '@/components/theme/ScreenHeader';
 import { SkeletonCrossfade } from '@/components/theme/SkeletonCrossfade';
+import { WaterDiaryCard } from '@/components/water/WaterDiaryCard';
 import { targetModeSummary } from '@/components/weeklyReview/targetModeLabel';
 import { WeeklyReviewCard } from '@/components/WeeklyReviewCard';
 import type { CameraMode } from '@/constants/camera';
@@ -660,6 +664,11 @@ export default function FoodScreen() {
     isFastedDay: isFastedDayView,
   });
   const showCopyDayPrompt = !isScreenLoading && showTrackedDayContent && logs.length === 0;
+  const dayBody = foodDayBody({
+    hasNoFood,
+    isFastedDay: isFastedDayView,
+    hasGoal: targets != null,
+  });
 
   const handleSendMealGroupToPhone = () => {
     const mealGroup = selectedMealGroup;
@@ -1483,18 +1492,7 @@ export default function FoodScreen() {
                 <View className="gap-6">
                   {reviewCardSlot === 'top' ? <WeeklyReviewCard compact /> : null}
 
-                  {hasNoFood ? (
-                    <EmptyStateCard
-                      icon={UtensilsCrossed}
-                      title={t('emptyStates.foods.title')}
-                      description={t('emptyStates.foods.description')}
-                      buttonLabel={t('emptyStates.foods.buttonLabel')}
-                      buttonVariant="secondary"
-                      onButtonPress={() => openAddFoodModal()}
-                    />
-                  ) : null}
-
-                  {showTrackedDayContent && isFastedDayView ? (
+                  {dayBody.fastedCard ? (
                     <FastingDayCard
                       isFasted
                       onMark={openFastingConfirm}
@@ -1503,44 +1501,56 @@ export default function FoodScreen() {
                     />
                   ) : null}
 
-                  {showTrackedDayContent && !isFastedDayView ? (
-                    <>
-                      {targets ? (
-                        <View className="gap-2">
-                          <DailySummaryCard
-                            calories={{ consumed: eaten.calories, goal: targets.totalCalories }}
-                            macros={{
-                              protein: { value: eaten.protein, goal: targets.protein },
-                              carbs: { value: eaten.carbs, goal: targets.carbs },
-                              fats: { value: eaten.fats, goal: targets.fats },
-                              fiber: { value: eaten.fiber, goal: targets.fiber },
-                            }}
-                            secondaryNutrients={secondaryNutrients}
-                            intuitiveMode={intuitiveEatingMode}
-                            nutritionDisplay={nutritionDisplay}
-                            menu={summaryMenu}
-                          />
-                          {resolvedMacros?.dayKind && !intuitiveEatingMode ? (
-                            <Text className="px-1 text-sm text-text-secondary">
-                              {t(TRAINING_DAY_NOTICE_KEYS[resolvedMacros.dayKind])}
-                            </Text>
-                          ) : null}
-                        </View>
-                      ) : (
-                        <>
-                          <DailyIntakeCard
-                            consumed={eaten.calories}
-                            macros={eaten}
-                            alcohol={secondaryNutrients?.alcohol}
-                            intuitiveMode={intuitiveEatingMode}
-                            nutritionDisplay={nutritionDisplay}
-                            menu={summaryMenu}
-                            prompt={showSetupNudge ? undefined : intakePrompt}
-                          />
-                          {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
-                        </>
-                      )}
+                  {dayBody.summary && targets ? (
+                    <View className="gap-2">
+                      <DailySummaryCard
+                        calories={{ consumed: eaten.calories, goal: targets.totalCalories }}
+                        macros={{
+                          protein: { value: eaten.protein, goal: targets.protein },
+                          carbs: { value: eaten.carbs, goal: targets.carbs },
+                          fats: { value: eaten.fats, goal: targets.fats },
+                          fiber: { value: eaten.fiber, goal: targets.fiber },
+                        }}
+                        secondaryNutrients={secondaryNutrients}
+                        activityLine={
+                          intuitiveEatingMode ? undefined : (
+                            <ActivityTargetLine
+                              activity={resolvedMacros?.activity}
+                              dateIso={selectedDayIso}
+                            />
+                          )
+                        }
+                        intuitiveMode={intuitiveEatingMode}
+                        nutritionDisplay={nutritionDisplay}
+                        menu={summaryMenu}
+                      />
+                      {resolvedMacros?.dayKind && !intuitiveEatingMode ? (
+                        <Text className="px-1 text-sm text-text-secondary">
+                          {t(TRAINING_DAY_NOTICE_KEYS[resolvedMacros.dayKind])}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : null}
 
+                  {dayBody.intake ? (
+                    <>
+                      <DailyIntakeCard
+                        consumed={eaten.calories}
+                        macros={eaten}
+                        alcohol={secondaryNutrients?.alcohol}
+                        intuitiveMode={intuitiveEatingMode}
+                        nutritionDisplay={nutritionDisplay}
+                        menu={summaryMenu}
+                        prompt={showSetupNudge ? undefined : intakePrompt}
+                      />
+                      {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
+                    </>
+                  ) : null}
+
+                  {dayBody.water ? <WaterDiaryCard date={selectedDate} /> : null}
+
+                  {dayBody.trackedExtras ? (
+                    <>
                       {!diarySelection.isSelecting && planningEnabled && plannedMeals.length > 0 ? (
                         <PlannedMealsCard
                           date={selectedDayIso}
@@ -1589,6 +1599,17 @@ export default function FoodScreen() {
                         }}
                       />
                     </>
+                  ) : null}
+
+                  {dayBody.emptyFood ? (
+                    <EmptyStateCard
+                      icon={UtensilsCrossed}
+                      title={t('emptyStates.foods.title')}
+                      description={t('emptyStates.foods.description')}
+                      buttonLabel={t('emptyStates.foods.buttonLabel')}
+                      buttonVariant="secondary"
+                      onButtonPress={() => openAddFoodModal()}
+                    />
                   ) : null}
                 </View>
               </SkeletonCrossfade>

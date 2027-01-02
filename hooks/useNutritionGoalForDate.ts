@@ -6,6 +6,7 @@ import NutritionGoal from '@/database/models/NutritionGoal';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import type { ResolvedNutritionTargets } from '@/database/services/NutritionTargetService';
 import {
+  subscribeToActivityTargetInputs,
   subscribeToDynamicTargetInputs,
   subscribeToTargetPeriods,
   subscribeToTrainingDayInputs,
@@ -25,6 +26,7 @@ export type UseNutritionGoalForDateResult = {
   goal: NutritionGoal | null;
   resolvedMacros: ResolvedNutritionTargets | null;
   isLoading: boolean;
+  version: number;
 };
 
 export function useNutritionGoalForDate({
@@ -103,7 +105,12 @@ export function useNutritionGoalForDate({
 
     const unsubscribers = [
       ...(visible ? [subscribeToTargetPeriods(bumpVersion)] : []),
-      ...(visible && forTrainingDay ? [subscribeToTrainingDayInputs(bumpVersion)] : []),
+      ...(visible && forTrainingDay
+        ? [
+            subscribeToTrainingDayInputs(bumpVersion),
+            subscribeToActivityTargetInputs(new Date(asOfDayMs), bumpVersion),
+          ]
+        : []),
       ...(isDynamic ? [subscribeToDynamicTargetInputs(new Date(asOfDayMs), bumpVersion)] : []),
     ];
 
@@ -112,5 +119,8 @@ export function useNutritionGoalForDate({
 
   const resolvedMacros = useResolvedNutritionTargets(goal, asOfDayMs, version, forTrainingDay);
 
-  return useMemo(() => ({ goal, resolvedMacros, isLoading }), [goal, resolvedMacros, isLoading]);
+  return useMemo(
+    () => ({ goal, resolvedMacros, isLoading, version }),
+    [goal, resolvedMacros, isLoading, version]
+  );
 }

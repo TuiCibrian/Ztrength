@@ -12,6 +12,7 @@
     "inkOnAccent": "#0a0a0a",
     "scrimBase": "#050505",
     "surfacePlaceholder": "#efefef",
+    "statusWater": "#6fb4e8",
     "alphas": {
       "borderDefault": 0.3,
       "borderLight": 0.28,

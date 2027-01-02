@@ -5,6 +5,7 @@
     <item>SmartCamera</item>
     <item>ActivityHeatmap</item>
     <item>Cycle</item>
+    <item>Water</item>
   </string-array>
   <string name="nutrition_display_name">Nutrition Progress</string>
   <string name="nutrition_description">Shows daily nutrition progress</string>
@@ -14,4 +15,6 @@
   <string name="activity_heatmap_description">Shows your last 30 days of workouts and food logging</string>
   <string name="cycle_display_name">Cycle</string>
   <string name="cycle_description">Shows your cycle day. Private by default.</string>
+  <string name="water_display_name">Water</string>
+  <string name="water_description">Shows your daily water and adds a glass without opening the app</string>
 </resources>

@@ -129,6 +129,10 @@ jest.mock('@/components/modals/ExercisesModal', () => ({ __esModule: true, defau
 const at = (date: number) => ({
   id: String(date),
   day: new Date(2026, 11, date).getTime(),
+  startedAt: new Date(2026, 11, date, 18).getTime(),
+  completedAt: new Date(2026, 11, date, 18, 30).getTime(),
+  type: 'strength',
+  activity: null,
   durationMinutes: 30,
   volumeKg: 0,
 });
@@ -165,6 +169,29 @@ it('shows totals, the week streak and missing body values as a dash', () => {
   expect(screen.getByTestId('body-height').textContent).toBe('–');
   fireEvent.click(screen.getByTestId('body-bmi'));
   expect(mockNavigate).toHaveBeenCalledWith('/app/measurements');
+});
+
+it('leaves cardio activities out of the profile totals, month and streak', () => {
+  jest.mocked(useTrainingWorkouts).mockReturnValue({
+    data: [
+      at(29),
+      {
+        ...at(28),
+        id: 'walk',
+        type: 'cardio',
+        activity: 'walk',
+        durationMinutes: 90,
+      },
+    ],
+    isLoading: false,
+  } as never);
+  render(<ProfileScreen />);
+
+  expect(screen.getByTestId('profile-stat-profileHome.workouts').textContent).toContain('1');
+  expect(screen.getByTestId('profile-stat-profileHome.thisMonth').textContent).toContain('1');
+  expect(screen.getByTestId('profile-stat-profileHome.streak').textContent).toContain(
+    'profileHome.weeksShort:1'
+  );
 });
 
 it('opens the statistics screen from the dashboard panel', () => {

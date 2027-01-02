@@ -1,8 +1,12 @@
+import { widgetsDirectory } from 'expo-widgets';
+
 import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 
 import { INITIAL_ACTIVITY_SNAPSHOT } from './activityWidgetSnapshot';
 import { INITIAL_CYCLE_SNAPSHOT } from './cycleWidgetSnapshot';
+import { clearWaterWidgetQueue } from './waterWidgetQueue';
+import { INITIAL_WATER_SNAPSHOT } from './waterWidgetSnapshot';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from './widgetSnapshot';
 
 export async function resetWidgets(): Promise<void> {
@@ -29,6 +33,12 @@ export async function resetWidgets(): Promise<void> {
       const widget = // eslint-disable-next-line @typescript-eslint/no-require-imports
         (require('./ActivityHeatmapWidget') as typeof import('./ActivityHeatmapWidget')).default;
       widget.updateSnapshot(INITIAL_ACTIVITY_SNAPSHOT);
+    },
+    () => {
+      clearWaterWidgetQueue(widgetsDirectory);
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const widget = (require('./WaterWidget') as typeof import('./WaterWidget')).default;
+      widget.updateSnapshot(INITIAL_WATER_SNAPSHOT);
     },
   ];
   for (const reset of clear) {

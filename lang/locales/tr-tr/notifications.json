@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Hazır olduğunda",
         "body": "Acele yok. Yavaş yavaş dönmek istersen bunu yapmanın nazik bir yolu var."
+      },
+      "waterReminder": {
+        "title": "Su zamanı",
+        "body": "Bugünkü su hedefinin gerisindesin."
       }
     },
     "actions": {

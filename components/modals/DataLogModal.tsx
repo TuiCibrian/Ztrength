@@ -14,6 +14,7 @@ import { HeaderCreateButton } from '@/components/theme/HeaderCreateButton';
 import { SkeletonLoader } from '@/components/theme/SkeletonLoader';
 import { TextInput } from '@/components/theme/TextInput';
 import type { ChatMessageDataDisplayItem } from '@/hooks/useChatMessageDataLogs';
+import type { CustomActivityDataDisplayItem } from '@/hooks/useCustomActivityDataLogs';
 import { useEnergyUnit } from '@/hooks/useEnergyUnit';
 import type { ExerciseDataDisplayItem } from '@/hooks/useExerciseDataLogs';
 import type { FoodDataDisplayItem } from '@/hooks/useFoodDataLogs';
@@ -27,6 +28,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useSubModalVisibility } from '@/hooks/useSubModalVisibility';
 import { useTheme } from '@/hooks/useTheme';
 import type { UserMetricDataDisplayItem } from '@/hooks/useUserMetricDataLogs';
+import type { WaterLogDataDisplayItem } from '@/hooks/useWaterLogDataLogs';
 import type { WorkoutLogDataDisplayItem } from '@/hooks/useWorkoutLogDataLogs';
 import type { WorkoutTemplateDataDisplayItem } from '@/hooks/useWorkoutTemplateDataLogs';
 import { type DataLogFilterState, EMPTY_FILTERS, isFiltered } from '@/utils/dataLogFilters';
@@ -72,6 +74,8 @@ export type DataLogItems = {
   nutritionGoal: NutritionGoalDisplayItem;
   nutritionCheckin: NutritionCheckinDisplayItem;
   chatMessage: ChatMessageDataDisplayItem;
+  waterLog: WaterLogDataDisplayItem;
+  customActivity: CustomActivityDataDisplayItem;
 };
 
 export type DataLogModalVariant = keyof DataLogItems;
@@ -94,6 +98,10 @@ export function getEmptyStateIconName(
       return 'event-note';
     case 'chatMessage':
       return 'chat';
+    case 'waterLog':
+      return 'water-drop';
+    case 'customActivity':
+      return 'directions-run';
     case 'meal':
     case 'food':
     case 'nutrition_log':
@@ -121,6 +129,9 @@ function getCreateModalTitle(variant: DataLogModalVariant, t: TFunction): string
       return t('goalsManagement.newGoal');
     case 'nutritionCheckin':
       return t('goalsManagement.createCheckin');
+    case 'customActivity':
+      return t('workout.activity.manageData.createActivity');
+    case 'waterLog':
     case 'workoutLog':
     case 'nutrition_log':
       return null;
@@ -501,12 +512,14 @@ export function DataLogModal<Variant extends DataLogModalVariant>({
       case 'workoutTemplate':
         return <CreateWorkoutModal visible onClose={closeCreate} />;
       case 'nutrition_log':
+      case 'waterLog':
       case 'workoutLog':
         return null;
       case 'userMetric':
       case 'nutritionGoal':
       case 'nutritionCheckin':
       case 'chatMessage':
+      case 'customActivity':
         return (
           <GenericEditModal
             visible

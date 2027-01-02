@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { waitForDbReady } from '@/database/dbReady';
 import { enforceCloudAiAge } from '@/services/aiAccess';
 import { recoverInterruptedCoachReply } from '@/services/coachReplyStream';
+import { refreshHealthActivitiesIfStale } from '@/services/healthActivitiesRefresh';
 import { healthDataSyncService } from '@/services/healthDataSync';
 import { refreshAllNotifications } from '@/services/notificationRefresh';
 import { NotificationService } from '@/services/NotificationService';
@@ -41,6 +42,12 @@ async function syncHealthData() {
     .catch(() => undefined);
 }
 
+function refreshHealthActivitiesWhenReady() {
+  void waitForDbReady()
+    .then(() => refreshHealthActivitiesIfStale())
+    .catch((error) => captureBootException(error, 'AppBoot.refreshHealthActivities'));
+}
+
 async function runStartupTasks() {
   await waitForDbReady();
 
@@ -58,5 +65,6 @@ export function useNativeBootTasks() {
     Promise.all([bootNotifications(), syncHealthData(), runStartupTasks()]).catch((err) =>
       captureBootException(err, 'AppBoot.nativeBootTasks')
     );
+    refreshHealthActivitiesWhenReady();
   }, []);
 }

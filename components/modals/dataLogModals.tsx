@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { UserMetricType } from '@/database/models/UserMetric';
 import { useChatMessageDataLogs } from '@/hooks/useChatMessageDataLogs';
+import { useCustomActivityDataLogs } from '@/hooks/useCustomActivityDataLogs';
 import { useExerciseDataLogs } from '@/hooks/useExerciseDataLogs';
 import { useFoodDataLogs } from '@/hooks/useFoodDataLogs';
 import { useFoodPortionDataLogs } from '@/hooks/useFoodPortionDataLogs';
@@ -10,6 +11,7 @@ import { useMealDataLogs } from '@/hooks/useMealDataLogs';
 import { useNutritionCheckinDataLogs } from '@/hooks/useNutritionCheckinDataLogs';
 import { useNutritionGoalDataLogs } from '@/hooks/useNutritionGoalDataLogs';
 import { useUserMetricDataLogs } from '@/hooks/useUserMetricDataLogs';
+import { useWaterLogDataLogs } from '@/hooks/useWaterLogDataLogs';
 import { useWorkoutLogDataLogs } from '@/hooks/useWorkoutLogDataLogs';
 import { useWorkoutTemplateDataLogs } from '@/hooks/useWorkoutTemplateDataLogs';
 import {
@@ -143,4 +145,14 @@ export const UserMetricDataModal = createDataLogModal<
   variant: 'userMetric',
   filterVariant: 'userMetric',
   useLogs: (params, { metricType }) => useUserMetricDataLogs({ ...params, metricType }),
+});
+
+export const WaterLogDataModal = createDataLogModal({
+  variant: 'waterLog',
+  useLogs: useWaterLogDataLogs,
+});
+
+export const CustomActivityDataModal = createDataLogModal({
+  variant: 'customActivity',
+  useLogs: useCustomActivityDataLogs,
 });

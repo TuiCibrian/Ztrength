@@ -1,4 +1,3 @@
-import { Footprints, Zap } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
@@ -6,20 +5,45 @@ import { SkinBox } from '@/components/skin/SkinBox';
 import { Sticker } from '@/components/skin/Sticker';
 import { useDisplayFont } from '@/hooks/useDisplayFont';
 import { useTheme } from '@/hooks/useTheme';
-import type { CardioActivity } from '@/utils/cardioEnergy';
+import { activityIcon } from '@/utils/activityCatalogue';
 import { tiltFor } from '@/utils/skin';
 
 type CardioSummaryCardProps = {
-  activity: CardioActivity;
-  distance: string;
-  pace: string | null;
+  activity: string;
+  name?: string;
+  distance?: string | null;
+  pace?: string | null;
+  time?: string;
+  energy?: string | null;
 };
 
-export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCardProps) {
+function Figure({ label, value }: { label: string; value: string }) {
+  const displayFont = useDisplayFont();
+  return (
+    <View className="min-w-0">
+      <Text className="text-xs font-semibold text-text-tertiary">{label}</Text>
+      <Text
+        className="text-base font-semibold tabular-nums text-text-primary"
+        style={displayFont}
+        numberOfLines={1}
+      >
+        {value}
+      </Text>
+    </View>
+  );
+}
+
+export function CardioSummaryCard({
+  activity,
+  name,
+  distance,
+  pace,
+  time,
+  energy,
+}: CardioSummaryCardProps) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const Icon = activity === 'run' ? Zap : Footprints;
-  const displayFont = useDisplayFont();
+  const Icon = activityIcon(activity);
 
   return (
     <SkinBox
@@ -38,21 +62,18 @@ export function CardioSummaryCard({ activity, distance, pace }: CardioSummaryCar
       >
         {(ink) => <Icon size={theme.iconSize.lg} color={ink} />}
       </Sticker>
-      <View className="flex-1 flex-row justify-between">
-        <View>
-          <Text className="text-xs font-semibold text-text-tertiary">{t('cardio.distance')}</Text>
-          <Text className="text-2xl font-bold tabular-nums text-text-primary" style={displayFont}>
-            {distance}
+      <View className="min-w-0 flex-1 gap-2">
+        {name ? (
+          <Text className="text-base font-semibold text-text-primary" numberOfLines={2}>
+            {name}
           </Text>
-        </View>
-        {pace ? (
-          <View className="items-end">
-            <Text className="text-xs font-semibold text-text-tertiary">{t('cardio.pace')}</Text>
-            <Text className="text-2xl font-bold tabular-nums text-text-primary" style={displayFont}>
-              {pace}
-            </Text>
-          </View>
         ) : null}
+        <View className="flex-row flex-wrap gap-x-6 gap-y-2">
+          {time ? <Figure label={t('workoutDetail.totalTime')} value={time} /> : null}
+          {distance ? <Figure label={t('cardio.distance')} value={distance} /> : null}
+          {pace ? <Figure label={t('cardio.pace')} value={pace} /> : null}
+          {energy ? <Figure label={t('workoutDetail.calories')} value={energy} /> : null}
+        </View>
       </View>
     </SkinBox>
   );

@@ -1,6 +1,6 @@
 import { addDays, differenceInCalendarDays, subDays, subMonths, subYears } from 'date-fns';
 
-import { isFinishedWorkout, localDayOf, workoutDay } from './day';
+import { isStrengthWorkout, localDayOf, workoutDay } from './day';
 import type { StatsWorkout } from './types';
 
 export type StatsPeriod = '30d' | '3m' | '1y' | 'all';
@@ -73,14 +73,14 @@ export function workoutsInWindow(
   window: PeriodWindow | DayWindow
 ): StatsWorkout[] {
   return workouts.filter(
-    (workout) => isFinishedWorkout(workout) && isDayInWindow(workoutDay(workout), window)
+    (workout) => isStrengthWorkout(workout) && isDayInWindow(workoutDay(workout), window)
   );
 }
 
 export function firstFinishedWorkoutDay(workouts: readonly StatsWorkout[]): number | null {
   let first: number | null = null;
   for (const workout of workouts) {
-    if (!isFinishedWorkout(workout)) {
+    if (!isStrengthWorkout(workout)) {
       continue;
     }
 

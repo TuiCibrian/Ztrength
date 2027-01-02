@@ -24,5 +24,58 @@
     "finishSetupNote": "Aggiungi i tuoi dati per avere obiettivi giornalieri.",
     "today": "Oggi",
     "weeklyAvg": "Media settimanale"
+  },
+  "activityTarget": {
+    "titleToday": "Il tuo obiettivo di oggi",
+    "titleDay": "Il tuo obiettivo",
+    "unavailableTitle": "Non disponibile",
+    "unavailableDescription": "Questa impostazione non è disponibile con l’alimentazione intuitiva o senza un obiettivo.",
+    "rows": {
+      "idleTitle": "Giornata senza attività",
+      "idleHint": "Senza allenarti né camminare, secondo il tuo obiettivo",
+      "workoutHint": "{{minutes}} min, calcolato dalle tue serie",
+      "workoutHintNoDuration": "Calcolato dalle tue serie",
+      "sportHint": "{{minutes}} min, in base allo sforzo",
+      "sportHintNoDuration": "In base allo sforzo",
+      "stepsTitle": "{{steps}} passi",
+      "stepsHint": "Senza contare quelli dell’allenamento",
+      "totalToday": "Obiettivo di oggi",
+      "totalDay": "Obiettivo del giorno",
+      "limitMinimumTitle": "Minimo calorico",
+      "limitMinimumHint": "Il tuo obiettivo non scende sotto",
+      "limitCarbsTitle": "Carboidrati a zero",
+      "limitCarbsHint": "L’adeguamento non può togliere più carboidrati"
+    },
+    "whereGoes": {
+      "title": "Dove vanno i +{{energy}}",
+      "carbs": "Carboidrati",
+      "protein": "Proteine",
+      "fats": "Grassi",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "uguale, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Adeguamento in base alla mia attività",
+      "offHint": "Spento: sempre la tua media, {{energy}}",
+      "steps": "Contare i passi",
+      "tip": "La «giornata senza attività» sottrae già la tua attività media, così non viene contata due volte."
+    },
+    "limitNote": {
+      "minimumCalories": "È stato applicato il minimo calorico.",
+      "zeroCarbs": "I carboidrati non possono scendere sotto zero."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "per la tua attività di oggi",
+      "activitySuffixDay": "per la tua attività",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "per i tuoi passi",
+      "noActivity": "Nessuna attività oggi",
+      "noActivityDay": "Nessuna attività",
+      "invite": "Adegua il tuo obiettivo alla tua attività",
+      "dismiss": "Nascondi questo invito"
+    },
+    "errorTitle": "Impossibile caricare il tuo obiettivo",
+    "errorDescription": "Riprova."
   }
 }

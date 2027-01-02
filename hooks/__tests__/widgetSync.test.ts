@@ -2,10 +2,12 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { AppState } from 'react-native';
 
 import { NutritionService } from '@/database/services/NutritionService';
+import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
 import ActivityHeatmapWidget from '@/widgets/ActivityHeatmapWidget';
 import CycleWidget from '@/widgets/CycleWidget';
 import NutritionWidget from '@/widgets/NutritionWidget';
+import WaterWidget from '@/widgets/WaterWidget';
 import { WidgetSync } from '@/widgets/WidgetSync';
 
 let mockLoading = false;
@@ -14,9 +16,10 @@ let mockDay = new Date(2026, 9, 17).getTime();
 const mockTranslate = (key: string) => key;
 const mockTheme = {
   colors: {
-    background: { primary: '#001122' },
+    background: { primary: '#001122', card: '#112233' },
     text: { primary: '#ffffff', secondary: '#aaaaaa' },
     accent: { primary: '#445566' },
+    status: { water: '#6fb4e8' },
     macros: { protein: { bg: '#123456' }, carbs: { bg: '#234567' }, fat: { bg: '#345678' } },
   },
 };
@@ -36,7 +39,9 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 jest.mock('@/context/ThemeContext', () => ({ useThemeContext: () => ({ theme: mockTheme }) }));
-jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ isLoading: mockLoading }) }));
+jest.mock('@/hooks/useSettings', () => ({
+  useSettings: () => ({ isLoading: mockLoading, units: 'metric' }),
+}));
 jest.mock('@/hooks/useLocalToday', () => ({ useLocalToday: () => mockDay }));
 jest.mock('@/database/dbReady', () => ({ waitForDbReady: jest.fn(async () => {}) }));
 jest.mock('@/database/services/NutritionService', () => ({
@@ -98,11 +103,33 @@ jest.mock('@/widgets/SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+const mockWaterInputs = jest.fn();
+const mockDrainWater = jest.fn();
+const mockScheduleWater = jest.fn();
+jest.mock('@/widgets/WaterWidget', () => ({
+  __esModule: true,
+  default: { updateTimeline: jest.fn(), updateSnapshot: jest.fn() },
+}));
+jest.mock('@/widgets/waterWidgetData', () => ({
+  loadWaterWidgetInputs: () => mockWaterInputs(),
+  subscribeToWaterChanges: jest.fn(() => jest.fn()),
+}));
+jest.mock('@/widgets/waterWidgetQueue', () => ({
+  drainWaterWidgetQueue: (...args: unknown[]) => mockDrainWater(...args),
+}));
+jest.mock('@/services/WaterNotificationService', () => ({
+  WaterNotificationService: {
+    scheduleWaterReminders: (...args: unknown[]) => mockScheduleWater(...args),
+  },
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockLoading = false;
   mockLocale = 'en-us';
+  mockWaterInputs.mockResolvedValue({ drunkMl: 1750, goalMl: 3000, glassMl: 250 });
+  mockDrainWater.mockResolvedValue(0);
+  mockScheduleWater.mockResolvedValue(undefined);
 });
 
 it('waits for settings and publishes resolved targets with a midnight expiration', async () => {
@@ -139,6 +166,95 @@ it('refreshes after nutrition events, foregrounding, language and day changes, a
   act(() => widgetEvents.emitNutritionWidgetUpdate());
   expect(NutritionService.getDailyNutrients).toHaveBeenCalledTimes(5);
   expect((AppState.addEventListener as jest.Mock).mock.results[0].value.remove).toHaveBeenCalled();
+});
+
+describe('water widget', () => {
+  it('stores queued taps before publishing and expires the figures at midnight', async () => {
+    const order: string[] = [];
+    mockDrainWater.mockImplementationOnce(async () => {
+      order.push('drain');
+      return 1;
+    });
+    mockScheduleWater.mockImplementationOnce(async () => {
+      order.push('schedule');
+    });
+    mockWaterInputs.mockImplementationOnce(async () => {
+      order.push('read');
+      return { drunkMl: 1750, goalMl: 3000, glassMl: 250 };
+    });
+    const { unmount } = renderHook(() => WidgetSync());
+
+    await waitFor(() => expect(WaterWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    expect(order).toEqual(['drain', 'schedule', 'read']);
+    const [today, tomorrow] = (WaterWidget.updateTimeline as jest.Mock).mock.calls[0][0];
+    expect(today.props).toMatchObject({
+      state: 'ready',
+      drunkMl: 1750,
+      goalMl: 3000,
+      glassMl: 250,
+      units: 'metric',
+      goalLabel: 'nutrition.water.ofGoal',
+      palette: { background: '#001122', card: '#112233', water: '#6fb4e8' },
+    });
+    expect(tomorrow.date.getHours()).toBe(0);
+    expect(tomorrow.props).toMatchObject({ state: 'stale', drunkMl: 0, goalMl: 0 });
+    unmount();
+  });
+
+  it('drains the queue again when returning to the app before the next snapshot', async () => {
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WaterWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    expect(mockDrainWater).toHaveBeenCalledTimes(1);
+
+    const foreground = (AppState.addEventListener as jest.Mock).mock.calls[0][1];
+    await act(async () => {
+      foreground('active');
+    });
+    await waitFor(() => expect(WaterWidget.updateTimeline).toHaveBeenCalledTimes(2));
+    expect(mockDrainWater).toHaveBeenCalledTimes(2);
+    unmount();
+  });
+
+  it('recalculates reminders after foreground taps are drained', async () => {
+    const order: string[] = [];
+    const { unmount } = renderHook(() => WidgetSync());
+    await waitFor(() => expect(WaterWidget.updateTimeline).toHaveBeenCalledTimes(1));
+    order.length = 0;
+
+    mockDrainWater.mockImplementationOnce(async () => {
+      order.push('drain');
+      return 1;
+    });
+    mockScheduleWater.mockImplementationOnce(async () => {
+      order.push('schedule');
+    });
+    mockWaterInputs.mockImplementationOnce(async () => {
+      order.push('read');
+      return { drunkMl: 2000, goalMl: 3000, glassMl: 250 };
+    });
+
+    const foreground = (AppState.addEventListener as jest.Mock).mock.calls[0][1];
+    await act(async () => {
+      foreground('active');
+    });
+    await waitFor(() => expect(WaterWidget.updateTimeline).toHaveBeenCalledTimes(2));
+    expect(order).toEqual(['drain', 'schedule', 'read']);
+    unmount();
+  });
+
+  it('does not publish a new snapshot when queued taps cannot be stored', async () => {
+    mockDrainWater.mockRejectedValueOnce(new Error('queue failed'));
+    const { unmount } = renderHook(() => WidgetSync());
+
+    await waitFor(() =>
+      expect(handleError).toHaveBeenCalledWith(expect.any(Error), 'widgets.refresh', {
+        showSnackbar: false,
+      })
+    );
+    expect(WaterWidget.updateTimeline).not.toHaveBeenCalled();
+    expect(mockWaterInputs).not.toHaveBeenCalled();
+    unmount();
+  });
 });
 
 describe('cycle widget', () => {

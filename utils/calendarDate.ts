@@ -1,7 +1,6 @@
 import type { Locale } from 'date-fns';
 import { addDays, differenceInCalendarDays, format, getYear, parseISO, startOfDay } from 'date-fns';
 
-import { DEFAULT_LANG } from '@/lang/lang';
 import { getTimezoneAt, parseTimezoneOffsetMinutes } from '@/utils/timezone';
 
 export const MS_PER_SOLAR_DAY = 24 * 60 * 60 * 1000;
@@ -92,7 +91,7 @@ export function formatLocalCalendarDayNumericIntl(date: Date | number, localeTag
  * @deprecated Prefer {@link formatLocalCalendarMonthDayNumericIntl} with `i18n.language`.
  * Kept as `en-US`-style numeric labels for tests and legacy call sites.
  */
-export function formatLocalCalendarDayDdMm(date: Date | number, locale = DEFAULT_LANG): string {
+export function formatLocalCalendarDayDdMm(date: Date | number, locale = 'en-US'): string {
   return formatLocalCalendarMonthDayNumericIntl(date, locale);
 }
 
@@ -148,6 +147,21 @@ export function isSameLocalCalendarDay(a: Date | number, b: Date | number): bool
   const ta = typeof a === 'number' ? localDayStartFromUtcMs(a) : localDayStartMs(a);
   const tb = typeof b === 'number' ? localDayStartFromUtcMs(b) : localDayStartMs(b);
   return ta === tb;
+}
+
+export type LocalCalendarDayRelation = 'past' | 'today' | 'future';
+
+export function localCalendarDayRelation(
+  date: Date,
+  reference: Date = new Date()
+): LocalCalendarDayRelation {
+  const dayStart = localDayStartMs(date);
+  const referenceStart = localDayStartMs(reference);
+  if (dayStart === referenceStart) {
+    return 'today';
+  }
+
+  return dayStart < referenceStart ? 'past' : 'future';
 }
 
 export function localCalendarWeekIndexSince(dateTs: number, rangeStartDayTs: number): number {

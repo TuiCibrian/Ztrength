@@ -190,4 +190,22 @@ describe('CardioSummaryCard', () => {
     expect(screen.getByText('cardio.pace')).toBeTruthy();
     expect(screen.getByText('5:45 /km')).toBeTruthy();
   });
+
+  it('shows the activity name and time on a cardio summary', () => {
+    mockedTheme.mockReturnValue(depth);
+    render(
+      <CardioSummaryCard
+        activity="padel"
+        name="Pádel"
+        time="1 h 30 min"
+        distance={null}
+        energy="620 kcal"
+      />
+    );
+
+    expect(screen.getByText('Pádel')).toBeTruthy();
+    expect(screen.getByText('1 h 30 min')).toBeTruthy();
+    expect(screen.getByText('620 kcal')).toBeTruthy();
+    expect(screen.queryByText('workoutDetail.volume')).toBeNull();
+  });
 });

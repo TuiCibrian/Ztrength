@@ -12,7 +12,19 @@ jest.mock('react-i18next', () => ({
       o?.count === undefined ? k : `${k}:${o.count}:${o.name ?? ''}`,
   }),
 }));
-jest.mock('lucide-react-native', () => ({ MoreVertical: () => null }));
+jest.mock('lucide-react-native', () => {
+  const icon = () => null;
+  return new Proxy(
+    { __esModule: true },
+    { get: (target, name) => (name in target ? target[name as keyof typeof target] : icon) }
+  );
+});
+jest.mock('@/hooks/useTheme', () => ({
+  useTheme: () => ({
+    colors: { accent: { primary: '#000', primary10: '#eee' } },
+    iconSize: { md: 18 },
+  }),
+}));
 jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').enUS,
 }));
@@ -66,9 +78,10 @@ it('shows date, the shown volume, records and three exercises with the rest coun
   expect(screen.getByText('profileHome.moreExercises:2:')).toBeTruthy();
 });
 
-it('shows the distance of a walk instead of volume', () => {
-  render(card({ activity: 'walk', distanceM: 3000 }, 0, 0));
+it('shows the distance of a walk instead of volume or records', () => {
+  render(card({ type: 'cardio', activity: 'walk', distanceM: 3000 }, 0, 0));
 
   expect(screen.getByText('3 km')).toBeTruthy();
   expect(screen.queryByText('profileHome.volume')).toBeNull();
+  expect(screen.queryByText('profileHome.records')).toBeNull();
 });

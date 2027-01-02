@@ -50,6 +50,8 @@ sources:
   - hooks/useExerciseDataLogs.ts
   - hooks/useWorkoutLogDataLogs.ts
   - hooks/useUserMetricDataLogs.ts
+  - hooks/useWaterLogDataLogs.ts
+  - hooks/useCustomActivityDataLogs.ts
   - database/likeSearch.ts
   - components/modals/DiscardChangesModal.tsx
   - utils/dataLogFilters.ts
@@ -77,6 +79,8 @@ tests:
   - components/modals/__tests__/dataLogModalCopy.test.ts
   - hooks/__tests__/useFoodDataLogs.test.ts
   - hooks/__tests__/useWorkoutLogDataLogs.test.ts
+  - hooks/__tests__/useWaterLogDataLogs.test.ts
+  - hooks/__tests__/useCustomActivityDataLogs.test.ts
   - components/modals/__tests__/DataLogFilterSheet.dom.test.tsx
   - components/modals/__tests__/GenericEditModal.dom.test.tsx
   - components/modals/__tests__/DataSettingsModal.dom.test.tsx
@@ -85,7 +89,7 @@ tests:
   - database/services/__tests__/personalPhotos.integration.test.ts
   - database/__tests__/importDbAsyncStorageOrder.test.ts
 settings: [require_export_encryption, advanced_data_management]
-tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, progress_photos, users]
+tables: [workout_logs, workout_log_sets, nutrition_logs, user_metrics, settings, progress_photos, users, water_containers, water_logs, custom_activities, health_activity_decisions]
 related: [settings, sharing-and-transfer, workout-history, cycle-tracking, onboarding, widgets]
 runtime: []
 ---
@@ -117,10 +121,12 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 - `clear-app-data`: "Clear app data" (red) deletes the database, settings, cached files and saved media after authentication.
 - `optical-transfer`: a pointer to [sharing-and-transfer](sharing-and-transfer.md), the device-to-device copy.
 - `data-lists`: the "Manage … data" lists (`DataLogModal`) paginate 20 rows per page. Five lists (nutrition logs, foods, exercises, workout logs, body metrics) have a filter button next to the search box that opens `DataLogFilterSheet` (draft edits, Apply/Reset) and renders removable active-filter chips (`DataLogFilterChips`). The exercise list's muscle-group chips are families of stored names (Core also finds `abdomen` and `abs`, Arms `biceps` and `triceps`, Legs `quads`). Food, exercise and workout searches cover the whole filtered list. Food and workout names match mixed case, including Cyrillic and accented letters. Food search includes all matching English and app-language foundation names. Nutrition logs and body metrics group by the day in each entry’s recorded time zone. They search loaded rows only and show a hint when more rows exist. Chat messages show a preview below the sender. A list that fails to load shows "Something went wrong" with a "Try again" button (`data-log-load-failed`) in place of the empty state, whether the first page or a later one failed. The workout logs list shows shown volume (`shownVolumeKg`) per log, resolved in one batched `TrainingStatsRepository.fetchShownVolumesForLogs` call per page, not stored `total_volume`.
+- `water-logs`: "Manage water data" ("Review and modify your water logs") edits a water log's amount or time zone and deletes it, through `WaterService`.
+- `custom-activities`: "Manage activities data" ("View, edit, or delete your custom activities") edits a custom activity's name, drawing or intensity and deletes it, through `CustomActivityService`.
 
 ## User navigation
 
-- Settings tab (`/app/settings`) → "Backups and data" group (the advanced settings modal). Rows: "Export fitness data", "Manage local backups", "Storage", "Import fitness data", "Optical transfer", "Import workouts", "Clear app data".
+- Settings tab (`/app/settings`) → "Backups and data" group (the advanced settings modal). Rows: "Export fitness data", "Manage local backups", "Storage", "Import fitness data", "Optical transfer", "Import workouts", "Manage water data", "Manage activities data", "Clear app data".
 - Each sub-screen is a sheet over the settings screen. Close with the close control.
 - Restore reloads the app on web and restarts the data layer on native.
 
@@ -147,7 +153,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 ## Verification
 - On a short screen, use the down arrow above the fixed buttons in the record editor to reach the end. Check that the arrow disappears there.
 
-- Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set).
+- Export: a file is produced; opening it shows the JSON with the tables (or an encrypted envelope when a passphrase was set). The four v53 tables `water_containers`, `water_logs`, `custom_activities` and `health_activity_decisions` round-trip in backups; a backup without them still restores, with built-in water containers shown virtually.
 - Restore: the same data is visible after the reload; a safety copy appears in "Manage local backups" before the replacement.
 - Wrong passphrase on an encrypted file: the import fails with "The backup could not be imported. Check the passphrase or choose a valid backup file, then try again." Nothing is replaced.
 - Import workouts: `workout_logs` gains sessions with an import key; undo sets `deleted_at` on them.
@@ -161,7 +167,7 @@ Everything Musclog knows is stored on the phone. This feature is where a person 
 
 - Screens: `components/modals/DataSettingsModal.tsx` (entry), `DataLogModal.tsx` (one launcher per list in `dataLogModals.tsx`, each list's wording in `dataLogModalCopy.ts`), `DataLogFilterSheet.tsx`, `DataLogFilterChips.tsx`, `LocalBackupsModal.tsx`, `StorageUsageModal.tsx`, `WorkoutImportModal.tsx`, `ImportWorkoutsModal.tsx`.
 - Each list pairs its own row type with a subtitle formatter. `components/modals/dataLogActions.ts` defines the supported actions and builds deletion warnings from the live counts in `database/services/dataLogDependencies.ts`. The food, portion and exercise dialogs list those counts above "This action cannot be undone"; the food one says how many saved meals lose it.
-- Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useAppendedPages.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `database/likeSearch.ts`.
+- Data-list paging and filters: `utils/dataLogFilters.ts`, `database/models/muscleGroupFamily.ts` (`MUSCLE_GROUP_FILTER`), `hooks/usePaginatedDataLog.ts`, `hooks/useAppendedPages.ts`, `hooks/useDebouncedValue.ts`, `hooks/useFoodDataLogs.ts`, `hooks/useFoodsDataLogs.ts`, `hooks/useExerciseDataLogs.ts`, `hooks/useWorkoutLogDataLogs.ts`, `hooks/useUserMetricDataLogs.ts`, `hooks/useWaterLogDataLogs.ts`, `hooks/useCustomActivityDataLogs.ts`, `database/likeSearch.ts`.
 - Export and restore: `database/exportDb.ts`, `database/exportDbCore.ts`, `database/importDb.ts`, `database/legacyV1Import.ts`.
 - Safety copies: `database/preMigrationBackup.ts` (`createPreRestoreBackup`), `database/webBackupPayloadStore.ts`.
 - Exclusions: `constants/exportImport.ts`, `database/asyncStorageBackup.ts`.

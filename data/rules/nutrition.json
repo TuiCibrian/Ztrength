@@ -23,6 +23,17 @@
     "minFatCalorieShare": 0.15
   },
   "trainingDayCarbs": { "maxTrainingDayRaiseShare": 0.3, "maxRestDayCutShare": 0.25 },
+  "activityTarget": {
+    "lookbackDays": 28,
+    "minRecordDays": 14,
+    "estimatedDailyKcalByLevel": {
+      "1": 200,
+      "2": 300,
+      "3": 400,
+      "4": 550,
+      "5": 700
+    }
+  },
   "mealPlausibility": {
     "negligibleKcal": 20,
     "energyToleranceShare": 0.25,
@@ -59,6 +70,56 @@
     "heightLookbackDays": 7300,
     "bodyFatMaxAgeDays": 90,
     "skipMaxWeightAgeDays": 90
+  },
+  "water": {
+    "goal": {
+      "mlPerKg": 30,
+      "roundingMl": 100,
+      "workoutMlPerHour": 500,
+      "workoutRoundingMl": 50,
+      "manualMinMl": 500,
+      "manualMaxMl": 10000
+    },
+    "builtInContainers": [
+      {
+        "key": "glass",
+        "drawing": "glass",
+        "amountMl": 250
+      },
+      {
+        "key": "bottle",
+        "drawing": "bottle",
+        "amountMl": 500
+      },
+      {
+        "key": "flask",
+        "drawing": "flask",
+        "amountMl": 750
+      }
+    ],
+    "containers": {
+      "minAmountMl": 50,
+      "maxAmountMl": 3000,
+      "maxNameLength": 40,
+      "maxCustom": 20
+    },
+    "logs": {
+      "minAmountMl": 10,
+      "maxAmountMl": 5000
+    },
+    "glasses": {
+      "maxDrawn": 12
+    },
+    "weeklyAverage": {
+      "days": 7
+    },
+    "reminders": {
+      "defaultStartHour": 9,
+      "defaultEndHour": 21,
+      "defaultEveryHours": 2,
+      "minEveryHours": 1,
+      "maxEveryHours": 6
+    }
   },
   "bodyLimits": {
     "heightCm": { "min": 100, "max": 250 },

@@ -110,6 +110,15 @@ describe('handleNotificationResponse: workout reminder', () => {
   });
 });
 
+describe('handleNotificationResponse: water reminder', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('opens the water screen', async () => {
+    await handleNotificationResponse(response({ type: 'water-reminder' }));
+    expect(mockNavigate).toHaveBeenCalledWith('/app/nutrition/water');
+  });
+});
+
 describe('handleNotificationResponse: fresh start', () => {
   beforeEach(() => jest.clearAllMocks());
 

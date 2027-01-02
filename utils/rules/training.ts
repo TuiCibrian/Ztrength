@@ -8,6 +8,44 @@ const perUnit = <T extends z.ZodType>(value: T) =>
 const ascending = (values: readonly number[]) =>
   values.every((value, index) => index === 0 || value > values[index - 1]);
 
+const effortMetSchema = z
+  .strictObject({
+    easy: z.number().min(1.05).max(25),
+    normal: z.number().min(1.05).max(25),
+    hard: z.number().min(1.05).max(25),
+  })
+  .refine((met) => met.easy < met.normal && met.normal < met.hard, {
+    message: 'effort MET values must increase from easy to hard',
+  });
+
+const sportSchema = z.strictObject({
+  drawing: z.string().min(1).max(40),
+  met: effortMetSchema,
+  stepsPerMinute: z.number().min(0).max(300),
+  healthTypes: z.array(z.string().min(1).max(40)).max(20),
+});
+
+const activityRulesSchema = z.strictObject({
+  restMet: z.number().min(0.5).max(1.2),
+  kcalPerStep: z.number().gt(0).max(1),
+  maxDurationHours: z.number().int().min(1).max(48),
+  customMet: effortMetSchema,
+  custom: z.strictObject({
+    nameMaxLength: z.number().int().min(1).max(100),
+    maxCount: z.number().int().min(1).max(200),
+  }),
+  health: z.strictObject({
+    lookbackDays: z.number().int().min(1).max(90),
+    refreshMinutes: z.number().int().min(1).max(1440),
+    overlapShare: z.number().gt(0).lt(1),
+  }),
+  sports: z
+    .record(z.string(), sportSchema)
+    .refine((sports) => Object.keys(sports).length >= 1 && Object.keys(sports).length <= 100, {
+      message: 'the sports table must hold between 1 and 100 sports',
+    }),
+});
+
 const trainingRulesSchema = z.strictObject({
   load: z.strictObject({
     barWeight: perUnit(z.number().min(0).max(100)),
@@ -168,6 +206,7 @@ const trainingRulesSchema = z.strictObject({
   monthReport: z.strictObject({
     offerLastDay: z.number().int().min(1).max(31),
   }),
+  activity: activityRulesSchema,
 });
 
 export type TrainingRules = z.infer<typeof trainingRulesSchema>;

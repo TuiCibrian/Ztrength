@@ -1,4 +1,5 @@
 import { MoreVertical } from 'lucide-react-native';
+import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
@@ -14,8 +15,9 @@ import { useDurationLabel } from '@/hooks/useDurationLabel';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useKeyedAsync } from '@/hooks/useKeyedAsync';
 import { useSettings } from '@/hooks/useSettings';
+import { useTheme } from '@/hooks/useTheme';
+import { activityIcon, isCardioWorkout } from '@/utils/activityCatalogue';
 import { wallClockDateInTimezone } from '@/utils/calendarDate';
-import { isCardioActivity } from '@/utils/cardioEnergy';
 import { formatDistance } from '@/utils/cardioFormat';
 import { kgToDisplay } from '@/utils/unitConversion';
 import { getWeightUnitI18nKey } from '@/utils/units';
@@ -43,20 +45,21 @@ function Figure({ label, value }: { label: string; value: string }) {
 export function ProfileFeedCard({ item, user, today, onOpen, onMenu }: ProfileFeedCardProps) {
   const { log, exercises } = item;
   const { t } = useTranslation();
+  const theme = useTheme();
   const locale = useDateFnsLocale();
   const durationLabel = useDurationLabel();
   const { formatInteger, locale: numberLocale } = useFormatAppNumber();
   const { units } = useSettings();
+  const cardio = isCardioWorkout(log);
   const { value: records } = useKeyedAsync<string, number | null>(
-    `${log.id}:${log.updatedAt}`,
-    async () => (await WorkoutAnalytics.detectPersonalRecords(log)).length,
+    `${log.id}:${log.updatedAt}:${cardio ? 'cardio' : 'strength'}`,
+    async () => (cardio ? null : (await WorkoutAnalytics.detectPersonalRecords(log)).length),
     null,
     { scope: 'ProfileFeedCard.records' }
   );
   const name = log.workoutName ?? '';
   const seconds = workoutDurationMs(log) / 1000;
-  const distance =
-    isCardioActivity(log.activity) && (log.distanceM ?? 0) > 0 ? (log.distanceM ?? 0) : null;
+  const distance = cardio && (log.distanceM ?? 0) > 0 ? (log.distanceM ?? 0) : null;
   const hidden = exercises.length - SHOWN_EXERCISES;
 
   return (
@@ -70,7 +73,19 @@ export function ProfileFeedCard({ item, user, today, onOpen, onMenu }: ProfileFe
           onPress={() => onOpen(log.id)}
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-70"
         >
-          <ProfileAvatar user={user} size={40} plainIcon />
+          {cardio ? (
+            <View
+              className="h-10 w-10 items-center justify-center rounded-full"
+              style={{ backgroundColor: theme.colors.accent.primary10 }}
+            >
+              {createElement(activityIcon(log.activity), {
+                size: theme.iconSize.md,
+                color: theme.colors.accent.primary,
+              })}
+            </View>
+          ) : (
+            <ProfileAvatar user={user} size={40} plainIcon />
+          )}
           <View className="min-w-0 flex-1">
             <Text className="text-base font-semibold text-text-primary">{name}</Text>
             <Text className="text-xs text-text-secondary">
@@ -102,31 +117,36 @@ export function ProfileFeedCard({ item, user, today, onOpen, onMenu }: ProfileFe
             label={t('profileHome.duration')}
             value={durationLabel(seconds, { coarse: true })}
           />
-          {distance === null ? (
-            <Figure
-              label={t('profileHome.volume')}
-              value={`${formatInteger(Math.round(kgToDisplay(item.volumeKg, units)))} ${t(getWeightUnitI18nKey(units))}`}
-            />
-          ) : (
+          {cardio && distance !== null ? (
             <Figure
               label={t('profileHome.distance')}
               value={formatDistance(numberLocale, distance, units)}
             />
+          ) : null}
+          {cardio ? null : (
+            <>
+              <Figure
+                label={t('profileHome.volume')}
+                value={`${formatInteger(Math.round(kgToDisplay(item.volumeKg, units)))} ${t(getWeightUnitI18nKey(units))}`}
+              />
+              <Figure
+                label={t('profileHome.records')}
+                value={records === null ? '–' : formatInteger(records)}
+              />
+            </>
           )}
-          <Figure
-            label={t('profileHome.records')}
-            value={records === null ? '–' : formatInteger(records)}
-          />
         </View>
-        {exercises.slice(0, SHOWN_EXERCISES).map((row) => (
-          <View key={row.key} className="flex-row items-center gap-3">
-            <ExerciseThumbnail exercise={row.exercise} size={36} round />
-            <Text className="min-w-0 flex-1 text-sm font-semibold text-text-primary">
-              {t('profileHome.setsLine', { count: row.sets, name: row.exercise.name })}
-            </Text>
-          </View>
-        ))}
-        {hidden > 0 ? (
+        {cardio
+          ? null
+          : exercises.slice(0, SHOWN_EXERCISES).map((row) => (
+              <View key={row.key} className="flex-row items-center gap-3">
+                <ExerciseThumbnail exercise={row.exercise} size={36} round />
+                <Text className="min-w-0 flex-1 text-sm font-semibold text-text-primary">
+                  {t('profileHome.setsLine', { count: row.sets, name: row.exercise.name })}
+                </Text>
+              </View>
+            ))}
+        {!cardio && hidden > 0 ? (
           <Text className="text-center text-sm font-semibold text-text-secondary">
             {t('profileHome.moreExercises', { count: hidden })}
           </Text>

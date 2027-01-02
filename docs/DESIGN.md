@@ -184,6 +184,11 @@ Macro colors must remain stable across cards and charts:
 Do not rely on color alone for status. Pair it with a label, icon, pattern, or value, and maintain at
 least WCAG AA contrast for normal text.
 
+Water uses one `status.water` token per mode (`theme.colors.status.water`, with derived washes),
+never a hex in a component. In the diary water card every full glass draws the full water blue; only
+the last full glass is tappable, and interaction and accessibility state carry that instead of
+opacity dimming.
+
 ## Typography
 
 App headings and display text use solid `text.primary` ink across all themes, including Workouts,
@@ -321,6 +326,13 @@ or in Spanish):
 - The food diary's four quick actions (`FoodQuickActions`) share a row only while each gets
   `QUICK_ACTION_MIN_WIDTH` (150pt) multiplied by the font scale, and stack full width otherwise, so
   a label never breaks mid-word in a half-width button.
+- The sports log form wraps activity labels and hints whole instead of truncating. When a stepper
+  label or hint has a word that cannot fit beside its controls and icon, `StepperInlineInput` stacks
+  the control row under the text (`layoutStepperRow` in `utils/fitText.ts`). The start date and time
+  halves share one `items-stretch` row with `grow basis-[120px]` cells, hide their own labels under
+  the shared label and let `PickerFieldSurface` grow inside each stretched half; when either label
+  wraps, both halves stretch to the same height without an unbounded height flex (`h-full`/`flex-1`
+  on a content-sized card is forbidden by `nativeLayoutGuard.test.ts`).
 
 ## Components
 
@@ -594,7 +606,9 @@ deslop pass flattened it and the owner asked for it back, so `deslopGuards.test.
 review that is not waiting is a plain `border-border-light` card.
 Each daily-summary figure is stated once: the calorie and macro bars carry no percentage beside a
 "value / goal" figure, and the stat strip under the card omits "Eaten" because the card prints it
-(under the weekly streak card, which does not, the strip keeps it).
+(under the weekly streak card, which does not, the strip keeps it). The summary card carries the
+activity-target line when a goal exists; on an empty day with a goal the diary renders the summary
+card, then the water card, then the food empty state, the same order as a tracked day.
 Cycle shows the cycle day once, inside the wheel, with a one-word title and the phase as its
 subtitle.
 
@@ -606,7 +620,7 @@ the sections say whether food, workouts, the daily or weekly summary card, steps
 workout card exist, so a focus is a row of data and not a component. `useHomeShell`
 (`components/home/useHomeShell.tsx`, no JSX) owns the data subscriptions (gating nutrition and
 workout queries by the sections) and hands `HomeHeader`, `HomeBody` and `HomeModals` their props;
-under `workout` focus the body omits the water prompt and Recent foods, passes
+under `workout` focus the body omits Recent foods, passes
 `includeFoodStreak={false}` to `WeeklyHomeSummary` and `consumedKcal={null}` to `DailyHomeFooter`,
 and draws the full Today card through `useWorkoutTodayActions` + `WorkoutTodayModals`. Switching focus through `setTrackingFocus` (`services/trackingFocus.ts`) runs
 `focusSwitchPatch` against `FOCUS_PRESETS` so uncustomized nav slots, Home actions, and
@@ -902,7 +916,7 @@ The session follows a set table, not a form. **Inline** is the list view and the
 
 Home shows the Weekly Review card below actions while a week is waiting, and a one-line entry naming the next review otherwise, with active-workout Resume more prominent. Workouts begins with Today before the library: an in-progress workout is an accent card with a progress bar, a primary Resume and a small destructive Discard link — never the other way round; otherwise today's workout with "Preview and start", gym and starting-target chips, and workouts already trained today shown as done. Food shows the review card while a review is due (and on empty or fasting days); otherwise the way in is the "Weekly Review" item of the summary card's menu, whose supporting line says where today's targets come from ("Daily automatic targets · since …"). The targets chip and the "Dynamic" badge that used to sit above the card took a fifth of the first screen to say what that one line says. Preserve the default navigation slots; the optional checkin slot retains its key and carries a due indicator.
 
-Weekly Review leads with the week and a Training / Nutrition progress pair, then the two sections. Training: a `StatStrip` (workouts, working sets, volume in the user's unit), the week's workouts, records as trophy rows, and "Next up" with preview and editor actions; upcoming targets are collapsed by default. Nutrition: a `StatStrip` of the evidence (trend weight, food days, weigh-ins), a Current / Recommended table with signed deltas, the reason, then one primary "Apply targets starting tomorrow" over "Keep current" and "Edit". Missing evidence makes "Keep targets while collecting data" the primary action with shortcuts to log. Review day and reminder live in a settings card below, history last. Opening or canceling a sheet never acknowledges a review. Training acknowledgement never gates progression. Respect themes, exercise units, local decimal separators, safe areas and keyboard clearance.
+Only finished strength workouts count as training in the Weekly Review, its goals and its recommendation; cardio logs are ignored. Weekly Review leads with the week and a Training / Nutrition progress pair, then the two sections. Training: a `StatStrip` (workouts, working sets, volume in the user's unit), the week's workouts, records as trophy rows, and "Next up" with preview and editor actions; upcoming targets are collapsed by default. Nutrition: a `StatStrip` of the evidence (trend weight, food days, weigh-ins), a Current / Recommended table with signed deltas, the reason, then one primary "Apply targets starting tomorrow" over "Keep current" and "Edit". Missing evidence makes "Keep targets while collecting data" the primary action with shortcuts to log. Review day and reminder live in a settings card below, history last. Opening or canceling a sheet never acknowledges a review. Training acknowledgement never gates progression. Respect themes, exercise units, local decimal separators, safe areas and keyboard clearance.
 
 ### Cycle journal completion
 
@@ -943,3 +957,20 @@ Android layout and fails on a view or modifier the runtime would silently ignore
 a macro column left narrower than 110dp on the 250dp minimum footprint.
 The camera artwork is at most 512px: WidgetKit refuses
 to archive an image larger than the widget (`imageTooLarge`) and keeps showing the last good render.
+
+The Water widget is 4A-1 on Android and small/medium on iOS, with drop icon, drunk of goal,
+water-blue bar and circular plus; Android's nested plus is the native add-glass target while the
+root opens Water, and iOS wraps everything (plus included) in one Link. Water uses `palette.water`
+and `palette.card`; queued taps live one JSON file each in the widgets directory and are drained by
+`widgets/waterWidgetQueue.ts` before the next snapshot; a missing or unusable glass opens Water
+instead of guessing. `plugins/withWaterWidget.js` owns `WaterProvider.kt` and the two drawables,
+with committed copies identical to its output, and `plugins/withMainActivityNewIntent.js` handles
+cold-start taps through `MainActivity.onNewIntent`; release resource shrinking keeps both drawables
+through `water_widget_keep.xml`.
+
+Water settings ends with the heading Widget on your home screen and a noninteractive preview on a
+full-width `background.tint` stage: a `background.card` rounded-sheet card with a 28px water drop,
+15px drunk and goal texts, a 7px `ink10` track filled with `status.water` and a 44px
+`text.primary` plus circle; its spoken label combines drunk and goal, and it reflects today's real
+data and goal-setting changes. Queued widget taps drained before the snapshot also reschedule water
+reminders after persistence.

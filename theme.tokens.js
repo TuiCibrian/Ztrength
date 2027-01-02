@@ -161,6 +161,9 @@ function createColors(palette) {
     statusInfoAlpha10: addOpacityToHex(palette.statusInfo, 0.1),
     statusInfoAlpha20: addOpacityToHex(palette.statusInfo, 0.2),
     statusInfoAlpha50: addOpacityToHex(palette.statusInfo, 0.5),
+    statusWaterAlpha10: addOpacityToHex(palette.statusWater, 0.1),
+    statusWaterAlpha20: addOpacityToHex(palette.statusWater, 0.2),
+    statusWaterAlpha50: addOpacityToHex(palette.statusWater, 0.5),
     statusIndigoAlpha10: addOpacityToHex(palette.statusIndigo, 0.1),
     statusIndigoAlpha20: addOpacityToHex(palette.statusIndigo, 0.2),
     statusPurpleAlpha10: addOpacityToHex(palette.statusPurple, 0.1),
@@ -284,6 +287,7 @@ function createThemeColors(colors, mode) {
       warning: colors.statusWarning, // Orange
       error: colors.statusError, // Red
       info: colors.statusInfo, // Blue
+      water: colors.statusWater, // Water blue
       purple: colors.statusPurple, // Purple
       notificationBadge: colors.statusError, // Red notification badge (same as error)
       amber: colors.statusAmber, // Amber
@@ -299,6 +303,9 @@ function createThemeColors(colors, mode) {
       info20: colors.statusInfoAlpha20, // Info with 20% opacity
       info10: colors.statusInfoAlpha10, // Info with 10% opacity
       info50: colors.statusInfoAlpha50, // Info with 50% opacity
+      water10: colors.statusWaterAlpha10, // Water with 10% opacity
+      water20: colors.statusWaterAlpha20, // Water with 20% opacity
+      water50: colors.statusWaterAlpha50, // Water with 50% opacity
       warning50: colors.statusWarningAlpha50, // Warning with 50% opacity
       purple20: colors.statusPurpleAlpha20, // Purple with 20% opacity
       purple13: colors.statusPurpleAlpha13, // Purple with 13% opacity
@@ -497,6 +504,7 @@ const TAILWIND_TOKEN_MAP = {
     error: (t) => t.status.error,
     warning: (t) => t.status.warning,
     info: (t) => t.status.info,
+    water: (t) => t.status.water,
     amber: (t) => t.status.amber,
     indigo: (t) => t.status.indigo,
     purple: (t) => t.status.purple,

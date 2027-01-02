@@ -6,6 +6,7 @@ import {
   labelsFitEvenly,
   layoutActionLabel,
   layoutIconRow,
+  layoutStepperRow,
   layoutTableColumns,
   layoutToggleRow,
   lineHeightFor,
@@ -252,6 +253,55 @@ describe('layoutToggleRow', () => {
     });
     expect(plain.stackSwitch).toBe(true);
     expect(large.fontSize).toBeLessThan(plain.fontSize);
+  });
+});
+
+describe('layoutStepperRow', () => {
+  const options = { fontSize: 14, controlRoom: 160, iconRoom: 52, gap: 8 };
+
+  it('keeps the designed row until the width is known', () => {
+    expect(layoutStepperRow(['Calorías estimadas'], null, options)).toEqual({
+      stackControl: false,
+    });
+    expect(layoutStepperRow(['Calorías estimadas'], 0, options)).toEqual({ stackControl: false });
+  });
+
+  it('keeps a short label beside the stepper when its longest word fits', () => {
+    expect(layoutStepperRow(['Eiweiß'], 256, { ...options, iconRoom: 0 })).toEqual({
+      stackControl: false,
+    });
+  });
+
+  it('stacks the stepper under the activity labels on a 360 wide phone', () => {
+    for (const label of ['Calorías estimadas', 'Geschätzte Kalorien', 'Оценка калорий']) {
+      expect(layoutStepperRow([label], 256, options).stackControl).toBe(true);
+    }
+    for (const hint of [
+      'Puedes cambiarlas a mano',
+      'Du kannst sie von Hand ändern',
+      'Можно изменить вручную',
+    ]) {
+      expect(layoutStepperRow([hint], 256, options).stackControl).toBe(true);
+    }
+    expect(layoutStepperRow(['Distancia (opcional)'], 256, options).stackControl).toBe(true);
+    expect(layoutStepperRow(['Distanz (optional)'], 256, options).stackControl).toBe(true);
+    expect(layoutStepperRow(['Дистанция (необязательно)'], 256, options).stackControl).toBe(true);
+  });
+
+  it('shrinks the room by the OS text scale, so large text also stacks', () => {
+    const spanish = ['Calorías estimadas'];
+    const plain = layoutStepperRow(spanish, 300, options);
+    const large = layoutStepperRow(spanish, 300, { ...options, fontScale: 1.3 });
+
+    expect(plain.stackControl).toBe(false);
+    expect(large.stackControl).toBe(true);
+  });
+
+  it('stacks when the icon leaves no room for a word beside the control', () => {
+    expect(layoutStepperRow(['Distancia'], 256, options).stackControl).toBe(true);
+    expect(layoutStepperRow(['Distancia'], 256, { ...options, iconRoom: 0 }).stackControl).toBe(
+      false
+    );
   });
 });
 

@@ -11,6 +11,7 @@ import {
   NOTIFICATION_ACTIONS,
   YEAR_REVIEW_NOTIFICATION_TYPE,
 } from '@/constants/notificationActions';
+import { WATER_ROUTE } from '@/constants/waterRoutes';
 import { WEEKLY_REVIEW_ROUTE } from '@/constants/weeklyReviewRoute';
 import { YEAR_IN_REVIEW_ROUTE } from '@/constants/yearInReviewRoute';
 import { CycleNotificationService } from '@/services/CycleNotificationService';
@@ -90,6 +91,10 @@ export async function handleNotificationResponse(response: Notifications.Notific
 
     case 'nutrition-overview':
       router.navigate('/app/nutrition/food');
+      break;
+
+    case 'water-reminder':
+      router.navigate(WATER_ROUTE);
       break;
 
     case 'nutrition-checkin':

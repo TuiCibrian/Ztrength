@@ -15,6 +15,7 @@ import {
   localCalendarDayDateFromDayKeyMs,
   localCalendarDayFromParam,
   localCalendarDayPlusDays,
+  localCalendarDayRelation,
   localCalendarWeekIndexSince,
   localDayClosedRangeMaxMs,
   localDayHalfOpenRange,
@@ -107,6 +108,13 @@ describe('calendarDate', () => {
     expect(localDayKeyPlusCalendarDaysFromNow(90)).toBe(
       localDayKeyPlusCalendarDays(localDayStartMs(now), 90)
     );
+  });
+
+  it('localCalendarDayRelation compares local calendar days, not elapsed hours', () => {
+    const reference = new Date(2026, 2, 15, 0, 30, 0);
+    expect(localCalendarDayRelation(new Date(2026, 2, 14, 23, 30, 0), reference)).toBe('past');
+    expect(localCalendarDayRelation(new Date(2026, 2, 15, 23, 30, 0), reference)).toBe('today');
+    expect(localCalendarDayRelation(new Date(2026, 2, 16, 0, 10, 0), reference)).toBe('future');
   });
 
   it('isSameLocalCalendarDay matches same local day for Date and ms', () => {

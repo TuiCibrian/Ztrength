@@ -26,8 +26,11 @@ sources:
   - components/nutrition/CategoryGroupedDiary.tsx
   - components/nutrition/TimeGroupedDiary.tsx
   - components/nutrition/DiaryCards.tsx
+  - components/nutrition/foodDayBody.ts
   - components/nutrition/foodDiaryLayout.ts
   - components/nutrition/foodDiarySelection.ts
+  - components/water/WaterDiaryCard.tsx
+  - hooks/waterObservers.ts
   - components/nutrition/diaryActions.ts
   - components/nutrition/DiaryActionPanels.tsx
   - components/modals/IncreasePortionSheet.tsx
@@ -53,8 +56,10 @@ sources:
   - database/repositories/FastedDayRepository.ts
   - database/models/FastedDay.ts
 tests:
+  - components/nutrition/__tests__/foodDayBody.test.ts
   - components/nutrition/__tests__/foodDiaryLayout.test.ts
   - components/nutrition/__tests__/foodDiarySelection.test.ts
+  - components/water/__tests__/WaterDiaryCard.dom.test.tsx
   - components/nutrition/__tests__/diaryActions.test.ts
   - components/modals/__tests__/IncreasePortionSheet.dom.test.tsx
   - utils/__tests__/portionIncrease.test.ts
@@ -84,7 +89,7 @@ runtime: [web]
 
 ## Overview
 
-The Food tab's main view: one page per day listing every food the person logged, with the day's totals and goal. Entries sit under their meal (Breakfast, Lunch, Dinner, Snacks, Other) or under the hour they were eaten. A person uses it to check what they ate, correct an entry, copy or move a meal to another day, and to mark a day they deliberately fasted so it counts as a real zero-calorie day.
+The Food tab's main view: one page per day listing every food the person logged, with the day's totals and goal. Entries sit under their meal (Breakfast, Lunch, Dinner, Snacks, Other) or under the hour they were eaten. Under the summary it also shows the water card for that day; on an empty day with a goal the order is summary (with its activity-target line), water card, food empty state, matching a tracked day. A person uses it to check what they ate, correct an entry, copy or move a meal to another day, and to mark a day they deliberately fasted so it counts as a real zero-calorie day.
 
 ## Availability
 
@@ -109,10 +114,11 @@ The Food tab's main view: one page per day listing every food the person logged,
 - `fasting-day`: on an empty, non-future day, the Food summary menu offers "Mark as fasting day" at any time. The unsolicited card still waits until 20:00 for today. Marked days count as 0 kcal in averages, TDEE and streaks.
 - `day-status-picker`: the date picker marks each day as tracked or fasted.
 - `increase-portion`: add more to a food already logged ("I finished the milk and added 17 g of cereal") without working out the new total. The amount is added in the entry's own unit: grams or ounces, servings for a per-serving food, or the volume it was typed in. The sheet shows what the addition brings (signed kcal and macros, captioned "Adding 17 g"), the amount field, chips ("Half again", "Same again", up to three of the food's own portions) and a small table of Now and New total. The entry keeps its id, time and meal.
+- `water-card`: the `WaterDiaryCard` under the summary shows drunk of goal and one drawing per glass (max 12): tap an empty glass to add one, tap the last full glass to remove it; past days add at local noon and remove the last glass of that day. All full glasses draw the full `status.water` blue (only the last full one is tappable); loading, error-with-retry and goal-prompt states exist. The water card and water screen subscribe to water, container, workout, weight and settings changes (`hooks/waterObservers.ts`), so widget taps stored on start/return refresh their total, list and week without navigating. `foodDayBody.ts` decides the day slots: an empty day with a goal shows summary then water then the food empty state, a no-goal day keeps `DailyIntakeCard`, and a fasted first day keeps its own state.
 
 ## User navigation
 
-- Tab "Food" in the bottom bar (route `/app/nutrition/food`). The date navigator at the top moves between days; the picker opens from the date.
+- Tab "Food" in the bottom bar (route `/app/nutrition/food`). The date navigator at the top moves between days; the picker opens from the date. Tapping the water card header opens the water screen for that day (`/app/nutrition/water?date=…`).
 - Daily summary card menu (its menu button; testID `daily-summary-menu`) holds the day-level actions.
 - A meal section's menu → "Move to another day", "Copy to another day", "Copy a previous day" (the last opens `CopyDayFromHistoryModal`).
 - A food's, a meal section's and a grouped meal's menus also hold "Send to another phone" and "Share link" (see [sharing-and-transfer](sharing-and-transfer.md)). A link that someone shared with you opens "Shared with you" on this screen.
@@ -154,11 +160,12 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Copy a previous day with zero recent days shows "No food was logged on that day." or "No recent days with logged food." instead of an empty sheet.
 - Increase portion: the same `nutrition_logs` row (same id, `date` and `type`) has the new `amount` and a later `updated_at`; a per-100 g entry logged in portions becomes grams (`portion_id` cleared); a volume entry keeps its unit and `entered_amount` grows by what was added; a per-serving entry gains servings.
 - Averages: with fasting on, a flagged fasted day is a real day in the average (0 kcal); with it off, an empty day is ignored.
-- Covered by tests: layout (`foodDiaryLayout.test.ts`), selection derivation (`foodDiarySelection.test.ts`), action rules (`diaryActions.test.ts`), copy sheet (`CopyDayFromHistoryModal.dom.test.tsx`), coverage denominator (`nutritionDayCoverage.test.ts`), fasted rows (`FastedDayRepository.test.ts`), fasting card state (`useFastingDay.test.ts`), settings defaults (`foodDiarySettings.test.ts`). No automated test drives the screen end to end.
+- Covered by tests: layout (`foodDiaryLayout.test.ts`), selection derivation (`foodDiarySelection.test.ts`), action rules (`diaryActions.test.ts`), copy sheet (`CopyDayFromHistoryModal.dom.test.tsx`), coverage denominator (`nutritionDayCoverage.test.ts`), fasted rows (`FastedDayRepository.test.ts`), fasting card state (`useFastingDay.test.ts`), settings defaults (`foodDiarySettings.test.ts`), day slot order (`foodDayBody.test.ts`) and the water card (`WaterDiaryCard.dom.test.tsx`, including full-blue full glasses and last-full-only removal). No automated test drives the screen end to end.
 
 ## Implementation references
 
-- Screen and orchestration: `app/app/(tabs)/nutrition/food.tsx` (reads `date`, `open`, `openKey`).
+- Screen and orchestration: `app/app/(tabs)/nutrition/food.tsx` (reads `date`, `open`, `openKey`); day slots in `components/nutrition/foodDayBody.ts`.
+- Water card: `components/water/WaterDiaryCard.tsx`, subscribing through `hooks/waterObservers.ts`; the full water tracker is [water](water.md).
 - Grouping: `components/nutrition/MealSectionsList.tsx` dispatches to `CategoryGroupedDiary.tsx` or `TimeGroupedDiary.tsx`; time buckets in `foodDiaryLayout.ts`; shared cards in `DiaryCards.tsx`.
 - Loading: `hooks/useResolvedDiaryLogs.ts` resolves each log's food, nutrients and name and reports `isResolving` derived in render through `hooks/useKeyedAsync.ts` (switching days and returning before the next load settles starts a fresh load, even for the same array), and `hooks/useNutritionLogs.ts` derives its own `isLoading` the same way from the request it last loaded (a reload of the same day, from an edit or `refresh`, still reports loading; a `refresh` during a load supersedes it) and reads through `database/nutritionLogsRead.ts`, so the screen's loading flag has no gap between the data arriving and the skeleton leaving, and none when the day changes; `components/theme/SkeletonCrossfade.tsx` fades the loaded diary in over the skeleton, which stays mounted until the fade ends.
 - Selection: `hooks/useFoodDiarySelection.ts` stores keys only; `foodDiarySelection.ts` derives the selection from the lists each render.
@@ -174,6 +181,8 @@ The Food tab's main view: one page per day listing every food the person logged,
 - Intended: a fasting day counts as 0 kcal in averages only when `enable_fasted_day` is on; with it off, `fasted_days` is not consulted at all.
 - Intended: exactly local midnight means "no usable time" in time grouping and goes to "No time", not to 00:00.
 - Intended: a copied day is added on top of the target's existing items, never replacing them.
+- Intended: an empty day with a goal keeps the tracked day's order summary → water card → food empty state, with the review card slot unchanged; a fasted first day keeps only its fasted/empty state and a no-goal day keeps `DailyIntakeCard`.
+- Intended: the diary no longer shows the old daily water prompt; pre-v53 water prompt answers stay untouched and are never read as millilitres.
 - Intended: long-pressing a grouped meal selects the whole group, never one member of it.
 - The [favorite meal shortcuts](food-logging.md) in the Add food sheet use the diary date and selected meal. The card opens the portion editor. "Add" logs the displayed amount and offers Undo.
 - Intended: the Add food sheet's extra rows ("Quick track meal", "Track with ChatGPT or Claude", and "Track from saved for later" while something is saved) come from `useAddFoodSheet` and `AddFoodSheetModals`, the same pair Home uses; the diary does not hold that state itself.

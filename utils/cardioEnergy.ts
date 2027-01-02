@@ -1,5 +1,8 @@
 export type CardioActivity = 'walk' | 'run';
 
+export const CARDIO_CALORIES_SOURCES = ['app_estimate', 'override'] as const;
+export type CardioCaloriesSource = (typeof CARDIO_CALORIES_SOURCES)[number];
+
 const ML_O2_PER_KG_MIN_REST = 3.5;
 const KCAL_PER_LITRE_O2 = 5;
 const WALK_COEFFICIENT = 0.1;
@@ -15,6 +18,13 @@ export interface CardioEnergyInput {
 
 export function isCardioActivity(value: unknown): value is CardioActivity {
   return value === 'walk' || value === 'run';
+}
+
+export function isCardioRunWalk(
+  activity: unknown,
+  effort?: string | null
+): activity is CardioActivity {
+  return isCardioActivity(activity) && !effort;
 }
 
 export function averageSpeedMetersPerMinute(distanceM: number, durationS: number): number {

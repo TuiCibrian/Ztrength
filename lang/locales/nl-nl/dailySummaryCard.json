@@ -24,5 +24,58 @@
     "finishSetupNote": "Vul je gegevens in om dagdoelen te krijgen.",
     "today": "Vandaag",
     "weeklyAvg": "Weekgemiddelde"
+  },
+  "activityTarget": {
+    "titleToday": "Je doel voor vandaag",
+    "titleDay": "Je doel",
+    "unavailableTitle": "Niet beschikbaar",
+    "unavailableDescription": "Deze instelling is niet beschikbaar bij intuïtief eten of zonder doel.",
+    "rows": {
+      "idleTitle": "Dag zonder activiteit",
+      "idleHint": "Zonder training of wandelen, volgens je doel",
+      "workoutHint": "{{minutes}} min, berekend uit je sets",
+      "workoutHintNoDuration": "Berekend uit je sets",
+      "sportHint": "{{minutes}} min, op basis van je inspanning",
+      "sportHintNoDuration": "Op basis van je inspanning",
+      "stepsTitle": "{{steps}} stappen",
+      "stepsHint": "Zonder de stappen uit je training",
+      "totalToday": "Doel van vandaag",
+      "totalDay": "Doel van de dag",
+      "limitMinimumTitle": "Kalorieminimum",
+      "limitMinimumHint": "Je doel gaat hier niet onder",
+      "limitCarbsTitle": "Koolhydraten op nul",
+      "limitCarbsHint": "De aanpassing kan niet meer koolhydraten wegnehmen"
+    },
+    "whereGoes": {
+      "title": "Waar de +{{energy}} heen gaan",
+      "carbs": "Koolhydraten",
+      "protein": "Eiwit",
+      "fats": "Vetten",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "gelijk, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Aanpassen aan mijn activiteit",
+      "offHint": "Uit: altijd je gemiddelde, {{energy}}",
+      "steps": "Stappen meetellen",
+      "tip": "De ‘dag zonder activiteit’ trekt je gemiddelde activiteit al af, zodat die niet dubbel telt."
+    },
+    "limitNote": {
+      "minimumCalories": "Het kalorieminimum is toegepast.",
+      "zeroCarbs": "Koolhydraten kunnen niet onder nul komen."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "voor je activiteit van vandaag",
+      "activitySuffixDay": "voor je activiteit",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "voor je stappen",
+      "noActivity": "Geen activiteit vandaag",
+      "noActivityDay": "Geen activiteit",
+      "invite": "Pas je doel aan je activiteit aan",
+      "dismiss": "Deze uitnodiging verbergen"
+    },
+    "errorTitle": "Je doel kon niet worden geladen",
+    "errorDescription": "Probeer het opnieuw."
   }
 }

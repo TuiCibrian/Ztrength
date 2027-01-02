@@ -24,6 +24,7 @@ import {
   getActiveWorkoutLogId,
   setActiveWorkoutLogId,
 } from '@/utils/activeWorkoutStorage';
+import { type ActivityEffort, isActivityEffort } from '@/utils/activityEnergy';
 import { deleteBleDataPointsFiles } from '@/utils/bleWorkoutDataStorage';
 import {
   enrichSetsWithExerciseTracking,
@@ -38,6 +39,7 @@ import { writeSetEffort } from '@/utils/setEffort';
 import { parseSetPrescription } from '@/utils/setPrescription';
 import { type ShortSession, ShortSessionUnavailableError } from '@/utils/shortSession';
 import { getCurrentTimezone } from '@/utils/timezone';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import { jsDayToWeekdayIndex } from '@/utils/weekdays';
 import { getRollingWeeklyWorkoutRange } from '@/utils/weeklyWorkoutProgress';
@@ -293,7 +295,8 @@ export class WorkoutService {
       );
     }
 
-    return await query.fetchCount();
+    const logs = await query.fetch();
+    return logs.filter(isStrengthWorkout).length;
   }
 
   static async getRollingWeeklyCompletedWorkoutCount(date: Date = new Date()): Promise<number> {
@@ -966,9 +969,18 @@ export class WorkoutService {
 
   static async updateWorkoutMetadata(
     workoutLogId: string,
-    data: { startedAt?: number; completedAt?: number; timezone?: string }
+    data: {
+      startedAt?: number;
+      completedAt?: number;
+      timezone?: string;
+      effort?: ActivityEffort | null;
+    }
   ): Promise<void> {
     try {
+      if (data.effort != null && !isActivityEffort(data.effort)) {
+        throw new Error(`Unsupported workout effort: ${String(data.effort)}`);
+      }
+
       const workoutLog = await database.get<WorkoutLog>('workout_logs').find(workoutLogId);
 
       if (workoutLog.deletedAt) {
@@ -993,6 +1005,10 @@ export class WorkoutService {
 
           if (data.timezone !== undefined) {
             log.timezone = data.timezone;
+          }
+
+          if (data.effort !== undefined) {
+            log.effort = data.effort ?? undefined;
           }
 
           log.updatedAt = Date.now();

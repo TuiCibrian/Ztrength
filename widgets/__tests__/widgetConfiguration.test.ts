@@ -17,6 +17,7 @@ it('configures both platforms, previews, identities, and existing compact Androi
     'SmartCamera',
     'ActivityHeatmap',
     'Cycle',
+    'Water',
   ]);
   expect(config.widgets[0].android).toMatchObject({
     minWidth: 250,
@@ -40,14 +41,56 @@ it('configures both platforms, previews, identities, and existing compact Androi
   expect(activityInfo).toContain('android:targetCellWidth="2"');
   expect(activityInfo).toContain('android:targetCellHeight="1"');
   expect(config.widgets[3].android).toMatchObject({ targetCellWidth: 2, targetCellHeight: 1 });
+  expect(config.widgets[4].android).toMatchObject({
+    minWidth: 250,
+    minHeight: 40,
+    targetCellWidth: 4,
+    targetCellHeight: 1,
+  });
   expect(config.widgets[0].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
   expect(config.widgets[1].ios.supportedFamilies).toEqual(['systemSmall']);
   expect(config.widgets[2].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
   expect(config.widgets[3].ios.supportedFamilies).toEqual(['systemSmall']);
+  expect(config.widgets[4].ios.supportedFamilies).toEqual(['systemSmall', 'systemMedium']);
   for (const widget of config.widgets) {
     expect(readFileSync(join(root, widget.ios.initialLayout), 'utf8')).toContain("'widget'");
     expect(readFileSync(join(root, widget.android.initialLayout), 'utf8')).toContain("'widget'");
   }
+
+  const waterInfo = readFileSync(join(root, 'android/app/src/main/res/xml/water_info.xml'), 'utf8');
+  expect(waterInfo).toContain('android:minWidth="250dp"');
+  expect(waterInfo).toContain('android:minHeight="40dp"');
+  expect(waterInfo).toContain('android:targetCellWidth="4"');
+  expect(waterInfo).toContain('android:targetCellHeight="1"');
+  expect(waterInfo).toContain('android:description="@string/water_description"');
+  const waterStrings = readFileSync(
+    join(root, 'android/app/src/main/res/values/expo_widgets.xml'),
+    'utf8'
+  );
+  expect(waterStrings).toContain('<item>Water</item>');
+  expect(waterStrings).toContain('name="water_display_name">Water<');
+  expect(waterStrings).toContain(config.widgets[4].description);
+  const layoutRegistry = JSON.parse(
+    readFileSync(
+      join(root, 'android/app/src/main/expo-widgets-layout-registry.config.json'),
+      'utf8'
+    )
+  ) as { widgets: { name: string; initialLayout: string }[] };
+  expect(layoutRegistry.widgets.find((widget) => widget.name === 'Water')).toEqual({
+    name: 'Water',
+    initialLayout: 'widgets/WaterWidget.android.tsx',
+  });
+  const iosLayoutRegistry = JSON.parse(
+    readFileSync(join(root, 'ios/ExpoWidgetsTarget/ExpoWidgetsLayoutRegistry.config.json'), 'utf8')
+  ) as { widgets: { name: string; initialLayout: string }[] };
+  expect(iosLayoutRegistry.widgets.find((widget) => widget.name === 'Water')).toEqual({
+    name: 'Water',
+    initialLayout: 'widgets/WaterWidget.tsx',
+  });
+  const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  expect(manifest).toContain('android:name=".WaterProvider"');
+  expect(manifest).toContain('android:resource="@xml/water_info"');
+  expect(manifest).toContain('android:value="Water"');
 
   const source = readFileSync(join(root, 'ios/ExpoWidgetsTarget/Info.plist'), 'utf8');
   expect(source).toContain(`<string>${app.version}</string>`);

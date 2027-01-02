@@ -30,6 +30,7 @@ import { useSyncTracking } from '@/hooks/useSyncTracking';
 import { useTrainingWorkouts } from '@/hooks/useTrainingProfile';
 import { useUser } from '@/hooks/useUser';
 import { countInMonth, weekStreak } from '@/utils/trainingProfile';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
@@ -45,6 +46,7 @@ export default function ProfileScreen() {
   const today = useLocalToday();
   const weekStartsOn = useDateFnsLocale().options?.weekStartsOn ?? 1;
   const { data: workouts } = useTrainingWorkouts(!workoutLocked);
+  const strengthWorkouts = workouts.filter(isStrengthWorkout);
   const [panel, setPanel] = useState<'edit' | 'exercises' | null>(null);
 
   const isFocused = useIsFocused();
@@ -111,9 +113,9 @@ export default function ProfileScreen() {
                 workoutLocked
                   ? null
                   : {
-                      total: workouts.length,
-                      thisMonth: countInMonth(workouts, today),
-                      streak: weekStreak(workouts, today, weekStartsOn),
+                      total: strengthWorkouts.length,
+                      thisMonth: countInMonth(strengthWorkouts, today),
+                      streak: weekStreak(strengthWorkouts, today, weekStartsOn),
                     }
               }
             />
@@ -127,7 +129,11 @@ export default function ProfileScreen() {
                 {t('profileHome.locked')}
               </Text>
             ) : (
-              <TrainingChart workouts={workouts} today={today} weekStartsOn={weekStartsOn} />
+              <TrainingChart
+                workouts={strengthWorkouts}
+                today={today}
+                weekStartsOn={weekStartsOn}
+              />
             )}
 
             <ProfilePanel

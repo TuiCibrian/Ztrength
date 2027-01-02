@@ -5,6 +5,7 @@ import { CURRENT_DATABASE_VERSION } from '@/constants/database';
 import { mealPrepTable } from './mealPrepSchema';
 import { nutritionHealthOwnershipTable } from './nutritionHealthSchema';
 import { progressPhotoTable } from './progressPhotoSchema';
+import { waterActivityTables } from './waterActivitySchema';
 import { weeklyReviewSchemaTables } from './weeklyReviewSchema';
 
 export const schema = appSchema({
@@ -13,6 +14,7 @@ export const schema = appSchema({
     tableSchema(nutritionHealthOwnershipTable),
     tableSchema(mealPrepTable),
     tableSchema(progressPhotoTable),
+    ...waterActivityTables.map(tableSchema),
     ...weeklyReviewSchemaTables.map(tableSchema),
     tableSchema({
       name: 'exercises',
@@ -175,6 +177,9 @@ export const schema = appSchema({
         { name: 'notes', type: 'string', isOptional: true },
         { name: 'distance_m', type: 'number', isOptional: true },
         { name: 'activity', type: 'string', isOptional: true },
+        { name: 'effort', type: 'string', isOptional: true },
+        { name: 'calories_source', type: 'string', isOptional: true },
+        { name: 'calories_estimate_weight_kg', type: 'number', isOptional: true },
         { name: 'import_source', type: 'string', isOptional: true },
         { name: 'import_key', type: 'string', isOptional: true, isIndexed: true },
         { name: 'import_batch_id', type: 'string', isOptional: true, isIndexed: true },

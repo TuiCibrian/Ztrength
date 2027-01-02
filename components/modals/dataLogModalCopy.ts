@@ -324,6 +324,32 @@ const COPY: {
     deleteDesc: t('coach.chatMessages.deleteMessageDesc'),
     formatItemSubtitle: (item) => item.messageText,
   }),
+  waterLog: ({ t }) => ({
+    title: t('nutrition.water.manageLogs.title'),
+    searchPlaceholder: t('nutrition.water.manageLogs.searchPlaceholder'),
+    noItemsText: t('nutrition.water.manageLogs.noLogs'),
+    noItemsDesc: t('nutrition.water.manageLogs.noLogsDesc'),
+    endOfHistoryText: t('nutrition.water.manageLogs.endOfHistory'),
+    menuTitle: t('nutrition.water.manageLogs.logOptions'),
+    editTitle: t('nutrition.water.manageLogs.editLog'),
+    editDesc: t('nutrition.water.manageLogs.editLogDesc'),
+    deleteTitle: t('nutrition.water.manageLogs.deleteLog'),
+    deleteDesc: t('nutrition.water.manageLogs.deleteLogDesc'),
+    formatItemSubtitle: (item) => item.volumeLabel,
+  }),
+  customActivity: ({ t }) => ({
+    title: t('workout.activity.manageData.title'),
+    searchPlaceholder: t('workout.activity.manageData.searchPlaceholder'),
+    noItemsText: t('workout.activity.manageData.noActivities'),
+    noItemsDesc: t('workout.activity.manageData.noActivitiesDesc'),
+    endOfHistoryText: t('workout.activity.manageData.endOfHistory'),
+    menuTitle: t('workout.activity.manageData.activityOptions'),
+    editTitle: t('workout.activity.manageData.editActivity'),
+    editDesc: t('workout.activity.manageData.editActivityDesc'),
+    deleteTitle: t('workout.activity.manageData.deleteActivity'),
+    deleteDesc: t('workout.activity.manageData.deleteActivityDesc'),
+    formatItemSubtitle: (item) => t(`workout.activity.effort.${item.intensity}`),
+  }),
 };
 
 export function getDataLogModalTranslations<Variant extends DataLogModalVariant>(

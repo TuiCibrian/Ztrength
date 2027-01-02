@@ -59,7 +59,7 @@ runtime: []
 
 ## Overview
 
-The Monthly report recaps one calendar month of training: workouts, duration, shown volume, week streak, comparison with the previous month, days trained, records set during the month, and a share image. Each report is derived from stored finished workouts, so no month is saved twice. It is reachable from the Statistics "Monthly reports" card and, from day 1 to 7, from a Home card for the month that just ended.
+The Monthly report recaps one calendar month of training: workouts, duration, shown volume, week streak, comparison with the previous month, days trained, records set during the month, and a share image. Each report is derived from stored finished workouts, so no month is saved twice. Totals, trained days, months with workouts and streak count finished strength workouts only; cardio logs are excluded. It is reachable from the Statistics "Monthly reports" card and, from day 1 to 7, from a Home card for the month that just ended.
 
 ## Availability
 
@@ -106,7 +106,7 @@ The Monthly report recaps one calendar month of training: workouts, duration, sh
 
 ## Verification
 
-- A report month belongs to the local start day of each workout in its stored offset; finished, non-deleted workouts only; warm-ups never count in totals, sets, trained-day volume or records; drop/failure count.
+- A report month belongs to the local start day of each workout in its stored offset; finished, non-deleted strength workouts only (cardio logs are excluded by `isStrengthWorkout`); warm-ups never count in totals, sets, trained-day volume or records; drop/failure count.
 - Volume is shown volume through `shownVolumeKg`; stored `total_volume` is never rewritten.
 - Current-month comparisons are hidden; previous-month comparisons show green only for higher workout/volume changes and stay neutral for lower/same and for average duration.
 - Record units: weights/1RM and signed added/assisted values follow `unitsFor(exerciseId)`; volume and distance use account units.
@@ -122,6 +122,7 @@ The Monthly report recaps one calendar month of training: workouts, duration, sh
 
 ## Gotchas
 
+- Intended: totals, trained days, months with workouts, the Home offer and the streak count finished strength workouts only; cardio logs are excluded.
 - Intended: records use exercise/gym units for weights and 1RM, account units for volume and distance; this matches the rule that weights follow the exercise unit and totals the account unit.
 - Intended: the current month has no comparison (it is still in progress) but still shows average duration; next-month arrow stops at the current month.
 - Intended: the Home offer reads only `workout_logs` with a 56 h buffer and an exact stored-offset local-day check, not the whole set history; it is hidden while loading or if the dismissal read fails.

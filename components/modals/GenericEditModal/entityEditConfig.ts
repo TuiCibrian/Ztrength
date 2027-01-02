@@ -5,6 +5,7 @@ import type { Units } from '@/constants/settings';
 import type { EquipmentType, ExerciseSource, MealType, MechanicType } from '@/database/models';
 import type UserMetric from '@/database/models/UserMetric';
 import { ChatService } from '@/database/services/ChatService';
+import { CustomActivityService } from '@/database/services/CustomActivityService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { MealService } from '@/database/services/MealService';
@@ -12,8 +13,10 @@ import { NutritionCheckinService } from '@/database/services/NutritionCheckinSer
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
+import { ACTIVITY_DRAWINGS, ACTIVITY_EFFORTS, type ActivityEffort } from '@/utils/activityEnergy';
 import { localDayStartFromUtcMs } from '@/utils/calendarDate';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
 import { getCurrentTimezone, isTimezoneOffset } from '@/utils/timezone';
@@ -26,6 +29,7 @@ import {
   isLengthMetricType,
   isWeightMetricType,
 } from '@/utils/unitConversion';
+import { waterRules } from '@/utils/water/rules';
 import { WORKOUT_ICON_OPTIONS } from '@/utils/workoutIconUtils';
 
 import type { EditFieldConfig, EditFormValues, SaveConfirmationKeys } from './types';
@@ -506,6 +510,52 @@ export function getEditFields(
           step: 0.1,
         },
       ];
+
+    case 'waterLog':
+      return [
+        {
+          type: 'number',
+          key: 'amountMl',
+          label: 'nutrition.water.manageLogs.amountLabel',
+          min: waterRules.logs.minAmountMl,
+          max: waterRules.logs.maxAmountMl,
+          step: 1,
+          unit: 'ml',
+          required: true,
+        },
+        TIMEZONE_FIELD,
+      ];
+
+    case 'customActivity':
+      return [
+        {
+          type: 'text',
+          key: 'name',
+          label: 'workout.activity.manageData.nameLabel',
+          placeholder: 'common.name',
+          required: true,
+        },
+        {
+          type: 'select',
+          key: 'drawing',
+          label: 'workout.activity.manageData.drawingLabel',
+          required: true,
+          options: ACTIVITY_DRAWINGS.map((drawing) => ({
+            value: drawing,
+            label: `workout.activity.sports.${drawing}`,
+          })),
+        },
+        {
+          type: 'select',
+          key: 'intensity',
+          label: 'workout.activity.manageData.intensityLabel',
+          required: true,
+          options: ACTIVITY_EFFORTS.map((effort) => ({
+            value: effort,
+            label: `workout.activity.effort.${effort}`,
+          })),
+        },
+      ];
   }
 }
 
@@ -601,6 +651,19 @@ export async function getInitialValues(
         targetBmi: recordAny.targetBmi ?? undefined,
         targetFfmi: recordAny.targetFfmi ?? undefined,
         timezone: recordAny.timezone ?? getCurrentTimezone(),
+      };
+
+    case 'waterLog':
+      return {
+        amountMl: recordAny.amountMl ?? 0,
+        timezone: recordAny.timezone ?? getCurrentTimezone(),
+      };
+
+    case 'customActivity':
+      return {
+        name: recordAny.name ?? '',
+        drawing: recordAny.drawing ?? ACTIVITY_DRAWINGS[0] ?? 'run',
+        intensity: recordAny.intensity ?? 'normal',
       };
   }
 }
@@ -749,6 +812,21 @@ export async function saveRecord(
       });
       break;
     }
+
+    case 'waterLog':
+      await WaterService.edit(recordId, {
+        amountMl: values.amountMl as number | undefined,
+        timezone: coerceTimezoneInput(values.timezone),
+      });
+      break;
+
+    case 'customActivity':
+      await CustomActivityService.update(recordId, {
+        name: values.name as string | undefined,
+        drawing: values.drawing as string | undefined,
+        intensity: values.intensity as ActivityEffort | undefined,
+      });
+      break;
   }
 }
 
@@ -868,6 +946,12 @@ export function getCreateInitialValues(
     case 'workoutTemplate':
       return { name: '', description: '', icon: '', isArchived: false };
 
+    case 'waterLog':
+      return { amountMl: waterRules.logs.minAmountMl, timezone: getCurrentTimezone() };
+
+    case 'customActivity':
+      return { name: '', drawing: ACTIVITY_DRAWINGS[0] ?? 'run', intensity: 'normal' };
+
     default:
       return {};
   }
@@ -961,6 +1045,21 @@ export async function createRecord(
       });
       break;
     }
+
+    case 'waterLog':
+      await WaterService.add({
+        amountMl: values.amountMl as number,
+        timezone: coerceTimezoneInput(values.timezone),
+      });
+      break;
+
+    case 'customActivity':
+      await CustomActivityService.create({
+        name: String(values.name ?? ''),
+        drawing: String(values.drawing ?? ''),
+        intensity: values.intensity as ActivityEffort,
+      });
+      break;
 
     default:
       throw new Error(`Creating not implemented for entity type: ${entityType}`);

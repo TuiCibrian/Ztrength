@@ -6,6 +6,8 @@ import { waitForDbReady } from '@/database/dbReady';
 import { resolveInstallTheme } from '@/services/installTheme';
 import { isOnboardingCompleted } from '@/utils/onboardingService';
 
+const mockDrainWaterWidgetQueue = jest.fn(async () => 0);
+
 jest.mock('@/components/SplashLoading', () => ({ SplashLoading: () => null }));
 jest.mock('@/components/ErrorFallbackScreen', () => ({ ErrorFallbackScreen: () => null }));
 jest.mock('@/constants/platform', () => ({ isStaticExport: false }));
@@ -23,6 +25,9 @@ jest.mock('@/utils/settingsMirror', () => ({
 }));
 jest.mock('@/services/installTheme', () => ({
   resolveInstallTheme: jest.fn(async () => undefined),
+}));
+jest.mock('@/widgets/waterWidgetQueue', () => ({
+  drainWaterWidgetQueue: (...args: unknown[]) => mockDrainWaterWidgetQueue(...args),
 }));
 
 const renderGate = () =>
@@ -54,6 +59,7 @@ describe('AppDbReadyGate install theme', () => {
     release();
     await waitFor(() => expect(screen.queryByText('first screen')).not.toBeNull());
     expect(waitForDbReady).not.toHaveBeenCalled();
+    expect(mockDrainWaterWidgetQueue).not.toHaveBeenCalled();
   });
 
   it('never looks at the install source for a person who finished onboarding', async () => {
@@ -64,5 +70,25 @@ describe('AppDbReadyGate install theme', () => {
     await waitFor(() => expect(screen.queryByText('first screen')).not.toBeNull());
     expect(resolveInstallTheme).not.toHaveBeenCalled();
     expect(waitForDbReady).toHaveBeenCalled();
+    expect(mockDrainWaterWidgetQueue).toHaveBeenCalledTimes(1);
+  });
+
+  it('stores queued water taps before rendering the first screen', async () => {
+    jest.mocked(isOnboardingCompleted).mockResolvedValue(true);
+    let release!: (value: number) => void;
+    mockDrainWaterWidgetQueue.mockImplementationOnce(
+      () =>
+        new Promise<number>((resolve) => {
+          release = resolve;
+        })
+    );
+
+    renderGate();
+
+    await waitFor(() => expect(mockDrainWaterWidgetQueue).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('first screen')).toBeNull();
+
+    release(2);
+    await waitFor(() => expect(screen.queryByText('first screen')).not.toBeNull());
   });
 });

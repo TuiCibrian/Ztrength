@@ -89,6 +89,56 @@
       "plyometric": "Плиометрика",
       "mobility": "Мобильность",
       "other": "Другое"
+    },
+    "activity": {
+      "effort": {
+        "easy": "Легко",
+        "normal": "Обычно",
+        "hard": "Тяжело"
+      },
+      "sports": {
+        "walk": "Ходьба",
+        "run": "Бег",
+        "cycling": "Велосипед",
+        "swimming": "Плавание",
+        "football": "Футбол",
+        "padel": "Падел",
+        "tennis": "Теннис",
+        "hiking": "Поход",
+        "basketball": "Баскетбол",
+        "volleyball": "Волейбол",
+        "badminton": "Бадминтон",
+        "table_tennis": "Настольный теннис",
+        "rowing": "Гребля",
+        "elliptical": "Эллиптический тренажёр",
+        "dancing": "Танцы",
+        "yoga": "Йога",
+        "pilates": "Пилатес",
+        "climbing": "Скалолазание",
+        "martial_arts": "Боевые искусства",
+        "boxing": "Бокс",
+        "skiing": "Лыжи",
+        "snowboarding": "Сноуборд",
+        "skating": "Коньки",
+        "golf": "Гольф",
+        "handball": "Гандбол"
+      },
+      "manageData": {
+        "title": "Управление данными активностей",
+        "searchPlaceholder": "Поиск своих активностей...",
+        "noActivities": "Своих активностей пока нет",
+        "noActivitiesDesc": "Создайте свои активности, чтобы увидеть их здесь",
+        "endOfHistory": "Конец истории активностей",
+        "activityOptions": "Параметры активности",
+        "createActivity": "Создать активность",
+        "editActivity": "Изменить активность",
+        "editActivityDesc": "Измените название, рисунок или интенсивность",
+        "deleteActivity": "Удалить активность",
+        "deleteActivityDesc": "Удалить эту свою активность",
+        "nameLabel": "Название",
+        "drawingLabel": "Рисунок",
+        "intensityLabel": "Интенсивность"
+      }
     }
   }
 }

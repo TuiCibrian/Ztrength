@@ -1,5 +1,3 @@
-import i18n from '@/lang/lang';
-
 export function getCurrentTimezone(): string {
   return offsetMinutesToTimezone(-new Date().getTimezoneOffset());
 }
@@ -23,8 +21,7 @@ export function offsetMinutesToTimezone(offsetMinutes: number): string {
 
 export function ianaZoneToTimezoneAt(ianaZone: string, date: Date): string | undefined {
   try {
-    const locale = i18n.resolvedLanguage ?? i18n.language;
-    const parts = new Intl.DateTimeFormat(locale, {
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: ianaZone,
       hourCycle: 'h23',
       // These parts are parsed below, so keep their digits machine-readable in every locale.

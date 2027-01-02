@@ -7,8 +7,10 @@ import { Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-nati
 import { FieldSurface } from '@/components/skin/FieldSurface';
 import { SkinSurface } from '@/components/skin/SkinSurface';
 import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
+import { useMeasuredWidth } from '@/hooks/useMeasuredWidth';
 import { useTheme } from '@/hooks/useTheme';
 import { selectionHaptic } from '@/utils/feedbackHaptics';
+import { layoutStepperRow } from '@/utils/fitText';
 import {
   getDecimalSeparator,
   parseLocalizedDecimalString,
@@ -71,6 +73,14 @@ export function StepperInlineInput({
   const [editing, setEditing] = useState(false);
   const [inputValue, setInputValue] = useState(() => formatValue(value));
   const inputRef = useRef<TextInputInstance>(null);
+  const { width: rowWidth, fontScale, onLayout } = useMeasuredWidth();
+  const { stackControl } = layoutStepperRow([label, subtitle ?? ''], rowWidth, {
+    fontSize: theme.typography.fontSize.sm,
+    controlRoom: theme.size['10'] * 2 + theme.size['4xl'] + theme.spacing.gap.sm * 2,
+    iconRoom: Icon ? theme.size[iconSize === 'sm' ? '8' : '10'] + theme.spacing.gap.md : 0,
+    gap: theme.spacing.gap.sm,
+    fontScale,
+  });
 
   useEffect(() => {
     const subscription = Keyboard.addListener(
@@ -159,11 +169,161 @@ export function StepperInlineInput({
     [decimalSeparator, maxFractionDigits]
   );
 
-  const cardClassName =
-    'flex-row flex-wrap items-center justify-between gap-x-2 gap-y-3 overflow-hidden p-5';
+  const cardClassName = 'overflow-hidden p-5';
+  const controls = (
+    <View
+      className="flex-shrink-0 flex-row items-center"
+      style={{
+        gap: theme.spacing.gap.sm,
+        alignSelf: stackControl ? 'flex-end' : undefined,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('common.a11y.decrease')}
+        className={
+          plated
+            ? 'min-w-[40px]'
+            : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
+        }
+        style={
+          plated
+            ? undefined
+            : {
+                backgroundColor: theme.colors.accent.primary10,
+                borderColor: theme.colors.accent.primary20,
+              }
+        }
+        onPress={() => {
+          selectionHaptic();
+          if (editing) {
+            setInputValue((prev) => formatValue(parseCurrent(prev) - step));
+          }
+
+          onDecrement();
+        }}
+      >
+        {plated ? (
+          <SkinSurface
+            tone="primary"
+            plate="none"
+            outline="regular"
+            tier="rect"
+            faceClassName="h-10 items-center justify-center"
+          >
+            <Minus size={theme.iconSize.lg} color={primaryInk} />
+          </SkinSurface>
+        ) : (
+          <Minus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+        )}
+      </Pressable>
+      {editing ? (
+        <View className="w-16 items-center">
+          <TextInput
+            ref={inputRef}
+            value={inputValue}
+            onChangeText={handleInputChange}
+            onBlur={handleInputBlur}
+            onSubmitEditing={handleInputSubmit}
+            keyboardType={maxFractionDigits === 0 ? 'numeric' : 'decimal-pad'}
+            className="p-0 text-center text-xl font-bold text-text-primary"
+            style={{
+              width: theme.size['4xl'],
+              padding: theme.spacing.padding.zero,
+              margin: theme.spacing.margin.zero,
+              color: theme.colors.text.primary,
+            }}
+            returnKeyType="done"
+            selectTextOnFocus={Platform.OS === 'ios'}
+            onFocus={() => {
+              onFocus?.();
+              if (Platform.OS === 'android') {
+                inputRef.current?.setSelection(0, inputValue?.length ?? 0);
+              }
+            }}
+          />
+          {unit ? (
+            <Text
+              className="text-xs text-text-tertiary"
+              style={{ fontSize: theme.typography.fontSize.xs }}
+            >
+              {unit}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <Pressable onPress={handleValuePress} className="w-16 items-center">
+          <Text className="text-xl font-bold text-text-primary">{formatValue(value)}</Text>
+          {unit ? (
+            <Text
+              className="text-xs text-text-tertiary"
+              style={{ fontSize: theme.typography.fontSize.xs }}
+            >
+              {unit}
+            </Text>
+          ) : null}
+        </Pressable>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('common.a11y.increase')}
+        className={
+          plated
+            ? 'min-w-[40px]'
+            : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
+        }
+        style={
+          plated
+            ? undefined
+            : {
+                backgroundColor: theme.colors.accent.primary10,
+                borderColor: theme.colors.accent.primary20,
+              }
+        }
+        onPress={() => {
+          selectionHaptic();
+          if (editing) {
+            setInputValue((prev) => formatValue(parseCurrent(prev) + step));
+          }
+
+          onIncrement();
+        }}
+      >
+        {plated ? (
+          <SkinSurface
+            tone="primary"
+            plate="none"
+            outline="regular"
+            tier="rect"
+            faceClassName="h-10 items-center justify-center"
+          >
+            <Plus size={theme.iconSize.lg} color={primaryInk} />
+          </SkinSurface>
+        ) : (
+          <Plus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
+        )}
+      </Pressable>
+    </View>
+  );
   const body = (
-    <>
-      <View className="min-w-0 shrink grow basis-[96px] flex-row items-center gap-3">
+    <View
+      onLayout={onLayout}
+      style={{
+        flexDirection: stackControl ? 'column' : 'row',
+        alignItems: stackControl ? 'stretch' : 'center',
+        justifyContent: 'space-between',
+        columnGap: theme.spacing.gap.sm,
+        rowGap: theme.spacing.gap.md,
+      }}
+    >
+      <View
+        className="min-w-0 flex-row items-center"
+        style={{
+          gap: theme.spacing.gap.md,
+          flexGrow: stackControl ? 0 : 1,
+          flexShrink: stackControl ? 0 : 1,
+        }}
+      >
         {Icon ? (
           <View
             className={`${iconSize === 'sm' ? 'h-8 w-8' : 'h-10 w-10'} flex-shrink-0 items-center justify-center rounded-control`}
@@ -176,144 +336,12 @@ export function StepperInlineInput({
           </View>
         ) : null}
         <View className="min-w-0 flex-1">
-          <Text className="font-semibold text-text-primary" numberOfLines={1} ellipsizeMode="tail">
-            {label}
-          </Text>
-          {subtitle ? (
-            <Text className="text-xs text-text-tertiary" numberOfLines={1} ellipsizeMode="tail">
-              {subtitle}
-            </Text>
-          ) : null}
+          <Text className="font-semibold text-text-primary">{label}</Text>
+          {subtitle ? <Text className="text-xs text-text-tertiary">{subtitle}</Text> : null}
         </View>
       </View>
-      <View className="ml-auto flex-shrink-0 flex-row items-center gap-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.decrease')}
-          className={
-            plated
-              ? 'min-w-[40px]'
-              : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
-          }
-          style={
-            plated
-              ? undefined
-              : {
-                  backgroundColor: theme.colors.accent.primary10,
-                  borderColor: theme.colors.accent.primary20,
-                }
-          }
-          onPress={() => {
-            selectionHaptic();
-            if (editing) {
-              setInputValue((prev) => formatValue(parseCurrent(prev) - step));
-            }
-
-            onDecrement();
-          }}
-        >
-          {plated ? (
-            <SkinSurface
-              tone="primary"
-              plate="none"
-              outline="regular"
-              tier="rect"
-              faceClassName="h-10 items-center justify-center"
-            >
-              <Minus size={theme.iconSize.lg} color={primaryInk} />
-            </SkinSurface>
-          ) : (
-            <Minus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
-          )}
-        </Pressable>
-        {editing ? (
-          <View className="w-16 items-center">
-            <TextInput
-              ref={inputRef}
-              value={inputValue}
-              onChangeText={handleInputChange}
-              onBlur={handleInputBlur}
-              onSubmitEditing={handleInputSubmit}
-              keyboardType={maxFractionDigits === 0 ? 'numeric' : 'decimal-pad'}
-              className="p-0 text-center text-xl font-bold text-text-primary"
-              style={{
-                width: theme.size['4xl'],
-                padding: theme.spacing.padding.zero,
-                margin: theme.spacing.margin.zero,
-                color: theme.colors.text.primary,
-              }}
-              returnKeyType="done"
-              selectTextOnFocus={Platform.OS === 'ios'}
-              onFocus={() => {
-                onFocus?.();
-                if (Platform.OS === 'android') {
-                  inputRef.current?.setSelection(0, inputValue?.length ?? 0);
-                }
-              }}
-            />
-            {unit ? (
-              <Text
-                className="text-xs text-text-tertiary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
-              >
-                {unit}
-              </Text>
-            ) : null}
-          </View>
-        ) : (
-          <Pressable onPress={handleValuePress} className="w-16 items-center">
-            <Text className="text-xl font-bold text-text-primary">{formatValue(value)}</Text>
-            {unit ? (
-              <Text
-                className="text-xs text-text-tertiary"
-                style={{ fontSize: theme.typography.fontSize.xs }}
-              >
-                {unit}
-              </Text>
-            ) : null}
-          </Pressable>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.a11y.increase')}
-          className={
-            plated
-              ? 'min-w-[40px]'
-              : 'h-10 min-w-[40px] items-center justify-center rounded-full border'
-          }
-          style={
-            plated
-              ? undefined
-              : {
-                  backgroundColor: theme.colors.accent.primary10,
-                  borderColor: theme.colors.accent.primary20,
-                }
-          }
-          onPress={() => {
-            selectionHaptic();
-            if (editing) {
-              setInputValue((prev) => formatValue(parseCurrent(prev) + step));
-            }
-
-            onIncrement();
-          }}
-        >
-          {plated ? (
-            <SkinSurface
-              tone="primary"
-              plate="none"
-              outline="regular"
-              tier="rect"
-              faceClassName="h-10 items-center justify-center"
-            >
-              <Plus size={theme.iconSize.lg} color={primaryInk} />
-            </SkinSurface>
-          ) : (
-            <Plus size={theme.iconSize.lg} color={theme.colors.status.brandBright} />
-          )}
-        </Pressable>
-      </View>
-    </>
+      {controls}
+    </View>
   );
 
   if (plated) {

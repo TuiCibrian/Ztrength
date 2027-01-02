@@ -8,6 +8,7 @@ import {
 } from 'date-fns';
 
 import type { WeekStart } from '@/utils/trainingProfile';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 
 export type CalendarDay = {
   day: number;
@@ -21,7 +22,14 @@ export type CalendarMonth = {
   cells: (CalendarDay | null)[];
 };
 
-type Entry = { id: string; day: number; startedAt: number };
+type Entry = {
+  id: string;
+  day: number;
+  startedAt: number;
+  completedAt?: number | null;
+  type?: string | null;
+  activity?: string | null;
+};
 
 export function monthsSinceFirstWorkout(entries: readonly Entry[], today: number): number {
   const first = entries.reduce((earliest, entry) => Math.min(earliest, entry.day), today);
@@ -55,9 +63,17 @@ export function buildCalendarMonths({
       return { day, isToday: day === today, workoutIds: trained.map((entry) => entry.id) };
     });
 
+    const strengthCount = entries.filter(
+      (entry) =>
+        isStrengthWorkout({
+          completedAt: entry.completedAt ?? entry.startedAt,
+          type: entry.type ?? null,
+          activity: entry.activity ?? null,
+        }) && days.some((day) => day.day === entry.day)
+    ).length;
     return {
       start: start.getTime(),
-      count: days.reduce((total, day) => total + day.workoutIds.length, 0),
+      count: strengthCount,
       cells: [...Array.from({ length: leading }, () => null), ...days],
     };
   });

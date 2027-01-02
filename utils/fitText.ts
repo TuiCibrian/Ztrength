@@ -232,6 +232,45 @@ export function layoutToggleRow(
   );
 }
 
+type StepperRowOptions = {
+  fontSize: number;
+  controlRoom: number;
+  iconRoom: number;
+  gap: number;
+  fontScale?: number;
+  glyphWidthRatio?: number;
+};
+
+type StepperRowLayout = {
+  stackControl: boolean;
+};
+
+export function layoutStepperRow(
+  texts: readonly string[],
+  rowWidth: number | null,
+  {
+    fontSize,
+    controlRoom,
+    iconRoom,
+    gap,
+    fontScale = 1,
+    glyphWidthRatio = WORD_GLYPH_RATIO,
+  }: StepperRowOptions
+): StepperRowLayout {
+  if (rowWidth === null || rowWidth <= 0) {
+    return { stackControl: false };
+  }
+
+  const roomBesideControl = rowWidth - controlRoom - gap - iconRoom;
+
+  return {
+    stackControl:
+      roomBesideControl <= 0 ||
+      fittingSize(widestWord(texts), roomBesideControl, fontSize, fontScale, glyphWidthRatio) <
+        fontSize,
+  };
+}
+
 type IconRowOptions = RowFitOptions & {
   trailingRoom: number;
 };

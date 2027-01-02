@@ -14,6 +14,7 @@ import { fetchCompletedSetHistory } from '@/database/workoutSetHistory';
 import { nutritionHeatmapDays, nutritionMealEntries } from '@/utils/activityHeatmapData';
 import { dayKeyRange, utcDayKeyFromLocalDate } from '@/utils/calendarDate';
 import { parseExerciseTrackingType } from '@/utils/exerciseTracking';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { storedWeightToKg } from '@/utils/unitConversion';
 import { isWorkingSet } from '@/utils/workoutSetCompletion';
 import {
@@ -79,12 +80,11 @@ export class YearInReviewRepository {
         Q.where('completed_at', Q.notEq(null)),
         Q.where('deleted_at', Q.eq(null)),
         Q.where('started_at', Q.gte(readStart)),
-        Q.where('started_at', Q.lte(readEnd)),
-        Q.take(1)
+        Q.where('started_at', Q.lte(readEnd))
       )
       .fetch();
 
-    return rows.length > 0;
+    return rows.some(isStrengthWorkout);
   }
 
   static async load(
@@ -158,20 +158,23 @@ export class YearInReviewRepository {
     const workouts: YearWorkoutInput[] = [];
 
     for (const log of logs) {
+      const isCardio = !isStrengthWorkout(log);
       const entries = setsByLog.get(log.id) ?? [];
       const completedAt = log.completedAt ?? log.startedAt;
       const working = entries.filter((entry) => entry.set.isWorkingSet);
 
-      allSessions.push({
-        achievedAt: completedAt,
-        sets: working.map((entry) => ({
-          exerciseId: entry.exerciseId,
-          equipmentType: entry.equipmentType,
-          weightKg: entry.set.weightKg,
-          reps: entry.set.reps,
-          repsInReserve: entry.repsInReserve,
-        })),
-      });
+      if (!isCardio) {
+        allSessions.push({
+          achievedAt: completedAt,
+          sets: working.map((entry) => ({
+            exerciseId: entry.exerciseId,
+            equipmentType: entry.equipmentType,
+            weightKg: entry.set.weightKg,
+            reps: entry.set.reps,
+            repsInReserve: entry.repsInReserve,
+          })),
+        });
+      }
 
       if (log.startedAt < readStart) {
         continue;
@@ -185,7 +188,7 @@ export class YearInReviewRepository {
         completedAt: log.completedAt ?? null,
         pausedMs: log.pausedMs ?? null,
         timezone: log.timezone ?? null,
-        isCardio: log.type === 'cardio',
+        isCardio,
         timeKnown,
         durationKnown,
         sets: entries.map((entry) => entry.set),

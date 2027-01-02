@@ -28,6 +28,7 @@ try {
       'Cycle',
       'Nutrition',
       'SmartCamera',
+      'Water',
     ]);
     const context = vm.createContext({ console });
     vm.runInContext(fs.readFileSync(runtimePath, 'utf8'), context);
@@ -53,6 +54,19 @@ try {
         );
       }
 
+      const water = {
+        state: 'ready',
+        drunkMl: 1500,
+        goalMl: 3000,
+        glassMl: 250,
+        units: 'metric',
+        decimalSeparator: '.',
+        goalLabel: '/ 3 l',
+        dayKey: '2026-10-17',
+        addLabel: 'Add a glass',
+        dropLabel: 'Water',
+        refreshMessage: 'Open Ztrength to refresh',
+      };
       const populated = {
         ...widget.initialProps,
         message: '',
@@ -80,6 +94,7 @@ try {
           },
         ],
         levelColors: ['#000000', '#111111', '#222222', '#333333', '#abcdef'],
+        ...(name === 'Water' ? water : {}),
       };
       const rendered = JSON.stringify(render(populated));
       const expected = {
@@ -87,6 +102,7 @@ try {
         SmartCamera: 'camera.png',
         Cycle: '12',
         ActivityHeatmap: '#abcdef',
+        Water: '1.5 l',
       }[name];
       assert.ok(rendered.includes(expected), `${platform}/${name} renders its populated data`);
       if (name === 'Nutrition') {
@@ -211,6 +227,62 @@ try {
       if (name === 'SmartCamera') {
         assert.ok(styledJson.includes('#FFFFFF'));
         assert.ok(styledJson.includes(platform === 'ios' ? '104' : '64'));
+      }
+
+      if (name === 'Water') {
+        const waterPalette = widget.initialProps.palette;
+        const readyProps = { ...widget.initialProps, ...water };
+        const ready = render(readyProps);
+        const readyJson = JSON.stringify(ready);
+        assert.ok(readyJson.includes('1.5 l'), `${platform}/Water draws the volume`);
+        assert.ok(readyJson.includes('/ 3 l'), `${platform}/Water draws the goal`);
+        assert.ok(
+          readyJson.includes(
+            platform === 'ios' ? '"type":"ProgressView"' : '"type":"LinearProgressIndicatorView"'
+          ),
+          `${platform}/Water draws the progress bar`
+        );
+        assert.ok(
+          readyJson.includes(platform === 'ios' ? '"value":0.5' : '"progress":0.5'),
+          `${platform}/Water fills the bar to the day's progress`
+        );
+        assert.ok(
+          readyJson.includes(waterPalette.water),
+          `${platform}/Water tints the bar with the water token`
+        );
+        if (platform === 'android') {
+          assert.ok(readyJson.includes(waterPalette.track));
+          assert.ok(readyJson.includes('"target":"__expo_widgets_target_1"'));
+        } else {
+          assert.ok(readyJson.includes('"systemName":"plus"'));
+        }
+
+        const stale = render(widget.initialProps);
+        const staleJson = JSON.stringify(stale);
+        assert.ok(staleJson.includes(widget.initialProps.refreshMessage));
+        assert.ok(staleJson.includes(widget.initialProps.dropLabel));
+        assert.ok(!staleJson.includes('1.5 l'));
+        assert.ok(
+          !staleJson.includes(platform === 'ios' ? 'ProgressView' : 'LinearProgressIndicatorView')
+        );
+        assert.ok(!staleJson.includes('plus'));
+        assert.ok(!staleJson.includes('__expo_widgets_target_1'));
+
+        const noGoal = render({ ...readyProps, goalMl: 0, goalLabel: 'Set a goal' });
+        const noGoalJson = JSON.stringify(noGoal);
+        assert.ok(noGoalJson.includes('1.5 l'));
+        assert.ok(noGoalJson.includes('Set a goal'));
+        assert.ok(
+          noGoalJson.includes(platform === 'ios' ? '"value":0' : '"progress":0'),
+          `${platform}/Water keeps the bar empty without a goal`
+        );
+        assert.ok(
+          noGoalJson.includes(
+            platform === 'ios' ? '"type":"ProgressView"' : '"type":"LinearProgressIndicatorView"'
+          ),
+          `${platform}/Water still draws the bar without a goal`
+        );
+        console.log(`Verified ${platform}/Water: ready, stale and without goal`);
       }
 
       if (platform === 'ios' && name === 'Nutrition') {

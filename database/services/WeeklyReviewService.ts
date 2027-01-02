@@ -22,6 +22,7 @@ import { currentWorkoutRamp } from '@/utils/comeback/comebackProgram';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { progressionRules } from '@/utils/rules/progression';
 import { parseSetPrescription } from '@/utils/setPrescription';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { shownVolumeKg } from '@/utils/trainingStats/volume';
 import {
   parseTrainingDecisionSnapshot,
@@ -170,15 +171,15 @@ export class WeeklyReviewService {
   }
 
   static async weekActivity(start: number, end: number): Promise<WeeklyActivity> {
-    const [workouts, foodLogs, weighIns, everWorkout, everFood] = await Promise.all([
+    const [weekLogs, foodLogs, weighIns, completedLogs, everFood] = await Promise.all([
       database
-        .get('workout_logs')
+        .get<WorkoutLog>('workout_logs')
         .query(
           Q.where('completed_at', Q.gte(start)),
           Q.where('completed_at', Q.lt(end)),
           Q.where('deleted_at', Q.eq(null))
         )
-        .fetchCount(),
+        .fetch(),
       database
         .get('nutrition_logs')
         .query(
@@ -197,19 +198,19 @@ export class WeeklyReviewService {
         )
         .fetchCount(),
       database
-        .get('workout_logs')
+        .get<WorkoutLog>('workout_logs')
         .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
-        .fetchCount(),
+        .fetch(),
       database
         .get('nutrition_logs')
         .query(Q.where('deleted_at', Q.eq(null)))
         .fetchCount(),
     ]);
     return {
-      workouts,
+      workouts: weekLogs.filter(isStrengthWorkout).length,
       foodLogs,
       weighIns,
-      everWorkout: everWorkout > 0,
+      everWorkout: completedLogs.some(isStrengthWorkout),
       everFood: everFood > 0,
     };
   }
@@ -244,7 +245,7 @@ export class WeeklyReviewService {
           .catch(() => null)
       : null;
     const goal = saved ? savedGoal : await NutritionGoalService.getCurrent();
-    const [reviews, intuitive, workouts, upcoming, activity] = await Promise.all([
+    const [reviews, intuitive, completedLogs, upcoming, activity] = await Promise.all([
       this.history(),
       SettingsService.getIntuitiveEatingMode(),
       database
@@ -258,6 +259,7 @@ export class WeeklyReviewService {
       WorkoutTodayRepository.upcoming(),
       this.weekActivity(period.start, period.end),
     ]);
+    const workouts = completedLogs.filter(isStrengthWorkout);
     const review =
       saved ??
       reviews.find(

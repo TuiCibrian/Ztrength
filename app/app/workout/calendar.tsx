@@ -18,9 +18,13 @@ import {
 import { CalendarMonthGrid } from '@/components/workout/calendar/CalendarMonthGrid';
 import { useAppLock } from '@/context/AppLockContext';
 import { useDateFnsLocale } from '@/hooks/useDateFnsLocale';
+import { useFormatAppNumber } from '@/hooks/useFormatAppNumber';
 import { useLocalToday } from '@/hooks/useLocalToday';
+import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { useTrainingWorkouts } from '@/hooks/useTrainingProfile';
+import { activityIcon } from '@/utils/activityCatalogue';
+import { formatDistance } from '@/utils/cardioFormat';
 
 const MONTHS_PER_PAGE = 4;
 
@@ -30,6 +34,8 @@ function CalendarContent() {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useDateFnsLocale();
+  const { locale: appLocale } = useFormatAppNumber();
+  const { units } = useSettings();
   const today = useLocalToday();
   const weekStartsOn = locale.options?.weekStartsOn ?? 1;
   const { isLocked } = useAppLock();
@@ -76,12 +82,20 @@ function CalendarContent() {
         title={format(panel.day.day, 'PPPP', { locale })}
         items={workouts
           .filter((workout) => panel.day.workoutIds.includes(workout.id))
-          .map((workout) => ({
-            icon: Dumbbell,
-            title: workout.name,
-            description: format(workout.startedAt, 'p', { locale }),
-            onPress: () => openWorkout(workout.id),
-          }))}
+          .map((workout) => {
+            const icon = workout.activity ? activityIcon(workout.activity) : Dumbbell;
+            const time = format(workout.startedAt, 'p', { locale });
+            const distance =
+              workout.activity && (workout.distanceM ?? 0) > 0
+                ? formatDistance(appLocale, workout.distanceM ?? 0, units)
+                : null;
+            return {
+              icon,
+              title: workout.name,
+              description: distance ? `${time} · ${distance}` : time,
+              onPress: () => openWorkout(workout.id),
+            };
+          })}
       />
     );
   };

@@ -14,8 +14,10 @@ import { FastedDayRepository } from '@/database/repositories/FastedDayRepository
 import { NutritionService } from '@/database/services/NutritionService';
 import { SettingsService } from '@/database/services/SettingsService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { ExerciseGoalService } from '@/database/services/ExerciseGoalService';
 import { resolveWeeklyRecommendation } from '@/utils/dynamicNutritionTarget';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
+import { hasWeeklyActivity, trainingHalfState } from '@/utils/weeklyReviewEmptyState';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { weekHadActivity } from '@/hooks/useWeeklyReviewStatus';
 import { settingsGetMock } from './settingsGetMock';
@@ -621,5 +623,190 @@ describe('trackingFocus gating in loadStatus and overview', () => {
     await withFocus('nutrition', async () => {
       expect((await WeeklyReviewService.loadStatus(new Date())).ready).toBe(true);
     });
+  });
+});
+
+describe('weekly review counts only strength training', () => {
+  async function addLog(options: {
+    id?: string;
+    startedAt?: number;
+    completedAt?: number | null;
+    type?: string | null;
+    activity?: string | null;
+    deletedAt?: number | null;
+    name?: string;
+  }) {
+    await database.write(async () => {
+      await database.get('workout_logs').create((record) => {
+        const startedAt = options.startedAt ?? options.completedAt ?? Date.now();
+        Object.assign(record._raw, {
+          ...(options.id ? { id: options.id } : {}),
+          workout_name: options.name ?? 'Walk',
+          started_at: startedAt,
+          completed_at: options.completedAt === undefined ? startedAt : options.completedAt,
+          timezone: '+00:00',
+          type: options.type === undefined ? 'cardio' : options.type,
+          activity: options.activity === undefined ? 'walk' : options.activity,
+          deleted_at: options.deletedAt ?? null,
+          created_at: startedAt,
+          updated_at: startedAt,
+          exhaustion_level: 0,
+          workout_score: 0,
+        });
+      });
+    });
+  }
+
+  it('does not treat a week of only walks as strength activity', async () => {
+    const period = weeklyReviewPeriod();
+    await addLog({ completedAt: period.start + 60 * 60 * 1000 });
+
+    const activity = await WeeklyReviewService.weekActivity(period.start, period.end);
+    expect(activity).toEqual({
+      workouts: 0,
+      foodLogs: 0,
+      weighIns: 0,
+      everWorkout: false,
+      everFood: false,
+    });
+    expect(hasWeeklyActivity(activity, 'workout')).toBe(false);
+    expect(trainingHalfState(activity)).toBe('first');
+    expect((await WeeklyReviewService.loadStatus(new Date())).ready).toBe(false);
+
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.training.workouts).toEqual([]);
+    expect(overview.training.workingSets).toBe(0);
+    expect(overview.training.volume).toBe(0);
+    expect(overview.training.records).toEqual([]);
+    expect(overview.training.canDecide).toBe(false);
+    expect(overview.ready).toBe(false);
+  });
+
+  it('does not count earlier cardio as training history', async () => {
+    const period = weeklyReviewPeriod();
+    await addLog({
+      completedAt: period.start - 12 * 60 * 60 * 1000,
+      type: null,
+      activity: 'padel',
+    });
+
+    const activity = await WeeklyReviewService.weekActivity(period.start, period.end);
+    expect(activity.workouts).toBe(0);
+    expect(activity.everWorkout).toBe(false);
+    expect(trainingHalfState(activity)).toBe('first');
+
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.training.canDecide).toBe(false);
+  });
+
+  it('proposes a repeat after a week with only cardio for someone who trained before', async () => {
+    const period = weeklyReviewPeriod();
+    const previous = await workout();
+    await database.write(() =>
+      previous.log.update((r) => {
+        r.completedAt = period.start - 12 * 60 * 60 * 1000;
+      })
+    );
+    await addLog({ completedAt: period.start + 2 * 60 * 60 * 1000 });
+
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.activity.workouts).toBe(0);
+    expect(overview.activity.everWorkout).toBe(true);
+    expect(overview.training.workouts).toEqual([]);
+    expect(overview.training.proposal).toMatchObject({
+      recommended: 'repeat',
+      reasons: [{ code: 'noWorkouts' }],
+    });
+    expect(overview.training.canDecide).toBe(true);
+  });
+
+  it('counts only the strength session in a mixed week for stats, goal verdict and suggestion', async () => {
+    const period = weeklyReviewPeriod();
+    await ExerciseGoalService.saveGoal({ goalType: 'consistency', targetSessionsPerWeek: 2 });
+    const previous = await workout();
+    await database.write(() =>
+      previous.log.update((r) => {
+        r.completedAt = period.start - 12 * 60 * 60 * 1000;
+      })
+    );
+    const current = await workout();
+    await database.write(async () => {
+      await current.log.update((r) => {
+        r.completedAt = period.start + 60 * 60 * 1000;
+      });
+      await database.batch(
+        ...current.sets.slice(0, 2).map((set, index) =>
+          set.prepareUpdate((r) => {
+            r.completionStatus = 'performed';
+            r.weight = index === 0 ? 90 : 82.5;
+            r.reps = index === 0 ? 10 : 6;
+          })
+        )
+      );
+    });
+    await addLog({
+      completedAt: period.start + 2 * 60 * 60 * 1000,
+      type: 'cardio',
+      activity: 'walk',
+    });
+    await addLog({ completedAt: period.start + 3 * 60 * 60 * 1000, type: null, activity: 'run' });
+
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.activity.workouts).toBe(1);
+    expect(overview.training.workouts.map((row) => row.id)).toEqual([current.log.id]);
+    expect(overview.training.workingSets).toBe(2);
+    expect(overview.training.volume).toBe(90 * 10 + 82.5 * 6);
+    expect(overview.training.records.every((record) => record.exerciseId === current.ex.id)).toBe(
+      true
+    );
+    expect(overview.training.proposal.goals).toEqual([
+      expect.objectContaining({ kind: 'consistency', target: 2, done: 1, status: 'missed' }),
+    ]);
+    expect(overview.training.consistencySuggestion).toEqual({ kind: 'lower', to: 1 });
+    expect(overview.training.proposal.recommended).toBe('repeat');
+  });
+
+  it('ignores legacy cardio, incomplete and deleted logs while keeping legacy strength rows', async () => {
+    const period = weeklyReviewPeriod();
+    await addLog({
+      id: 'legacy-cardio',
+      completedAt: period.start + 60_000,
+      type: null,
+      activity: 'walk',
+    });
+    await addLog({
+      id: 'typed-cardio',
+      completedAt: period.start + 120_000,
+      type: 'cardio',
+      activity: null,
+    });
+    await addLog({
+      id: 'incomplete',
+      startedAt: period.start + 180_000,
+      completedAt: null,
+      type: 'strength',
+      activity: null,
+    });
+    await addLog({
+      id: 'deleted',
+      completedAt: period.start + 240_000,
+      deletedAt: period.start + 300_000,
+      type: 'strength',
+      activity: null,
+    });
+    await addLog({
+      id: 'legacy-strength',
+      completedAt: period.start + 360_000,
+      type: null,
+      activity: null,
+      name: 'Legacy lift',
+    });
+
+    const activity = await WeeklyReviewService.weekActivity(period.start, period.end);
+    expect(activity.workouts).toBe(1);
+    expect(activity.everWorkout).toBe(true);
+
+    const overview = await WeeklyReviewService.overview();
+    expect(overview.training.workouts.map((row) => row.id)).toEqual(['legacy-strength']);
   });
 });

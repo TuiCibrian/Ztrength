@@ -63,9 +63,9 @@ Sets per muscle turns stored workouts into a weekly volume picture: a front and 
 - `period`: a pill control with "30 days", "3 months", "1 year" and "All". The route parameter `?period=30d|3m|1y|all` is validated against `STATS_PERIODS`; a missing or invalid value defaults to 30 days, and changing the route parameter updates the selected period while the control stays freely usable. Statistics hands over its chosen period.
 - `body-map`: front and back `BodyHighlighter` with each muscular slug coloured by its own weighted weekly average level, plus the legend. Tapping a muscle opens its breakdown. Legend labels come from `weeklyLevelRanges()`: grey "0", blue "1 to 4", yellow "5 to 9", green "10 to 20", orange "More than 20" (from `trainingStats.weeklyLevels` in `data/rules/training.json`). Colours always pair with a label and number. Never-counted parts (hands, feet, head, neck, knees, shins) use the neutral `muscleLevelInactive` grey.
 - `group-bars`: six bars for Chest, Back, Shoulders, Legs, Arms and Abs, sorted by weekly average descending, with the total weekly average in the header and a vertical line at the 10-set weekly target (`weeklyTargetSets()`). Each bar is a button with an accessible label naming the muscle and value; tapping opens the group breakdown.
-- `breakdown`: a bottom sheet listing each exercise that adds sets to the selected muscle or group, sorted by weighted sets descending then by name, with the weekly average in the subtitle, the weighted set total in the period, per-exercise weighted set counts and the note that performed sets from finished workouts count, warm-ups do not and secondary muscles count as half a set.
+- `breakdown`: a bottom sheet listing each exercise that adds sets to the selected muscle or group, sorted by weighted sets descending then by name, with the weekly average in the subtitle, the weighted set total in the period, per-exercise weighted set counts and the note that performed sets from finished strength workouts count, warm-ups do not and secondary muscles count as half a set.
 - `levels`: classification rounds the weekly average first, then uses none for 0, blue below 5, yellow below 10, green 10 to 20 and orange above 20. The five colours are dedicated fixed accessible `muscleLevels` tokens (none grey, blue, yellow, green, orange) identical across all eleven themes and contrast-checked on both card surfaces; they are separate from semantic `status.green` used for positive comparisons.
-- `counted-data`: performed working sets of finished, non-deleted workouts; warm-ups are excluded and drop/failure sets count. Each set contributes 1 to a primary muscle slug and 0.5 to a secondary one; a group takes each set's highest role in that group, and a muscle slug is credited once per set at its strongest role. An exercise with no `exercise_muscles` links takes its muscles from its `muscleGroup` (`MUSCLE_GROUP_MUSCLES`).
+- `counted-data`: performed working sets of finished, non-deleted strength workouts (cardio logs are excluded by `isStrengthWorkout`); warm-ups are excluded and drop/failure sets count. Each set contributes 1 to a primary muscle slug and 0.5 to a secondary one; a group takes each set's highest role in that group, and a muscle slug is credited once per set at its strongest role. An exercise with no `exercise_muscles` links takes its muscles from its `muscleGroup` (`MUSCLE_GROUP_MUSCLES`).
 
 ## User navigation
 
@@ -93,7 +93,7 @@ Sets per muscle turns stored workouts into a weekly volume picture: a front and 
 ## Verification
 
 - Colours: vivid fills on dark themes, and on light themes fills of at least 3:1 on `background.card`, where light yellow adds the `muscleLevelOutline` outline. Levels stay distinguishable in all eleven themes and a label and number accompany every colour.
-- Counts: a primary muscle set adds 1, a secondary adds 0.5, a set with two heads of one group counts once in that group; warm-ups add 0; unfinished and deleted workouts add 0.
+- Counts: a primary muscle set adds 1, a secondary adds 0.5, a set with two heads of one group counts once in that group; warm-ups add 0; unfinished, deleted and cardio workouts add 0.
 - Weekly average: sets divided by calendar weeks in the period, or weeks since the first finished workout when it falls inside the period, at least 1; rounded before the level is chosen.
 - Period handoff: `?period=3m` selects 3 months; invalid or missing selects 30 days; changing the control updates the screen.
 - Translations: `muscleSetsTranslations.test.ts` loads the real i18n bundles for all ten languages and translates every key.
@@ -109,6 +109,7 @@ Sets per muscle turns stored workouts into a weekly volume picture: a front and 
 ## Gotchas
 
 - Intended: levels are accessible grey/blue/yellow/green/orange with one set for dark themes and one for light, not the theme's `status.*` colours; `status.green` is only for positive differences in Statistics and monthly reports.
+- Intended: only finished strength workouts count; cardio logs are excluded by `isStrengthWorkout`.
 - Intended: warm-ups never count in Sets per muscle even though exercise History lists them; secondary muscles count half a set and a set is credited to a group once.
 - Intended: a group's value is the highest role in that group per set, while the body map uses each muscle slug's own value; both use the same weighted weekly averages.
 - Intended: the period route parameter is only an initial/selected value, not a lock on the pill control; a later Statistics visit passes its current period again.

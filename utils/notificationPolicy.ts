@@ -274,6 +274,71 @@ export function planNutritionOverview(now: Date, prefs: NotificationPreferences)
   return dates;
 }
 
+export interface WaterReminderPlanInput {
+  now: Date;
+  goalMl: number;
+  drunkMl: number;
+  startHour: number;
+  endHour: number;
+  everyHours: number;
+  prefs: NotificationPreferences;
+}
+
+export function planWaterReminders({
+  now,
+  goalMl,
+  drunkMl,
+  startHour,
+  endHour,
+  everyHours,
+  prefs,
+}: WaterReminderPlanInput): Date[] {
+  if (!Number.isFinite(goalMl) || goalMl <= 0) {
+    return [];
+  }
+
+  const drunk = Number.isFinite(drunkMl) ? Math.max(0, drunkMl) : 0;
+  if (drunk >= goalMl) {
+    return [];
+  }
+
+  if (
+    !Number.isFinite(startHour) ||
+    !Number.isFinite(endHour) ||
+    !Number.isFinite(everyHours) ||
+    startHour < 0 ||
+    endHour > 24 ||
+    startHour >= endHour ||
+    everyHours <= 0
+  ) {
+    return [];
+  }
+
+  const startMin = Math.round(startHour * 60);
+  const endMin = Math.round(endHour * 60);
+  const stepMin = Math.round(everyHours * 60);
+  if (stepMin <= 0) {
+    return [];
+  }
+
+  const planned: Date[] = [];
+  for (let minute = startMin; minute <= endMin; minute += stepMin) {
+    const expectedMl = goalMl * ((minute - startMin) / (endMin - startMin));
+    if (drunk >= expectedMl) {
+      continue;
+    }
+
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, minute, 0, 0);
+    if (date.getTime() <= now.getTime() || isSuppressed(date, prefs)) {
+      continue;
+    }
+
+    planned.push(date);
+  }
+
+  return planned;
+}
+
 export const UNFINISHED_WORKOUT_DELAY_MINUTES = 45;
 
 export const SNOOZE_MINUTES = 60;

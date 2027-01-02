@@ -62,7 +62,8 @@ async function addSession(
   options: {
     exerciseId?: string;
     sets?: [number, number, string, number?][];
-    type?: string;
+    type?: string | null;
+    activity?: string | null;
     importSource?: string;
     completedAt?: number | null;
     deleted?: boolean;
@@ -78,7 +79,8 @@ async function addSession(
         started_at: startedAt,
         completed_at: options.completedAt === undefined ? startedAt + HOUR : options.completedAt,
         timezone: '+00:00',
-        type: options.type ?? 'strength',
+        type: options.type === undefined ? 'strength' : options.type,
+        activity: options.activity ?? null,
         import_source: options.importSource ?? null,
         total_volume: options.totalVolume ?? null,
         deleted_at: options.deleted ? startedAt : null,
@@ -175,7 +177,7 @@ beforeEach(async () => {
 });
 
 describe('YearInReviewRepository', () => {
-  it('reads the year’s completed sessions and their working sets, leaving warm-ups out', async () => {
+  it('reads the year’s completed strength sessions and their working sets, leaving warm-ups and cardio out', async () => {
     await addExercise('fx-bench', 'Bench Press');
     await addSession('s1', at(2026, 1, 3), {
       sets: [
@@ -184,19 +186,37 @@ describe('YearInReviewRepository', () => {
         [100, 5, 'working'],
       ],
     });
-    await addSession('s2', at(2026, 2, 3), { type: 'cardio', sets: [] });
+    await addSession('s2', at(2026, 2, 3), { type: 'cardio', activity: 'walk', sets: [] });
     await addSession('s3', at(2026, 2, 4), { completedAt: null });
     await addSession('s4', at(2026, 2, 5), { deleted: true });
+    await addSession('s5', at(2026, 2, 6), { type: null, activity: 'run', sets: [] });
 
     const input = await YearInReviewRepository.load(2026);
     const review = buildYearInReview(input);
 
-    expect(review.sessions).toBe(2);
+    expect(review.sessions).toBe(1);
+    expect(review.workoutDays).toHaveLength(1);
+    expect(review.workoutDays[0].value).toBe(1);
     const sets = input.workouts.find((w) => w.id === 's1')?.sets ?? [];
     expect(sets).toHaveLength(3);
     expect(sets.filter((set) => set.isWorkingSet)).toHaveLength(2);
     expect(input.workouts.find((w) => w.id === 's2')?.isCardio).toBe(true);
+    expect(input.workouts.find((w) => w.id === 's5')?.isCardio).toBe(true);
     expect(review.totalVolumeKg).toBeGreaterThan(0);
+  });
+
+  it('leaves a cardio-only year without strength content', async () => {
+    await addSession('c1', at(2026, 1, 10), { type: 'cardio', activity: 'walk', sets: [] });
+    await addSession('c2', at(2026, 2, 10), { type: null, activity: 'run', sets: [] });
+
+    const review = buildYearInReview(await YearInReviewRepository.load(2026));
+
+    expect(review.sessions).toBeNull();
+    expect(review.workoutDays).toEqual([]);
+    expect(review.longestWeeklyStreak).toBeNull();
+    expect(review.trainingSeconds).toBeNull();
+    expect(review.busiestMonth).toBeNull();
+    expect(review.hasContent).toBe(false);
   });
 
   it('shows 1395 kg for 90x10 and 82.5x6 in the review, share fields and volume card while stored total_volume stays 211.8', async () => {
@@ -352,11 +372,20 @@ describe('YearInReviewRepository', () => {
     expect(input.lastWeighIn?.weightKg).toBe(90);
   });
 
-  it('answers whether a year has a completed session without loading the year', async () => {
+  it('answers whether a year has a completed strength session without loading the year', async () => {
     expect(await YearInReviewRepository.hasCompletedSession(2026)).toBe(false);
 
+    await addSession('cardio', at(2026, 3, 1), { type: 'cardio', activity: 'walk', sets: [] });
+    await addSession('legacy-cardio', at(2025, 3, 1), {
+      type: null,
+      activity: 'walk',
+      sets: [],
+    });
+    expect(await YearInReviewRepository.hasCompletedSession(2026)).toBe(false);
+    expect(await YearInReviewRepository.hasCompletedSession(2025)).toBe(false);
+
     await addExercise('fx-bench', 'Bench Press');
-    await addSession('s1', at(2026, 3, 1), { sets: [[100, 5, 'working']] });
+    await addSession('s1', at(2026, 3, 2), { sets: [[100, 5, 'working']] });
 
     expect(await YearInReviewRepository.hasCompletedSession(2026)).toBe(true);
     expect(await YearInReviewRepository.hasCompletedSession(2024)).toBe(false);

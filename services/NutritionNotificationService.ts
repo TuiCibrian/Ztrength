@@ -7,6 +7,7 @@ import { type TrackingFocus, tracksNutrition } from '@/constants/trackingFocus';
 import { database } from '@/database';
 import NutritionCheckin from '@/database/models/NutritionCheckin';
 import type WeeklyReview from '@/database/models/WeeklyReview';
+import type WorkoutLog from '@/database/models/WorkoutLog';
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { SettingsService } from '@/database/services/SettingsService';
 import i18n from '@/lang/lang';
@@ -18,6 +19,7 @@ import {
 import { localDayKeyPlusCalendarDaysFromNow, localDayStartMs } from '@/utils/calendarDate';
 import { isComebackPaused } from '@/utils/comeback/comebackPause';
 import { isSuppressed, planNutritionOverview } from '@/utils/notificationPolicy';
+import { isStrengthWorkout } from '@/utils/trainingStats/day';
 import { weeklyReviewHalves } from '@/utils/weeklyReviewEmptyState';
 import { weeklyReviewPeriod } from '@/utils/weeklyReviewPeriod';
 
@@ -137,9 +139,10 @@ export class NutritionNotificationService {
       NutritionGoalService.getCurrent(),
       SettingsService.getIntuitiveEatingMode(),
       database
-        .get('workout_logs')
+        .get<WorkoutLog>('workout_logs')
         .query(Q.where('completed_at', Q.notEq(null)), Q.where('deleted_at', Q.eq(null)))
-        .fetchCount(),
+        .fetch()
+        .then((logs) => logs.filter(isStrengthWorkout).length),
       SettingsService.get(SETTINGS.comebackState),
     ]);
     const period = weeklyReviewPeriod(new Date(), weekday);

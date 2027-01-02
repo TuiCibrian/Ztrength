@@ -43,6 +43,7 @@ import AiServiceClient from '@/services/AiService';
 import { isCoachReplyBusy } from '@/services/coachReplyStore';
 import { startCoachReply } from '@/services/coachReplyStream';
 import { recordPositiveMoment } from '@/services/reviewPrompt';
+import { formatDistance } from '@/utils/cardioFormat';
 import { displayWeightKgNumeric, formatDisplayVolumeKg } from '@/utils/formatDisplayWeight';
 import { handleError } from '@/utils/handleError';
 import { inBackground } from '@/utils/inBackground';
@@ -89,6 +90,12 @@ export default function WorkoutSummaryScreen() {
   const [isUpdatingRoutine, setIsUpdatingRoutine] = useState(false);
   const [isFreeWorkout, setIsFreeWorkout] = useState(false);
   const [showCreateRoutine, setShowCreateRoutine] = useState(false);
+  const [cardioSummary, setCardioSummary] = useState<{
+    activity: string;
+    name: string;
+    time: string;
+    distance: string | null;
+  } | null>(null);
 
   useKeepScreenAwake('workout-feedback', isFeedbackLoading);
 
@@ -148,29 +155,33 @@ export default function WorkoutSummaryScreen() {
         let personalRecordsData: Awaited<
           ReturnType<typeof WorkoutService.completeWorkout>
         >['personalRecords'] = [];
+        let isCardio = workoutLog.type === 'cardio' || Boolean(workoutLog.activity);
         if (!workoutLog.completedAt) {
           const result = await WorkoutService.completeWorkout(workoutLogId);
           completedWorkout = result.workoutLog;
-          personalRecordsData = result.personalRecords;
-        } else {
+          isCardio = completedWorkout.type === 'cardio' || Boolean(completedWorkout.activity);
+          personalRecordsData = isCardio ? [] : result.personalRecords;
+        } else if (!isCardio) {
           personalRecordsData = await WorkoutAnalytics.detectPersonalRecords(workoutLog);
         }
 
-        setIsFreeWorkout(!completedWorkout.templateId);
-        inBackground(
-          (async () => {
-            try {
-              const suggestion =
-                await WorkoutTemplateService.getRoutineUpdateSuggestion(workoutLogId);
-              setRoutineSuggestion(suggestion);
-            } catch (routineError) {
-              handleError(routineError, 'WorkoutSummaryScreen.routineSuggestion', {
-                showSnackbar: false,
-              });
-            }
-          })(),
-          'WorkoutSummaryScreen.routineSuggestion'
-        );
+        if (!isCardio) {
+          setIsFreeWorkout(!completedWorkout.templateId);
+          inBackground(
+            (async () => {
+              try {
+                const suggestion =
+                  await WorkoutTemplateService.getRoutineUpdateSuggestion(workoutLogId);
+                setRoutineSuggestion(suggestion);
+              } catch (routineError) {
+                handleError(routineError, 'WorkoutSummaryScreen.routineSuggestion', {
+                  showSnackbar: false,
+                });
+              }
+            })(),
+            'WorkoutSummaryScreen.routineSuggestion'
+          );
+        }
 
         let durationStr = `0 ${t('common.min')}`;
         if (completedWorkout.startedAt && completedWorkout.completedAt) {
@@ -179,6 +190,37 @@ export default function WorkoutSummaryScreen() {
           const { value, suffix } = formatWorkoutDuration(durationMinutes);
           durationStr = suffix ? `${value} ${suffix}` : value;
           setTotalTime(durationStr);
+        }
+
+        if (isCardio) {
+          const durationMinutes =
+            completedWorkout.startedAt && completedWorkout.completedAt
+              ? Math.max(0, Math.round(workoutDurationMs(completedWorkout) / 60000))
+              : 0;
+          const durationDisplay = formatWorkoutDuration(durationMinutes);
+          const durationText = durationDisplay.suffix
+            ? `${durationDisplay.value} ${durationDisplay.suffix}`
+            : durationDisplay.value;
+          setCardioSummary({
+            activity: completedWorkout.activity ?? '',
+            name: completedWorkout.workoutName ?? '',
+            time: durationText,
+            distance:
+              completedWorkout.distanceM && completedWorkout.distanceM > 0
+                ? formatDistance(
+                    i18n.resolvedLanguage ?? i18n.language,
+                    completedWorkout.distanceM,
+                    units
+                  )
+                : null,
+          });
+          setVolume('');
+          setVolumeUnit('');
+          setPersonalRecords(0);
+          setGoalProgress([]);
+          setShowConfetti(false);
+          setIsLoading(false);
+          return;
         }
 
         const weightUnitKey = getWeightUnitI18nKey(units);
@@ -324,22 +366,29 @@ export default function WorkoutSummaryScreen() {
   };
 
   const handleShareSummary = async () => {
-    const lines = [
-      t('workoutSummary.shareText'),
-      '',
-      `${t('workoutSummary.duration')}: ${totalTime}`,
-      `${t('workoutSummary.volume')}: ${volume} ${volumeUnit}`,
-      ...(caloriesBurned > 0
-        ? [
-            `${t('workoutSummary.caloriesBurned')}: ${t('common.amount_kcal', {
-              amount: formatEnergyWithUnit(caloriesBurned),
-            })}`,
-          ]
-        : []),
-      ...(personalRecords > 0
-        ? [t('workoutSummary.sharePersonalRecords', { count: personalRecords })]
-        : []),
-    ];
+    const lines = cardioSummary
+      ? [
+          t('workoutSummary.shareText'),
+          '',
+          `${t('workoutSummary.duration')}: ${cardioSummary.time}`,
+          ...(cardioSummary.distance ? [`${t('cardio.distance')}: ${cardioSummary.distance}`] : []),
+        ]
+      : [
+          t('workoutSummary.shareText'),
+          '',
+          `${t('workoutSummary.duration')}: ${totalTime}`,
+          `${t('workoutSummary.volume')}: ${volume} ${volumeUnit}`,
+          ...(caloriesBurned > 0
+            ? [
+                `${t('workoutSummary.caloriesBurned')}: ${t('common.amount_kcal', {
+                  amount: formatEnergyWithUnit(caloriesBurned),
+                })}`,
+              ]
+            : []),
+          ...(personalRecords > 0
+            ? [t('workoutSummary.sharePersonalRecords', { count: personalRecords })]
+            : []),
+        ];
 
     try {
       await shareText(lines.join('\n'));
@@ -429,10 +478,11 @@ export default function WorkoutSummaryScreen() {
         personalRecords={personalRecords}
         caloriesBurned={caloriesBurned}
         goalProgress={goalProgress}
+        cardioSummary={cardioSummary}
       >
         {setupNudge ? <SetupNudgeCard {...setupNudge} /> : null}
         <ComebackSummaryLine />
-        {workoutLogId && isFreeWorkout ? (
+        {workoutLogId && isFreeWorkout && !cardioSummary ? (
           <Button
             label={t('routineEditor.saveAsRoutine')}
             variant="outline"
@@ -442,7 +492,7 @@ export default function WorkoutSummaryScreen() {
             testID="workout-save-as-routine"
           />
         ) : null}
-        {workoutLogId ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
+        {workoutLogId && !cardioSummary ? <WorkoutSummaryProgression logId={workoutLogId} /> : null}
       </WorkoutSummaryCelebration>
       {showConfetti ? <ConfettiOverlay /> : null}
       {routineSuggestion && !showHealthPrompt ? (

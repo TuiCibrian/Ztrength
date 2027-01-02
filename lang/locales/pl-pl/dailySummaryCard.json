@@ -24,5 +24,58 @@
     "finishSetupNote": "Dodaj swoje dane, aby otrzymać dzienne cele.",
     "today": "Dziś",
     "weeklyAvg": "Średnia tygodniowa"
+  },
+  "activityTarget": {
+    "titleToday": "Twój cel na dzisiaj",
+    "titleDay": "Twój cel",
+    "unavailableTitle": "Niedostępne",
+    "unavailableDescription": "To ustawienie nie jest dostępne przy intuicyjnym jedzeniu lub bez celu.",
+    "rows": {
+      "idleTitle": "Dzień bez aktywności",
+      "idleHint": "Bez treningu i chodzenia, zgodnie z celem",
+      "workoutHint": "{{minutes}} min, obliczone z Twoich serii",
+      "workoutHintNoDuration": "Obliczone z Twoich serii",
+      "sportHint": "{{minutes}} min, według Twojego wysiłku",
+      "sportHintNoDuration": "Według Twojego wysiłku",
+      "stepsTitle": "{{steps}} kroków",
+      "stepsHint": "Bez kroków z treningu",
+      "totalToday": "Cel na dzisiaj",
+      "totalDay": "Cel dnia",
+      "limitMinimumTitle": "Minimum kalorii",
+      "limitMinimumHint": "Twój cel nie spada poniżej",
+      "limitCarbsTitle": "Węglowodany na zero",
+      "limitCarbsHint": "Korekta nie może zabrać więcej węglowodanów"
+    },
+    "whereGoes": {
+      "title": "Dokąd idą +{{energy}}",
+      "carbs": "Węglowodany",
+      "protein": "Białko",
+      "fats": "Tłuszcze",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "bez zmian, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Dostosuj do mojej aktywności",
+      "offHint": "Wyłączone: zawsze Twoja średnia, {{energy}}",
+      "steps": "Licz kroki",
+      "tip": "„Dzień bez aktywności” już odejmuje Twoją średnią aktywność, więc nie liczy się jej dwa razy."
+    },
+    "limitNote": {
+      "minimumCalories": "Zastosowano minimum kalorii.",
+      "zeroCarbs": "Węglowodany nie mogą spaść poniżej zera."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "za dzisiejszą aktywność",
+      "activitySuffixDay": "za Twoją aktywność",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "za Twoje kroki",
+      "noActivity": "Dzisiaj bez aktywności",
+      "noActivityDay": "Brak aktywności",
+      "invite": "Dostosuj cel do swojej aktywności",
+      "dismiss": "Ukryj to zaproszenie"
+    },
+    "errorTitle": "Nie udało się wczytać celu",
+    "errorDescription": "Spróbuj ponownie."
   }
 }

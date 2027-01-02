@@ -59,6 +59,7 @@ import { ExerciseNotes, type SessionNote } from './ExerciseNotes';
 import { GuidanceSummary } from './GuidanceSummary';
 import { RirQuickPick } from './RirQuickPick';
 import {
+  blockNoticeAdjustment,
   canRevertStartAdjustment,
   type SessionBlock,
   type SessionSetRowModel,
@@ -518,7 +519,7 @@ export function GuidedExerciseView({
         <GuidanceSummary
           state={state}
           rule={block.rule}
-          adjustment={set.adjustment}
+          adjustment={blockNoticeAdjustment(block)}
           units={units}
           onWhy={onWhy}
           canRevert={canRevertStartAdjustment(block)}

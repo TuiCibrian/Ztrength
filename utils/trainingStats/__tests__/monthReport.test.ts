@@ -1,6 +1,12 @@
-import { monthReport, monthTrainingGrid, monthWindow } from '@/utils/trainingStats/monthReport';
+import {
+  monthReport,
+  monthTrainingGrid,
+  monthWindow,
+  monthWorkoutsByDay,
+  monthsWithWorkouts,
+} from '@/utils/trainingStats/monthReport';
 
-import { at, block, exercise, workout } from './fixtures';
+import { at, block, exercise, walk, workout } from './fixtures';
 
 const bench = exercise('bench', { name: 'Bench' });
 const squat = exercise('squat', { name: 'Squat' });
@@ -210,6 +216,32 @@ describe('monthReport', () => {
     });
 
     expect(report.weekStreak).toBe(2);
+  });
+
+  it('keeps a week of only walks out of the month report, its calendar and its streak', () => {
+    const walks = [
+      walk('walk-1', at(2026, 12, 7, 9)),
+      walk('walk-2', at(2026, 12, 8, 18)),
+      walk('walk-3', at(2026, 12, 9, 7)),
+    ];
+    const report = monthReport({
+      workouts: walks,
+      month: at(2026, 12, 15),
+      today: at(2026, 12, 9, 0, 0),
+      weekStartsOn: 1,
+    });
+
+    expect(report.totals.workouts).toBe(0);
+    expect(report.trainedDays).toEqual([]);
+    expect(report.weekStreak).toBe(0);
+    expect(report.records).toEqual([]);
+    expect(
+      monthTrainingGrid({ workouts: walks, month: at(2026, 12, 15), weekStartsOn: 1 }).some(
+        (cell) => cell.trained
+      )
+    ).toBe(false);
+    expect(monthWorkoutsByDay(walks, at(2026, 12, 15)).size).toBe(0);
+    expect(monthsWithWorkouts(walks)).toEqual([]);
   });
 
   it('uses the current day for the streak of the current month', () => {

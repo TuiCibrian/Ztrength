@@ -1,14 +1,20 @@
 import { Q } from '@nozbe/watermelondb';
 
 import {
+  ACTIVITY_TARGET_SETTING_TYPE,
+  ACTIVITY_TARGET_STEPS_SETTING_TYPE,
   DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
+  INTUITIVE_EATING_MODE_SETTING_TYPE,
   TRAINING_CARB_DAYS_SETTING_TYPE,
 } from '@/constants/settings';
 import { database } from '@/database';
+import { activityTargetRules } from '@/utils/activityTarget';
 import {
   localDayClosedRangeMaxMs,
   localDayKeyPlusCalendarDays,
   localDayStartMs,
+  localNextDayStartMsFromDate,
+  TIMEZONE_QUERY_BUFFER_MS,
 } from '@/utils/calendarDate';
 import { HISTORICAL_NUTRITION_LOOKBACK_DAYS } from '@/utils/historicalNutritionParams';
 
@@ -85,7 +91,13 @@ export function subscribeToTrainingDayInputs(onChange: () => void): Unsubscribe 
     .query(
       Q.where(
         'type',
-        Q.oneOf([TRAINING_CARB_DAYS_SETTING_TYPE, DISABLE_MINIMUM_CALORIES_SETTING_TYPE])
+        Q.oneOf([
+          TRAINING_CARB_DAYS_SETTING_TYPE,
+          DISABLE_MINIMUM_CALORIES_SETTING_TYPE,
+          ACTIVITY_TARGET_SETTING_TYPE,
+          ACTIVITY_TARGET_STEPS_SETTING_TYPE,
+          INTUITIVE_EATING_MODE_SETTING_TYPE,
+        ])
       ),
       Q.where('deleted_at', Q.eq(null))
     )
@@ -93,4 +105,72 @@ export function subscribeToTrainingDayInputs(onChange: () => void): Unsubscribe 
     .subscribe({ next: onChange });
 
   return () => subscription.unsubscribe();
+}
+
+export function subscribeToActivityTargetInputs(asOfDay: Date, onChange: () => void): Unsubscribe {
+  const asOfDayMs = localDayStartMs(asOfDay);
+  const nextDayStart = localNextDayStartMsFromDate(asOfDay);
+  const historyStartMs = localDayKeyPlusCalendarDays(asOfDayMs, -activityTargetRules.lookbackDays);
+  const weightMaxDateMs = nextDayStart + TIMEZONE_QUERY_BUFFER_MS;
+
+  const workoutLogsQuery = database
+    .get('workout_logs')
+    .query(
+      Q.where('completed_at', Q.notEq(null)),
+      Q.where('deleted_at', Q.eq(null)),
+      Q.where('started_at', Q.gte(historyStartMs - TIMEZONE_QUERY_BUFFER_MS)),
+      Q.where('started_at', Q.lt(nextDayStart + TIMEZONE_QUERY_BUFFER_MS))
+    );
+  const stepsQuery = database
+    .get('user_metrics')
+    .query(
+      Q.where('type', 'daily_steps'),
+      Q.where('deleted_at', Q.eq(null)),
+      Q.where('date', Q.gte(historyStartMs - TIMEZONE_QUERY_BUFFER_MS)),
+      Q.where('date', Q.lt(nextDayStart + TIMEZONE_QUERY_BUFFER_MS))
+    );
+  const weightQuery = database
+    .get('user_metrics')
+    .query(
+      Q.where('type', 'weight'),
+      Q.where('deleted_at', Q.eq(null)),
+      Q.where('date', Q.lte(weightMaxDateMs))
+    );
+  const profileQuery = database.get('users').query(Q.where('deleted_at', Q.eq(null)));
+
+  const subscriptions = [
+    workoutLogsQuery
+      .observeWithColumns([
+        'started_at',
+        'completed_at',
+        'paused_ms',
+        'calories_burned',
+        'calories_source',
+        'calories_estimate_weight_kg',
+        'activity',
+        'effort',
+        'distance_m',
+        'deleted_at',
+        'workout_name',
+        'type',
+        'timezone',
+      ])
+      .subscribe({ next: onChange }),
+    stepsQuery.observeWithColumns(['value']).subscribe({ next: onChange }),
+    weightQuery
+      .observeWithColumns(['value', 'unit', 'date', 'timezone', 'updated_at', 'deleted_at'])
+      .subscribe({ next: onChange }),
+    profileQuery
+      .observeWithColumns([
+        'gender',
+        'activity_level',
+        'date_of_birth',
+        'fitness_goal',
+        'lifting_experience',
+        'deleted_at',
+      ])
+      .subscribe({ next: onChange }),
+  ];
+
+  return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
 }

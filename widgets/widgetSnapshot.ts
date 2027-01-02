@@ -12,9 +12,11 @@ import { themeColorsById } from '../theme.tokens';
 
 export type WidgetPalette = {
   background: string;
+  card: string;
   text: string;
   secondary: string;
   accent: string;
+  water: string;
   protein: string;
   carbs: string;
   fat: string;
@@ -82,14 +84,16 @@ export function widgetTrackColor(text: string): string {
 }
 
 export function widgetPalette(
-  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros'>,
+  colors: Pick<Theme['colors'], 'background' | 'text' | 'accent' | 'macros' | 'status'>,
   skin?: Theme['skin']
 ): WidgetPalette {
   return {
     background: colors.background.primary,
+    card: colors.background.card,
     text: colors.text.primary,
     secondary: colors.text.secondary,
     accent: colors.accent.primary,
+    water: colors.status.water,
     protein: colors.macros.protein.bg,
     carbs: colors.macros.carbs.bg,
     fat: colors.macros.fat.bg,

@@ -1,24 +1,31 @@
 ---
 id: widgets
 title: Home screen widgets
-summary: Four Android and iOS home screen widgets show today's nutrition, a camera shortcut, a 30-day activity heatmap and the cycle day.
+summary: Five Android and iOS home screen widgets show today's nutrition, water, a camera shortcut, a 30-day activity heatmap and the cycle day.
 area: integrations
 platforms: [android, ios]
 status: shipped
-keywords: [widget, home screen, launcher, nutrition widget, cycle widget, heatmap, shortcut]
+keywords: [widget, home screen, launcher, nutrition widget, water widget, hydration, cycle widget, heatmap, shortcut]
 gates: [cycle lock, app lock]
 sources:
   - widgets/
   - plugins/withWidgetDeepLinks.js
   - plugins/withWidgetProgressRing.js
+  - plugins/withWaterWidget.js
+  - plugins/withMainActivityNewIntent.js
   - app/+native-intent.tsx
 tests:
   - widgets/__tests__/
   - plugins/__tests__/withWidgetProgressRing.test.ts
+  - plugins/__tests__/withWaterWidget.test.ts
+  - plugins/__tests__/withMainActivityNewIntent.test.ts
+  - hooks/__tests__/waterWidgetDrainRefresh.test.ts
+  - hooks/__tests__/widgetSync.test.ts
+  - components/water/__tests__/WaterSettingsContent.dom.test.tsx
 testIds: []
 settings: [theme_plated]
-tables: [nutrition_logs, workout_logs, menstrual_cycles, cycle_periods]
-related: [cycle-tracking, home, food-diary, smart-camera, app-lock, health-integrations]
+tables: [nutrition_logs, workout_logs, menstrual_cycles, cycle_periods, water_logs, water_containers]
+related: [cycle-tracking, home, food-diary, smart-camera, water, app-lock, health-integrations]
 runtime: []
 ---
 
@@ -26,28 +33,30 @@ runtime: []
 
 ## Overview
 
-A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Four are built: Nutrition Progress (today's calories and macros), Smart Camera (a one-tap shortcut to the camera), Activity Heatmap (the last 30 days of workouts and food logging) and Cycle (the current cycle day, private by default). They are read-only: none of them writes to the database, and none offers a logging button.
+A widget puts a piece of Musclog on the home screen so a person can see or open it without launching the app first. Five are built: Nutrition Progress (today's calories and macros), Water (today's water and a plus that logs one glass), Smart Camera (a one-tap shortcut to the camera), Activity Heatmap (the last 30 days of workouts and food logging) and Cycle (the current cycle day, private by default). Nutrition, Smart Camera, Activity Heatmap and Cycle are read-only; the Water widget's plus queues a tap that the app stores exactly once as a water log.
 
 ## Availability
 
 - Platforms: Android and iOS only. The widget modules are native (`expo-widgets`); `widgets/WidgetSync.web.tsx` and `widgets/resetWidgets.web.ts` are empty stubs, so there is no web equivalent.
 - The iOS widget extension needs a Mac build to regenerate; the Android half is committed. Adding a widget or changing one needs `npm run prebuild`.
 - Android keeps the widget provider enabled (`enableAndroid: true` in the `app.json` plugin entry). Placements added before a migration must be re-added.
-- App lock: the Cycle widget hides its day while a cycle or whole-app lock is on, and shows a "Musclog / Tap to open" shortcut instead. The Nutrition and Activity widgets ignore app locks (they show totals and day shading, not encrypted records).
+- App lock: the Cycle widget hides its day while a cycle or whole-app lock is on, and shows a "Musclog / Tap to open" shortcut instead. Nutrition, Activity Heatmap and Water ignore app locks (they show totals, day shading or queue a glass, never encrypted cycle text).
 - No subscription, permission or flag is needed.
 
 ## Sub-features
 
 - `nutrition-widget`: "Nutrition Progress". Android 4×1; iOS small and medium. Shows calories against the goal as a ring and macro figures. States: `ready` or `stale` (stale shows "Open Musclog to refresh").
+- `water-widget`: "Water". Android 4×1 (4A-1); iOS small and medium. Shows the drop icon, drunk of the goal, a water-blue bar and a circular plus. On Android the root opens Water and the nested plus is the native add-glass target; on iOS the whole widget including the plus is one Link to Water (`action=open-water`). The plus queues one glass without opening the app and updates the number at once; a missing or unusable glass amount opens Water instead of guessing. Queued taps are stored exactly once on start or return. Uses `palette.water` and `palette.card` (from `status.water` / `background.card`).
 - `smart-camera-widget`: "Smart Camera". Android 1×1; iOS small. A tile that opens the camera (accessibility label "Smart camera").
 - `activity-heatmap-widget`: "Activity Heatmap". Android 2×1; iOS small and medium. Two rows, workouts and nutrition, of the last 30 days shaded by level.
 - `cycle-widget`: "Cycle". Android 2×1; iOS small. Shows "Day" and the cycle day, or the private shortcut while locked. Always opens the cycle screen.
+- `water-settings-preview`: Water settings ends with the heading "Widget on your home screen" and a noninteractive preview of today's widget (`components/water/WaterWidgetPreview.tsx`) built from real water and goal settings; it refreshes after goal changes and combines drunk and goal in its accessible label.
 
 ## User navigation
 
-- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Activity Heatmap", "Cycle".
+- Add a widget on Android: long press an empty part of the home screen, open the widgets picker, find "Musclog" and drag the widget onto the screen. The displayed names are the `displayName` values in `app.json`: "Nutrition Progress", "Smart Camera", "Activity Heatmap", "Cycle", "Water".
 - Add a widget on iOS: long press the home screen, tap the add control, search "Musclog", pick a widget and a size, then tap Add Widget. Sizes are those listed in Availability.
-- Tap a widget: each one is a link. Nutrition opens `com.ztrength.app://?action=open-nutrition`; Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it.
+- Tap a widget: each one is a link. Nutrition opens `com.ztrength.app://?action=open-nutrition`; Water opens `open-water` (`/app/nutrition/water`); Smart Camera opens `open-camera`; Activity Heatmap opens `open-home`; Cycle opens `open-cycle`. `app/+native-intent.tsx` validates the action and routes it. On Android a cold-start widget tap is handled by `MainActivity.onNewIntent` (`plugins/withMainActivityNewIntent.js`), keeping the new intent so the app opens the tapped screen rather than the old one.
 - Remove a widget: long press it and remove it in the launcher's own menu. Musclog has no in-app widget list.
 
 ## User journeys
@@ -58,44 +67,52 @@ A widget puts a piece of Musclog on the home screen so a person can see or open 
 4. Activity Heatmap. Each square is a day. A darker square means more activity. Tap it: the app opens on Home.
 5. Cycle, unlocked. With no lock on the cycle, the widget shows the cycle day. It refreshes when cycle periods, cycle contexts or the cycle record change. Tap it: the cycle screen opens.
 6. Cycle, locked. Turn on a cycle lock in App lock settings. The widget switches to "Musclog / Tap to open". The day is never published while locked.
-7. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry).
-8. Removing data. Clearing app data or restoring a backup clears the widget snapshots before the new data loads.
-9. Turn on Plated in the app, in Retro or any other palette. After the next refresh, the launcher still owns the outer shape. The widgets use plain backgrounds without outer outlines or offset plates. With Plated on, the heatmap has color badges, inset lane frames and raised cells, and the calorie and cycle numbers are italic. The camera artwork is larger and centered on a single white background. On Android the ready Plated heatmap shows the wallpaper outside its inset lanes, and the grid expands to the width Glance reports. Flat and refresh states keep a solid background.
+7. Water, plus. Tap the plus on the Water widget: the number goes up at once without opening the app. On the next app start or return the tap is stored once as a `water_logs` row, an open water card or screen updates, and water reminders are recalculated.
+8. Water, open. Tap the rest of the Water widget (or the whole widget on iOS): the app opens on the Water screen. With no usable glass amount the Android plus also opens Water.
+9. Midnight. The Cycle day and the heatmap roll over at midnight without the app open (iOS timeline expiry); Water resets its day baseline at midnight in its native provider.
+10. Removing data. Clearing app data or restoring a backup clears the widget snapshots and pending water taps before the new data loads.
 
 ## Programmatic interaction
 
-- No routes; widgets are launcher surfaces. The app routes are `/app` (Home), `/app/cycle` and the nutrition screen reached from `app/+native-intent.tsx`.
-- No `testID`s exist for widgets. Strings come from `lang/locales/en-us/widgets.json`: "Open Musclog to refresh", "Smart camera", "Day", "Tap to open".
+- No routes; widgets are launcher surfaces. The app routes are `/app` (Home), `/app/cycle`, `/app/nutrition/water` and the nutrition screen reached from `app/+native-intent.tsx`.
+- No `testID`s exist for widgets. Strings come from `lang/locales/en-us/widgets.json` and `nutrition.water.*`: "Open Musclog to refresh", "Smart camera", "Day", "Tap to open", "of {{goal}}", "Set your goal".
 - Testing a home screen widget requires a real launcher. Android emulators with a launcher and an iOS device or simulator with a widget gallery are the only places the widget renders. This pass did not run any.
 - Snapshots are plain JSON in the widget storage. Layouts branch on a `state` field, never an empty string. Plated snapshots include serializable skin tokens; older snapshots without them stay flat until the next refresh.
+- `node scripts/check-widget-bundles.js` renders every widget's ready, stale and no-goal props in the isolated runtimes for both platforms, including Water's volume, goal, progress bar colours and plus target.
+- Water queue files live one per tap under the widgets directory `water-taps/` (`{id, loggedAt}`); `widgets/waterWidgetQueue.ts` drains them into deterministic `WaterLog` ids `water-widget-<id>`.
 
 ## Verification
 
-- Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size and the Cycle lock rule (see Verification status).
+- Without a launcher: Jest covers snapshot building, data loaders, refresh queueing, the Android layout size, the Water queue and layout, the Cycle lock rule and the Android plugin/committed-copy parity (see Verification status).
 - Needs hardware: place each widget on Android and iOS at its minimum size. Switch between Retro Dark, Retro Light and Scope with Plated on and off, check that figures and heatmap cells still fit, and tap each widget to confirm it opens the right screen. The launcher can still round or tint the outside of a widget.
 - Lock behaviour: with a cycle lock on, the Cycle widget shows no day number; with it off, the day appears within one refresh.
-- Database: no widget writes to any table. Changing a nutrition log or a workout updates the widget on the next refresh.
+- Database: Nutrition, Smart Camera, Activity Heatmap and Cycle write no table. The Water native side never touches the database; the JS drain stores each queued tap once in `water_logs` (skipping an existing deterministic id), copies the current glass container amount/drawing, keeps the tap's own time and offset, deletes each file after storing, and `resetWidgets` deletes pending taps and refuses an in-flight drain.
+- Open UI: `useWaterDayData` and `useWaterWeekTotals` subscribe through `hooks/waterObservers.ts` to water logs/containers, workout logs, weight metrics and settings, so a drained widget tap updates a focused water card or screen and reschedules water reminders after persistence. `WaterNotificationService` serializes recalculation so a concurrent foreground refresh cannot leave a pre-drain reminder behind.
 - Platform difference: iOS widgets refresh on a timeline; Android refreshes when the app writes to the watched tables.
 
 ## Implementation references
 
-- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`.
-- Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`.
-- Data loaders: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`.
-- Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`.
-- Config: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death), `plugins/withWidgetProgressRing.js` (Android ring size).
+- Widgets: `widgets/NutritionWidget.tsx` and `widgets/NutritionWidget.android.tsx`, `widgets/WaterWidget.tsx` and `widgets/WaterWidget.android.tsx`, `widgets/SmartCameraWidget.tsx` and `.android.tsx`, `widgets/ActivityHeatmapWidget.tsx` and `.android.tsx`, `widgets/CycleWidget.tsx` and `.android.tsx`.
+- Snapshots (pure): `widgets/widgetSnapshot.ts` (nutrition and camera URLs), `widgets/activityWidgetSnapshot.ts`, `widgets/cycleWidgetSnapshot.ts`, `widgets/waterWidgetSnapshot.ts`.
+- Data loaders and queue: `widgets/activityWidgetData.ts`, `widgets/cycleWidgetData.ts`, `widgets/waterWidgetData.ts`, `widgets/waterWidgetQueue.ts`, `widgets/absoluteFileUri.ts`, `widgets/cameraArtwork.ts`.
+- Sync: `widgets/WidgetSync.tsx` (owns readiness, subscriptions, refresh and palette snapshots), `widgets/widgetRefreshQueue.ts`, `widgets/resetWidgets.ts`, `components/AppDbReadyGate.tsx` (startup queue drain before the first screen).
+- Settings preview: `components/water/WaterWidgetPreview.tsx`, `components/water/WaterSettingsContent.tsx`.
+- Config and native: `app.json` (the `expo-widgets` plugin entry lists every widget and its sizes; `withWaterWidget` plugin), `plugins/withWidgetDeepLinks.js` (shortcut taps after process death), `plugins/withWidgetProgressRing.js` (Android ring size), `plugins/withWaterWidget.js` (generates `WaterProvider.kt`, the two drawables and `water_widget_keep.xml`; committed copies under `android/` are identical), `plugins/withMainActivityNewIntent.js` (cold-start intent).
 - Deep links: `app/+native-intent.tsx`.
 
 ## Gotchas
 
-- Intended: widget snapshots never contain `null`. An iOS App Group `UserDefaults` write with a null value throws and crashes boot (`docs/FIXES.md`); use `''`, `0` or a boolean.
+- Intended: widget snapshots never contain `null`. An iOS App Group `UserDefaults` write with a null value throws and crashes boot (`docs/FIXES.md`); use `''`, `0` or a boolean. The Water initial snapshot uses `glassMl: 0` and the default glass is read at call time.
 - Intended: the Cycle widget ignores the cycle notification privacy setting (someone who adds the widget asked to see the day) but still hides it behind any lock.
-- Intended: the Cycle widget has no logging buttons; a home screen tap must not write encrypted cycle data past a lock.
+- Intended: the Cycle widget has no logging buttons; a home screen tap must not write encrypted cycle data past a lock. The Water widget may queue a glass, but only as a plain water log with the person's configured glass amount once a usable amount exists.
+- Intended: the Water plus with missing/unusable glass props (including fresh `glassMl: 0` or stale props) opens `com.ztrength.app://?action=open-water`; an enqueue failure also opens the app. There is no baked default glass amount in the native provider.
+- Intended: the Water queue is single-flight with deterministic ids, so a crash between storing and deleting a file cannot double-log the glass; a tap during drain stays queued for the next drain.
+- Intended: release resource shrinking must keep both Water drawables: `water_widget_keep.xml` has `tools:keep` for `water_widget_drop` and `water_widget_plus` (see `docs/FIXES.md`); `withWaterWidget.test.ts` fails if a layout names a drawable the keep file lacks.
 - Intended: Android needs the widget placed again after a data migration.
-- Bug: none found in source during this pass.
+- Bug: none found in source during this pass; the release drawable removal and cold-start tap were fixed (see `docs/FIXES.md`).
 
 ## Verification status
 
-- Source: inspected the four widget pairs, the snapshot and data modules, the sync module, `app.json`'s widget configuration and the deep-link handling.
-- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, configuration and the Android layout size; `npm run check-widget-bundles` checks the flat and Plated layouts in both isolated Expo widget runtimes. `plugins/__tests__/withWidgetProgressRing.test.ts` pins the ring override.
+- Source: inspected the five widget pairs, the snapshot and data modules, the Water queue, the sync module, the plugins, `app.json`'s widget configuration and deep-link handling.
+- Tests: `widgets/__tests__/` covers snapshots, data loaders, the refresh queue, Water queue/snapshot/layout, configuration and the Android layout size; `plugins/__tests__/withWaterWidget.test.ts` and `withMainActivityNewIntent.test.ts` pin native parity and the intent patch; `hooks/__tests__/waterWidgetDrainRefresh.test.ts` and `WaterSettingsContent.dom.test.tsx` cover post-drain refresh, reminders and the settings preview. `npm run check-widget-bundles` checks all layouts in both isolated runtimes, including Water ready/stale/no-goal.
 - Runtime: not exercised.

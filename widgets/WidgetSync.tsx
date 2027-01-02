@@ -10,6 +10,7 @@ import { NutritionService } from '@/database/services/NutritionService';
 import { NutritionTargetService } from '@/database/services/NutritionTargetService';
 import { useLocalToday } from '@/hooks/useLocalToday';
 import { useSettings } from '@/hooks/useSettings';
+import { WaterNotificationService } from '@/services/WaterNotificationService';
 import { localNextDayStartMsFromDate } from '@/utils/calendarDate';
 import { handleError } from '@/utils/handleError';
 import { widgetEvents } from '@/utils/widgetEvents';
@@ -30,6 +31,10 @@ import {
 } from './cycleWidgetSnapshot';
 import NutritionWidget from './NutritionWidget';
 import SmartCameraWidget from './SmartCameraWidget';
+import WaterWidget from './WaterWidget';
+import { loadWaterWidgetInputs, subscribeToWaterChanges } from './waterWidgetData';
+import { drainWaterWidgetQueue } from './waterWidgetQueue';
+import { buildWaterWidgetSnapshot, expiredWaterWidgetSnapshot } from './waterWidgetSnapshot';
 import { createWidgetRefreshQueue } from './widgetRefreshQueue';
 import {
   buildNutritionWidgetSnapshot,
@@ -90,7 +95,7 @@ function sharedCameraImage(): Promise<string> {
 
 export function WidgetSync() {
   const { theme } = useThemeContext();
-  const { isLoading, appLockScopes, energyUnit } = useSettings();
+  const { isLoading, appLockScopes, energyUnit, units } = useSettings();
   const { i18n, t } = useTranslation();
   const today = useLocalToday();
   const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -170,6 +175,33 @@ export function WidgetSync() {
       report
     );
 
+    const waterQueue = createWidgetRefreshQueue(
+      async () => {
+        await waitForDbReady();
+        await drainWaterWidgetQueue(widgetsDirectory);
+        try {
+          await WaterNotificationService.scheduleWaterReminders();
+        } catch (error) {
+          report(error);
+        }
+
+        const date = new Date();
+        return {
+          date,
+          snapshot: buildWaterWidgetSnapshot({
+            date,
+            ...(await loadWaterWidgetInputs(date)),
+            units,
+            palette,
+            locale,
+            translate: t,
+          }),
+        };
+      },
+      ({ date, snapshot }) => publishDaily(WaterWidget, date, snapshot, expiredWaterWidgetSnapshot),
+      report
+    );
+
     const cameraQueue = createWidgetRefreshQueue(
       sharedCameraImage,
       (imageUri) =>
@@ -182,7 +214,7 @@ export function WidgetSync() {
       report
     );
 
-    const queues = [nutritionQueue, cycleQueue, activityQueue, cameraQueue];
+    const queues = [nutritionQueue, cycleQueue, activityQueue, waterQueue, cameraQueue];
     const refresh = () => {
       queues.forEach((queue) => void queue.refresh());
     };
@@ -200,6 +232,9 @@ export function WidgetSync() {
     const unsubscribeActivity = subscribeToActivityChanges(() => {
       void activityQueue.refresh();
     });
+    const unsubscribeWater = subscribeToWaterChanges(() => {
+      void waterQueue.refresh();
+    });
     const unsubscribeReset = widgetEvents.onReset(() => queues.forEach((queue) => queue.reset()));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -213,10 +248,11 @@ export function WidgetSync() {
       unsubscribe();
       unsubscribeCycle();
       unsubscribeActivity();
+      unsubscribeWater();
       unsubscribeReset();
       subscription.remove();
     };
-  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit]);
+  }, [isLoading, locale, t, theme, today, appLockScopes, energyUnit, units]);
 
   return null;
 }

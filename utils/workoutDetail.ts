@@ -17,7 +17,9 @@ import {
 } from '@/database/services/WorkoutService';
 import { type Theme } from '@/theme';
 
-import { isCardioActivity } from './cardioEnergy';
+import { isCardioWorkout } from './activityCatalogue';
+import type { ActivityEffort } from './activityEnergy';
+import type { CardioCaloriesSource } from './cardioEnergy';
 import {
   type ExerciseTrackingType,
   parseExerciseTrackingType,
@@ -77,20 +79,29 @@ export type WorkoutDetailData = {
   totalTime: number;
   volume: number;
   calories: number;
+  caloriesSource?: CardioCaloriesSource | null;
+  caloriesEstimateWeightKg?: number | null;
   notes?: string;
-  cardio?: { distanceM: number; durationS: number; activity: 'walk' | 'run' };
+  type?: string | null;
+  activity?: string | null;
+  effort?: ActivityEffort | null;
+  cardio?: { distanceM: number | null; durationS: number; activity: string };
   volumeTrend: VolumeTrend;
   exercises: WorkoutExercise[];
 };
 
 function toCardioDetail(workoutLog: WorkoutLog): WorkoutDetailData['cardio'] {
   const { activity, distanceM, startedAt, completedAt } = workoutLog;
-  if (!isCardioActivity(activity) || !distanceM || distanceM <= 0) {
+  if (!isCardioWorkout(workoutLog) || !activity) {
     return undefined;
   }
 
   const durationS = completedAt && startedAt ? workoutDurationMs(workoutLog) / 1000 : 0;
-  return { distanceM, durationS, activity };
+  return {
+    distanceM: typeof distanceM === 'number' && distanceM > 0 ? distanceM : null,
+    durationS,
+    activity,
+  };
 }
 
 function formatWeight(
@@ -200,7 +211,9 @@ export async function transformWorkoutToDetailData(
     setsByExercise.get(exerciseId)!.push(set);
   });
 
-  const personalRecords = await WorkoutAnalytics.detectPersonalRecords(workoutLog, bodyWeightKg);
+  const personalRecords = isCardioWorkout(workoutLog)
+    ? []
+    : await WorkoutAnalytics.detectPersonalRecords(workoutLog, bodyWeightKg);
   const prSetIds = new Set<string>();
   personalRecords.forEach((pr) => {
     if (pr.setId) {
@@ -342,7 +355,12 @@ export async function transformWorkoutToDetailData(
     totalTime: durationMinutes,
     volume,
     calories: workoutLog.caloriesBurned || 0,
+    caloriesSource: workoutLog.caloriesSource ?? null,
+    caloriesEstimateWeightKg: workoutLog.caloriesEstimateWeightKg ?? null,
     notes: workoutLog.notes ?? undefined,
+    type: workoutLog.type ?? null,
+    activity: workoutLog.activity ?? null,
+    effort: workoutLog.effort ?? null,
     cardio: toCardioDetail(workoutLog),
     volumeTrend,
     exercises: workoutExercises,

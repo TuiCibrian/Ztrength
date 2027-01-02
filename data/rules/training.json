@@ -138,5 +138,176 @@
   },
   "monthReport": {
     "offerLastDay": 7
+  },
+  "activity": {
+    "restMet": 1,
+    "kcalPerStep": 0.04,
+    "maxDurationHours": 24,
+    "customMet": {
+      "easy": 3,
+      "normal": 5,
+      "hard": 7
+    },
+    "custom": {
+      "nameMaxLength": 40,
+      "maxCount": 50
+    },
+    "health": {
+      "lookbackDays": 14,
+      "refreshMinutes": 15,
+      "overlapShare": 0.5
+    },
+    "sports": {
+      "walk": {
+        "drawing": "walk",
+        "met": { "easy": 2.8, "normal": 3.5, "hard": 4.8 },
+        "stepsPerMinute": 95,
+        "healthTypes": ["walking"]
+      },
+      "run": {
+        "drawing": "run",
+        "met": { "easy": 6, "normal": 8.3, "hard": 10.5 },
+        "stepsPerMinute": 150,
+        "healthTypes": ["running", "running_treadmill"]
+      },
+      "cycling": {
+        "drawing": "cycling",
+        "met": { "easy": 4, "normal": 6.8, "hard": 10 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["biking", "biking_stationary"]
+      },
+      "swimming": {
+        "drawing": "swimming",
+        "met": { "easy": 4.5, "normal": 6, "hard": 8.3 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["swimming_pool", "swimming_open_water"]
+      },
+      "football": {
+        "drawing": "football",
+        "met": { "easy": 4.5, "normal": 7, "hard": 10 },
+        "stepsPerMinute": 120,
+        "healthTypes": ["soccer"]
+      },
+      "padel": {
+        "drawing": "padel",
+        "met": { "easy": 4.5, "normal": 6, "hard": 8 },
+        "stepsPerMinute": 100,
+        "healthTypes": ["padel"]
+      },
+      "tennis": {
+        "drawing": "tennis",
+        "met": { "easy": 4, "normal": 6, "hard": 8 },
+        "stepsPerMinute": 100,
+        "healthTypes": ["tennis", "racquetball", "squash"]
+      },
+      "hiking": {
+        "drawing": "hiking",
+        "met": { "easy": 3.5, "normal": 5.3, "hard": 7 },
+        "stepsPerMinute": 110,
+        "healthTypes": ["hiking"]
+      },
+      "basketball": {
+        "drawing": "basketball",
+        "met": { "easy": 4.5, "normal": 6.5, "hard": 9.5 },
+        "stepsPerMinute": 130,
+        "healthTypes": ["basketball"]
+      },
+      "volleyball": {
+        "drawing": "volleyball",
+        "met": { "easy": 3, "normal": 4, "hard": 6 },
+        "stepsPerMinute": 80,
+        "healthTypes": ["volleyball"]
+      },
+      "badminton": {
+        "drawing": "badminton",
+        "met": { "easy": 3.5, "normal": 5, "hard": 7 },
+        "stepsPerMinute": 90,
+        "healthTypes": ["badminton"]
+      },
+      "table_tennis": {
+        "drawing": "table_tennis",
+        "met": { "easy": 2.8, "normal": 4, "hard": 5.5 },
+        "stepsPerMinute": 60,
+        "healthTypes": ["table_tennis"]
+      },
+      "rowing": {
+        "drawing": "rowing",
+        "met": { "easy": 3.5, "normal": 6, "hard": 9 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["rowing", "rowing_machine"]
+      },
+      "elliptical": {
+        "drawing": "elliptical",
+        "met": { "easy": 4, "normal": 5.5, "hard": 8 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["elliptical"]
+      },
+      "dancing": {
+        "drawing": "dancing",
+        "met": { "easy": 3, "normal": 4.8, "hard": 7 },
+        "stepsPerMinute": 90,
+        "healthTypes": ["dancing"]
+      },
+      "yoga": {
+        "drawing": "yoga",
+        "met": { "easy": 2, "normal": 2.5, "hard": 3.3 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["yoga"]
+      },
+      "pilates": {
+        "drawing": "pilates",
+        "met": { "easy": 2.5, "normal": 3.2, "hard": 4 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["pilates"]
+      },
+      "climbing": {
+        "drawing": "climbing",
+        "met": { "easy": 5, "normal": 7, "hard": 9.5 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["rock_climbing"]
+      },
+      "martial_arts": {
+        "drawing": "martial_arts",
+        "met": { "easy": 5, "normal": 7.5, "hard": 10.3 },
+        "stepsPerMinute": 100,
+        "healthTypes": ["martial_arts"]
+      },
+      "boxing": {
+        "drawing": "boxing",
+        "met": { "easy": 4, "normal": 6, "hard": 9 },
+        "stepsPerMinute": 90,
+        "healthTypes": ["boxing"]
+      },
+      "skiing": {
+        "drawing": "skiing",
+        "met": { "easy": 4.5, "normal": 6.5, "hard": 8.5 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["skiing"]
+      },
+      "snowboarding": {
+        "drawing": "snowboarding",
+        "met": { "easy": 4, "normal": 5.5, "hard": 7.5 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["snowboarding"]
+      },
+      "skating": {
+        "drawing": "skating",
+        "met": { "easy": 4.5, "normal": 6, "hard": 8 },
+        "stepsPerMinute": 0,
+        "healthTypes": ["skating", "ice_skating"]
+      },
+      "golf": {
+        "drawing": "golf",
+        "met": { "easy": 3, "normal": 4.3, "hard": 5.5 },
+        "stepsPerMinute": 60,
+        "healthTypes": ["golf"]
+      },
+      "handball": {
+        "drawing": "handball",
+        "met": { "easy": 4.5, "normal": 7, "hard": 9.5 },
+        "stepsPerMinute": 120,
+        "healthTypes": ["handball"]
+      }
+    }
   }
 }

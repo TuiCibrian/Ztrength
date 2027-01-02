@@ -10,7 +10,13 @@ import { useTrainingWorkouts } from '@/hooks/useTrainingProfile';
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en-US' } }),
 }));
-jest.mock('lucide-react-native', () => ({ Dumbbell: () => null }));
+jest.mock('lucide-react-native', () => {
+  const icon = () => null;
+  return new Proxy(
+    { __esModule: true },
+    { get: (target, name) => (name in target ? target[name as keyof typeof target] : icon) }
+  );
+});
 jest.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({ colors: { accent: { primary: '#000000' } } }),
 }));
@@ -18,8 +24,9 @@ jest.mock('@/hooks/useDateFnsLocale', () => ({
   useDateFnsLocale: () => require('date-fns/locale').es,
 }));
 jest.mock('@/hooks/useFormatAppNumber', () => ({
-  useFormatAppNumber: () => ({ formatInteger: (v: number) => String(v) }),
+  useFormatAppNumber: () => ({ formatInteger: (v: number) => String(v), locale: 'es-ES' }),
 }));
+jest.mock('@/hooks/useSettings', () => ({ useSettings: () => ({ units: 'metric' }) }));
 jest.mock('@/hooks/useLocalToday', () => ({
   useLocalToday: () => new Date(2026, 11, 31).getTime(),
 }));
@@ -40,7 +47,7 @@ jest.mock('@/components/BottomPopUpMenu', () => ({
     visible ? (
       <div>
         {items.map((item: any) => (
-          <button key={item.title} onClick={item.onPress}>
+          <button key={item.title} onClick={item.onPress} data-description={item.description}>
             {item.title}
           </button>
         ))}
@@ -101,6 +108,30 @@ it('draws each week as a row of seven cells with capital weekday letters and 1 D
   expect(tuesdayIndex).toBe(1);
   const firstWeek = grid.children[0] as HTMLElement;
   expect(firstWeek.children[tuesdayIndex].textContent).toBe('1');
+});
+
+it('lists a cardio activity with its time and distance in the day panel', () => {
+  jest.mocked(useTrainingWorkouts).mockReturnValue({
+    data: [
+      {
+        ...workout('walk', 11, 9),
+        name: 'Caminar',
+        startedAt: new Date(2026, 11, 9, 18).getTime(),
+        completedAt: new Date(2026, 11, 9, 18, 30).getTime(),
+        type: 'cardio',
+        activity: 'walk',
+        distanceM: 3000,
+      },
+      { ...workout('lift', 11, 9), type: 'strength' },
+    ],
+    isLoading: false,
+  } as never);
+  render(<WorkoutCalendarScreen />);
+  fireEvent.click(screen.getByTestId('calendar-day-2026-12-09'));
+
+  const item = screen.getByText('Caminar');
+  expect(item.getAttribute('data-description')).toContain('3');
+  expect(item.getAttribute('data-description')).toContain('km');
 });
 
 it('makes only trained days pressable and offers older months while there are any', () => {

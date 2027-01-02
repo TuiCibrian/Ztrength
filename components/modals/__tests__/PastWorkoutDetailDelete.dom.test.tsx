@@ -147,6 +147,7 @@ jest.mock('@/components/modals/CreateWorkoutModal', () => ({
     visible ? <div data-testid="create-routine-modal">{sourceWorkoutLogId}</div> : null,
 }));
 jest.mock('@/components/modals/EditWorkoutMetadataModal', () => () => null);
+jest.mock('@/components/modals/LogCardioModal', () => ({ LogCardioModal: () => null }));
 jest.mock('@/components/modals/WorkoutSessionHistoryModal', () => ({
   WorkoutSessionHistoryModal: () => null,
 }));

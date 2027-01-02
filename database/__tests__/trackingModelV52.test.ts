@@ -149,10 +149,10 @@ async function seedFullGraph() {
 beforeEach(resetDatabase);
 
 describe('schema 52 migration', () => {
-  it('is the current schema version and adds only optional columns', () => {
-    expect(CURRENT_DATABASE_VERSION).toBe(52);
-    expect(schema.version).toBe(52);
-    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(52);
+  it('is an additive schema step with only optional columns', () => {
+    expect(CURRENT_DATABASE_VERSION).toBe(53);
+    expect(schema.version).toBe(53);
+    expect(migrations.sortedMigrations.at(-1)?.toVersion).toBe(53);
     expect(migrationV52.toVersion).toBe(52);
 
     const columns = migrationV52.steps.flatMap((step) =>

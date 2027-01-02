@@ -249,7 +249,9 @@ async function restoreDump(
       }
 
       if (typeof raw.timezone === 'string' && raw.timezone) {
-        const instantMs = Number(raw.started_at ?? raw.date ?? raw.created_at ?? Date.now());
+        const instantMs = Number(
+          raw.started_at ?? raw.logged_at ?? raw.date ?? raw.created_at ?? Date.now()
+        );
         raw.timezone = normalizeTimezoneToOffset(raw.timezone, new Date(instantMs));
       }
 

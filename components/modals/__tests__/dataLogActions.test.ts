@@ -4,6 +4,7 @@ import { join } from 'path';
 import type { TFunction } from 'i18next';
 
 import { ChatService } from '@/database/services/ChatService';
+import { CustomActivityService } from '@/database/services/CustomActivityService';
 import { ExerciseService } from '@/database/services/ExerciseService';
 import { FoodPortionService } from '@/database/services/FoodPortionService';
 import { FoodService } from '@/database/services/FoodService';
@@ -12,6 +13,7 @@ import { NutritionCheckinService } from '@/database/services/NutritionCheckinSer
 import { NutritionGoalService } from '@/database/services/NutritionGoalService';
 import { NutritionService } from '@/database/services/NutritionService';
 import { UserMetricService } from '@/database/services/UserMetricService';
+import { WaterService } from '@/database/services/WaterService';
 import { WorkoutService } from '@/database/services/WorkoutService';
 import { WorkoutTemplateService } from '@/database/services/WorkoutTemplateService';
 import {
@@ -24,6 +26,10 @@ import {
 import { dataLogActions } from '@/components/modals/dataLogActions';
 
 jest.mock('@/database/services/ChatService', () => ({ ChatService: { deleteMessage: jest.fn() } }));
+jest.mock('@/database/services/CustomActivityService', () => ({
+  CustomActivityService: { delete: jest.fn() },
+}));
+jest.mock('@/database/services/WaterService', () => ({ WaterService: { delete: jest.fn() } }));
 jest.mock('@/database/services/ExerciseService', () => ({
   ExerciseService: { deleteExercise: jest.fn(), duplicateExercise: jest.fn() },
 }));
@@ -112,6 +118,8 @@ describe('dataLogActions', () => {
     ['nutritionGoal', 'remove', NutritionGoalService.deleteGoal],
     ['nutritionCheckin', 'remove', NutritionCheckinService.delete],
     ['chatMessage', 'remove', ChatService.deleteMessage],
+    ['waterLog', 'remove', WaterService.delete],
+    ['customActivity', 'remove', CustomActivityService.delete],
     ['meal', 'duplicate', MealService.duplicateMeal],
     ['nutrition_log', 'duplicate', NutritionService.duplicateNutritionLog],
     ['food', 'duplicate', FoodService.duplicateFood],

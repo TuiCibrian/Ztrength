@@ -44,9 +44,9 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 
 - Platforms: Android, iOS and web. The screen and share sheet have no platform branch. The notification is skipped on web (`Platform.OS === 'web'` in `services/YearReviewNotificationService.ts`).
 - Season: the Home offer and the Settings row use `yearReviewSeason`. The season is active in December (the current year) and January (the previous year); any other month offers nothing from Home. The screen itself opens for any `?year=` value from 1970 to 2100.
-- Content: the story needs at least one completed workout or logged food or weigh-in in that year. Otherwise the screen shows an empty message.
+- Content: the story needs at least one completed strength workout or logged food or weigh-in in that year. Otherwise the screen shows an empty message. Cardio logs, including legacy rows with activity set and no type='cardio', do not count.
 - Area locks: the screen is wrapped in the `workout` and `nutrition` lock areas. Body weight cards are left out while the `progress` scope is locked.
-- Home offer: needs a completed workout in that year and no dismissal for that year (`year_review_dismissed_year`).
+- Home offer: needs a completed strength workout in that year and no dismissal for that year (`year_review_dismissed_year`).
 
 ## Sub-features
 
@@ -57,7 +57,7 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 
 ## User navigation
 
-- Home: the "Your {{year}} in Musclog" card appears while the season is active, when the year has a completed workout and it was not dismissed. Its button is "Open your year"; "Dismiss" hides it for that year.
+- Home: the "Your {{year}} in Musclog" card appears while the season is active, when the year has a completed strength workout and it was not dismissed. Its button is "Open your year"; "Dismiss" hides it for that year.
 - Settings: the row "Your year in Musclog" (subtitle "A look back at your training and tracking") opens the screen for the current season year.
 - The reminder tap opens the route with a `year` query value; the What's new action opens the route without one.
 - Route: `/app/year-in-review`, with optional `?year=YYYY`. The header subtitle is the year.
@@ -102,7 +102,8 @@ A once-a-year recap of what the person logged: workouts, training days, volume, 
 - Intended: food posters show grams, never a calorie total.
 - Intended: yearly volume (poster, share fields, share card and story card) uses shown volume from performed working sets and the latest body weight, not stored `total_volume`; stored `total_volume`, Health Connect payloads and non-visible AI stored-volume inputs keep their old values.
 - Intended: the weight change needs `progress` unlocked; without it the card is left out.
-- Intended: the reminder is planned once per year and only for a year with a completed workout; it is skipped on web.
+- Intended: the reminder is planned once per year and only for a year with a completed strength workout; it is skipped on web.
+- Intended: sessions, active/workout days, streak, volume, training time, busiest month and top exercises exclude cardio from `sessionsInYear`; legacy `activity` rows without `type='cardio'` are treated as cardio.
 - Intended: the Home offer derives its season from `useLocalToday`, so it appears or disappears on a local-day rollover while Home remains open.
 - Observed: `YearReviewNotificationService` cancels and re-plans the reminder when it is scheduled; when it runs and how the season end is handled was not traced further.
 

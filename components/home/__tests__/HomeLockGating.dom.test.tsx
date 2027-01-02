@@ -11,6 +11,7 @@ import { HomeHeatmaps } from '@/components/home/HomeHeatmaps';
 import { HomeModals } from '@/components/home/HomeModals';
 import { useHomeShell } from '@/components/home/useHomeShell';
 import type { AppLockScope } from '@/constants/settings';
+import { refreshHealthActivitiesIfStale } from '@/services/healthActivitiesRefresh';
 
 const mockOpenCamera = jest.fn();
 const mockNavigate = jest.fn();
@@ -213,6 +214,9 @@ jest.mock('@/hooks/useWorkoutHistory', () => ({
 jest.mock('@/services/dailyStepsRefresh', () => ({
   refreshDailyStepsIfStale: jest.fn(async () => undefined),
 }));
+jest.mock('@/services/healthActivitiesRefresh', () => ({
+  refreshHealthActivitiesIfStale: jest.fn(async () => undefined),
+}));
 jest.mock('@/utils/entryOnboardingRedirect', () => ({
   runEntryOnboardingRedirect: jest.fn(async () => false),
 }));
@@ -286,6 +290,18 @@ describe('Home lock gating and camera deep links', () => {
 
     expect(view.queryByTestId('add-food-modal')).toBeNull();
     expect(view.queryByTestId('workout-history-modal')).not.toBeNull();
+  });
+
+  it('refreshes health activities on open and when returning to the app', () => {
+    jest.mocked(refreshHealthActivitiesIfStale).mockClear();
+
+    renderHook(() => useHomeShell());
+    expect(refreshHealthActivitiesIfStale).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      mockAppStateListener?.('active');
+    });
+    expect(refreshHealthActivitiesIfStale).toHaveBeenCalledTimes(2);
   });
 
   it('opens camera once on warm-start open-camera even when both Linking and AppState fire', () => {

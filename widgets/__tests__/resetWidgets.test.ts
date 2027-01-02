@@ -8,8 +8,12 @@ import { INITIAL_CYCLE_SNAPSHOT } from '../cycleWidgetSnapshot';
 import NutritionWidget from '../NutritionWidget';
 import { resetWidgets } from '../resetWidgets';
 import SmartCameraWidget from '../SmartCameraWidget';
+import WaterWidget from '../WaterWidget';
+import { clearWaterWidgetQueue } from '../waterWidgetQueue';
+import { INITIAL_WATER_SNAPSHOT } from '../waterWidgetSnapshot';
 import { INITIAL_CAMERA_SNAPSHOT, INITIAL_NUTRITION_SNAPSHOT } from '../widgetSnapshot';
 
+jest.mock('expo-widgets', () => ({ widgetsDirectory: 'file:///widgets' }));
 jest.mock('../ActivityHeatmapWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
@@ -26,6 +30,11 @@ jest.mock('../SmartCameraWidget', () => ({
   __esModule: true,
   default: { updateSnapshot: jest.fn() },
 }));
+jest.mock('../WaterWidget', () => ({
+  __esModule: true,
+  default: { updateSnapshot: jest.fn() },
+}));
+jest.mock('../waterWidgetQueue', () => ({ clearWaterWidgetQueue: jest.fn() }));
 jest.mock('@/utils/handleError', () => ({ handleError: jest.fn() }));
 
 beforeEach(() => jest.clearAllMocks());
@@ -39,6 +48,8 @@ it('invalidates pending refreshes before clearing every persisted widget snapsho
   expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
   expect(CycleWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CYCLE_SNAPSHOT);
   expect(ActivityHeatmapWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_ACTIVITY_SNAPSHOT);
+  expect(clearWaterWidgetQueue).toHaveBeenCalledTimes(1);
+  expect(WaterWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_WATER_SNAPSHOT);
   expect(reset.mock.invocationCallOrder[0]).toBeLessThan(
     (NutritionWidget.updateSnapshot as jest.Mock).mock.invocationCallOrder[0]
   );
@@ -52,5 +63,6 @@ it('reports a native widget failure while clearing the other widget and allowing
   });
   await expect(resetWidgets()).resolves.toBeUndefined();
   expect(SmartCameraWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_CAMERA_SNAPSHOT);
+  expect(WaterWidget.updateSnapshot).toHaveBeenCalledWith(INITIAL_WATER_SNAPSHOT);
   expect(handleError).toHaveBeenCalledWith(error, 'widgets.reset', { showSnackbar: false });
 });

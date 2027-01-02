@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Wann immer du bereit bist",
         "body": "Kein Stress. Wenn du langsam wieder einsteigen willst, gibt es einen sanften Weg."
+      },
+      "waterReminder": {
+        "title": "Zeit zu trinken",
+        "body": "Du liegst heute hinter deinem Wasserziel zurück."
       }
     },
     "actions": {

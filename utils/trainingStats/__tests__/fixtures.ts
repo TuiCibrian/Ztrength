@@ -16,6 +16,8 @@ export const workout = ({
   completedAt = startedAt + 3_600_000,
   pausedMs = null,
   timezone,
+  type,
+  activity,
   name = 'Session',
   exercises,
 }: {
@@ -24,6 +26,8 @@ export const workout = ({
   completedAt?: number | null;
   pausedMs?: number | null;
   timezone?: string | null;
+  type?: string | null;
+  activity?: string | null;
   name?: string;
   exercises: readonly StatsWorkoutExercise[];
 }): StatsWorkout => ({
@@ -33,8 +37,20 @@ export const workout = ({
   completedAt,
   pausedMs,
   timezone: timezone === undefined ? getTimezoneAt(startedAt) : timezone,
+  ...(type === undefined ? {} : { type }),
+  ...(activity === undefined ? {} : { activity }),
   exercises,
 });
+
+export const walk = (id: string, startedAt: number): StatsWorkout =>
+  workout({
+    id,
+    startedAt,
+    completedAt: startedAt + 30 * 60_000,
+    type: 'cardio',
+    activity: 'walk',
+    exercises: [],
+  });
 
 export const exercise = (
   id: string,

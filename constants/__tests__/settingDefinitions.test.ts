@@ -154,6 +154,32 @@ describe('appLockScopes', () => {
   });
 });
 
+describe('water settings', () => {
+  it('defaults to an automatic goal with the workout bonus, no manual goal and reminders off', () => {
+    expect(SETTINGS.waterGoalAutomatic.defaultValue).toBe(true);
+    expect(SETTINGS.waterWorkoutBonus.defaultValue).toBe(true);
+    expect(SETTINGS.waterManualGoalMl.defaultValue).toBeNull();
+    expect(SETTINGS.waterRemindersEnabled.defaultValue).toBe(false);
+    expect(SETTINGS.waterReminderStartHour.defaultValue).toBe(9);
+    expect(SETTINGS.waterReminderEndHour.defaultValue).toBe(21);
+    expect(SETTINGS.waterReminderEveryHours.defaultValue).toBe(2);
+  });
+
+  it('clamps the manual goal and rejects invalid reminder hours and frequency', () => {
+    expect(SETTINGS.waterManualGoalMl.parse('')).toBeNull();
+    expect(SETTINGS.waterManualGoalMl.parse('abc')).toBeNull();
+    expect(SETTINGS.waterManualGoalMl.parse('100')).toBe(500);
+    expect(SETTINGS.waterManualGoalMl.serialize(null)).toBe('');
+    expect(SETTINGS.waterManualGoalMl.serialize(2500)).toBe('2500');
+    expect(SETTINGS.waterReminderStartHour.parse('25')).toBe(9);
+    expect(SETTINGS.waterReminderStartHour.parse('7')).toBe(7);
+    expect(() => SETTINGS.waterReminderStartHour.serialize(24)).toThrow();
+    expect(SETTINGS.waterReminderEveryHours.parse('9')).toBe(2);
+    expect(SETTINGS.waterReminderEveryHours.parse('3')).toBe(3);
+    expect(() => SETTINGS.waterReminderEveryHours.serialize(0)).toThrow();
+  });
+});
+
 describe('defaultSettings and readSettings', () => {
   const names = ['foodDiaryCompact', 'restTimerHaptics', 'restHeadsUpSeconds'] as const;
 

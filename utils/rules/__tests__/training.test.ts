@@ -367,3 +367,41 @@ describe('training stats rules', () => {
     expect(() => parseTrainingRules(missing)).toThrow();
   });
 });
+
+describe('activity rules', () => {
+  it('pins the activity energy constants, limits and health windows', () => {
+    expect(trainingRules.activity.restMet).toBe(1);
+    expect(trainingRules.activity.kcalPerStep).toBe(0.04);
+    expect(trainingRules.activity.maxDurationHours).toBe(24);
+    expect(trainingRules.activity.customMet).toEqual({ easy: 3, normal: 5, hard: 7 });
+    expect(trainingRules.activity.custom).toEqual({ nameMaxLength: 40, maxCount: 50 });
+    expect(trainingRules.activity.health).toEqual({
+      lookbackDays: 14,
+      refreshMinutes: 15,
+      overlapShare: 0.5,
+    });
+    expect(Object.keys(trainingRules.activity.sports)).toHaveLength(25);
+    expect(trainingRules.activity.sports.walk).toEqual({
+      drawing: 'walk',
+      met: { easy: 2.8, normal: 3.5, hard: 4.8 },
+      stepsPerMinute: 95,
+      healthTypes: ['walking'],
+    });
+  });
+
+  it.each([
+    ['effort MET values unordered', (raw: any) => (raw.activity.sports.walk.met.normal = 9)],
+    ['missing effort in a sport', (raw: any) => delete raw.activity.sports.run.met.hard],
+    ['negative steps per minute', (raw: any) => (raw.activity.sports.walk.stepsPerMinute = -1)],
+    ['unknown sport key value', (raw: any) => (raw.activity.sports.walk.surprise = true)],
+    ['health overlap share at one', (raw: any) => (raw.activity.health.overlapShare = 1)],
+    ['health lookback too long', (raw: any) => (raw.activity.health.lookbackDays = 100)],
+    ['custom activity count of zero', (raw: any) => (raw.activity.custom.maxCount = 0)],
+    ['step calories of zero', (raw: any) => (raw.activity.kcalPerStep = 0)],
+    ['unknown activity key', (raw: any) => (raw.activity.surprise = true)],
+  ])('rejects activity %s', (_label, change) => {
+    const raw = clone();
+    change(raw);
+    expect(() => parseTrainingRules(raw)).toThrow();
+  });
+});

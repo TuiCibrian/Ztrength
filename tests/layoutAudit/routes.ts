@@ -21,6 +21,25 @@ const YEAR = new Date().getFullYear();
 export const MAIN_ROUTES: AuditRoute[] = [
   { name: 'home', path: '', file: 'index', area: 'main' },
   { name: 'food', path: '/nutrition/food', file: 'nutrition/food', area: 'main' },
+  { name: 'water', path: '/nutrition/water', file: 'nutrition/water', area: 'main' },
+  {
+    name: 'water-settings',
+    path: '/nutrition/water-settings',
+    file: 'nutrition/water-settings',
+    area: 'main',
+  },
+  {
+    name: 'water-container',
+    path: '/nutrition/water-container?id=builtin-glass',
+    file: 'nutrition/water-container',
+    area: 'main',
+  },
+  {
+    name: 'activity-target',
+    path: '/nutrition/activity-target',
+    file: 'nutrition/activity-target',
+    area: 'main',
+  },
   { name: 'progress', path: '/progress', file: 'progress', area: 'main' },
   { name: 'profile', path: '/profile', file: 'profile', area: 'main' },
   { name: 'settings', path: '/settings', file: 'settings', area: 'main' },
@@ -45,6 +64,12 @@ export const MAIN_ROUTES: AuditRoute[] = [
   },
   { name: 'workouts', path: '/workout/workouts', file: 'workout/workouts', area: 'main' },
   { name: 'calendar', path: '/workout/calendar', file: 'workout/calendar', area: 'main' },
+  {
+    name: 'health-activities',
+    path: '/workout/health-activities',
+    file: 'workout/health-activities',
+    area: 'main',
+  },
   { name: 'muscle-sets', path: '/workout/muscle-sets', file: 'workout/muscle-sets', area: 'main' },
   { name: 'statistics', path: '/workout/statistics', file: 'workout/statistics', area: 'main' },
   {

@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Quando sei pronto",
         "body": "Nessuna fretta. Se vuoi riprendere gradualmente, c'è un modo delicato per ricominciare."
+      },
+      "waterReminder": {
+        "title": "È ora di bere",
+        "body": "Sei indietro con il tuo obiettivo di acqua di oggi."
       }
     },
     "actions": {

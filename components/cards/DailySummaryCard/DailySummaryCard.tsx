@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { AlertCircle, CheckCircle2 } from 'lucide-react-native';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
@@ -51,6 +51,7 @@ type DailySummaryCardProps = {
   secondaryNutrients?: {
     alcohol?: number;
   };
+  activityLine?: ReactNode;
   highlightThresholdStyle?: 'default' | 'none' | 'simple';
   menu?: {
     onPress: () => void;
@@ -67,6 +68,7 @@ export function DailySummaryCard({
   calories,
   macros: loggedMacros,
   secondaryNutrients,
+  activityLine,
   highlightThresholdStyle = 'none',
   menu,
   intuitiveMode = false,
@@ -508,6 +510,8 @@ export function DailySummaryCard({
                 </Text>
               </View>
             ) : null}
+
+            {activityLine ?? null}
           </View>
 
           {hasWeeklyData ? (

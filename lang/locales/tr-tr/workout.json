@@ -89,6 +89,56 @@
       "plyometric": "Pliometrik",
       "mobility": "Hareketlilik",
       "other": "Diğer"
+    },
+    "activity": {
+      "effort": {
+        "easy": "Hafif",
+        "normal": "Normal",
+        "hard": "Zor"
+      },
+      "sports": {
+        "walk": "Yürüyüş",
+        "run": "Koşu",
+        "cycling": "Bisiklet",
+        "swimming": "Yüzme",
+        "football": "Futbol",
+        "padel": "Padel",
+        "tennis": "Tenis",
+        "hiking": "Doğa yürüyüşü",
+        "basketball": "Basketbol",
+        "volleyball": "Voleybol",
+        "badminton": "Badminton",
+        "table_tennis": "Masa tenisi",
+        "rowing": "Kürek",
+        "elliptical": "Eliptik",
+        "dancing": "Dans",
+        "yoga": "Yoga",
+        "pilates": "Pilates",
+        "climbing": "Tırmanış",
+        "martial_arts": "Dövüş sanatları",
+        "boxing": "Boks",
+        "skiing": "Kayak",
+        "snowboarding": "Snowboard",
+        "skating": "Paten",
+        "golf": "Golf",
+        "handball": "Hentbol"
+      },
+      "manageData": {
+        "title": "Aktivite verilerini yönet",
+        "searchPlaceholder": "Özel aktiviteleri ara...",
+        "noActivities": "Henüz özel aktivite yok",
+        "noActivitiesDesc": "Kendi aktivitelerini oluşturup burada gör",
+        "endOfHistory": "Aktivite geçmişinin sonu",
+        "activityOptions": "Aktivite seçenekleri",
+        "createActivity": "Aktivite oluştur",
+        "editActivity": "Aktiviteyi düzenle",
+        "editActivityDesc": "Adı, çizimi veya yoğunluğu değiştir",
+        "deleteActivity": "Aktiviteyi sil",
+        "deleteActivityDesc": "Bu özel aktiviteyi kaldır",
+        "nameLabel": "Ad",
+        "drawingLabel": "Çizim",
+        "intensityLabel": "Yoğunluk"
+      }
     }
   }
 }

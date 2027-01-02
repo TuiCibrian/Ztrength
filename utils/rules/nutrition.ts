@@ -23,6 +23,95 @@ const range = (minLow: number, minHigh: number, maxLow: number, maxHigh: number)
     })
     .refine((bounds) => bounds.min < bounds.max, { message: 'min must be below max' });
 
+const containerDrawing = z.enum(['glass', 'bottle', 'flask']);
+
+const builtInContainerSchema = z.strictObject({
+  key: containerDrawing,
+  drawing: containerDrawing,
+  amountMl: z.number().int().min(1).max(5000),
+});
+
+const waterRulesSchema = z.strictObject({
+  goal: z
+    .strictObject({
+      mlPerKg: z.number().min(5).max(100),
+      roundingMl: z.number().int().min(10).max(500),
+      workoutMlPerHour: z.number().min(0).max(3000),
+      workoutRoundingMl: z.number().int().min(1).max(500),
+      manualMinMl: z.number().int().min(100).max(5000),
+      manualMaxMl: z.number().int().min(1000).max(20000),
+    })
+    .refine((goal) => goal.manualMinMl < goal.manualMaxMl, {
+      message: 'the minimum manual goal must be below the maximum',
+    }),
+  builtInContainers: z
+    .array(builtInContainerSchema)
+    .length(3)
+    .refine(
+      (containers) =>
+        new Set(containers.map(({ key }) => key)).size === 3 &&
+        new Set(containers.map(({ drawing }) => drawing)).size === 3,
+      { message: 'each built-in container key and drawing must appear once' }
+    ),
+  containers: z
+    .strictObject({
+      minAmountMl: z.number().int().min(10).max(500),
+      maxAmountMl: z.number().int().min(100).max(10000),
+      maxNameLength: z.number().int().min(1).max(100),
+      maxCustom: z.number().int().min(1).max(100),
+    })
+    .refine((containers) => containers.minAmountMl < containers.maxAmountMl, {
+      message: 'the minimum container amount must be below the maximum',
+    }),
+  logs: z
+    .strictObject({
+      minAmountMl: z.number().int().min(1).max(500),
+      maxAmountMl: z.number().int().min(100).max(20000),
+    })
+    .refine((logs) => logs.minAmountMl < logs.maxAmountMl, {
+      message: 'the minimum water log amount must be below the maximum',
+    }),
+  glasses: z.strictObject({
+    maxDrawn: z.number().int().min(1).max(30),
+  }),
+  weeklyAverage: z.strictObject({
+    days: z.number().int().min(1).max(14),
+  }),
+  reminders: z
+    .strictObject({
+      defaultStartHour: z.number().int().min(0).max(23),
+      defaultEndHour: z.number().int().min(0).max(23),
+      defaultEveryHours: z.number().int().min(1).max(12),
+      minEveryHours: z.number().int().min(1).max(12),
+      maxEveryHours: z.number().int().min(1).max(12),
+    })
+    .refine((reminders) => reminders.defaultStartHour < reminders.defaultEndHour, {
+      message: 'water reminder hours must start before they end',
+    })
+    .refine(
+      (reminders) =>
+        reminders.minEveryHours <= reminders.defaultEveryHours &&
+        reminders.defaultEveryHours <= reminders.maxEveryHours,
+      { message: 'water reminder frequency must sit inside its bounds' }
+    ),
+});
+
+const activityTargetRulesSchema = z
+  .strictObject({
+    lookbackDays: z.number().int().min(7).max(60),
+    minRecordDays: z.number().int().min(1).max(60),
+    estimatedDailyKcalByLevel: z.strictObject({
+      '1': z.number().int().min(0).max(2000),
+      '2': z.number().int().min(0).max(2000),
+      '3': z.number().int().min(0).max(2000),
+      '4': z.number().int().min(0).max(2000),
+      '5': z.number().int().min(0).max(2000),
+    }),
+  })
+  .refine((rules) => rules.minRecordDays <= rules.lookbackDays, {
+    message: 'minRecordDays cannot exceed lookbackDays',
+  });
+
 const nutritionRulesSchema = z.strictObject({
   minCalories: z.strictObject({
     female: z.number().int().min(1000).max(3000),
@@ -58,6 +147,7 @@ const nutritionRulesSchema = z.strictObject({
     maxTrainingDayRaiseShare: z.number().gt(0).max(0.6),
     maxRestDayCutShare: z.number().gt(0).max(0.4),
   }),
+  activityTarget: activityTargetRulesSchema,
   savedItems: z.strictObject({
     maxItems: z.number().int().min(1).max(20),
     maxCandidates: z.number().int().min(1).max(500),
@@ -106,6 +196,7 @@ const nutritionRulesSchema = z.strictObject({
     .refine((rules) => rules.skipMaxWeightAgeDays <= rules.weightLookbackDays, {
       message: 'a weight too old to skip the screen cannot be older than the lookback',
     }),
+  water: waterRulesSchema,
   bodyLimits: z.strictObject({
     heightCm: range(50, 150, 200, 300),
     weightKg: range(10, 60, 150, 500),

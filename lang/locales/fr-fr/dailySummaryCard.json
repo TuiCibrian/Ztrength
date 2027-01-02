@@ -24,5 +24,58 @@
     "finishSetupNote": "Ajoute tes informations pour obtenir des objectifs quotidiens.",
     "today": "Aujourd'hui",
     "weeklyAvg": "Moyenne hebdomadaire"
+  },
+  "activityTarget": {
+    "titleToday": "Ton objectif du jour",
+    "titleDay": "Ton objectif",
+    "unavailableTitle": "Indisponible",
+    "unavailableDescription": "Ce réglage n’est pas disponible avec l’alimentation intuitive ou sans objectif.",
+    "rows": {
+      "idleTitle": "Journée sans activité",
+      "idleHint": "Sans entraînement ni marche, selon ton objectif",
+      "workoutHint": "{{minutes}} min, calculé d’après tes séries",
+      "workoutHintNoDuration": "Calculé d’après tes séries",
+      "sportHint": "{{minutes}} min, selon ton effort",
+      "sportHintNoDuration": "Selon ton effort",
+      "stepsTitle": "{{steps}} pas",
+      "stepsHint": "Sans compter ceux de l’entraînement",
+      "totalToday": "Objectif du jour",
+      "totalDay": "Objectif de la journée",
+      "limitMinimumTitle": "Minimum calorique",
+      "limitMinimumHint": "Ton objectif ne descend pas en dessous",
+      "limitCarbsTitle": "Glucides à zéro",
+      "limitCarbsHint": "L’ajustement ne peut pas retirer plus de glucides"
+    },
+    "whereGoes": {
+      "title": "Où vont les +{{energy}}",
+      "carbs": "Glucides",
+      "protein": "Protéines",
+      "fats": "Lipides",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "identique, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Ajuster avec mon activité",
+      "offHint": "Désactivé : toujours ta moyenne, {{energy}}",
+      "steps": "Compter les pas",
+      "tip": "La « journée sans activité » retire déjà ton activité moyenne, pour ne pas la compter deux fois."
+    },
+    "limitNote": {
+      "minimumCalories": "Le minimum calorique a été appliqué.",
+      "zeroCarbs": "Les glucides ne peuvent pas descendre sous zéro."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "pour ton activité du jour",
+      "activitySuffixDay": "pour ton activité",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "pour tes pas",
+      "noActivity": "Aucune activité aujourd’hui",
+      "noActivityDay": "Aucune activité",
+      "invite": "Ajuste ton objectif avec ton activité",
+      "dismiss": "Masquer cette invitation"
+    },
+    "errorTitle": "Impossible de charger ton objectif",
+    "errorDescription": "Réessaie."
   }
 }

@@ -24,5 +24,58 @@
     "finishSetupNote": "Adicione seus dados para receber metas diárias.",
     "today": "Hoje",
     "weeklyAvg": "Média Semanal"
+  },
+  "activityTarget": {
+    "titleToday": "Sua meta de hoje",
+    "titleDay": "Sua meta",
+    "unavailableTitle": "Indisponível",
+    "unavailableDescription": "Este ajuste não está disponível com alimentação intuitiva ou sem uma meta.",
+    "rows": {
+      "idleTitle": "Dia sem atividade",
+      "idleHint": "Sem treinar nem caminhar, conforme sua meta",
+      "workoutHint": "{{minutes}} min, calculado pelas suas séries",
+      "workoutHintNoDuration": "Calculado pelas suas séries",
+      "sportHint": "{{minutes}} min, conforme seu esforço",
+      "sportHintNoDuration": "Conforme seu esforço",
+      "stepsTitle": "{{steps}} passos",
+      "stepsHint": "Sem contar os do treino",
+      "totalToday": "Meta de hoje",
+      "totalDay": "Meta do dia",
+      "limitMinimumTitle": "Mínimo de calorias",
+      "limitMinimumHint": "Sua meta não fica abaixo disso",
+      "limitCarbsTitle": "Carboidratos em zero",
+      "limitCarbsHint": "O ajuste não pode tirar mais carboidratos"
+    },
+    "whereGoes": {
+      "title": "Para onde vão as +{{energy}}",
+      "carbs": "Carboidratos",
+      "protein": "Proteína",
+      "fats": "Gorduras",
+      "carbValue": "+ {{grams}} g",
+      "sameValue": "igual, {{grams}} g"
+    },
+    "settings": {
+      "adjust": "Ajustar com minha atividade",
+      "offHint": "Desligado: sempre sua média, {{energy}}",
+      "steps": "Contar os passos",
+      "tip": "O “dia sem atividade” já desconta sua atividade média, então não é contado duas vezes."
+    },
+    "limitNote": {
+      "minimumCalories": "O mínimo de calorias foi aplicado.",
+      "zeroCarbs": "Os carboidratos não podem ficar abaixo de zero."
+    },
+    "line": {
+      "activityAmount": "+{{energy}}",
+      "activitySuffix": "pela sua atividade de hoje",
+      "activitySuffixDay": "pela sua atividade",
+      "stepsAmount": "+{{energy}}",
+      "stepsSuffix": "pelos seus passos",
+      "noActivity": "Sem atividade hoje",
+      "noActivityDay": "Sem atividade",
+      "invite": "Ajuste sua meta com sua atividade",
+      "dismiss": "Ocultar este convite"
+    },
+    "errorTitle": "Não foi possível carregar sua meta",
+    "errorDescription": "Tente novamente."
   }
 }

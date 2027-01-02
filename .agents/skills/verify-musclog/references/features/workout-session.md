@@ -235,18 +235,19 @@ The live screen where a person does a workout: for each exercise they see the pl
 
 ## Gotchas
 
-- Intended: a set is saved as completed by the person's tap, not by a timer.
-- Intended: the set haptic comes from `useWorkoutSessionController` only, so the inline row, the Guided button and the voice sheet buzz once each, never twice.
+- Intended: a set is completed by the person's tap, not a timer.
+- Intended: the set haptic comes from `useWorkoutSessionController` only; inline row, Guided button and voice sheet buzz once each, never twice.
+- Intended: the start-adjustment sentence is anchored to the exercise's first working row, so completing/reopening a set never shifts set rows.
 - Intended: an automatic change to weight or reps is never shown as the person's own choice; it is labelled and can be reverted with "Use the plan's".
 - Intended: an added set that was never done is left out of the next session's progression, so it cannot count as a missed set.
-- Intended: skipping asks for no confirmation because it can be put back (the snackbar's Undo, or "Undo skip" on the set); only the voice command asks first.
-- Intended: a warm-up set is never the "previous set" for a working set and does not count toward volume or personal records; drop and failure sets count.
+- Intended: skipping asks nothing because it can be undone (snackbar Undo or "Undo skip" on the set); only the voice command asks first.
+- Intended: a warm-up set is never the "previous set" and counts toward neither volume nor personal records; drop and failure sets count.
 - Intended: null type keeps v8 (`bodyweight` equipment adds body weight) and is not explicit `weight_reps`; old performed sets lacking its values show/count as weight × reps; planned/skipped sets use the type.
-- Intended: time/distance add no volume; shown volume (`shownVolumeKg`) is weight × reps of performed working sets across the app; stored `total_volume`, Health Connect and non-visible AI stored-volume inputs stay untouched; progression/suggestions/between-set changes only act on null, `weight_reps`, `reps_only`, `bodyweight_weighted`; less help is progress for assisted.
+- Intended: time/distance add no volume; shown volume (`shownVolumeKg`) is weight × reps of performed working sets across the app; stored `total_volume`, Health Connect and non-visible AI inputs stay untouched; progression/suggestions/between-set changes only act on null, `weight_reps`, `reps_only`, `bodyweight_weighted`; less help is progress for assisted.
 - Intended: `workout_autonomy = manual` makes no changes to targets, suggestions, adjustments or plan reverts on the app's own; it still stores previous and routine previous for the Previous column ("Any workout" and "This routine"), but a Weekly Review repeat or lighter week still applies.
 - Intended: rest-over and work-over alerts are the only time-sensitive notifications and are not silenced by quiet hours.
 - Bug: `WorkoutService.getWorkoutWithDetails` must pass each exercise's `progressionJson` into the enriched sets, otherwise every set after the first reads as rule-free (`docs/FIXES.md`).
-- Observed: "Finish and discard" in the End workout sheet has no second confirmation. "Discard workout" at the end of the list asks first ("Discard workout?").
+- Observed: "Finish and discard" has no second confirmation; "Discard workout" asks first ("Discard workout?").
 - Intended: removing an exercise also removes its sets and their sensor data files, and a superset left with one exercise stops being a superset.
 
 ## Verification status

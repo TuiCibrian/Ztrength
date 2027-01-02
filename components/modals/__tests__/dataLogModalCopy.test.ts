@@ -14,6 +14,8 @@ const VARIANTS: DataLogModalVariant[] = [
   'nutritionGoal',
   'nutritionCheckin',
   'chatMessage',
+  'waterLog',
+  'customActivity',
 ];
 
 const t = ((key: string, options?: unknown) =>
@@ -135,6 +137,31 @@ describe('getDataLogModalTranslations', () => {
     expect(metric).toContain('workoutSession.kg');
     expect(imperial).toContain(String(Number(kgToDisplay(1395, 'imperial').toFixed(1))));
     expect(imperial).toContain('workoutSession.lb');
+  });
+
+  it('shows a water log volume and a custom activity intensity', () => {
+    expect(
+      copyFor('waterLog').formatItemSubtitle({
+        id: 'w1',
+        name: 'Glass',
+        icon: 'water-drop',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        amountMl: 250,
+        volumeLabel: '250 ml',
+      })
+    ).toBe('250 ml');
+    expect(
+      copyFor('customActivity').formatItemSubtitle({
+        id: 'a1',
+        name: 'Padel',
+        icon: 'sports-tennis',
+        iconColor: '#111111',
+        iconBgColor: '#eeeeee',
+        drawing: 'padel',
+        intensity: 'hard',
+      })
+    ).toBe('workout.activity.effort.hard');
   });
 
   it('shows a metric value with its unit', () => {

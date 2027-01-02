@@ -8,7 +8,7 @@ import {
 } from '@/utils/exerciseRecords';
 import type { ExerciseTrackingType, TrackingContext } from '@/utils/exerciseTracking';
 
-import { isFinishedWorkout, workoutDay } from './day';
+import { isStrengthWorkout, workoutDay } from './day';
 import type { StatsExercise, StatsSet, StatsWorkout } from './types';
 
 export type ExerciseRecord = Omit<PersonalRecord, 'trackingType'> & {
@@ -51,7 +51,7 @@ export function collectExerciseRecords(
   context: TrackingContext = {}
 ): Map<string, ExerciseRecord[]> {
   const orderedWorkouts = workouts
-    .filter(isFinishedWorkout)
+    .filter(isStrengthWorkout)
     .sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
   const historyByExercise = new Map<string, RecordSetInput[]>();
   const recordsByExercise = new Map<string, ExerciseRecord[]>();

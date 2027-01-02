@@ -204,3 +204,55 @@ describe('nutrition rules', () => {
     expect(() => parseNutritionRules(mutate(change))).toThrow();
   });
 });
+
+describe('water rules', () => {
+  it('pins the water goal, built-in containers, glasses and reminder values', () => {
+    expect(nutritionRules.water).toEqual({
+      goal: {
+        mlPerKg: 30,
+        roundingMl: 100,
+        workoutMlPerHour: 500,
+        workoutRoundingMl: 50,
+        manualMinMl: 500,
+        manualMaxMl: 10000,
+      },
+      builtInContainers: [
+        { key: 'glass', drawing: 'glass', amountMl: 250 },
+        { key: 'bottle', drawing: 'bottle', amountMl: 500 },
+        { key: 'flask', drawing: 'flask', amountMl: 750 },
+      ],
+      containers: { minAmountMl: 50, maxAmountMl: 3000, maxNameLength: 40, maxCustom: 20 },
+      logs: { minAmountMl: 10, maxAmountMl: 5000 },
+      glasses: { maxDrawn: 12 },
+      weeklyAverage: { days: 7 },
+      reminders: {
+        defaultStartHour: 9,
+        defaultEndHour: 21,
+        defaultEveryHours: 2,
+        minEveryHours: 1,
+        maxEveryHours: 6,
+      },
+    });
+  });
+
+  it.each([
+    ['manual goal bounds inverted', (raw: any) => (raw.water.goal.manualMinMl = 12000)],
+    ['built-in containers repeated', (raw: any) => (raw.water.builtInContainers[1].key = 'glass')],
+    [
+      'built-in container amount missing',
+      (raw: any) => delete raw.water.builtInContainers[0].amountMl,
+    ],
+    ['container amount bounds inverted', (raw: any) => (raw.water.containers.minAmountMl = 4000)],
+    ['water log amount bounds inverted', (raw: any) => (raw.water.logs.maxAmountMl = 5)],
+    ['glass cap out of range', (raw: any) => (raw.water.glasses.maxDrawn = 0)],
+    ['weekly days out of range', (raw: any) => (raw.water.weeklyAverage.days = 20)],
+    ['reminder hours inverted', (raw: any) => (raw.water.reminders.defaultStartHour = 22)],
+    [
+      'reminder frequency outside bounds',
+      (raw: any) => (raw.water.reminders.defaultEveryHours = 8),
+    ],
+    ['unknown water key', (raw: any) => (raw.water.surprise = true)],
+  ])('rejects water %s', (_label, change) => {
+    expect(() => parseNutritionRules(mutate(change))).toThrow();
+  });
+});

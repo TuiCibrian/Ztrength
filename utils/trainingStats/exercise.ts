@@ -15,7 +15,7 @@ import {
 } from '@/utils/exerciseTracking';
 import { isPerformedWorkoutSet, isWorkingSet } from '@/utils/workoutSetCompletion';
 
-import { isFinishedWorkout, workoutDay } from './day';
+import { isStrengthWorkout, workoutDay } from './day';
 import { collectExerciseRecords, type ExerciseRecord } from './records';
 import type { StatsExercise, StatsSet, StatsWorkout } from './types';
 import { enrichSetsWithExercise, shownVolumeKg } from './volume';
@@ -161,7 +161,7 @@ function collectOccurrences(
   include: (set: StatsSet) => boolean
 ): Occurrence[] {
   const orderedWorkouts = workouts
-    .filter(isFinishedWorkout)
+    .filter(isStrengthWorkout)
     .sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
   const occurrences: Occurrence[] = [];
 

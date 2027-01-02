@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Quand tu veux",
         "body": "Pas de précipitation. Si tu veux reprendre doucement, il existe une façon progressive de recommencer."
+      },
+      "waterReminder": {
+        "title": "C'est l'heure de boire",
+        "body": "Tu es en retard sur ton objectif d'eau du jour."
       }
     },
     "actions": {

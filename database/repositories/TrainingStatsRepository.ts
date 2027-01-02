@@ -184,6 +184,8 @@ function buildStatsWorkouts({
       completedAt: log.completedAt ?? null,
       pausedMs: log.pausedMs ?? null,
       timezone: log.timezone ?? null,
+      type: log.type ?? null,
+      activity: log.activity ?? null,
       exercises,
     };
   });

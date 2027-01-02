@@ -97,6 +97,10 @@
       "comebackWelcome": {
         "title": "Kiedy będziesz gotowy",
         "body": "Bez pośpiechu. Jeśli chcesz wrócić stopniowo, jest łagodny sposób, żeby zacząć."
+      },
+      "waterReminder": {
+        "title": "Czas na wodę",
+        "body": "Jesteś dzisiaj za swoim celem wody."
       }
     },
     "actions": {
